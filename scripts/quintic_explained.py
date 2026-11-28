@@ -24,6 +24,7 @@ import quintic_math as qm  # noqa: E402
 
 MD = ROOT / "docs" / "QUINTIC-EXPLAINED.md"
 HTML = ROOT / "docs" / "quintic-explained.html"
+SERVED = ROOT / "app" / "public" / "quintic-explained.html"
 SHEET = ROOT / "workbench" / "quintic-guides.json"
 START = "<!-- numbers:start -->"
 END = "<!-- numbers:end -->"
@@ -176,6 +177,8 @@ def main(argv: list[str]) -> int:
             stale.append(str(MD))
         if HTML.exists() and HTML.read_text() != page:
             stale.append(str(HTML))
+        if SERVED.exists() and SERVED.read_text() != page:
+            stale.append(str(SERVED))
         if stale:
             print("stale: " + ", ".join(stale) + "\nrun: .venv/bin/python scripts/quintic_explained.py")
             return 1
@@ -184,8 +187,11 @@ def main(argv: list[str]) -> int:
 
     MD.write_text(fresh)
     HTML.write_text(page)
+    SERVED.parent.mkdir(parents=True, exist_ok=True)
+    SERVED.write_text(page)
     print(f"wrote {MD.relative_to(ROOT)}")
     print(f"wrote {HTML.relative_to(ROOT)}")
+    print(f"wrote {SERVED.relative_to(ROOT)}")
     return 0
 
 

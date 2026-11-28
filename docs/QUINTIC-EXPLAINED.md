@@ -253,5 +253,6 @@ sampling.
 ---
 
 *Files: `docs/QUINTIC-EXPLAINED.md` (this page), `docs/quintic-explained.html` (its
-twin), `scripts/quintic_explained.py` (numbers and twin), `inkscape/quintic_math.py`
+twin, also served by the app at `app/public/quintic-explained.html`),
+`scripts/quintic_explained.py` (numbers and twin), `inkscape/quintic_math.py`
 (the maths), `docs/QUINTIC-GUIDE.md` (the user reference).*

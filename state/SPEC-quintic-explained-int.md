@@ -19,8 +19,10 @@ fullness recovery, PH and offsets, what is not done. Links on their own lines.
 1. Every measurement in the page is produced by
    `.venv/bin/python scripts/quintic_explained.py` into the `numbers` block.
    Check: `scripts/quintic_explained.py --check` fails when the block is stale.
-2. The HTML twin is generated from the Markdown, never edited by hand.
-   Check: the same `--check` compares `docs/quintic-explained.html`.
+2. The HTML twin is generated from the Markdown, never edited by hand, and is
+   written twice: `docs/quintic-explained.html` for the repo and
+   `app/public/quintic-explained.html`, which the app serves at
+   `/quintic-explained.html`. Check: the same `--check` compares both files.
 3. No sales words (robust, seamless, powerful, nice, leverage).
    Check: `grep -inE 'robust|seamless|powerful|nice|leverage' docs/QUINTIC-EXPLAINED.md`
    returns nothing.
