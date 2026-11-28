@@ -34,7 +34,15 @@ const Row = z.object({
   taken_at: z.string(),
   quality: z.number().nullable(),
   engine: z.string().nullable(),
-  status: z.enum(["reduced", "over-target", "skipped-small", "skipped-larger", "skipped-video", "duplicate", "failed"]),
+  status: z.enum([
+    "reduced",
+    "over-target",
+    "skipped-small",
+    "skipped-larger",
+    "skipped-video",
+    "duplicate",
+    "failed",
+  ]),
   error: z.string().nullable(),
   done_at: z.string(),
 });
@@ -62,7 +70,9 @@ for (const [i, line] of text.entries()) {
   if (!result.success) {
     bad += 1;
     if (firstErrors.length < 5) {
-      firstErrors.push(`line ${i + 1}: ${result.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`).join("; ")}`);
+      firstErrors.push(
+        `line ${i + 1}: ${result.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`).join("; ")}`,
+      );
     }
     continue;
   }
