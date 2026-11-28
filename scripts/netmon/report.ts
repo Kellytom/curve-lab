@@ -9,7 +9,7 @@
  */
 import { readJsonl } from "./log.ts";
 import { EVENT_LOG, PROBE_LOG, SPEED_LOG, STATE_FILE } from "./paths.ts";
-import { duration, pairDrops, speedsAround, stats, type SpeedRow } from "./analysis.ts";
+import { duration, isReading, pairDrops, speedsAround, stats, type SpeedRow } from "./analysis.ts";
 import { readFileSync } from "node:fs";
 
 const argv = process.argv.slice(2);
@@ -71,9 +71,13 @@ if (speeds.length === 0 && probes.length === 0) {
 }
 
 // ---- speed ---------------------------------------------------------------
-const down = stats(speeds.map((row) => Number(row.downMbps)).filter((value) => Number.isFinite(value)));
-const up = stats(speeds.map((row) => Number(row.upMbps)).filter((value) => Number.isFinite(value)));
+// Only a run that measured a downlink is a capacity sample; a run that gave up
+// with no rate is counted, but never as `0.0 Mbit/s` (2026-11-28).
+const readings = speeds.filter(isReading);
+const down = stats(readings.map((row) => Number(row.downMbps)));
+const up = stats(speeds.map((row) => Number(row.upMbps)).filter((value) => Number.isFinite(value) && value > 0));
 const early = speeds.filter((row) => row.error).length;
+const noReading = speeds.length - readings.length;
 
 console.log("");
 console.log(`Speed test (Apple networkQuality), ${speeds.length} sample${speeds.length === 1 ? "" : "s"}`);
@@ -83,12 +87,15 @@ if (down) {
   );
 }
 if (up) console.log(`  uplink     median ${up.median.toFixed(1)}   lowest ${up.min.toFixed(1)}   Mbit/s`);
-console.log(`  ${speeds.length - early} ran to the end; ${early} ended early (the rate reached is kept)`);
+console.log(
+  `  ${readings.length} gave a reading; ${noReading} ended before any reading` +
+  (early ? ` (${early} ended early, the rate reached is kept)` : ""),
+);
 
-const low = speeds.filter((row) => typeof row.downMbps === "number" && row.downMbps < under);
+const low = readings.filter((row) => Number(row.downMbps) < under);
 if (low.length > 0) {
   console.log("");
-  console.log(`Below ${under} Mbit/s — ${low.length} of ${speeds.length} samples`);
+  console.log(`Below ${under} Mbit/s — ${low.length} of ${readings.length} readings`);
   for (const row of low.slice(0, limit)) {
     const why = row.error ? `  ended early (${row.error})` : "";
     console.log(`  ${clock(row.ts)}   ${pad(mbps(row.downMbps), 5)}   ${linkLabel(row.link)}${why}`);
@@ -130,9 +137,12 @@ if (byNetwork.size > 1 || !byNetwork.has("? · ch —")) {
   console.log("");
   console.log("By network and channel (a move between access points changes this key)");
   for (const [key, rows] of [...byNetwork].sort()) {
-    const values = rows.map((row) => Number(row.downMbps)).filter((value) => Number.isFinite(value));
-    const found = stats(values);
-    if (!found) continue;
+    const groupReadings = rows.filter(isReading);
+    const found = stats(groupReadings.map((row) => Number(row.downMbps)));
+    if (!found) {
+      console.log(`  ${key.padEnd(28)} ${pad(rows.length, 4)} samples   no reading`);
+      continue;
+    }
     console.log(
       `  ${key.padEnd(28)} ${pad(rows.length, 4)} samples   median ${found.median.toFixed(1)}   lowest ${found.min.toFixed(1)}   Mbit/s`,
     );

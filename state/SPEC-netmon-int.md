@@ -81,3 +81,12 @@ separately and the report keeps them apart.
 
 New code is TypeScript; generated output and personal data stay out of git; a rule that
 cannot fail a command is a wish, so every rule above names its check.
+
+11. **A failed run is not a zero.** `networkQuality` writes an error and no rate when
+    it gives up; only a run that measured a downlink is a *reading*. Readings alone
+    feed the median, the "below 20" list, the per-network table and the drop lines;
+    a run with no rate is counted ("no reading") and never drawn as `0.0 Mbit/s`.
+    Measured fault, 2026-11-28: five NSURLErrorDomain/-1009 runs made the report say
+    "median 0.0" and "the link lost capacity". Check: `tests/js/netmon.test.ts`
+    ("a run with no rate is not a capacity reading", "a failed run beside a drop does
+    not become its speed").

@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { parseAirport } from "../../scripts/netmon/link.ts";
 import { parseNetworkQuality } from "../../scripts/netmon/speed.ts";
-import { duration, pairDrops, speedsAround, stats } from "../../scripts/netmon/analysis.ts";
+import { duration, isReading, pairDrops, speedsAround, stats } from "../../scripts/netmon/analysis.ts";
 
 const fixture = (name: string): string =>
   readFileSync(new URL(`../fixtures/netmon/${name}`, import.meta.url), "utf8");
@@ -136,4 +136,23 @@ test("sample.ts runs, writes one speed row, and keeps the state it found", () =>
   const state = JSON.parse(readFileSync(path.join(dir, "state.json"), "utf8"));
   assert.equal(state.reachable, true, "the daemon's reachability survives a manual sample");
   assert.equal(state.lastSpeedDown, 39.8);
+});
+
+test("a run with no rate is not a capacity reading", () => {
+  // networkQuality writes an error and no dl_throughput when it gives up; the
+  // report must not turn that into 0.0 Mbit/s (2026-11-28: median 0.0).
+  assert.equal(isReading({ ts: 1, downMbps: 0, error: "NSURLErrorDomain/-1009" }), false);
+  assert.equal(isReading({ ts: 2, downMbps: null, error: "NSURLErrorDomain/-1001" }), false);
+  assert.equal(isReading({ ts: 3, downMbps: 29.1, error: "NSURLErrorDomain/-1009" }), true);
+  assert.equal(isReading({ ts: 4, downMbps: 29.1 }), true);
+});
+
+test("a failed run beside a drop does not become its speed", () => {
+  const rows = [
+    { ts: 1000, downMbps: 29.1, error: null },
+    { ts: 2000, downMbps: 0, error: "NSURLErrorDomain/-1009" },
+  ];
+  const around = speedsAround(rows, 2100, 5000);
+  assert.equal(around.before?.ts, 1000);
+  assert.equal(around.after, null);
 });

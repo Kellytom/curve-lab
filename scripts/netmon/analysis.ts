@@ -55,6 +55,8 @@ export function speedsAround(
   let before: SpeedRow | null = null;
   let after: SpeedRow | null = null;
   for (const sample of samples) {
+    // a run that gave up with no rate is not evidence about capacity
+    if (!isReading(sample)) continue;
     if (sample.ts <= ts && ts - sample.ts <= withinMs) {
       if (before === null || sample.ts > before.ts) before = sample;
     }
@@ -73,4 +75,17 @@ export function duration(seconds: number): string {
   if (minutes < 60) return rest ? `${minutes} min ${rest} s` : `${minutes} min`;
   const hours = Math.floor(minutes / 60);
   return `${hours} h ${String(minutes % 60).padStart(2, "0")} min`;
+}
+
+/**
+ * A capacity reading: a run that actually measured a downlink.
+ *
+ * `networkQuality` writes `error` when it gives up, and a run that never got a
+ * reading also has no rate. Counting that as `0.0 Mbit/s` puts a false zero in
+ * the median and in the "below 20" list — the fault the 2026-11-28 report
+ * showed (median 0.0 from five NSURLErrorDomain/-1009 runs). An early end that
+ * still reached a rate is a reading and keeps its number.
+ */
+export function isReading(row: SpeedRow): boolean {
+  return typeof row.downMbps === "number" && Number.isFinite(row.downMbps) && row.downMbps > 0;
 }
