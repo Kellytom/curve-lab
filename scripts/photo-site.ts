@@ -96,6 +96,9 @@ const kb = (n: number) => (n / 1024).toFixed(0);
 const mb = (n: number) => (n / 1e6).toFixed(2);
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
+/** `_by-year/2002` is the sink for photos in no album; show it as the year alone. */
+const displayName = (album: string) => album.replace(/^_by-year\//, "");
+
 const CSS = `
 :root{--ink:#111;--dim:#666;--line:#e3e3e3;--bg:#fafafa}
 *{box-sizing:border-box}
@@ -132,11 +135,11 @@ function albumPage(album: string, list: Item[]): { file: string; html: string; w
 
   const bytes = list.reduce((n, i) => n + i.bytes, 0);
   const file = `${slug(album)}.html`;
-  const html = `<!doctype html><meta charset="utf-8"><title>${esc(album)}</title>
+  const html = `<!doctype html><meta charset="utf-8"><title>${esc(displayName(album))}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${CSS}</style>
 <p><a href="index.html">← all albums</a></p>
-<h1>${esc(album)}</h1>
+<h1>${esc(displayName(album))}</h1>
 <p class="sub">${list.length} files · ${mb(bytes)} MB · click a picture for the full copy</p>
 <input id="q" placeholder="filter by name…" autocomplete="off"
   style="width:100%;max-width:28rem;padding:.5rem .7rem;margin-bottom:1rem;border:1px solid #ccc;border-radius:6px;font:inherit">
@@ -157,12 +160,24 @@ let t;q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{
 /* ---------- build ---------- */
 
 const pages: { file: string; html: string; weight: number }[] = [];
-const index: { album: string; page: string; files: number; bytes: number }[] = [];
+const index: { album: string; page: string; files: number; bytes: number; year: string }[] = [];
+
+/** A year for grouping: `_by-year/2019`, or a 4-digit year anywhere in the album name. */
+const yearOf = (album: string): string => {
+  const m = /_by-year\/(\d{4})/.exec(album) ?? /\b(19\d{2}|20\d{2})\b/.exec(album);
+  return m ? m[1] : "undated";
+};
 
 for (const [album, list] of [...byAlbum.entries()].sort((a, b) => b[1].length - a[1].length)) {
   const page = albumPage(album, list);
   pages.push(page);
-  index.push({ album, page: page.file, files: list.length, bytes: list.reduce((n, i) => n + i.bytes, 0) });
+  index.push({
+    album,
+    page: page.file,
+    files: list.length,
+    bytes: list.reduce((n, i) => n + i.bytes, 0),
+    year: yearOf(album),
+  });
 }
 
 writeFileSync(path.join(SITE, "index.json"), `${JSON.stringify({ albums: index, files: items.length }, null, 1)}\n`);
@@ -170,12 +185,21 @@ writeFileSync(path.join(SITE, "index.json"), `${JSON.stringify({ albums: index, 
 if (!THUMBS_ONLY) {
   for (const page of pages) writeFileSync(path.join(SITE, page.file), page.html);
 
-  const cards = index
-    .map((row) => {
+  const cardOf = (row: (typeof index)[number]) => {
       const cover = byAlbum.get(row.album)![0];
       const t = thumbOf(cover);
       return `<div class="card"><a href="${row.page}"><img loading="lazy" src="${encodeURI(t)}" alt="" style="width:100%;height:140px;object-fit:cover;border-radius:4px;margin-bottom:.5rem"></a>
-<b><a href="${row.page}">${esc(row.album)}</a></b><span>${row.files} files · ${mb(row.bytes)} MB</span></div>`;
+<b><a href="${row.page}">${esc(displayName(row.album))}</a></b><span>${row.files} files · ${mb(row.bytes)} MB</span></div>`;
+  };
+
+  const years = [...new Set(index.map((r) => r.year))].sort((a, b) => (a === "undated" ? 1 : b === "undated" ? -1 : b.localeCompare(a)));
+  const nav = years.map((y) => `<a href="#y-${y}">${y}</a>`).join(" · ");
+  const cards = years
+    .map((y) => {
+      const rows = index.filter((r) => r.year === y).sort((a, b) => b.files - a.files);
+      const total = rows.reduce((n, r) => n + r.bytes, 0);
+      return `<h2 id="y-${y}" style="margin:2rem 0 .8rem;font-size:1.05rem">${y}<span style="color:#666;font-weight:400;font-size:.85rem;margin-left:.6rem">${rows.length} albums · ${mb(total)} MB</span></h2>
+<div class="albums">${rows.map(cardOf).join("\n")}</div>`;
     })
     .join("\n");
 
@@ -189,7 +213,8 @@ if (!THUMBS_ONLY) {
 <p class="sub">${items.length} files in ${index.length} albums · ${mb(totalBytes)} MB · static HTML, no server, no database</p>
 <input id="q" placeholder="filter albums…" autocomplete="off"
   style="width:100%;max-width:28rem;padding:.5rem .7rem;margin-bottom:1.2rem;border:1px solid #ccc;border-radius:6px;font:inherit">
-<div class="albums" id="a">${cards}</div>
+<nav style="font-size:13px">${nav}</nav>
+<div id="a">${cards}</div>
 <script>
 const q=document.getElementById('q'), cards=[...document.querySelectorAll('#a .card')];
 let t;q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{
