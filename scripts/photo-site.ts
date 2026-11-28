@@ -62,14 +62,18 @@ mkdirSync(THUMBS, { recursive: true });
 let thumbMade = 0;
 function thumbOf(item: Item): string {
   const key = createHash("sha1").update(item.out).digest("hex").slice(0, 16);
-  const out = path.join(THUMBS, `${key}.png`);
+  const out = path.join(THUMBS, `${key}.jpg`);
   const full = path.join(ROOT, item.out);
-  if (existsSync(out) && statSync(out).mtimeMs >= statSync(full).mtimeMs) return `../_thumbs/${key}.png`;
+  if (existsSync(out) && statSync(out).mtimeMs >= statSync(full).mtimeMs) return `../_thumbs/${key}.jpg`;
+  // Page builds never wait on a thumbnail: `--thumbs-only` fills the cache in its
+  // own background run, and until a thumb exists the grid points at the full file.
+  if (!THUMBS_ONLY) return `../${item.out}`;
   try {
-    execFileSync("sips", ["-Z", String(THUMB_PX), "-s", "format", "png", full, "--out", out], { stdio: "ignore" });
-    execFileSync("pngquant", ["--colors", "16", "--speed", "11", "--force", "--output", out, out], { stdio: "ignore" });
+    // one sips call, no second pass: 240 px JPEG q60 is about the same bytes as the
+    // palette PNG and roughly three times faster to make.
+    execFileSync("sips", ["-Z", String(THUMB_PX), "-s", "format", "jpeg", "-s", "formatOptions", "60", full, "--out", out], { stdio: "ignore" });
     thumbMade += 1;
-    return `../_thumbs/${key}.png`;
+    return `../_thumbs/${key}.jpg`;
   } catch {
     return `../${item.out}`;
   }
@@ -134,7 +138,18 @@ function albumPage(album: string, list: Item[]): { file: string; html: string; w
 <p><a href="index.html">← all albums</a></p>
 <h1>${esc(album)}</h1>
 <p class="sub">${list.length} files · ${mb(bytes)} MB · click a picture for the full copy</p>
-<div class="grid">${figures}</div>
+<input id="q" placeholder="filter by name…" autocomplete="off"
+  style="width:100%;max-width:28rem;padding:.5rem .7rem;margin-bottom:1rem;border:1px solid #ccc;border-radius:6px;font:inherit">
+<div class="grid" id="g">${figures}</div>
+<script>
+const q=document.getElementById('q'), figs=[...document.querySelectorAll('#g figure')];
+let t;q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{
+  const v=q.value.trim().toLowerCase();
+  let shown=0;
+  for(const f of figs){const hit=!v||f.textContent.toLowerCase().includes(v);f.style.display=hit?'':'none';if(hit)shown++;}
+  document.querySelector('p.sub').textContent=shown+' of '+figs.length+' files shown';
+},120)});
+</script>
 `;
   return { file, html, weight };
 }
@@ -172,7 +187,16 @@ if (!THUMBS_ONLY) {
 <style>${CSS}</style>
 <h1>Photo archive</h1>
 <p class="sub">${items.length} files in ${index.length} albums · ${mb(totalBytes)} MB · static HTML, no server, no database</p>
-<div class="albums">${cards}</div>
+<input id="q" placeholder="filter albums…" autocomplete="off"
+  style="width:100%;max-width:28rem;padding:.5rem .7rem;margin-bottom:1.2rem;border:1px solid #ccc;border-radius:6px;font:inherit">
+<div class="albums" id="a">${cards}</div>
+<script>
+const q=document.getElementById('q'), cards=[...document.querySelectorAll('#a .card')];
+let t;q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{
+  const v=q.value.trim().toLowerCase();
+  for(const c of cards){c.style.display=(!v||c.textContent.toLowerCase().includes(v))?'':'none';}
+},120)});
+</script>
 `,
   );
 }
