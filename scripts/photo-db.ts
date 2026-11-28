@@ -111,7 +111,7 @@ for (const line of rows) {
 }
 
 mkdirSync(path.dirname(OUT), { recursive: true });
-writeFileSync(OUT, plan.map((row) => JSON.stringify(row)).join("\n") + "\n");
+writeFileSync(OUT, `${plan.map((row) => JSON.stringify(row)).join("\n")}\n`);
 
 const gb = (n: number) => (n / 1e9).toFixed(1);
 const albums = new Map<string, number>();
@@ -126,5 +126,7 @@ console.log(`largest destinations:`);
 [...albums.entries()]
   .sort((a, b) => b[1] - a[1])
   .slice(0, 10)
-  .forEach(([name, n]) => console.log(`  ${String(n).padStart(6)}  ${name}`));
+  .forEach(([name, n]) => {
+    console.log(`  ${String(n).padStart(6)}  ${name}`);
+  });
 console.log(`\nwrote ${OUT}`);
