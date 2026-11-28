@@ -61,6 +61,16 @@ const plot = (p: Point): string => `${p[0].toFixed(2)},${(HEIGHT - p[1]).toFixed
 
 let stroke: Point[] = [];
 let drawing = false;
+/** When a base curve is chosen, its six points are used as they are. */
+let baseControl: Point[] | null = null;
+let baseUid = "";
+
+/** The three controls that only mean something for a reduced stroke. */
+function setReductionEnabled(on: boolean): void {
+  for (const element of [els.mode, els.spansSlider, els.fullnessSlider]) {
+    element.disabled = !on;
+  }
+}
 
 const profile = (): WidthProfile => ({
   ends: Number(els.endsSlider.value),
@@ -109,12 +119,14 @@ function render(): void {
 
   let spans;
   try {
-    spans = reduceStroke(stroke, {
-      mode: els.mode.value === "lsq" ? "lsq" : "even",
-      spans: Number(els.spansSlider.value),
-      fullness: Number(els.fullnessSlider.value),
-      tolerance: tolerance(),
-    });
+    spans = baseControl
+      ? [{ control: baseControl, cubics: 0, chainMiss: 0, strokeMiss: 0 }]
+      : reduceStroke(stroke, {
+        mode: els.mode.value === "lsq" ? "lsq" : "even",
+        spans: Number(els.spansSlider.value),
+        fullness: Number(els.fullnessSlider.value),
+        tolerance: tolerance(),
+      });
   } catch (error) {
     els.readout.textContent = `Cannot reduce this stroke: ${(error as Error).message}`;
     return;
@@ -162,10 +174,11 @@ function render(): void {
         const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         circle.setAttribute("cx", String(p[0]));
         circle.setAttribute("cy", String(HEIGHT - p[1]));
-        circle.setAttribute("r", "3.5");
-        circle.setAttribute("fill", "none");
+        circle.setAttribute("r", "4.5");
+        circle.setAttribute("fill", "#fff");
+        circle.setAttribute("fill-opacity", "0.85");
         circle.setAttribute("stroke", "#c0392b");
-        circle.setAttribute("stroke-width", "1");
+        circle.setAttribute("stroke-width", "1.4");
         marks.push(circle);
       }
     }
@@ -177,7 +190,8 @@ function render(): void {
   els.railsRight.setAttribute("d", els.showRails.checked ? railRight.join(" ") : "");
   els.points.replaceChildren(...marks);
 
-  els.readout.textContent =
+  const lead = baseControl ? `base ${baseUid} · ` : "";
+  els.readout.textContent = lead +
     `${spans.length} span${spans.length === 1 ? "" : "s"} · ${cubics} cubics · ` +
     `stroke→quintic ${drawnMiss.toFixed(2)} px · chain ${chainMiss.toFixed(4)} px · ` +
     `width ${narrowest.toFixed(1)}–${widest.toFixed(1)} px` +
@@ -211,7 +225,7 @@ pad.addEventListener("pointerdown", (event) => {
   event.preventDefault();
   pad.setPointerCapture(event.pointerId);
   drawing = true;
-  els.base.value = "";
+  leaveBase();
   stroke = [pointerPoint(event)];
   schedule();
 });
@@ -278,29 +292,50 @@ function baseStroke(uid: string): Point[] | null {
 
 /** Load a base: one curve, its own six points, so best fit, one span, no tension. */
 function chooseBase(uid: string): void {
+  const base = QUINTIC_BASES.find((entry) => entry.uid === uid);
   const next = baseStroke(uid);
-  if (!next) return;
+  if (!base || !next) return;
   stroke = next;
-  els.mode.value = "lsq";
+  baseControl = fitControl(base.control, WIDTH, HEIGHT);
+  baseUid = uid;
+  // one curve, its own six points: the two reduction values are fixed, not stale
   els.spansSlider.value = "1";
   els.fullnessSlider.value = "1";
+  syncOutputs();
+  setReductionEnabled(false);
   schedule();
 }
 
+/** Back to a drawn stroke: the six points come from the reduction again. */
+function leaveBase(): void {
+  if (baseControl === null) {
+    els.base.value = "";
+    return;
+  }
+  baseControl = null;
+  baseUid = "";
+  setReductionEnabled(true);
+  els.base.value = "";
+}
+
 els.base.addEventListener("change", () => {
-  if (els.base.value) chooseBase(els.base.value);
-  else stroke = [];
+  if (els.base.value) {
+    chooseBase(els.base.value);
+    return;
+  }
+  leaveBase();
+  stroke = [];
   schedule();
 });
 
 els.demo.addEventListener("click", () => {
-  els.base.value = "";
+  leaveBase();
   stroke = DEMO.map((p) => [...p] as Point);
   schedule();
 });
 
 els.clear.addEventListener("click", () => {
-  els.base.value = "";
+  leaveBase();
   stroke = [];
   schedule();
 });

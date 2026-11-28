@@ -41,25 +41,27 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
           <rect width="1000" height="540" fill="url(#ql-grid)"/>
           <path id="ql-outline" fill="#1f3a5f" fill-opacity="0.16" stroke="#1f3a5f"
                 stroke-width="0.8" stroke-opacity="0.9" d=""/>
-          <path id="ql-rails-left" fill="none" stroke="#b9c6d6" stroke-width="1"
+          <path id="ql-rails-left" fill="none" stroke="#7d8a9b" stroke-width="1"
                 stroke-dasharray="4 3" d=""/>
-          <path id="ql-rails-right" fill="none" stroke="#b9c6d6" stroke-width="1"
+          <path id="ql-rails-right" fill="none" stroke="#7d8a9b" stroke-width="1"
                 stroke-dasharray="4 3" d=""/>
           <path id="ql-guide" fill="none" stroke="#c0392b" stroke-width="1.2"
                 stroke-dasharray="5 4" d=""/>
           <path id="ql-spine" fill="none" stroke="#111" stroke-width="1.1" d=""/>
           <g id="ql-points"></g>
-          <text x="16" y="26" font-family="Helvetica, Arial, sans-serif" font-size="14"
-                fill="#333">solid black: the quintic spine ·
-            <tspan fill="#c0392b">dashed red: the stroke</tspan> ·
-            <tspan fill="#b9c6d6">dotted grey: constant-width rails</tspan></text>
+          <text x="16" y="26" font-family="Helvetica, Arial, sans-serif" font-size="14">
+            <tspan fill="#111">solid black: the quintic spine · </tspan>
+            <tspan fill="#c0392b">dashed red: the stroke · </tspan>
+            <tspan fill="#7d8a9b">dotted grey: constant-width rails</tspan>
+          </text>
           <text x="16" y="528" font-family="Helvetica, Arial, sans-serif"
                 font-size="12" fill="#777">x right, y up (the page flips y once, at drawing). Move the pointer to draw.</text>
         </svg>
       </div>
 
       <form class="ql-form" aria-label="Quintic sandbox controls">
-        <label class="ql-field">Base quintic
+        <div class="ql-fields">
+        <label class="ql-field ql-wide">Base quintic
           <select id="ql-base">
             <option value="">Draw your own</option>
             {QUINTIC_BASES.map((base) => (
@@ -68,7 +70,7 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
           </select>
         </label>
 
-        <label class="ql-field">Six points are
+        <label class="ql-field ql-wide">Six points are
           <select id="ql-mode">
             <option value="even" selected>On the curve, evenly spaced</option>
             <option value="lsq">A best fit</option>
@@ -111,11 +113,13 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
         </label>
 
         <label class="ql-check"><input id="ql-show-rails" type="checkbox" checked>
-          Constant-width rails for comparison</label>
+          Constant-width rails</label>
         <label class="ql-check"><input id="ql-show-points" type="checkbox" checked>
           Mark the six points</label>
 
-        <span class="ql-buttons">
+        </div>
+
+        <span class="ql-buttons ql-wide">
           <button id="ql-demo" type="button">Demo stroke</button>
           <button id="ql-clear" type="button">Clear</button>
         </span>
@@ -138,7 +142,7 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
        controls sit beside it, and below 940 px the controls drop under the figure. */
     .ql-one {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 320px;
+      grid-template-columns: minmax(0, 1fr) 360px;
       gap: 24px;
       align-items: start;
       margin: 1.2rem 0 1.6rem;
@@ -153,17 +157,27 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       min-width: 0;
     }
     .ql-figure svg { display: block; width: 100%; height: auto; }
-    .ql-form { display: grid; gap: 10px; align-content: start; }
+    .ql-form { display: grid; gap: 8px; align-content: start; }
+    .ql-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+    }
+    .ql-wide { grid-column: 1 / -1; }
     .ql-field {
       display: grid;
       grid-template-columns: 1fr auto;
       align-items: center;
-      gap: 2px 10px;
-      font-size: 0.92rem;
+      gap: 1px 6px;
+      font-size: 0.84rem;
+      line-height: 1.25;
     }
     .ql-field > input[type="range"],
-    .ql-field > select { grid-column: 1 / -1; width: 100%; }
-    .ql-field > select { margin-top: 2px; }
+    .ql-field > select { grid-column: 1 / -1; width: 100%; margin: 0; }
+    .ql-field > input[type="range"] { height: 16px; }
+    .ql-field > select { height: 26px; padding: 1px 6px; font-size: 0.8rem; }
+    .ql-field > output { margin: 0; }
+    .ql-field:has(:disabled) { opacity: 0.55; }
     .ql-field output {
       font-variant-numeric: tabular-nums;
       font-weight: 600;
@@ -171,21 +185,24 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
     }
     .ql-check {
       display: flex;
-      gap: 8px;
-      align-items: center;
-      font-size: 0.9rem;
+      gap: 6px;
+      align-items: flex-start;
+      font-size: 0.8rem;
+      line-height: 1.2;
+      margin: 0;
     }
+    .ql-check input { margin: 2px 0 0; }
     .ql-buttons { display: flex; gap: 8px; }
     .ql-buttons button { flex: 1 1 0; }
     .ql-state {
-      margin: 4px 0 0;
-      padding: 8px 10px;
+      margin: 2px 0 0;
+      padding: 7px 9px;
       background: #f7f2e6;
       border: 1px solid #e6dccb;
       font-variant-numeric: tabular-nums;
-      font-size: 0.86rem;
-      line-height: 1.45;
-      min-height: 5.6em;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      min-height: 4.6em;
     }
     .ql-note { font-size: 0.9rem; color: #4a4335; max-width: 65ch; }
   </style>

@@ -12,8 +12,10 @@ shape, each side pushed along the normal by the width at that `t`). "Miss" is al
 measured between the quintic and the cubic chain, in px.
 
 **Layout.** Title and lede; then the desk grid every sandbox uses — the pad on the
-left in a white bordered figure (`minmax(0, 1fr)`) and the controls in a 320 px
-column beside it, stacking under the figure below 940 px. The pad (`0 0 1000 540`)
+left in a white bordered figure (`minmax(0, 1fr)`) and the controls in a 360 px
+column beside it, with the slider fields in two columns, stacking under the figure
+below 940 px. At 1200 × 900 the whole desk is 532 px tall, so the curve and every
+control sit above the fold. The pad (`0 0 1000 540`)
 holds a grid, the filled outline, dashed rails, the dashed stroke, the spine, the
 six marks, a legend line naming those four, and the axis note. The readout is a
 panel line under the controls (legible at small widths); one note explains the
@@ -47,10 +49,15 @@ offset and the crossing count.
    dropdown is built from it. Check: `scripts/quintic_bases.py --check`, and
    `tests/js/quintic-lab.test.ts` ("the base table matches the sheet: one per family,
    six points each").
-8. **A chosen base is one curve with its own six points**: choosing one sets best fit,
-   one span and fullness 1, fits the six points to the pad with `fitControl` (aspect
-   kept, 70 px margin) and samples it as the stroke. Check: the browser check
-   ("a base can be chosen", "a chosen base draws its curve").
+8. **A chosen base is drawn from its own six points, not refitted.** Choosing one fits
+   the sheet's control points to the pad with `fitControl` (aspect kept, 70 px
+   margin), draws that quintic directly, and samples it as the dashed stroke; the
+   readout names the uid and reports stroke→quintic 0.00 px. The mode, spans and
+   fullness controls are disabled while a base is shown (they would be dead), and
+   the stroke/demo/clear paths re-enable them. Check: the browser check
+   ("a base can be chosen", "a chosen base draws its curve") and the readout text
+   "base q6-…". The first version refitted the samples with best fit and drew 1.96 px
+   away from the classic curve — a base must be the curve, not a fit of it.
 9. **Drawing replaces the base.** Starting a stroke, Demo or Clear empties the base
    select, so the control never claims a curve that is not on the pad. Check: read
    the handler; the select is emptied in all three paths.
