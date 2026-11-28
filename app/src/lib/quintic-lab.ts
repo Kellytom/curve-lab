@@ -20,7 +20,14 @@
 import { quinticAt, cubicChain, chainError, type Point } from "./quintic-geometry.ts";
 
 export type { Point };
-export { quinticAt, cubicChain, chainError };
+export {
+  quinticAt,
+  cubicChain,
+  chainError,
+  chainErrorOf,
+  hermiteChain,
+  joinReport,
+} from "./quintic-geometry.ts";
 
 export const DEGREE = 5;
 export const COUNT = 6;

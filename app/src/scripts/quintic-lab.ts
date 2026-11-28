@@ -7,8 +7,10 @@
  */
 
 import {
-  chainError,
+  chainErrorOf,
   fitControl,
+  hermiteChain,
+  joinReport,
   outline,
   outlineCrossings,
   outlinePath,
@@ -30,6 +32,7 @@ const els = {
   railsRight: document.getElementById("ql-rails-right") as unknown as SVGPathElement,
   guide: document.getElementById("ql-guide") as unknown as SVGPathElement,
   spine: document.getElementById("ql-spine") as unknown as SVGPathElement,
+  chain: document.getElementById("ql-chain") as unknown as SVGPathElement,
   points: document.getElementById("ql-points") as unknown as SVGGElement,
   readout: document.getElementById("ql-readout") as HTMLElement,
   base: document.getElementById("ql-base") as HTMLSelectElement,
@@ -42,8 +45,7 @@ const els = {
   endsSlider: document.getElementById("ql-ends-slider") as HTMLInputElement,
   middle: document.getElementById("ql-middle") as HTMLOutputElement,
   middleSlider: document.getElementById("ql-middle-slider") as HTMLInputElement,
-  peak: document.getElementById("ql-peak") as HTMLOutputElement,
-  peakSlider: document.getElementById("ql-peak-slider") as HTMLInputElement,
+  peak: document.getElementById("ql-peak") as HTMLSelectElement,
   power: document.getElementById("ql-power") as HTMLOutputElement,
   powerSlider: document.getElementById("ql-power-slider") as HTMLInputElement,
   tolerance: document.getElementById("ql-tolerance") as HTMLOutputElement,
@@ -75,21 +77,23 @@ function setReductionEnabled(on: boolean): void {
 const profile = (): WidthProfile => ({
   ends: Number(els.endsSlider.value),
   middle: Number(els.middleSlider.value),
-  peak: Number(els.peakSlider.value),
+  peak: Number(els.peak.value),
   power: Number(els.powerSlider.value),
 });
 
 const tolerance = (): number => Number(els.toleranceSlider.value);
 
 /** The smallest chain of cubics whose measured miss is inside the tolerance. */
-function cubicsFor(control: Point[]): { cubics: number; miss: number } {
+function cubicsFor(control: Point[]) {
   let cubics = 2;
-  let miss = chainError(control, cubics);
+  let chain = hermiteChain(control, cubics);
+  let miss = chainErrorOf(chain, control);
   while (miss > tolerance() && cubics < 32) {
     cubics *= 2;
-    miss = chainError(control, cubics);
+    chain = hermiteChain(control, cubics);
+    miss = chainErrorOf(chain, control);
   }
-  return { cubics, miss };
+  return { cubics, miss, chain };
 }
 
 function pointerPoint(event: PointerEvent): Point {
@@ -97,6 +101,13 @@ function pointerPoint(event: PointerEvent): Point {
   const x = ((event.clientX - rect.left) / rect.width) * WIDTH;
   const y = ((event.clientY - rect.top) / rect.height) * HEIGHT;
   return toModel(x, y);
+}
+
+/** The drawn beziers: joins G1 by construction (the Hermite construction). */
+function chainPath(chain: Point[][]): string {
+  const parts = [`M ${plot(chain[0][0])}`];
+  for (const c of chain) parts.push(`C ${plot(c[1])} ${plot(c[2])} ${plot(c[3])}`);
+  return parts.join(" ");
 }
 
 function tracePath(points: Point[]): string {
@@ -111,7 +122,7 @@ function render(): void {
   els.guide.setAttribute("d", guide);
 
   if (stroke.length < 4) {
-    for (const el of [els.outline, els.spine, els.railsLeft, els.railsRight]) el.setAttribute("d", "");
+    for (const el of [els.outline, els.spine, els.chain, els.railsLeft, els.railsRight]) el.setAttribute("d", "");
     els.points.replaceChildren();
     els.readout.textContent = "Pick a base quintic, or draw a stroke: press and drag in the box.";
     return;
@@ -142,13 +153,25 @@ function render(): void {
   let widest = 0;
   let narrowest = Number.POSITIVE_INFINITY;
   let crossings = 0;
+  const chainPaths: string[] = [];
+  let worstTurn = 0;
+  let worstKappa = 0;
+  let worstRate = 0;
+  let joins = 0;
 
   const marks: SVGElement[] = [];
   for (const span of spans) {
-    const { cubics: use, miss } = cubicsFor(span.control);
+    const { cubics: use, miss, chain } = cubicsFor(span.control);
     cubics += use;
     chainMiss = Math.max(chainMiss, miss);
     drawnMiss = Math.max(drawnMiss, span.strokeMiss);
+    chainPaths.push(chainPath(chain));
+    for (const join of joinReport(chain)) {
+      joins += 1;
+      worstTurn = Math.max(worstTurn, join.angleDeg);
+      worstKappa = Math.max(worstKappa, Math.abs(join.dKappa));
+      worstRate = Math.max(worstRate, Math.abs(join.dRate));
+    }
 
     const sides = outline(span.control, profile(), 140);
     widest = Math.max(widest, sides.widest);
@@ -186,6 +209,7 @@ function render(): void {
 
   els.outline.setAttribute("d", d.join(" "));
   els.spine.setAttribute("d", spine.join(" "));
+  els.chain.setAttribute("d", chainPaths.join(" "));
   els.railsLeft.setAttribute("d", els.showRails.checked ? railLeft.join(" ") : "");
   els.railsRight.setAttribute("d", els.showRails.checked ? railRight.join(" ") : "");
   els.points.replaceChildren(...marks);
@@ -195,7 +219,11 @@ function render(): void {
     `${spans.length} span${spans.length === 1 ? "" : "s"} · ${cubics} cubics · ` +
     `stroke→quintic ${drawnMiss.toFixed(2)} px · chain ${chainMiss.toFixed(4)} px · ` +
     `width ${narrowest.toFixed(1)}–${widest.toFixed(1)} px` +
-    (crossings ? ` · the outline folds itself (${crossings})` : "");
+    (crossings ? ` · the outline folds itself (${crossings})` : "") +
+    (joins
+      ? ` · ${worstKappa < 1e-9 && worstRate < 1e-6 ? "joins G3 (exact)" : "joins G1"} ` +
+        `(turn ${worstTurn.toFixed(2)}°, Δκ ${worstKappa.toFixed(3)}, Δκ′ ${worstRate.toFixed(2)})`
+      : "");
 }
 
 function syncOutputs(): void {
@@ -203,7 +231,6 @@ function syncOutputs(): void {
   els.fullness.textContent = Number(els.fullnessSlider.value).toFixed(2);
   els.ends.textContent = Number(els.endsSlider.value).toFixed(1);
   els.middle.textContent = Number(els.middleSlider.value).toFixed(1);
-  els.peak.textContent = Number(els.peakSlider.value).toFixed(2);
   els.power.textContent = Number(els.powerSlider.value).toFixed(1);
   els.tolerance.textContent = Number(els.toleranceSlider.value).toFixed(3);
 }
@@ -260,10 +287,10 @@ pad.addEventListener("pointerleave", (event) => {
 // -- controls -------------------------------------------------------------
 
 for (const element of [els.spansSlider, els.fullnessSlider, els.endsSlider, els.middleSlider,
-  els.peakSlider, els.powerSlider, els.toleranceSlider]) {
+  els.powerSlider, els.toleranceSlider]) {
   element.addEventListener("input", schedule);
 }
-for (const element of [els.mode, els.showRails, els.showPoints]) {
+for (const element of [els.mode, els.peak, els.showRails, els.showPoints]) {
   element.addEventListener("change", schedule);
 }
 

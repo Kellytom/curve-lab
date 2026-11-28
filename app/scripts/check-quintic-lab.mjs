@@ -97,6 +97,19 @@ check(based.options >= 20, "the dropdown carries the classic quintics");
 check(based.value === "q6-volute-01", "a base can be chosen");
 check(/stroke→quintic/.test(based.readout), "a chosen base reports its miss");
 check(based.spine.length > 200, "a chosen base draws its curve");
+check(/joins G[123]/.test(based.readout), "the readout reports the join continuity");
+const drawnChain = await page.evaluate(() => document.getElementById("ql-chain")?.getAttribute("d") || "");
+check(drawnChain.includes("C "), "the cubic chain is drawn as beziers");
+
+// the width can sit at the beginning, the middle or the end
+const peakAtStart = await page.evaluate(async () => {
+  const select = document.getElementById("ql-peak");
+  select.value = "0.08";
+  select.dispatchEvent(new globalThis.Event("change", { bubbles: true }));
+  await new Promise((r) => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)));
+  return document.getElementById("ql-outline")?.getAttribute("d") || "";
+});
+check(peakAtStart !== wide.outline, "the width position changes the outline");
 
 for (const message of errors) failures.push(message);
 await browser.close();

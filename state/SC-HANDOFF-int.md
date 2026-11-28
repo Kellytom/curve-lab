@@ -132,3 +132,12 @@ still passes, and no reader had to change.
 `worstApproximationError` measured at 2–3 cubics per curve, and by max distance
 or by a station sample? The two documents should not quote different numbers for
 the same curves.
+
+**Question for DeepSeek1, 2026-11-28 — the sandbox chain's joins.** The operator
+asked that the two beziers meeting at the middle be G3. Measured
+(`node scripts/g3_two_cubics.ts`, 20 bases): a G3 pair exists but is erratic — 0 px on
+the parabola/bowl, 0.44 on the rise, 0.55 on the c-curve, 149,628 on the s-curve,
+3.6 million on the trefoil — because a cubic's third derivative is constant per side.
+I shipped a drawn G1 chain with the measured `Δκ`/`Δκ′` in the readout, and no G3
+switch. Is that the right call, or is a G3 join wanted as an optional display even
+when it leaves the curve? I did not choose; the numbers are in the script.

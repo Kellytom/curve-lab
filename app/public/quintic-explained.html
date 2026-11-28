@@ -304,6 +304,19 @@ cubics are not a hidden quintic; they are a visible approximation of one.</p>
   the six points to the sidecar at the moment it draws: the exact values never have
   to be reconstructed from the drawing.</li>
 </ul>
+<h3 id="g3-is-not-c3-and-what-it-costs">G3 is not C3, and what it costs</h3>
+<p>C3 asks that two pieces share a third derivative in the same parameter; G3 asks only
+that curvature and its rate match along arc length, which a reparameterisation
+allows. So a G3 pair of cubics is not forced to be one cubic — but it is still not
+free. The join has two handles, and moving them to satisfy G3 moves the curve:
+<code>node scripts/g3_two_cubics.ts</code> solves the pair on every base curve and measures the
+distance from the quintic. On the sheet's 20 bases the G3 pair is <strong>0 px</strong> for the
+parabola and bowl (they are degree-elevated cubics), <strong>0.44 px</strong> on the rise and
+<strong>0.55 px</strong> on the c-curve — and <strong>149,628 px</strong> on the s-curve and <strong>3.6 million px</strong>
+on the trefoil. The solve is unstable because a cubic's third derivative is constant
+on each side; G3 is reachable only by leaving the curve.</p>
+<p>That is why the sandbox draws a G1 chain and prints <code>Δκ</code> and <code>Δκ′</code> at every join
+instead of claiming G3.</p>
 <h3 id="fullness-is-not-recoverable-from-the-curve-alone">Fullness is not recoverable from the curve alone</h3>
 <p><code>α</code> is defined against the guide: <code>Pi = (1−α)Li + αGi</code>. Without <code>Gi</code> it is not
 identifiable — halve the guide's height and double <code>α</code> and the six inner points do

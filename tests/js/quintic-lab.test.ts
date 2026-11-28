@@ -8,9 +8,12 @@ import { readFileSync } from "node:fs";
 import {
   blendFullness,
   catmullRomPath,
+  chainErrorOf,
   distanceToQuintic,
   fitControl,
   fitLeastSquares,
+  hermiteChain,
+  joinReport,
   outline,
   outlineCrossings,
   outlinePath,
@@ -23,6 +26,7 @@ import {
   widthAt,
   type Point,
 } from "../../app/src/lib/quintic-lab.ts";
+import { cubicThrough, subQuintic } from "../../scripts/lib/quintic-geometry.ts";
 import { QUINTIC_BASES } from "../../app/src/lib/quintic-bases.ts";
 
 const wavy = (n = 61): Point[] =>
@@ -164,4 +168,35 @@ test("the base table matches the sheet: one per family, six points each", () => 
     assert.equal(base.control.length, 6, `${base.uid} has six points`);
     assert.deepEqual(base.control, curve.spans[0].points, `${base.uid} points are the sheet's`);
   }
+});
+
+test("the drawn chain's joins are G1: the tangent turns 0.000 degrees", () => {
+  const base = QUINTIC_BASES.find((entry) => entry.uid === "q6-volute-01")!;
+  const chain = hermiteChain(base.control, 2);
+  const joins = joinReport(chain);
+  assert.equal(joins.length, 1);
+  assert.ok(joins[0].angleDeg < 1e-9, `turn ${joins[0].angleDeg} degrees`);
+});
+
+test("the old station chain has a kink at its join; the Hermite chain does not", () => {
+  const base = QUINTIC_BASES.find((entry) => entry.uid === "q6-volute-01")!;
+  const whole = base.control;
+  const left = cubicThrough((u) => quinticAt(subQuintic(whole, 0, 0.5), u));
+  const right = cubicThrough((u) => quinticAt(subQuintic(whole, 0.5, 1), u));
+  const turn = joinReport([left, right])[0].angleDeg;
+  assert.ok(turn > 0.01, `the station chain should show a kink, got ${turn}`);
+});
+
+test("a cubic stored as a quintic is exact and G3; a general one is not", () => {
+  const parabola = QUINTIC_BASES.find((entry) => entry.uid === "q6-parabola-01")!;
+  const volute = QUINTIC_BASES.find((entry) => entry.uid === "q6-volute-01")!;
+  const exact = hermiteChain(parabola.control, 2);
+  assert.ok(chainErrorOf(exact, parabola.control) < 1e-6, "the parabola is a cubic");
+  const exactJoin = joinReport(exact)[0];
+  assert.ok(Math.abs(exactJoin.dKappa) < 1e-9 && Math.abs(exactJoin.dRate) < 1e-6, "G3 by elevation");
+
+  const fitted = hermiteChain(volute.control, 2);
+  const join = joinReport(fitted)[0];
+  assert.ok(Math.abs(join.dKappa) > 1e-4, "a two-cubic chain cannot match curvature at the join");
+  assert.ok(Math.abs(join.dRate) > 1e-3, "nor the curvature rate: G3 is not free");
 });

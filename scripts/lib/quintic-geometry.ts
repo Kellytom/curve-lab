@@ -178,3 +178,153 @@ export function selfCrossings(points: Point[], samples = 240): number {
   }
   return count;
 }
+
+/** B'(t) of the six control points, analytic. */
+export function quinticDerivative(points: Point[], t: number): Point {
+  const u = 1 - t;
+  const w = [
+    5 * u ** 4,
+    20 * u ** 3 * t,
+    30 * u ** 2 * t * t,
+    20 * u * t ** 3,
+    5 * t ** 4,
+  ];
+  const d: Point[] = [
+    [points[1][0] - points[0][0], points[1][1] - points[0][1]],
+    [points[2][0] - points[1][0], points[2][1] - points[1][1]],
+    [points[3][0] - points[2][0], points[3][1] - points[2][1]],
+    [points[4][0] - points[3][0], points[4][1] - points[3][1]],
+    [points[5][0] - points[4][0], points[5][1] - points[4][1]],
+  ];
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i < 5; i += 1) {
+    x += w[i] * d[i][0];
+    y += w[i] * d[i][1];
+  }
+  return [x, y];
+}
+
+/**
+ * A cubic chain whose joins are G1: each span is the Hermite cubic with the
+ * quintic's own first derivative at both ends.
+ *
+ * `cubicChain` interpolates four stations, so its neighbours meet at a shared
+ * point with *different* tangents — a kink the sandbox must not draw. This
+ * chain keeps the tangents; the cost is a slightly larger miss (measured in the
+ * sandbox tests), and the joins are then exactly G1.
+ */
+export function hermiteChain(points: Point[], spans: number): Point[][] {
+  const out: Point[][] = [];
+  for (let s = 0; s < spans; s += 1) {
+    const piece = subQuintic(points, s / spans, (s + 1) / spans);
+    const a = piece[0];
+    const b = piece[5];
+    const da = quinticDerivative(piece, 0);
+    const db = quinticDerivative(piece, 1);
+    out.push([
+      a,
+      [a[0] + da[0] / 3, a[1] + da[1] / 3],
+      [b[0] - db[0] / 3, b[1] - db[1] / 3],
+      b,
+    ]);
+  }
+  return out;
+}
+
+export function cubicDerivative(c: Point[], t: number): Point {
+  const u = 1 - t;
+  const w = [-3 * u * u, 3 * u * u - 6 * u * t, 6 * u * t - 3 * t * t, 3 * t * t];
+  return [
+    w.reduce((s, weight, i) => s + weight * c[i][0], 0),
+    w.reduce((s, weight, i) => s + weight * c[i][1], 0),
+  ];
+}
+
+export function cubicSecondDerivative(c: Point[], t: number): Point {
+  const u = 1 - t;
+  const w = [6 * u, -12 * u + 6 * t, 6 * u - 12 * t, 6 * t];
+  return [
+    w.reduce((s, weight, i) => s + weight * c[i][0], 0),
+    w.reduce((s, weight, i) => s + weight * c[i][1], 0),
+  ];
+}
+
+/** Signed curvature of a cubic at t (positive when turning counter-clockwise). */
+export function cubicCurvature(c: Point[], t: number): number {
+  const d = cubicDerivative(c, t);
+  const dd = cubicSecondDerivative(c, t);
+  const speed = Math.hypot(d[0], d[1]);
+  return (d[0] * dd[1] - d[1] * dd[0]) / speed ** 3;
+}
+
+/** d(curvature)/d(arc length) at t, by a central difference on t. */
+export function cubicCurvatureRate(c: Point[], t: number): number {
+  const h = 1e-6;
+  const hi = Math.min(1, t + h);
+  const lo = Math.max(0, t - h);
+  const speed = Math.hypot(...cubicDerivative(c, t));
+  return (cubicCurvature(c, hi) - cubicCurvature(c, lo)) / (hi - lo) / speed;
+}
+
+export type JoinReport = {
+  index: number;
+  /** Angle between the incoming and outgoing end tangents, in degrees. */
+  angleDeg: number;
+  /** Curvature jump across the join (same orientation), 1/unit. */
+  dKappa: number;
+  /** Curvature-rate jump, 1/unit². */
+  dRate: number;
+};
+
+/**
+ * How continuous each interior join of a cubic chain is.
+ *
+ * G1 needs `angleDeg = 0`; G2 needs `dKappa = 0` as well; G3 needs `dRate = 0`
+ * too. Two cubics can only reach G3 by leaving the quintic (measured: the G3
+ * solve puts a 2-span parabola 16 px off its own curve), so the sandbox reports
+ * the G1/G2 numbers it actually has instead of claiming G3.
+ */
+export function joinReport(chain: Point[][]): JoinReport[] {
+  const out: JoinReport[] = [];
+  for (let i = 0; i < chain.length - 1; i += 1) {
+    const left = chain[i];
+    const right = chain[i + 1];
+    const inTangent = [
+      left[3][0] - left[2][0],
+      left[3][1] - left[2][1],
+    ];
+    const outTangent = [
+      right[1][0] - right[0][0],
+      right[1][1] - right[0][1],
+    ];
+    const dot = inTangent[0] * outTangent[0] + inTangent[1] * outTangent[1];
+    const cross = inTangent[0] * outTangent[1] - inTangent[1] * outTangent[0];
+    const angle = Math.abs((Math.atan2(cross, dot) * 180) / Math.PI);
+    out.push({
+      index: i,
+      angleDeg: angle > 180 ? 360 - angle : angle,
+      dKappa: cubicCurvature(left, 1) - cubicCurvature(right, 0),
+      dRate: cubicCurvatureRate(left, 1) - cubicCurvatureRate(right, 0),
+    });
+  }
+  return out;
+}
+
+/** Worst distance between a given chain and the quintic, in the same units. */
+export function chainErrorOf(chain: Point[][], points: Point[], samples = 200): number {
+  const spans = chain.length;
+  let worst = 0;
+  for (let k = 0; k <= samples; k += 1) {
+    const t = k / samples;
+    const truth = quinticAt(points, t);
+    const s = Math.min(spans - 1, Math.floor(t * spans));
+    const u = t * spans - s;
+    const c = chain[s];
+    const v = 1 - u;
+    const x = [1, 3, 3, 1].reduce((sum, w, i) => sum + w * v ** (3 - i) * u ** i * c[i][0], 0);
+    const y = [1, 3, 3, 1].reduce((sum, w, i) => sum + w * v ** (3 - i) * u ** i * c[i][1], 0);
+    worst = Math.max(worst, Math.hypot(x - truth[0], y - truth[1]));
+  }
+  return worst;
+}

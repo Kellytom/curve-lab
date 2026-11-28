@@ -61,3 +61,16 @@ offset and the crossing count.
 9. **Drawing replaces the base.** Starting a stroke, Demo or Clear empties the base
    select, so the control never claims a curve that is not on the pad. Check: read
    the handler; the select is emptied in all three paths.
+
+10. **The width's widest point is named, not a number to guess.** A select offers
+    *at the middle*, *at the beginning* and *at the end* (peak 0.5, 0.08, 0.92), and
+    changing it changes the outline. Check: the browser check ("the width position
+    changes the outline").
+11. **The drawn chain is shown, and its joins are reported.** The teal path is the
+    cubic chain itself, built with the Hermite construction so every join is G1; the
+    readout prints the worst turn, `Δκ` and `Δκ′`, and says `joins G3 (exact)` only
+    when both are zero (a quintic that is a degree-elevated cubic). A two-cubic G3
+    solve is *not* used: `node scripts/g3_two_cubics.ts` measures it 0.0–3.6 million px
+    off the sheet's bases. Check: the browser check ("the cubic chain is drawn as
+    beziers", "the readout reports the join continuity") and the unit tests
+    ("the drawn chain's joins are G1", "a cubic stored as a quintic is exact and G3").

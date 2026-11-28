@@ -217,6 +217,22 @@ What that means for a reverse-engineering script:
   the six points to the sidecar at the moment it draws: the exact values never have
   to be reconstructed from the drawing.
 
+### G3 is not C3, and what it costs
+
+C3 asks that two pieces share a third derivative in the same parameter; G3 asks only
+that curvature and its rate match along arc length, which a reparameterisation
+allows. So a G3 pair of cubics is not forced to be one cubic — but it is still not
+free. The join has two handles, and moving them to satisfy G3 moves the curve:
+`node scripts/g3_two_cubics.ts` solves the pair on every base curve and measures the
+distance from the quintic. On the sheet's 20 bases the G3 pair is **0 px** for the
+parabola and bowl (they are degree-elevated cubics), **0.44 px** on the rise and
+**0.55 px** on the c-curve — and **149,628 px** on the s-curve and **3.6 million px**
+on the trefoil. The solve is unstable because a cubic's third derivative is constant
+on each side; G3 is reachable only by leaving the curve.
+
+That is why the sandbox draws a G1 chain and prints `Δκ` and `Δκ′` at every join
+instead of claiming G3.
+
 ### Fullness is not recoverable from the curve alone
 
 `α` is defined against the guide: `Pi = (1−α)Li + αGi`. Without `Gi` it is not
