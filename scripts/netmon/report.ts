@@ -9,7 +9,7 @@
  */
 import { readJsonl } from "./log.ts";
 import { EVENT_LOG, PROBE_LOG, SPEED_LOG, STATE_FILE } from "./paths.ts";
-import { duration, isReading, pairDrops, speedsAround, stats, type SpeedRow } from "./analysis.ts";
+import { dropEvidence, duration, isReading, pairDrops, speedsAround, stats, type SpeedRow } from "./analysis.ts";
 import { readFileSync } from "node:fs";
 
 const argv = process.argv.slice(2);
@@ -165,23 +165,23 @@ if (moves.length > 0) {
 
 // ---- the reading ---------------------------------------------------------
 if (drops.length > 0) {
-  const withLowSpeed = drops.filter((drop) => {
-    const around = speedsAround(speeds, drop.start);
-    const values = [around.before?.downMbps, around.after?.downMbps].filter(
-      (value): value is number => typeof value === "number",
-    );
-    return values.some((value) => value < under);
-  }).length;
+  const evidence = dropEvidence(speeds, drops, under);
 
   console.log("");
-  if (withLowSpeed >= Math.ceil(drops.length / 2)) {
-    console.log(
-      `Reading: ${withLowSpeed} of ${drops.length} drops had a speed sample under ${under} Mbit/s within 30 min — the link lost capacity.`,
-    );
+  console.log(
+    `Reading: ${evidence.low} of ${drops.length} drops had a reading under ${under} Mbit/s within 30 min; ` +
+    `${evidence.kept} had ${under}+ only; ${evidence.blind} had no reading.`,
+  );
+  if (evidence.low > 0 && evidence.low >= evidence.kept) {
+    console.log("  The link lost capacity around those drops; the radio or its repeater is the suspect.");
+  } else if (evidence.low === 0 && evidence.kept > 0 && evidence.blind > 0) {
+    console.log(`  The ${evidence.kept} drops with evidence kept their capacity; the other ${evidence.blind} have no reading, so their capacity is unknown.`);
+  } else if (evidence.low === 0 && evidence.kept > 0) {
+    console.log("  Every drop with evidence kept its capacity: the failure was above the link (DNS or the provider).");
+  } else if (evidence.blind === drops.length) {
+    console.log("  No speed evidence near any drop: capacity is unknown for them, not proven good.");
   } else {
-    console.log(
-      `Reading: ${drops.length - withLowSpeed} of ${drops.length} drops kept ${under}+ Mbit/s nearby — the failure was above the link (DNS or the provider), not the radio.`,
-    );
+    console.log("  Mixed evidence: some drops lost capacity, some kept it, some have no reading.");
   }
 }
 

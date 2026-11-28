@@ -87,6 +87,9 @@ cannot fail a command is a wish, so every rule above names its check.
     feed the median, the "below 20" list, the per-network table and the drop lines;
     a run with no rate is counted ("no reading") and never drawn as `0.0 Mbit/s`.
     Measured fault, 2026-11-28: five NSURLErrorDomain/-1009 runs made the report say
-    "median 0.0" and "the link lost capacity". Check: `tests/js/netmon.test.ts`
-    ("a run with no rate is not a capacity reading", "a failed run beside a drop does
-    not become its speed").
+    "median 0.0" and "the link lost capacity"; the first fix then counted a drop with
+    no nearby reading as "kept 20+". So the drop evidence has three counts — low,
+    kept, blind — and the verdict names the blind ones instead of counting them as
+    good. Check: `tests/js/netmon.test.ts` ("a run with no rate is not a capacity
+    reading", "a failed run beside a drop does not become its speed", "a drop with no
+    reading beside it is blind, not kept").

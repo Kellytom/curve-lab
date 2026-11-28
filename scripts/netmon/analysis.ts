@@ -89,3 +89,32 @@ export function duration(seconds: number): string {
 export function isReading(row: SpeedRow): boolean {
   return typeof row.downMbps === "number" && Number.isFinite(row.downMbps) && row.downMbps > 0;
 }
+
+/**
+ * Split the drops by the speed evidence beside them.
+ *
+ * `low` — a reading under the threshold within 30 min; `kept` — readings, all at
+ * or above it; `blind` — no reading near the drop at all. A blind drop is not
+ * "kept": the first version counted it that way and printed "12 of 12 drops kept
+ * 20+ Mbit/s" when ten of them had no reading (2026-11-28).
+ */
+export function dropEvidence(
+  samples: SpeedRow[],
+  drops: Drop[],
+  under = 20,
+  withinMs = 30 * 60_000,
+): { low: number; kept: number; blind: number } {
+  let low = 0;
+  let kept = 0;
+  let blind = 0;
+  for (const drop of drops) {
+    const around = speedsAround(samples, drop.start, withinMs);
+    const values = [around.before?.downMbps, around.after?.downMbps].filter(
+      (value): value is number => typeof value === "number" && value > 0,
+    );
+    if (values.length === 0) blind += 1;
+    else if (values.some((value) => value < under)) low += 1;
+    else kept += 1;
+  }
+  return { low, kept, blind };
+}

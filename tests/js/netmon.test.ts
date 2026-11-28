@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { parseAirport } from "../../scripts/netmon/link.ts";
 import { parseNetworkQuality } from "../../scripts/netmon/speed.ts";
-import { duration, isReading, pairDrops, speedsAround, stats } from "../../scripts/netmon/analysis.ts";
+import { dropEvidence, duration, isReading, pairDrops, speedsAround, stats } from "../../scripts/netmon/analysis.ts";
 
 const fixture = (name: string): string =>
   readFileSync(new URL(`../fixtures/netmon/${name}`, import.meta.url), "utf8");
@@ -155,4 +155,19 @@ test("a failed run beside a drop does not become its speed", () => {
   const around = speedsAround(rows, 2100, 5000);
   assert.equal(around.before?.ts, 1000);
   assert.equal(around.after, null);
+});
+
+test("a drop with no reading beside it is blind, not kept", () => {
+  const drops = [
+    { start: 1000, end: 2000, error: null },
+    { start: 10_000, end: 11_000, error: null },
+    { start: 100_000, end: 101_000, error: null },
+  ];
+  const rows = [
+    { ts: 500, downMbps: 10, error: "NSURLErrorDomain/-1009" },   // low: has a (partial) reading
+    { ts: 11_500, downMbps: 29.1, error: null },                  // kept
+    // nothing near 100_000
+  ];
+  const evidence = dropEvidence(rows, drops, 20, 5000);
+  assert.deepEqual(evidence, { low: 1, kept: 1, blind: 1 });
 });
