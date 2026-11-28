@@ -80,6 +80,24 @@ const wide = await page.evaluate(async () => {
 check(/width /.test(wide.readout), "the readout reports the width");
 check(wide.outline.length > 200, "the outline survives a width change");
 
+// a base quintic from the dropdown draws its own curve
+const based = await page.evaluate(async () => {
+  const select = document.getElementById("ql-base");
+  select.value = "q6-volute-01";
+  select.dispatchEvent(new globalThis.Event("change", { bubbles: true }));
+  await new Promise((r) => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)));
+  return {
+    value: select.value,
+    readout: document.getElementById("ql-readout")?.textContent || "",
+    spine: document.getElementById("ql-spine")?.getAttribute("d") || "",
+    options: select.options.length,
+  };
+});
+check(based.options >= 20, "the dropdown carries the classic quintics");
+check(based.value === "q6-volute-01", "a base can be chosen");
+check(/stroke→quintic/.test(based.readout), "a chosen base reports its miss");
+check(based.spine.length > 200, "a chosen base draws its curve");
+
 for (const message of errors) failures.push(message);
 await browser.close();
 

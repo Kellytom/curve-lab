@@ -393,3 +393,33 @@ export function outlinePath(sides: Outline, plot: (p: Point) => string): string 
   const startRight = sides.right[sides.right.length - 1];
   return `${forward} L ${plot(startRight)} ${backward.replace(/^M [^C]*/, "")} Z`;
 }
+
+/**
+ * Scale and centre a six-point control polygon inside a `width × height` box,
+ * keeping its aspect ratio and leaving `margin` px clear on every side.
+ *
+ * Used when a base curve from the sheet is loaded into the pad: the sheet draws
+ * its cages at their own size (about 120 px wide), the pad is 1000 × 540.
+ */
+export function fitControl(
+  control: Point[],
+  width: number,
+  height: number,
+  margin = 70,
+): Point[] {
+  const xs = control.map((p) => p[0]);
+  const ys = control.map((p) => p[1]);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const spanX = maxX - minX || 1;
+  const spanY = maxY - minY || 1;
+  const scale = Math.min(
+    Math.max(width - 2 * margin, 1) / spanX,
+    Math.max(height - 2 * margin, 1) / spanY,
+  );
+  const offsetX = (width - spanX * scale) / 2 - minX * scale;
+  const offsetY = (height - spanY * scale) / 2 - minY * scale;
+  return control.map((p) => [p[0] * scale + offsetX, p[1] * scale + offsetY] as Point);
+}

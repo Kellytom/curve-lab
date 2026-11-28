@@ -4,10 +4,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+import { readFileSync } from "node:fs";
 import {
   blendFullness,
   catmullRomPath,
   distanceToQuintic,
+  fitControl,
   fitLeastSquares,
   outline,
   outlineCrossings,
@@ -21,6 +23,7 @@ import {
   widthAt,
   type Point,
 } from "../../app/src/lib/quintic-lab.ts";
+import { QUINTIC_BASES } from "../../app/src/lib/quintic-bases.ts";
 
 const wavy = (n = 61): Point[] =>
   Array.from({ length: n }, (_, i) => {
@@ -130,5 +133,35 @@ test("the Catmull-Rom chain passes through every sample", () => {
   // every sample appears as a segment end point
   for (const p of pts.slice(1)) {
     assert.ok(d.includes(`C`) && d.includes(`${p[0]},${p[1]}`), `missing ${p}`);
+  }
+});
+
+test("a base curve is fitted inside the pad with its aspect kept and margin clear", () => {
+  const control: Point[] = [[0, 0], [24, 36], [48, 54], [72, 54], [96, 36], [120, 0]];
+  const fitted = fitControl(control, 1000, 540, 70);
+  const xs = fitted.map((p) => p[0]);
+  const ys = fitted.map((p) => p[1]);
+  assert.ok(Math.min(...xs) >= 70 - 1e-9 && Math.max(...xs) <= 930 + 1e-9, "x inside the margin");
+  assert.ok(Math.min(...ys) >= 70 - 1e-9 && Math.max(...ys) <= 470 + 1e-9, "y inside the margin");
+  const before = 120 / 54;
+  const after = (Math.max(...xs) - Math.min(...xs)) / (Math.max(...ys) - Math.min(...ys));
+  assert.ok(Math.abs(before - after) < 1e-9, "the aspect ratio is unchanged");
+  assert.ok(Math.abs((Math.min(...xs) + Math.max(...xs)) / 2 - 500) < 1e-9, "centred in x");
+  assert.ok(Math.abs((Math.min(...ys) + Math.max(...ys)) / 2 - 270) < 1e-9, "centred in y");
+});
+
+test("the base table matches the sheet: one per family, six points each", () => {
+  const sheet = JSON.parse(
+    readFileSync(new URL("../../workbench/quintic-guides.json", import.meta.url), "utf8"),
+  ) as { curves: { uid: string; family: string; spans: { points: [number, number][] }[] }[] };
+  const families = [...new Set(sheet.curves.map((curve) => curve.family))];
+  assert.equal(QUINTIC_BASES.length, families.length, "one base per family");
+  const byUid = new Map(sheet.curves.map((curve) => [curve.uid, curve]));
+  for (const base of QUINTIC_BASES) {
+    const curve = byUid.get(base.uid);
+    assert.ok(curve, `${base.uid} is in the sheet`);
+    assert.equal(base.family, curve.family);
+    assert.equal(base.control.length, 6, `${base.uid} has six points`);
+    assert.deepEqual(base.control, curve.spans[0].points, `${base.uid} points are the sheet's`);
   }
 });

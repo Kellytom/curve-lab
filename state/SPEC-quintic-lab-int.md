@@ -11,10 +11,13 @@ quintic), rails (a constant width for comparison), modulated offset (the filled
 shape, each side pushed along the normal by the width at that `t`). "Miss" is always
 measured between the quintic and the cubic chain, in px.
 
-**Layout.** Title and lede; one pad (`0 0 1000 540`) with a grid, the filled
-outline, dashed rails, the dashed guide, the spine, the six marks and the readout
-inside the drawing; the controls under it; one note explaining the offset and the
-crossing count.
+**Layout.** Title and lede; then the desk grid every sandbox uses — the pad on the
+left in a white bordered figure (`minmax(0, 1fr)`) and the controls in a 320 px
+column beside it, stacking under the figure below 940 px. The pad (`0 0 1000 540`)
+holds a grid, the filled outline, dashed rails, the dashed stroke, the spine, the
+six marks, a legend line naming those four, and the axis note. The readout is a
+panel line under the controls (legible at small widths); one note explains the
+offset and the crossing count.
 
 **Rules, each with a check that can fail.**
 
@@ -38,3 +41,16 @@ crossing count.
 6. The figure labels itself inside the frame: axis note, readout at the top left,
    dashed guide and rails with the note saying what they are. Check: the SVG holds
    the axis text and the `ql-readout` element.
+
+7. **The base list is generated from the sheet, one curve per family.** The table is
+   written by `scripts/quintic_bases.py` into `app/src/lib/quintic-bases.ts`; the
+   dropdown is built from it. Check: `scripts/quintic_bases.py --check`, and
+   `tests/js/quintic-lab.test.ts` ("the base table matches the sheet: one per family,
+   six points each").
+8. **A chosen base is one curve with its own six points**: choosing one sets best fit,
+   one span and fullness 1, fits the six points to the pad with `fitControl` (aspect
+   kept, 70 px margin) and samples it as the stroke. Check: the browser check
+   ("a base can be chosen", "a chosen base draws its curve").
+9. **Drawing replaces the base.** Starting a stroke, Demo or Clear empties the base
+   select, so the control never claims a curve that is not on the pad. Check: read
+   the handler; the select is emptied in all three paths.

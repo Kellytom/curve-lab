@@ -8,6 +8,7 @@
 
 import {
   chainError,
+  fitControl,
   outline,
   outlineCrossings,
   outlinePath,
@@ -17,6 +18,7 @@ import {
   type Point,
   type WidthProfile,
 } from "../lib/quintic-lab.ts";
+import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
 
 const WIDTH = 1000;
 const HEIGHT = 540;
@@ -29,7 +31,8 @@ const els = {
   guide: document.getElementById("ql-guide") as unknown as SVGPathElement,
   spine: document.getElementById("ql-spine") as unknown as SVGPathElement,
   points: document.getElementById("ql-points") as unknown as SVGGElement,
-  readout: document.getElementById("ql-readout") as unknown as SVGTextElement,
+  readout: document.getElementById("ql-readout") as HTMLElement,
+  base: document.getElementById("ql-base") as HTMLSelectElement,
   mode: document.getElementById("ql-mode") as HTMLSelectElement,
   spans: document.getElementById("ql-spans") as HTMLOutputElement,
   spansSlider: document.getElementById("ql-spans-slider") as HTMLInputElement,
@@ -100,7 +103,7 @@ function render(): void {
   if (stroke.length < 4) {
     for (const el of [els.outline, els.spine, els.railsLeft, els.railsRight]) el.setAttribute("d", "");
     els.points.replaceChildren();
-    els.readout.textContent = "Draw a stroke: press and drag in the box.";
+    els.readout.textContent = "Pick a base quintic, or draw a stroke: press and drag in the box.";
     return;
   }
 
@@ -208,6 +211,7 @@ pad.addEventListener("pointerdown", (event) => {
   event.preventDefault();
   pad.setPointerCapture(event.pointerId);
   drawing = true;
+  els.base.value = "";
   stroke = [pointerPoint(event)];
   schedule();
 });
@@ -257,15 +261,56 @@ const DEMO: Point[] = Array.from({ length: 80 }, (_, i) => {
   return [x, y] as Point;
 });
 
+// -- base quintics --------------------------------------------------------
+
+const BASE_SAMPLES = 160;
+
+/** A base quintic from the sheet, fitted to the pad, sampled as a stroke. */
+function baseStroke(uid: string): Point[] | null {
+  const base = QUINTIC_BASES.find((entry) => entry.uid === uid);
+  if (!base) return null;
+  const control = fitControl(base.control, WIDTH, HEIGHT);
+  return Array.from(
+    { length: BASE_SAMPLES + 1 },
+    (_, k) => quinticAt(control, k / BASE_SAMPLES),
+  );
+}
+
+/** Load a base: one curve, its own six points, so best fit, one span, no tension. */
+function chooseBase(uid: string): void {
+  const next = baseStroke(uid);
+  if (!next) return;
+  stroke = next;
+  els.mode.value = "lsq";
+  els.spansSlider.value = "1";
+  els.fullnessSlider.value = "1";
+  schedule();
+}
+
+els.base.addEventListener("change", () => {
+  if (els.base.value) chooseBase(els.base.value);
+  else stroke = [];
+  schedule();
+});
+
 els.demo.addEventListener("click", () => {
+  els.base.value = "";
   stroke = DEMO.map((p) => [...p] as Point);
   schedule();
 });
 
 els.clear.addEventListener("click", () => {
+  els.base.value = "";
   stroke = [];
   schedule();
 });
 
-stroke = DEMO.map((p) => [...p] as Point);
+// Open on the first base curve, so the pad shows a classic quintic at once.
+const firstBase = QUINTIC_BASES[0];
+if (firstBase) {
+  els.base.value = firstBase.uid;
+  chooseBase(firstBase.uid);
+} else {
+  stroke = DEMO.map((p) => [...p] as Point);
+}
 schedule();
