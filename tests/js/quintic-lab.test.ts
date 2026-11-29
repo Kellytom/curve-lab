@@ -18,6 +18,7 @@ import {
   fitLeastSquares,
   hermiteChain,
   joinReport,
+  simplifyControl,
   plainFormula,
   simplifyCurve,
   outline,
@@ -343,4 +344,13 @@ test("the CLI prints the operator's example, line for line", () => {
     /y\(t\) = 6\(1-t\)\^5 \+ 40\(1-t\)\^4t \+ 50\(1-t\)\^2t\^3 \+ 25\(1-t\)t\^4 \+ 4t\^5/,
   );
   assert.match(run.stdout, /B\(t\) = \(1-t\)\^5\(9,6\)/);
+});
+
+test("pad fractions: the operator's wild curve is (7/8,5/8) ... within 31 px, not within 1", () => {
+  const wild: Point[] = [[880, 626], [773, 534], [240, 787], [1114, -58], [227, 601], [578, 439]];
+  const twelfths = simplifyControl(wild, 1024, 40);
+  assert.equal(twelfths.maxDen, 12);
+  assert.ok(!/\/8\b/.test(twelfths.text), "no eighths on a twelfths lattice");
+  assert.match(twelfths.text, /^\(10\/12,7\/12\)/);
+  assert.ok(twelfths.error <= 40, `error ${twelfths.error}`);
 });

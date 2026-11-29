@@ -19,6 +19,7 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
 ---
 
 <BaseLayout title="Quintic sandbox — curve lab">
+  <link rel="stylesheet" href="/vendor/katex/katex.min.css" />
   <main>
     <h1>Quintic sandbox</h1>
     <p class="lede">
@@ -84,8 +85,6 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
             <g id="ql-reduced-points"></g>
           </g>
         </svg>
-        <p class="ql-distilled" id="ql-reduced-text">distilled</p>
-        <p class="ql-formula" id="ql-formula"></p>
       </div>
 
       <form class="ql-form" aria-label="Quintic sandbox controls">
@@ -177,6 +176,12 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
           Pick a base quintic or draw a stroke.</p>
       </form>
     </div>
+
+    <section class="ql-formula-box" aria-label="The distilled formula">
+      <p class="ql-distilled" id="ql-reduced-text">distilled</p>
+      <div class="ql-formula-pretty" id="ql-formula-pretty"></div>
+      <pre class="ql-formula" id="ql-formula"></pre>
+    </section>
 
     <section class="ql-save" aria-label="The JSON of this curve">
       <div class="ql-save-head">
@@ -304,16 +309,30 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       resize: vertical;
     }
     .ql-save-note { font-size: 0.82rem; color: #6b6455; max-width: 65ch; }
+    .ql-formula-box {
+      margin: 1.2rem 0;
+      padding: 10px 14px;
+      background: #f7f2e6;
+      border: 1px solid #e6dccb;
+    }
+    .ql-formula-pretty {
+      margin: 4px 0 2px;
+      color: #17150f;
+      font-size: 0.78em;
+      overflow-x: auto;
+    }
+    .ql-formula-pretty .katex-display { margin: 2px 0; text-align: left; }
     .ql-formula {
-      margin: 2px 0 0;
+      margin: 6px 0 0;
       font-family: "SF Mono", Menlo, Consolas, monospace;
-      font-size: 0.86rem;
+      font-size: 0.72rem;
       line-height: 1.5;
       color: #7a3b00;
-      white-space: pre-line;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
     .ql-distilled {
-      margin: 6px 0 0;
+      margin: 0 0 6px;
       font-size: 0.86rem;
       line-height: 1.45;
       color: #4a4335;

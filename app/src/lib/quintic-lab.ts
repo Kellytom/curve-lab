@@ -576,6 +576,8 @@ export type PlainFormula = {
   frame: { x0: number; y0: number; pxPerUnit: number };
   /** The Bernstein line with the control points, when the curve is parametric. */
   bernstein?: string;
+  /** The same lines as LaTeX, for KaTeX: stacked fractions, superscripts. */
+  latex: string[];
 };
 
 /**
@@ -674,11 +676,29 @@ export function plainFormula(control: Point[]): PlainFormula {
       return `${c === 1 ? "" : c}${u}${t}(${x},${y})`;
     });
     const bernsteinText = `B(t) = ${bernstein.join(" + ")}, 0 <= t <= 1`;
+    const tex = (pick: 0 | 1): string => {
+      const terms: string[] = [];
+      points.forEach((point, i) => {
+        const value = point[pick] * binomial(i);
+        if (value === 0) return;
+        const u = n - i === 0 ? "" : n - i === 1 ? "(1-t)" : `(1-t)^{${n - i}}`;
+        const t = i === 0 ? "" : i === 1 ? "t" : `t^{${i}}`;
+        terms.push(`${value}${u}${t}`);
+      });
+      return terms.length ? terms.join(" + ") : "0";
+    };
+    const latexB = "B(t) = " + points.map(([x, y], i) => {
+      const c = binomial(i);
+      const u = n - i === 0 ? "" : n - i === 1 ? "(1-t)" : `(1-t)^{${n - i}}`;
+      const t = i === 0 ? "" : i === 1 ? "t" : `t^{${i}}`;
+      return `${c === 1 ? "" : c}${u}${t}(${x},${y})`;
+    }).join(" + ") + ",\\quad 0 \\le t \\le 1";
     return {
       points,
       kind: "parametric",
       text: `${bernsteinText}\nx(t) = ${axis(0)}\ny(t) = ${axis(1)}`,
       bernstein: bernsteinText,
+      latex: [latexB, `x(t) = ${tex(0)}`, `y(t) = ${tex(1)}`],
       error: Number.NaN,
       frame,
     };
@@ -722,6 +742,7 @@ export function plainFormula(control: Point[]): PlainFormula {
   printed = substituted;
 
   const terms: string[] = [];
+  const texTerms: string[] = [];
   for (let d = degree; d >= 0; d -= 1) {
     const c = printed[d];
     if (Math.abs(c) < 1e-12) continue;
@@ -739,7 +760,86 @@ export function plainFormula(control: Point[]): PlainFormula {
       : `${Math.abs(c).toFixed(4)}${x}`;
     const sign = terms.length === 0 ? (c < 0 ? "-" : "") : c < 0 ? " - " : " + ";
     terms.push(sign + body);
+    const texX = d === 0 ? "" : d === 1 ? "x" : `x^{${d}}`;
+    const texBody = f
+      ? q === 1
+        ? (p === 1 ? texX : `${p}${texX}`)
+        : `\\frac{${p === 1 ? texX : `${p}${texX}`}}{${q}}`
+      : `${Math.abs(c).toFixed(4)}${texX}`;
+    texTerms.push((terms.length === 1 ? (c < 0 ? "-" : "") : c < 0 ? " - " : " + ") + texBody);
   }
   const text = "y = " + (terms.join("") || "0") + `, 0 <= x <= ${xMax}`;
-  return { points, kind: "polynomial", text, error, frame };
+  const latex = "y = " + (texTerms.join("") || "0") + `,\\quad 0 \\le x \\le ${xMax}`;
+  return { points, kind: "polynomial", text, error, frame, latex: [latex] };
+}
+
+export type SimpleControl = {
+  /** Points in units of `unit`, as exact p/q pairs. */
+  points: { x: [number, number]; y: [number, number] }[];
+  /** The coarsest denominator set that stayed within tolerance. */
+  maxDen: number;
+  /** px: worst nearest-point distance from the snapped curve to the original. */
+  error: number;
+  text: string;
+};
+
+/** The design lattice is twelfths: no eighths, no tenths. */
+const SIMPLE_DENOMS = [1, 2, 3, 4, 6, 12];
+
+function nearestFraction(value: number, maxDen: number): [number, number] {
+  if (maxDen === 12) {
+    // the twelfths lattice itself: p/12, so the printed number is 10/12, not 5/6
+    const p = Math.round(value * 12);
+    return [p, 12];
+  }
+  let best: [number, number] = [Math.round(value), 1];
+  let bestError = Math.abs(value - best[0]);
+  for (const q of SIMPLE_DENOMS) {
+    if (q > maxDen) break;
+    const p = Math.round(value * q);
+    const error = Math.abs(value - p / q);
+    if (error < bestError - 1e-12) {
+      best = [p, q];
+      bestError = error;
+    }
+  }
+  return best;
+}
+
+/**
+ * The same six points written in small fractions of a unit (1024 by default:
+ * halves, thirds, quarters, sixths, eighths, twelfths ...). The coarsest set of
+ * denominators that keeps the curve within `tolerance` px wins, so the answer
+ * says how simple the numbers really are, and what that simplicity costs.
+ *
+ *   (880,626) (773,534) ... -> (7/8,5/8) (3/4,1/2) ... in 1/12s, worst 1.2 px
+ */
+export function simplifyControl(
+  control: Point[],
+  unit = 1024,
+  tolerance = 1.5,
+): SimpleControl {
+  let chosen: SimpleControl | null = null;
+  for (const maxDen of [1, 2, 3, 4, 6, 12]) {
+    const fractions = control.map(([x, y]) => ({
+      x: nearestFraction(x / unit, maxDen),
+      y: nearestFraction(y / unit, maxDen),
+    }));
+    const snapped = fractions.map((f) => [
+      (f.x[0] / f.x[1]) * unit,
+      (f.y[0] / f.y[1]) * unit,
+    ] as Point);
+    const error = curveDistance(snapped, control);
+    // print over 12, not reduced: 10/12 says which lattice it is, 5/6 does not
+    const text = fractions
+      .map((f) => {
+        const px = f.x[0] === 0 ? "0" : `${f.x[0]}/12`;
+        const py = f.y[0] === 0 ? "0" : `${f.y[0]}/12`;
+        return `(${px},${py})`;
+      })
+      .join(" ");
+    chosen = { points: fractions, maxDen, error, text };
+    if (error <= tolerance) break;
+  }
+  return chosen as SimpleControl;
 }

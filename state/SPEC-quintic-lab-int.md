@@ -147,3 +147,18 @@ offset and the crossing count.
     Check: the unit tests ("a parabola becomes y = -x^2/8 + 3x/2 on a 12-unit frame",
     "eleven twelfths reads as (4x)/3 - (x^2)/9", and the parametric test) and the browser check ("a portable
     formula is printed", "the formula carries its 12-unit points").
+
+17. **The formula block is its own full-width box, below the desk, in smaller type.**
+    `Distilled:` sentence, then the KaTeX rendering, then the plain ASCII in a `<pre>`
+    for copying. The box spans the page's content width (the desk's width), the KaTeX
+    font is 0.78em, the ASCII 0.72rem, and nothing overflows (`overflow-x: auto` on the
+    KaTeX block, `pre-wrap` on the text). The rendered line must show `≤`, never the TeX
+    source: `\quad` and `\le` survive the template literal as commands. Check: the
+    browser check ("the formula is also drawn as HTML", "the rendered formula shows ≤,
+    not TeX source") and the unit test asserting `\quad` in the LaTeX string.
+
+18. **A curve can be re-expressed on the twelfths lattice of 1024.** `simplifyControl`
+    snaps the six points to p/12 (no eighths, no tenths) and reports the worst distance;
+    `scripts/simplify-quintic.ts "x,y …"` prints it. The operator's wild example reads
+    `(10/12,7/12) …` at 23.43 px — simple numbers cost that much. Check: the unit test
+    ("pad fractions … no eighths").

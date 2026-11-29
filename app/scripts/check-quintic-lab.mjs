@@ -98,6 +98,13 @@ const formula = await page.$eval("#ql-formula", (el) => el.textContent || "");
 check(/y = /.test(formula), "a portable formula is printed");
 check(/control points/.test(formula), "the formula names its control points");
 check(/px per unit/.test(formula), "the formula says where its frame sits");
+const pretty = await page.evaluate(() => ({
+  katex: document.querySelectorAll("#ql-formula-pretty .katex").length,
+  display: document.querySelectorAll("#ql-formula-pretty .katex-display").length,
+}));
+check(pretty.katex >= 1 && pretty.display >= 1, "the formula is also drawn as HTML (KaTeX)");
+const visible = await page.$eval("#ql-formula-pretty .katex-html", (el) => el.textContent || "");
+check(/≤/.test(visible) && !/quad/.test(visible), "the rendered formula shows ≤, not TeX source");
 
 const parametric = await page.evaluate(async () => {
   const select = document.getElementById("ql-base");

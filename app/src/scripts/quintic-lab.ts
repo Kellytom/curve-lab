@@ -27,6 +27,7 @@ import {
 } from "../lib/quintic-lab.ts";
 import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
 import { buildLabFile, type LabView } from "../lib/quintic-save.ts";
+import katex from "katex";
 
 const WIDTH = 1024;
 const HEIGHT = 729;
@@ -48,7 +49,8 @@ const els = {
   reducedSpine: document.getElementById("ql-reduced-spine") as unknown as SVGPathElement,
   reducedPoints: document.getElementById("ql-reduced-points") as unknown as SVGGElement,
   reducedText: document.getElementById("ql-reduced-text") as HTMLParagraphElement,
-  formula: document.getElementById("ql-formula") as HTMLParagraphElement,
+  formula: document.getElementById("ql-formula") as HTMLPreElement,
+  formulaPretty: document.getElementById("ql-formula-pretty") as HTMLDivElement,
   json: document.getElementById("ql-json") as HTMLTextAreaElement,
   copy: document.getElementById("ql-copy") as HTMLButtonElement,
   fit: document.getElementById("ql-fit") as HTMLButtonElement,
@@ -262,6 +264,7 @@ function drawSimplified(controls: Point[][]): void {
     els.reducedPoints.replaceChildren();
     els.reducedText.textContent = "distilled";
     els.formula.textContent = "";
+    els.formulaPretty.replaceChildren();
     return;
   }
   const shapes = controls.map((control) => simplifyCurve(control, 0.5));
@@ -305,6 +308,11 @@ function drawSimplified(controls: Point[][]): void {
   const place =
     `${formula.frame.pxPerUnit.toFixed(1)} px per unit, from ` +
     `(${formula.frame.x0},${formula.frame.y0})`;
+  els.formulaPretty.replaceChildren(...formula.latex.map((line) => {
+    const div = document.createElement("div");
+    katex.render(line, div, { throwOnError: false, displayMode: true });
+    return div;
+  }));
   els.formula.textContent = formula.kind === "polynomial"
     ? `${formula.text}  ·  control points, middle is a handle: ${small}  ·  ` +
       `${place}  ·  formula error ${formula.error.toFixed(3)} units ` +
