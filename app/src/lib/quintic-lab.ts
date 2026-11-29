@@ -848,3 +848,25 @@ export function simplifyControl(
   }
   return chosen as SimpleControl;
 }
+
+export type ExactGrid = {
+  /** The common divisor of every coordinate. */
+  g: number;
+  /** The coarsest unit the points fall on, in the same units as the input. */
+  unit: number;
+  /** The points divided by g: the same curve in the coarsest whole numbers. */
+  reduced: Point[];
+};
+
+/**
+ * The coarsest grid a set of integer points actually falls on: the greatest
+ * common divisor of every coordinate. Three points 3, 27, 30 fall on a grid of
+ * 3, so the same shape can be written 1, 9, 10 — school simplification.
+ */
+export function exactGrid(points: Point[]): ExactGrid {
+  const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, Math.abs(a) % b));
+  let g = 0;
+  for (const [x, y] of points) g = gcd(g, gcd(Math.round(x), Math.round(y)));
+  if (g === 0) g = 1;
+  return { g, unit: g, reduced: points.map(([x, y]) => [x / g, y / g] as Point) };
+}

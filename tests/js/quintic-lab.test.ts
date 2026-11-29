@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import {
   bezierAt,
   blendFullness,
+  exactGrid,
   fitBezier,
   catmullRomPath,
   chainErrorOf,
@@ -353,5 +354,9 @@ test("pad fractions: the operator's wild curve is (7/8,5/8) ... within 31 px, no
   assert.ok(!/\/8\b/.test(twelfths.text), "no eighths on a twelfths lattice");
   assert.ok(!/12\/12/.test(twelfths.text), "12/12 is written 1");
   assert.match(twelfths.text, /^\(5\/6,7\/12\)/);
+  const grid = exactGrid([[1, 2], [3, 5], [5, 7], [7, 7], [9, 5], [11, 2]]);
+  assert.equal(grid.g, 1);
+  const even = exactGrid([[2, 4], [6, 10], [10, 14], [14, 14], [18, 10], [22, 4]]);
+  assert.equal(even.g, 2);
   assert.ok(twelfths.error <= 40, `error ${twelfths.error}`);
 });

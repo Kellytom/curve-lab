@@ -9,6 +9,7 @@
 import {
   bezierAt,
   blendFullness,
+  exactGrid,
   plainFormula,
   simplifyControl,
   simplifyCurve,
@@ -308,9 +309,16 @@ function drawSimplified(controls: Point[][]): void {
 
   // the same curve on the PAD's twelfths: where the points sit, not the shape box
   const twelfths = simplifyControl(controls[0], WIDTH, 40);
+  // the coarsest grid those twelfths actually sit on (the school gcd)
+  const nums: Point[] = controls[0].map(([x, y]) => [
+    Math.round((x / WIDTH) * 12),
+    Math.round((y / WIDTH) * 12),
+  ]);
+  const grid = exactGrid(nums);
+  const denom = 12 / grid.g;
   els.twelfths.textContent =
-    `in 1/12s of 1024: ${twelfths.text} · worst ${twelfths.error.toFixed(2)} px ` +
-    "from the original curve";
+    `on a 1/${denom} grid of 1024, exactly: ${twelfths.text} · ` +
+    `worst ${twelfths.error.toFixed(2)} px from the original curve`;
 
   const formula = plainFormula(shapes[0].control);
   const small = formula.points.map(([x, y]) => `(${x},${y})`).join(" ");
