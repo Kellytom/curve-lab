@@ -124,10 +124,15 @@ offset and the crossing count.
     measures its cost", "names its degree", "the parabola is read as a degree-2 curve")
     and the unit tests (quadratic → 2, line → 1, trefoil → 5, volute → 3 at 0.47 px).
 
-16. **The distilled curve also prints a portable formula in small numbers.** Its control
+16. **The distilled curve also prints a portable formula in small numbers.** Notation
+    standard, everywhere on the page: a fraction is written `(numerator)/denominator`
+    with the numerator in parentheses — `(x^2)/8`, `(3x)/2` — a whole coefficient is bare
+    (`3x`), powers are ASCII (`x^2`, never a superscript), terms run from the highest
+    power down, and the range is `0 <= x <= N` where N is the frame's width (12 for a
+    wide shape, less for a tall one: the larger side is 12). Its control
     points are scaled so the larger side is 12 (the smaller follows the aspect), and when
     x always increases, y(x) is fitted as a polynomial of the same degree with
-    coefficients as fractions of denominator at most 12 — `y = -x^2/8 + 3x/2, 0 <= x <=
+    coefficients as fractions of denominator at most 12 — `y = -(x^2)/8 + (3x)/2, 0 <= x <=
     12`, then "control points, middle is a handle: (0,0) (6,9) (12,0)", then where that
     frame sits (`73.7 px per unit, from (70,166)`), then the formula's own worst error in
     units. The placement line is what lets another program rebuild the curve in the same

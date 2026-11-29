@@ -551,13 +551,17 @@ export function simplifyCurve(points: Point[], tolerance = 0.5): Simplification 
   const samples = Array.from({ length: 200 }, (_, k) => quinticAt(points, k / 199));
   const snap = (control: Point[]): Point[] =>
     control.map(([x, y]) => [Math.round(x), Math.round(y)] as Point);
+  // The snap to whole px is unavoidable, so it is measured once and added to the
+  // gate: at fullness 2 the snap alone costs 0.79 px, and without this the curve
+  // fell back to degree 5 while being a plain quadratic.
+  const snapped = snap(points);
+  const gate = tolerance + curveDistance(snapped, points);
   for (let degree = 1; degree <= 4; degree += 1) {
     const control = snap(fitBezier(samples, degree));
     const error = curveDistance(control, points);
-    if (error <= tolerance) return { degree, control, error };
+    if (error <= gate) return { degree, control, error };
   }
-  const control = snap(points);
-  return { degree: 5, control, error: curveDistance(control, points) };
+  return { degree: 5, control: snapped, error: curveDistance(snapped, points) };
 }
 
 export type PlainFormula = {
@@ -627,6 +631,8 @@ export function plainFormula(control: Point[]): PlainFormula {
   const decreasing = xs.every((x, i) => i === 0 || x <= xs[i - 1] + 1e-9);
   const degree = control.length - 1;
   const frame = { x0: minX, y0: minY, pxPerUnit: 1 / scale };
+  // the larger side is 12; x may cover less (a tall arch is 8 wide, 12 high)
+  const xMax = Math.max(1, Math.round(w * scale));
   if (!increasing && !decreasing) {
     return {
       points,
@@ -643,7 +649,7 @@ export function plainFormula(control: Point[]): PlainFormula {
   for (let k = 0; k <= samples; k += 1) {
     const p = bezierAt(control, k / samples);
     sy.push((p[1] - minY) * scale);
-    sx.push(Math.max(0, Math.min(12, (p[0] - minX) * scale)));
+    sx.push(Math.max(0, Math.min(xMax, (p[0] - minX) * scale)));
   }
   const coefficients = fitPolynomial(sx, sy, degree);
   let error = 0;
@@ -658,16 +664,18 @@ export function plainFormula(control: Point[]): PlainFormula {
     const f = fraction(c);
     const [p, q] = f ? (f.map(Math.abs) as [number, number]) : [0, 0];
     const x = d === 0 ? "" : d === 1 ? "x" : `x^${d}`;
+    // The notation standard: a fraction is "(numerator)/denominator" with the
+    // numerator in parentheses — (x^2)/8, (3x)/2 — and a whole coefficient is
+    // bare. Powers are ASCII: x^2. No superscripts, so the line pastes anywhere.
+    const numerator = p === 1 ? x : `${p}${x}`;
     const body = f
       ? q === 1
-        ? `${p}${x}`
-        : p === 1
-          ? `${x}/${q}`
-          : `${p}${x}/${q}`
+        ? numerator
+        : `(${numerator})/${q}`
       : `${Math.abs(c).toFixed(4)}${x}`;
     const sign = terms.length === 0 ? (c < 0 ? "-" : "") : c < 0 ? " - " : " + ";
     terms.push(sign + body);
   }
-  const text = "y = " + (terms.join("") || "0") + ", 0 <= x <= 12";
+  const text = "y = " + (terms.join("") || "0") + `, 0 <= x <= ${xMax}`;
   return { points, kind: "polynomial", text, error, frame };
 }

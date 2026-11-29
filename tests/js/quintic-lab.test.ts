@@ -287,9 +287,21 @@ test("a parabola becomes y = -x^2/8 + 3x/2 on a 12-unit frame", () => {
   const formula = plainFormula(control);
   assert.equal(formula.kind, "polynomial");
   assert.deepEqual(formula.points, [[0, 0], [6, 9], [12, 0]]);
-  assert.match(formula.text, /x\^2\/8/);
-  assert.match(formula.text, /3x\/2/);
+  assert.match(formula.text, /\(x\^2\)\/8/);
+  assert.match(formula.text, /\(3x\)\/2/);
   assert.ok(formula.error < 1e-6, `error ${formula.error}`);
+});
+
+test("at fullness 2 the parabola is still degree 2, and x runs to 8 not 12", () => {
+  // the whole-px snap costs 0.78 px here; the gate adds it, so the plain
+  // quadratic is not rejected in favour of a degree-5 fallback
+  const control: Point[] = [[70, 166], [512, 1492], [954, 166]];
+  const formula = plainFormula(control);
+  assert.equal(formula.kind, "polynomial");
+  assert.deepEqual(formula.points, [[0, 0], [4, 12], [8, 0]]);
+  assert.match(formula.text, /0 <= x <= 8/);
+  assert.match(formula.text, /\(3x\^2\)\/8/);
+  assert.ok(formula.error < 1e-6);
 });
 
 test("a curve that turns back in x has no y(x)", () => {
