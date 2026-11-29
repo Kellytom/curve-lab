@@ -112,3 +112,11 @@ offset and the crossing count.
     the drawing grows, so a point outside the pad's view is still visible there; the
     pad's pan and zoom never affect it. Check: the browser check ("the lower display
     fits the points", "marks all six points", "draws the curve").
+
+15. **A third display shows the reduced curve.** Under the fitted inset, the same
+    curve is rebuilt from the six points rounded to whole pad px (1 unit instead of
+    72,900), drawn in brown with its six marks, and its worst distance from the exact
+    curve **at matched t** is printed in the panel (`whole px — worst 0.40 px …:
+    (70,166) …`). It exists to make the trade visible: the exact record and the small
+    numbers side by side. Check: the browser check ("the reduced display marks six
+    whole-px points", "draws the curve", "measures its cost").

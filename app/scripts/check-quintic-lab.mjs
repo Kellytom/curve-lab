@@ -76,6 +76,16 @@ check(/scale\(/.test(inset.transform), "the lower display fits the points");
 check(inset.marks === 6, "the lower display marks all six points");
 check(inset.spine.includes("L "), "the lower display draws the curve");
 
+// the third display: the same curve reduced to whole-px points, with its cost
+const reduced = await page.evaluate(() => ({
+  marks: document.querySelectorAll("#ql-reduced-points circle").length,
+  spine: document.getElementById("ql-reduced-spine")?.getAttribute("d") || "",
+  text: document.getElementById("ql-reduced-text")?.textContent || "",
+}));
+check(reduced.marks === 6, "the reduced display marks six whole-px points");
+check(reduced.spine.includes("L "), "the reduced display draws the curve");
+check(/worst [0-9.]+ px/.test(reduced.text), "the reduced display measures its cost");
+
 // a control changes the drawing: the swell in the middle
 const wide = await page.evaluate(async () => {
   const slider = document.getElementById("ql-middle-slider");
