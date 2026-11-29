@@ -35,7 +35,7 @@ import {
   type Point,
 } from "../../app/src/lib/quintic-lab.ts";
 import { cubicThrough, subQuintic } from "../../scripts/lib/quintic-geometry.ts";
-import { splitFullness } from "../../app/src/lib/quintic-save.ts";
+import { buildLabFile, splitFullness } from "../../app/src/lib/quintic-save.ts";
 import { QUINTIC_BASES } from "../../app/src/lib/quintic-bases.ts";
 
 const wavy = (n = 61): Point[] =>
@@ -367,4 +367,30 @@ test("the fullness fraction splits back into twelfths times a whole", () => {
   assert.deepEqual(splitFullness(1, 1), { p: 12, m: 1 });
   assert.deepEqual(splitFullness(-3, 2), { p: 9, m: -2 });
   assert.equal(splitFullness(203, 96), null);
+});
+
+test("the save file carries the formula, its frame and its twelfths line", () => {
+  const control: Point[] = [[0, 0], [6, 9], [12, 0], [12, 0], [12, 0], [12, 0]];
+  const file = buildLabFile([control], {
+    width: { ends: 1, middle: 14, peak: 0.5, peakName: "middle", power: 1 },
+    fullness: "1/1",
+    join: "g1",
+    base: null,
+  }, {
+    formula: {
+      of: "distilled",
+      kind: "polynomial",
+      degree: 2,
+      text: "y = -(x^2)/8 + (3x)/2, 0 <= x <= 12",
+      latex: ["y = -\\frac{x^{2}}{8} + \\frac{3x}{2}"],
+      points: [[0, 0], [6, 9], [12, 0]],
+      frame: { x0: 70, y0: 166, pxPerUnit: 73.7 },
+      error: 0,
+      twelfths: "on a 1/12 grid of 1024, exactly: (0,0) (6/12,9/12) (12/12,0)",
+    },
+  });
+  assert.equal(file.formula?.kind, "polynomial");
+  assert.match(file.formula?.text ?? "", /^y = /);
+  assert.equal(file.formula?.points.length, 3);
+  assert.match(file.formula?.twelfths ?? "", /1\/12 grid/);
 });

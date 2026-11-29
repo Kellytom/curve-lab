@@ -38,6 +38,17 @@ with one curve for now: kiss and a 746,496 grid".
     "fullness": "1/1",
     "join": "g1",
     "base": "q6-volute-01"
+  },
+  "formula": {
+    "of": "distilled",
+    "kind": "polynomial",
+    "degree": 2,
+    "text": "y = -(x^2)/8 + (3x)/2, 0 <= x <= 12",
+    "latex": ["y = -\\frac{x^{2}}{8} + \\frac{3x}{2}"],
+    "points": [[0,0],[6,9],[12,0]],
+    "frame": { "x0": 70, "y0": 166, "pxPerUnit": 73.7 },
+    "error": 0,
+    "twelfths": "on a 1/12 grid of 1024, exactly: ... worst 20.23 px"
   }
 }
 ```

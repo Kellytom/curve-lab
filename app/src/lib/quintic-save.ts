@@ -20,10 +20,29 @@ export type LabView = {
   base: string | null;
 };
 
+export type LabFormula = {
+  /** What the formula describes: the distilled curve, not the quintic record. */
+  of: "distilled";
+  kind: "polynomial" | "parametric";
+  degree: number;
+  /** The plain lines, \n-separated: y = ... or x(t) = ..., y(t) = ... */
+  text: string;
+  latex: string[];
+  /** The control points on the 12-unit frame. */
+  points: [number, number][];
+  frame: { x0: number; y0: number; pxPerUnit: number };
+  /** Worst |formula - distilled curve| in the frame's units. */
+  error: number;
+  /** The pad's twelfths line, with the cost it measured. */
+  twelfths: string;
+};
+
 export type LabFile = {
   format: "curve-lab.quintic-lab/1";
   record: Record<string, unknown>;
   view: LabView;
+  /** The distilled formula, so a reader does not have to recompute it. */
+  formula: LabFormula | null;
 };
 
 const toGrid = ([x, y]: Point): [number, number] => [
@@ -34,7 +53,12 @@ const toGrid = ([x, y]: Point): [number, number] => [
 export function buildLabFile(
   controls: Point[][],
   view: LabView,
-  options: { uid?: string; name?: string; family?: string } = {},
+  options: {
+    uid?: string;
+    name?: string;
+    family?: string;
+    formula?: LabFormula | null;
+  } = {},
 ): LabFile {
   const uid = options.uid ?? "q6-lab-draft";
   const name = options.name ?? "sandbox draft";
@@ -94,6 +118,7 @@ export function buildLabFile(
       ],
     },
     view,
+    formula: options.formula ?? null,
   };
 }
 

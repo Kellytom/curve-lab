@@ -355,6 +355,13 @@ check(loaded.middle === "14.0", `the loaded view restores the middle width (${lo
 check(loaded.box === "1/1", "the loaded view restores the fullness");
 check(/from |base /.test(loaded.readout), "the loaded curve is on the pad");
 
+const savedFormula = await page.evaluate(() => JSON.parse(document.getElementById("ql-json").value).formula);
+check(savedFormula?.kind === "polynomial" && /^y = /.test(savedFormula?.text ?? ""),
+  "the JSON carries the actual formula");
+check(Array.isArray(savedFormula?.latex) && savedFormula.latex.length > 0,
+  "the JSON carries the LaTeX too");
+check(/grid of 1024/.test(savedFormula?.twelfths ?? ""), "the JSON carries the twelfths line");
+
 for (const message of errors) failures.push(message);
 await browser.close();
 

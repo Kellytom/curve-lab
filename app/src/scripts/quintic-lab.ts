@@ -29,7 +29,7 @@ import {
   type WidthProfile,
 } from "../lib/quintic-lab.ts";
 import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
-import { buildLabFile, splitFullness, STORE_PER_PX, type LabView } from "../lib/quintic-save.ts";
+import { buildLabFile, splitFullness, STORE_PER_PX, type LabFormula, type LabView } from "../lib/quintic-save.ts";
 import katex from "katex";
 
 const WIDTH = 1024;
@@ -235,6 +235,8 @@ let baseUid = "";
 /** The uid and name the draft file carries. */
 let labUid = "q6-lab-draft";
 let labName = "sandbox draft";
+/** The distilled formula, as last drawn, for the save file. */
+let savedFormula: LabFormula | null = null;
 
 /** The controls that only mean something for a reduced stroke. Fullness always does. */
 function setReductionEnabled(on: boolean): void {
@@ -364,6 +366,7 @@ function drawSimplified(controls: Point[][]): void {
     els.formula.textContent = "";
     els.formulaPretty.replaceChildren();
     els.twelfths.textContent = "";
+    savedFormula = null;
     return;
   }
   const shapes = controls.map((control) => simplifyCurve(control, 0.5));
@@ -415,11 +418,23 @@ function drawSimplified(controls: Point[][]): void {
     `on a 1/${denom} grid of 1024, exactly: ${twelfths.text} · ` +
     `worst ${twelfths.error.toFixed(2)} px from the original curve`;
 
+  const shapeDegree = shapes[0].degree;
   const formula = plainFormula(shapes[0].control);
   const small = formula.points.map(([x, y]) => `(${x},${y})`).join(" ");
   const place =
     `${formula.frame.pxPerUnit.toFixed(1)} px per unit, from ` +
     `(${formula.frame.x0},${formula.frame.y0})`;
+  savedFormula = {
+    of: "distilled",
+    kind: formula.kind,
+    degree: shapeDegree,
+    text: formula.text,
+    latex: formula.latex,
+    points: formula.points as [number, number][],
+    frame: formula.frame,
+    error: formula.error,
+    twelfths: els.twelfths.textContent ?? "",
+  };
   els.formulaPretty.replaceChildren(...formula.latex.map((line) => {
     const div = document.createElement("div");
     katex.render(line, div, { throwOnError: false, displayMode: true });
@@ -638,7 +653,7 @@ function writeJson(controls: Point[][], alpha: number): void {
     base: baseGuide ? baseUid : null,
   };
   els.json.value = JSON.stringify(
-    buildLabFile(controls, view, { uid: labUid, name: labName }),
+    buildLabFile(controls, view, { uid: labUid, name: labName, formula: savedFormula }),
     null,
     2,
   );
