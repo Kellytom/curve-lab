@@ -19,11 +19,19 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { createHash } from "node:crypto";
 import { processOne, slug as slugOf } from "./lib/photo-process.ts";
 import { homedir } from "node:os";
-import { chmodSync } from "node:fs";
 import path from "node:path";
 
 /* ---------- options ---------- */
@@ -35,7 +43,9 @@ const flag = (name: string, fallback?: string): string | undefined => {
 };
 const has = (name: string) => argv.includes(name);
 
-const OUT_ROOT = flag("--out", path.join(homedir(), "Pictures", "photo-reduced"))!;
+const OUT_ROOT =
+  flag("--out", path.join(homedir(), "Pictures", "photo-reduced")) ??
+  path.join(homedir(), "Pictures", "photo-reduced");
 const MANIFEST = path.join(OUT_ROOT, "manifest.jsonl");
 const STAGING = path.join(OUT_ROOT, "_staging");
 const MIN_FREE_GB = Number(flag("--min-free-gb", "5"));
@@ -53,7 +63,15 @@ const noteName = (keptRel: string, name: string, album: string) =>
   appendFileSync(ALIASES, `${JSON.stringify({ p: keptRel, n: name, a: album })}\n`);
 const ALBUM_CACHE = path.join(OUT_ROOT, "albums.json");
 const REFRESH_ALBUMS = has("--refresh-albums");
-const MODE = has("--from-plan") ? "plan" : has("--from-dir") ? "dir" : has("--run") || has("--all") ? "run" : has("--report") ? "report" : "inventory";
+const MODE = has("--from-plan")
+  ? "plan"
+  : has("--from-dir")
+    ? "dir"
+    : has("--run") || has("--all")
+      ? "run"
+      : has("--report")
+        ? "report"
+        : "inventory";
 const FROM_DIR = flag("--from-dir");
 const SHARD = flag("--shard");
 const ROOT_STAGING = path.join(homedir(), "Pictures", "photo-inbox", "_unzipped");
@@ -71,7 +89,8 @@ function osa(script: string, timeoutMs = 60_000): string {
     });
   } catch (error) {
     const e = error as { stderr?: string; signal?: string };
-    if (e.signal === "SIGTERM") throw new Error("AppleScript timed out — a permission dialog is probably waiting");
+    if (e.signal === "SIGTERM")
+      throw new Error("AppleScript timed out — a permission dialog is probably waiting");
     throw new Error((e.stderr || String(error)).trim());
   }
 }
@@ -181,14 +200,16 @@ const cleanLabel = (text: string) => text.replace(/^copy of\s+/i, "").trim();
 const usefulLabel = (text: string) => (/[a-z0-9]/i.test(cleanLabel(text)) ? cleanLabel(text) : "");
 
 /** A folder-safe slug: "Hotels mexico" -> "hotels-mexico". */
-function slug(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40) || "album";
+function _slug(text: string): string {
+  return (
+    text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40) || "album"
+  );
 }
 
 /* ---------- manifest ---------- */
@@ -244,11 +265,12 @@ function record(row: Row): void {
 /* ---------- files and images ---------- */
 
 const freeGb = (): number => {
-  const out = execFileSync("df", ["-k", homedir()], { encoding: "utf8" }).trim().split("\n").pop()!;
-  return (Number(out.split(/\s+/)[3]) / 1024 / 1024);
+  const lines = execFileSync("df", ["-k", homedir()], { encoding: "utf8" }).trim().split("\n");
+  const out = lines[lines.length - 1] ?? "";
+  return Number(out.split(/\s+/)[3]) / 1024 / 1024;
 };
 
-const sha256 = (file: string): string => createHash("sha256").update(readFileSync(file)).digest("hex");
+const _sha256 = (file: string): string => createHash("sha256").update(readFileSync(file)).digest("hex");
 
 function imageSize(file: string): { width: number; height: number } | null {
   try {
@@ -264,13 +286,15 @@ function imageSize(file: string): { width: number; height: number } | null {
 type Reduced = { engine: string; quality: number | null; bytes: number };
 
 /** Reduce one file into `out`, never upscaling. Returns the engine used. */
-function reduce(src: string, out: string): Reduced {
+function _reduce(src: string, out: string): Reduced {
   const ext = path.extname(src).toLowerCase();
   const size = imageSize(src);
   mkdirSync(path.dirname(out), { recursive: true });
 
   if (ext === ".png") {
-    execFileSync("pngquant", ["--quality", "70-95", "--speed", "1", "--force", "--output", out, src], { stdio: "ignore" });
+    execFileSync("pngquant", ["--quality", "70-95", "--speed", "1", "--force", "--output", out, src], {
+      stdio: "ignore",
+    });
     try {
       execFileSync("oxipng", ["-o", "2", "--strip", "safe", "--quiet", out], { stdio: "ignore" });
     } catch {
@@ -297,7 +321,6 @@ function inventory(): void {
   for (const a of albums) console.log(`  ${String(a.count).padStart(6)}  ${a.name}`);
   console.log("\nThe video share is not in this listing; it comes from the first exported batch.");
 }
-
 
 /* ---------- report ---------- */
 
@@ -334,12 +357,14 @@ function report(): void {
     const pct = a.in ? (100 * (1 - a.out / a.in)).toFixed(0) : "0";
     lines.push(
       `${album.slice(0, 26).padEnd(26)} ${String(a.rows).padStart(7)} ${mb(a.in).padStart(10)} ${mb(a.out).padStart(9)} ` +
-        `${(pct + "%").padStart(6)} ${String(a.small).padStart(6)} ${String(a.video).padStart(6)}`,
+        `${(`${pct}%`).padStart(6)} ${String(a.small).padStart(6)} ${String(a.video).padStart(6)}`,
     );
   }
   const tin = [...byAlbum.values()].reduce((n, a) => n + a.in, 0);
   const tout = [...byAlbum.values()].reduce((n, a) => n + a.out, 0);
-  lines.push(`${"total".padEnd(26)} ${String(rows.length).padStart(7)} ${mb(tin).padStart(10)} ${mb(tout).padStart(9)} ${((tin ? 100 * (1 - tout / tin) : 0).toFixed(0) + "%").padStart(6)}`);
+  lines.push(
+    `${"total".padEnd(26)} ${String(rows.length).padStart(7)} ${mb(tin).padStart(10)} ${mb(tout).padStart(9)} ${(`${(tin ? 100 * (1 - tout / tin) : 0).toFixed(0)}%`).padStart(6)}`,
+  );
   lines.push(`free space now: ${freeGb().toFixed(1)} GiB`);
   console.log(lines.join("\n"));
 
@@ -388,10 +413,21 @@ function run(): void {
   for (const line of existsSync(MANIFEST) ? readFileSync(MANIFEST, "utf8").split("\n") : []) {
     if (!line.trim()) continue;
     try {
-      const row = JSON.parse(line) as { sha256?: string; original_sha256?: string; out_path?: string; status?: string };
+      const row = JSON.parse(line) as {
+        sha256?: string;
+        original_sha256?: string;
+        out_path?: string;
+        status?: string;
+      };
       const key = row.original_sha256 ?? row.sha256;
-      if (key && row.out_path && row.status && row.status !== "duplicate"
-          && row.status !== "failed" && existsSync(path.join(OUT_ROOT, row.out_path))) {
+      if (
+        key &&
+        row.out_path &&
+        row.status &&
+        row.status !== "duplicate" &&
+        row.status !== "failed" &&
+        existsSync(path.join(OUT_ROOT, row.out_path))
+      ) {
         seenHashes.set(key, row.out_path);
       }
     } catch {
@@ -417,8 +453,8 @@ function run(): void {
   let before = 0;
   let after = 0;
 
-  const IMAGE = [".heic", ".heif", ".jpg", ".jpeg", ".png", ".tif", ".tiff"];
-  const VIDEO = [".mov", ".mp4", ".m4v"];
+  const _IMAGE = [".heic", ".heif", ".jpg", ".jpeg", ".png", ".tif", ".tiff"];
+  const _VIDEO = [".mov", ".mp4", ".m4v"];
 
   /** Reduce one exported file, or record why not. Returns false on failure. */
   const handle = (albumIn: string, item: Item, src: string, cleanUp: () => void): boolean => {
@@ -458,7 +494,10 @@ function run(): void {
 
     if (result.outPath) noteName(path.relative(OUT_ROOT, result.outPath), path.basename(row.src), row.album);
     if (result.status !== "failed" && result.status !== "duplicate" && result.outPath) {
-      appendFileSync(HASH_INDEX, `${JSON.stringify({ h: result.originalSha256, p: path.relative(OUT_ROOT, result.outPath) })}\n`);
+      appendFileSync(
+        HASH_INDEX,
+        `${JSON.stringify({ h: result.originalSha256, p: path.relative(OUT_ROOT, result.outPath) })}\n`,
+      );
     }
 
     if (result.status === "failed") {
@@ -470,7 +509,7 @@ function run(): void {
       after += result.reducedBytes;
       console.log(
         `  ${album} ${item.filename} ${(result.originalBytes / 1e6).toFixed(2)} -> ${(result.reducedBytes / 1e6).toFixed(2)} MB ` +
-          `(${Math.round(100 * result.reducedBytes / result.originalBytes)} %) ${result.status}`,
+          `(${Math.round((100 * result.reducedBytes) / result.originalBytes)} %) ${result.status}`,
       );
     } else {
       skipped += 1;
@@ -504,7 +543,8 @@ function run(): void {
 
       const files = readdirSync(stage).filter((f) => !f.startsWith(".") && !f.toLowerCase().endsWith(".aae"));
       const byName = new Map<string, string>();
-      for (const f of files) if (!byName.has(f.toLowerCase())) byName.set(f.toLowerCase(), path.join(stage, f));
+      for (const f of files)
+        if (!byName.has(f.toLowerCase())) byName.set(f.toLowerCase(), path.join(stage, f));
 
       for (const item of items) {
         if (LIMIT && processed + skipped + failed >= LIMIT) break;
@@ -512,10 +552,22 @@ function run(): void {
         const src = byName.get(item.filename.toLowerCase());
         if (!src) {
           record({
-            asset_id: item.id, album: album.name, filename: item.filename, kind: "photo",
-            original_bytes: 0, reduced_bytes: 0, ratio: 0, out_path: "", sha256: null,
-            width: null, height: null, taken_at: item.date, quality: null, engine: null,
-            status: "failed", error: "export produced no file for this item",
+            asset_id: item.id,
+            album: album.name,
+            filename: item.filename,
+            kind: "photo",
+            original_bytes: 0,
+            reduced_bytes: 0,
+            ratio: 0,
+            out_path: "",
+            sha256: null,
+            width: null,
+            height: null,
+            taken_at: item.date,
+            quality: null,
+            engine: null,
+            status: "failed",
+            error: "export produced no file for this item",
             done_at: new Date().toISOString(),
           });
           failed += 1;
@@ -535,7 +587,6 @@ function run(): void {
   );
   console.log(`manifest: ${MANIFEST}`);
 }
-
 
 /* ---------- a folder tree, e.g. a phone copied off a cable ---------- */
 
@@ -560,7 +611,12 @@ function runFromDir(rootIn: string): void {
     try {
       const row = JSON.parse(line) as Row;
       const key = row.original_sha256 ?? null;
-      if (key && row.out_path && existsSync(path.join(OUT_ROOT, row.out_path)) && row.status !== "duplicate") {
+      if (
+        key &&
+        row.out_path &&
+        existsSync(path.join(OUT_ROOT, row.out_path)) &&
+        row.status !== "duplicate"
+      ) {
         seen.set(key, row.out_path);
       }
     } catch {
@@ -610,8 +666,7 @@ function runFromDir(rootIn: string): void {
     const parts = file.rel.split(path.sep);
     const rawLabel = parts.length > 1 ? parts[0] : path.basename(root);
     const mtimeForYear = statSync(file.abs).mtime;
-    const album =
-      usefulLabel(rawLabel) || `_by-year/${mtimeForYear.getFullYear()}`;
+    const album = usefulLabel(rawLabel) || `_by-year/${mtimeForYear.getFullYear()}`;
     const n = (indexByAlbum.get(album) ?? 0) + 1;
     indexByAlbum.set(album, n);
     const mtime = statSync(file.abs).mtime;
@@ -655,16 +710,19 @@ function runFromDir(rootIn: string): void {
       processed += 1;
       before += result.originalBytes;
       after += result.reducedBytes;
-      console.log(`  ${album} ${path.basename(file.abs)} -> ${path.basename(result.outPath)} ${Math.round(100 * result.reducedBytes / result.originalBytes)} %`);
+      console.log(
+        `  ${album} ${path.basename(file.abs)} -> ${path.basename(result.outPath)} ${Math.round((100 * result.reducedBytes) / result.originalBytes)} %`,
+      );
     } else if (result.status === "failed") failed += 1;
     else skipped += 1;
   }
 
-  console.log(`\n${processed} reduced, ${skipped} skipped, ${failed} failed; ${(before / 1e9).toFixed(2)} GB in, ${(after / 1e9).toFixed(2)} GB out`);
+  console.log(
+    `\n${processed} reduced, ${skipped} skipped, ${failed} failed; ${(before / 1e9).toFixed(2)} GB in, ${(after / 1e9).toFixed(2)} GB out`,
+  );
   // the zip is the archive of record; the unpacked copy is only a staging area
   if (wasZip) rmSync(root, { recursive: true, force: true });
 }
-
 
 /* ---------- the database plan: every asset, albums and years ---------- */
 
@@ -691,7 +749,17 @@ function runFromPlan(): void {
   const rows = readFileSync(PLAN, "utf8")
     .split("\n")
     .filter(Boolean)
-    .map((line) => JSON.parse(line) as { asset: number; src: string; album: string; date: string; kind: string; bytes: number });
+    .map(
+      (line) =>
+        JSON.parse(line) as {
+          asset: number;
+          src: string;
+          album: string;
+          date: string;
+          kind: string;
+          bytes: number;
+        },
+    );
 
   let processed = 0;
   let skipped = 0;
@@ -750,7 +818,10 @@ function runFromPlan(): void {
 
     if (result.outPath) noteName(path.relative(OUT_ROOT, result.outPath), path.basename(row.src), row.album);
     if (result.status !== "failed" && result.status !== "duplicate" && result.outPath) {
-      appendFileSync(HASH_INDEX, `${JSON.stringify({ h: result.originalSha256, p: path.relative(OUT_ROOT, result.outPath) })}\n`);
+      appendFileSync(
+        HASH_INDEX,
+        `${JSON.stringify({ h: result.originalSha256, p: path.relative(OUT_ROOT, result.outPath) })}\n`,
+      );
     }
 
     if (result.status === "reduced" || result.status === "over-target") {
@@ -760,7 +831,7 @@ function runFromPlan(): void {
       if (processed % 25 === 0) {
         console.log(
           `  ${processed} done · ${(before / 1e9).toFixed(1)} GB in -> ${(after / 1e9).toFixed(1)} GB out ` +
-            `(${Math.round(100 * after / (before || 1))} %) · free ${freeGb().toFixed(1)} GiB`,
+            `(${Math.round((100 * after) / (before || 1))} %) · free ${freeGb().toFixed(1)} GiB`,
         );
       }
     } else if (result.status === "failed") failed += 1;
@@ -802,8 +873,14 @@ function takeLock(): void {
   process.on("SIGTERM", () => process.exit(143));
 }
 
-if (MODE === "plan") { takeLock(); runFromPlan(); }
-else if (MODE === "dir") { takeLock(); runFromDir(FROM_DIR!); }
-else if (MODE === "run") { takeLock(); run(); }
-else if (MODE === "report") report();
+if (MODE === "plan") {
+  takeLock();
+  runFromPlan();
+} else if (MODE === "dir") {
+  takeLock();
+  runFromDir(FROM_DIR!);
+} else if (MODE === "run") {
+  takeLock();
+  run();
+} else if (MODE === "report") report();
 else inventory();

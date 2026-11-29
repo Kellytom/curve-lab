@@ -24,7 +24,15 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, appendFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  appendFileSync,
+  writeFileSync,
+} from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 
@@ -35,8 +43,7 @@ const OUT_MANIFEST = path.join(OUT, "manifest.jsonl");
 const KEEP_COLOUR = path.join(ROOT, "keep-colour.txt");
 const KEEP_FULL = path.join(ROOT, "keep-full.txt");
 const INDEX = path.join(OUT, "index.html");
-const GREY_PROFILE =
-  "/System/Library/ColorSync/Profiles/Generic Gray Gamma 2.2 Profile.icc";
+const _GREY_PROFILE = "/System/Library/ColorSync/Profiles/Generic Gray Gamma 2.2 Profile.icc";
 
 const argv = process.argv.slice(2);
 const flag = (name: string, fallback?: string): string | undefined => {
@@ -92,7 +99,13 @@ const rows: Row[] = readFileSync(MANIFEST, "utf8")
       return [];
     }
   })
-  .filter((r) => r.out_path && r.status !== "duplicate" && r.status !== "failed" && !r.status.startsWith("skipped-video"));
+  .filter(
+    (r) =>
+      r.out_path &&
+      r.status !== "duplicate" &&
+      r.status !== "failed" &&
+      !r.status.startsWith("skipped-video"),
+  );
 
 const already = new Set<string>();
 if (existsSync(OUT_MANIFEST)) {
@@ -107,7 +120,8 @@ if (existsSync(OUT_MANIFEST)) {
 }
 
 const freeGb = (): number => {
-  const out = execFileSync("df", ["-k", homedir()], { encoding: "utf8" }).trim().split("\n").pop()!;
+  const lines = execFileSync("df", ["-k", homedir()], { encoding: "utf8" }).trim().split("\n");
+  const out = lines[lines.length - 1] ?? "";
   return Number(out.split(/\s+/)[3]) / 1024 / 1024;
 };
 
@@ -140,7 +154,7 @@ for (const row of rows) {
 
   const full = keepFull.some((re) => re.test(row.out_path) || re.test(row.album));
   const colour = !full && keepColour.some((re) => re.test(row.out_path) || re.test(row.album));
-  const ext = path.extname(row.out_path).toLowerCase();
+  const _ext = path.extname(row.out_path).toLowerCase();
   const albumDir = path.join(OUT, row.album.replace(/[/:]/g, "-"));
   const stem = path.basename(row.out_path, path.extname(row.out_path));
   const outPath = path.join(albumDir, `${stem}${full || colour ? ".jpg" : ".png"}`);
@@ -149,17 +163,43 @@ for (const row of rows) {
   try {
     if (full) {
       // the linked high-quality copy: 2000 px, q80, colour
-      execFileSync("sips", ["-Z", "2000", "-s", "format", "jpeg", "-s", "formatOptions", "80", src, "--out", outPath], { stdio: "ignore" });
+      execFileSync(
+        "sips",
+        ["-Z", "2000", "-s", "format", "jpeg", "-s", "formatOptions", "80", src, "--out", outPath],
+        { stdio: "ignore" },
+      );
     } else if (colour) {
-      execFileSync("sips", ["-Z", String(LONG_SIDE), "-s", "format", "jpeg", "-s", "formatOptions", String(COLOUR_QUALITY), src, "--out", outPath], { stdio: "ignore" });
+      execFileSync(
+        "sips",
+        [
+          "-Z",
+          String(LONG_SIDE),
+          "-s",
+          "format",
+          "jpeg",
+          "-s",
+          "formatOptions",
+          String(COLOUR_QUALITY),
+          src,
+          "--out",
+          outPath,
+        ],
+        { stdio: "ignore" },
+      );
     } else {
       // the public tier: a 16-colour palette, which bands on photographs and suits
       // line art and screenshots extremely well. The operator accepted the banding.
       const tmp = path.join(OUT, "_tmp.png");
-      execFileSync("sips", ["-Z", String(LONG_SIDE), "-s", "format", "png", src, "--out", tmp], { stdio: "ignore" });
+      execFileSync("sips", ["-Z", String(LONG_SIDE), "-s", "format", "png", src, "--out", tmp], {
+        stdio: "ignore",
+      });
       // measured on one 780 KB source: speed 1 -> 1868 ms / 110 KB, speed 11 -> 409 ms / 106 KB,
       // so the fast setting is both smaller and four times quicker.
-      execFileSync("pngquant", ["--colors", String(PALETTE), "--speed", "11", "--force", "--output", outPath, tmp], { stdio: "ignore" });
+      execFileSync(
+        "pngquant",
+        ["--colors", String(PALETTE), "--speed", "11", "--force", "--output", outPath, tmp],
+        { stdio: "ignore" },
+      );
       // oxipng -o2 saved about 2 KB per file for 0.4 s each: not worth seven hours.
       rmSync(tmp, { force: true });
     }

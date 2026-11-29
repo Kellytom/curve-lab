@@ -32,7 +32,14 @@ export type ProcessOptions = {
 };
 
 export type ProcessResult = {
-  status: "reduced" | "over-target" | "skipped-small" | "skipped-larger" | "skipped-video" | "duplicate" | "failed";
+  status:
+    | "reduced"
+    | "over-target"
+    | "skipped-small"
+    | "skipped-larger"
+    | "skipped-video"
+    | "duplicate"
+    | "failed";
   outPath: string;
   originalBytes: number;
   reducedBytes: number;
@@ -84,18 +91,41 @@ export function freshPath(outDir: string, stem: string, ext: string): string {
 }
 
 export function processOne(options: ProcessOptions): ProcessResult {
-  const { src, outDir, stem, maxLongSide, quality, smallBytes = 400 * 1024, videoPreset = null, seen } = options;
+  const {
+    src,
+    outDir,
+    stem,
+    maxLongSide,
+    quality,
+    smallBytes = 400 * 1024,
+    videoPreset = null,
+    seen,
+  } = options;
   const ext = path.extname(src).toLowerCase();
   const originalBytes = statSync(src).size;
   const originalSha256 = hashOf(src);
   const base: Omit<ProcessResult, "status"> = {
-    outPath: "", originalBytes, reducedBytes: originalBytes, ratio: 1,
-    engine: null, quality: null, width: null, height: null,
-    sha256: null, originalSha256, error: null,
+    outPath: "",
+    originalBytes,
+    reducedBytes: originalBytes,
+    ratio: 1,
+    engine: null,
+    quality: null,
+    width: null,
+    height: null,
+    sha256: null,
+    originalSha256,
+    error: null,
   };
 
   if (seen && seen.has(originalSha256)) {
-    return { ...base, status: "duplicate", outPath: seen.get(originalSha256) ?? "", reducedBytes: 0, ratio: 0 };
+    return {
+      ...base,
+      status: "duplicate",
+      outPath: seen.get(originalSha256) ?? "",
+      reducedBytes: 0,
+      ratio: 0,
+    };
   }
   if (seen) seen.set(originalSha256, "");
 
@@ -104,13 +134,23 @@ export function processOne(options: ProcessOptions): ProcessResult {
     const outPath = freshPath(outDir, stem, ".mov");
     try {
       mkdirSync(outDir, { recursive: true });
-      execFileSync("avconvert", ["--preset", videoPreset, "--source", src, "--output", outPath, "--replace"], { stdio: "ignore" });
+      execFileSync(
+        "avconvert",
+        ["--preset", videoPreset, "--source", src, "--output", outPath, "--replace"],
+        { stdio: "ignore" },
+      );
       chmodSync(outPath, 0o644);
       const bytes = statSync(outPath).size;
       const dim = null;
       return {
-        ...base, status: "reduced", outPath, reducedBytes: bytes, ratio: +(bytes / originalBytes).toFixed(3),
-        engine: "avconvert", width: dim, sha256: hashOf(outPath),
+        ...base,
+        status: "reduced",
+        outPath,
+        reducedBytes: bytes,
+        ratio: +(bytes / originalBytes).toFixed(3),
+        engine: "avconvert",
+        width: dim,
+        sha256: hashOf(outPath),
       };
     } catch (error) {
       rmSync(outPath, { force: true });
@@ -123,7 +163,14 @@ export function processOne(options: ProcessOptions): ProcessResult {
     mkdirSync(outDir, { recursive: true });
     execFileSync("cp", [src, outPath]);
     chmodSync(outPath, 0o644);
-    return { ...base, status: "skipped-small", outPath, reducedBytes: originalBytes, sha256: hashOf(outPath), engine: "copy" };
+    return {
+      ...base,
+      status: "skipped-small",
+      outPath,
+      reducedBytes: originalBytes,
+      sha256: hashOf(outPath),
+      engine: "copy",
+    };
   }
   if (!isImage(ext)) return { ...base, status: "failed", error: `not an image or video: ${ext}` };
 
@@ -132,7 +179,14 @@ export function processOne(options: ProcessOptions): ProcessResult {
     mkdirSync(outDir, { recursive: true });
     execFileSync("cp", [src, outPath]);
     chmodSync(outPath, 0o644);
-    return { ...base, status: "skipped-small", outPath, reducedBytes: originalBytes, sha256: hashOf(outPath), engine: "copy" };
+    return {
+      ...base,
+      status: "skipped-small",
+      outPath,
+      reducedBytes: originalBytes,
+      sha256: hashOf(outPath),
+      engine: "copy",
+    };
   }
 
   const outPath = freshPath(outDir, stem, ext);
@@ -142,7 +196,9 @@ export function processOne(options: ProcessOptions): ProcessResult {
     let usedQuality: number | null = quality;
 
     if (ext === ".png") {
-      execFileSync("pngquant", ["--quality", "70-95", "--speed", "1", "--force", "--output", outPath, src], { stdio: "ignore" });
+      execFileSync("pngquant", ["--quality", "70-95", "--speed", "1", "--force", "--output", outPath, src], {
+        stdio: "ignore",
+      });
       try {
         execFileSync("oxipng", ["-o", "2", "--strip", "safe", "--quiet", outPath], { stdio: "ignore" });
       } catch {
@@ -173,8 +229,12 @@ export function processOne(options: ProcessOptions): ProcessResult {
       execFileSync("cp", [src, outPath]);
       chmodSync(outPath, 0o644);
       return {
-        ...base, status: "skipped-larger", outPath, reducedBytes: originalBytes,
-        engine: "copy", sha256: hashOf(outPath),
+        ...base,
+        status: "skipped-larger",
+        outPath,
+        reducedBytes: originalBytes,
+        engine: "copy",
+        sha256: hashOf(outPath),
       };
     }
 
@@ -183,9 +243,15 @@ export function processOne(options: ProcessOptions): ProcessResult {
     const bytes = statSync(outPath).size;
     const dim = imageSize(outPath);
     return {
-      ...base, status: bytes <= originalBytes / 2 ? "reduced" : "over-target",
-      outPath, reducedBytes: bytes, ratio: +(bytes / originalBytes).toFixed(3),
-      engine, quality: usedQuality, width: dim?.width ?? null, height: dim?.height ?? null,
+      ...base,
+      status: bytes <= originalBytes / 2 ? "reduced" : "over-target",
+      outPath,
+      reducedBytes: bytes,
+      ratio: +(bytes / originalBytes).toFixed(3),
+      engine,
+      quality: usedQuality,
+      width: dim?.width ?? null,
+      height: dim?.height ?? null,
       sha256: hashOf(outPath),
     };
   } catch (error) {
