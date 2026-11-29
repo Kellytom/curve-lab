@@ -100,9 +100,14 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
           <output id="ql-spans">2</output>
         </label>
 
-        <label class="ql-field">Fullness (tension) α
+        <label class="ql-field">Fullness α, fine
           <input id="ql-fullness-slider" type="range" min="0" max="1" step="0.01" value="1">
           <output id="ql-fullness">1.00</output>
+        </label>
+
+        <label class="ql-field">Fullness offset, ±10
+          <input id="ql-offset-slider" type="range" min="-10" max="10" step="0.5" value="0">
+          <output id="ql-offset">0.0</output>
         </label>
 
         <label class="ql-field">Width at the ends, px
@@ -158,6 +163,18 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       </form>
     </div>
 
+    <section class="ql-save" aria-label="The JSON of this curve">
+      <div class="ql-save-head">
+        <label for="ql-json">JSON — copy it, or paste it back later</label>
+        <button id="ql-copy" type="button">Copy JSON</button>
+      </div>
+      <textarea id="ql-json" readonly spellcheck="false" rows="14"></textarea>
+      <p class="ql-save-note">
+        The uid is a draft (<code>q6-lab-draft</code>): the database assigns the real one
+        when the save lands. The cubic chain is not in the file — it is derived.
+      </p>
+    </section>
+
     <p class="ql-note">
       The filled shape is the <strong>modulated offset</strong>: each side is the curve
       pushed along its own normal by the width at that t, so a swell in the middle is a
@@ -195,11 +212,11 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
     }
     .ql-figure svg { display: block; width: 100%; height: auto; }
     .ql-figure #ql-inset { margin-top: 10px; border-top: 1px solid #e6dccb; padding-top: 6px; }
-    .ql-form { display: grid; gap: 8px; align-content: start; }
+    .ql-form { display: grid; gap: 6px; align-content: start; }
     .ql-fields {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px 12px;
+      gap: 4px 12px;
     }
     .ql-wide { grid-column: 1 / -1; }
     .ql-field {
@@ -213,7 +230,7 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
     .ql-field > input[type="range"],
     .ql-field > select { grid-column: 1 / -1; width: 100%; margin: 0; }
     .ql-field > input[type="range"] { height: 16px; }
-    .ql-field > select { height: 26px; padding: 1px 6px; font-size: 0.8rem; }
+    .ql-field > select { height: 24px; padding: 0 6px; font-size: 0.8rem; }
     .ql-field > output { margin: 0; }
     .ql-field:has(:disabled) { opacity: 0.55; }
     .ql-field output {
@@ -240,9 +257,25 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       font-variant-numeric: tabular-nums;
       font-size: 0.82rem;
       line-height: 1.4;
-      min-height: 4.6em;
+      min-height: 3em;
     }
     .ql-note { font-size: 0.9rem; color: #4a4335; max-width: 65ch; }
+    .ql-save { margin: 1.6rem 0 1.2rem; }
+    .ql-save-head { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+    .ql-save-head label { font-weight: 600; font-size: 0.92rem; }
+    .ql-save-head button { flex: 0 0 auto; padding: 4px 12px; }
+    .ql-save textarea {
+      width: 100%;
+      margin: 6px 0 4px;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      background: #f7f2e6;
+      border: 1px solid #e6dccb;
+      color: #17150f;
+      resize: vertical;
+    }
+    .ql-save-note { font-size: 0.82rem; color: #6b6455; max-width: 65ch; }
   </style>
 
   <script>import "../scripts/quintic-lab.ts";</script>

@@ -23,6 +23,7 @@ import {
   type WidthProfile,
 } from "../lib/quintic-lab.ts";
 import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
+import { buildLabFile, type LabView } from "../lib/quintic-save.ts";
 
 const WIDTH = 1024;
 const HEIGHT = 729;
@@ -40,6 +41,8 @@ const els = {
   insetChain: document.getElementById("ql-inset-chain") as unknown as SVGPathElement,
   insetSpine: document.getElementById("ql-inset-spine") as unknown as SVGPathElement,
   insetPoints: document.getElementById("ql-inset-points") as unknown as SVGGElement,
+  json: document.getElementById("ql-json") as HTMLTextAreaElement,
+  copy: document.getElementById("ql-copy") as HTMLButtonElement,
   fit: document.getElementById("ql-fit") as HTMLButtonElement,
   points: document.getElementById("ql-points") as unknown as SVGGElement,
   readout: document.getElementById("ql-readout") as HTMLElement,
@@ -49,6 +52,8 @@ const els = {
   spansSlider: document.getElementById("ql-spans-slider") as HTMLInputElement,
   fullness: document.getElementById("ql-fullness") as HTMLOutputElement,
   fullnessSlider: document.getElementById("ql-fullness-slider") as HTMLInputElement,
+  offset: document.getElementById("ql-offset") as HTMLOutputElement,
+  offsetSlider: document.getElementById("ql-offset-slider") as HTMLInputElement,
   ends: document.getElementById("ql-ends") as HTMLOutputElement,
   endsSlider: document.getElementById("ql-ends-slider") as HTMLInputElement,
   middle: document.getElementById("ql-middle") as HTMLOutputElement,
@@ -81,6 +86,30 @@ function padPoint(event: PointerEvent | WheelEvent): Point {
   ];
 }
 
+/** Fit the pad's view to the control points, with a 40 px margin. */
+function fitView(controls: Point[][]): void {
+  const all = controls.flat();
+  if (all.length === 0) return;
+  const xs = all.map((p) => p[0]);
+  const ys = all.map((p) => p[1]);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const margin = 40;
+  const w = Math.max(maxX - minX, 1e-6);
+  const h = Math.max(maxY - minY, 1e-6);
+  const scale = Math.min(
+    (WIDTH - 2 * margin) / w,
+    (HEIGHT - 2 * margin) / h,
+    8,
+  );
+  view.s = Math.max(scale, 0.01);
+  view.tx = (WIDTH - w * view.s) / 2 - minX * view.s;
+  view.ty = (HEIGHT - h * view.s) / 2 - view.s * (HEIGHT - maxY);
+  applyView();
+}
+
 /** Page to model: undo the view, then flip y once. */
 function pointerPoint(event: PointerEvent | WheelEvent): Point {
   const [x, y] = padPoint(event);
@@ -111,6 +140,10 @@ const profile = (): WidthProfile => ({
 });
 
 const tolerance = (): number => Number(els.toleranceSlider.value);
+
+/** Fullness = the fine slider plus the offset, so one hand can go past 1. */
+const fullnessValue = (): number =>
+  Number(els.fullnessSlider.value) + Number(els.offsetSlider.value);
 
 /** The smallest chain of cubics whose measured miss is inside the tolerance. */
 function cubicsFor(control: Point[]) {
@@ -190,7 +223,7 @@ function render(): void {
   let alpha = 1;
   if (baseGuide) {
     // a base at fullness 1 is the sheet's curve; any other fullness is a new curve
-    alpha = Number(els.fullnessSlider.value);
+    alpha = fullnessValue();
     baseControl = blendFullness(baseGuide, alpha);
     stroke = Array.from(
       { length: BASE_SAMPLES + 1 },
@@ -217,7 +250,7 @@ function render(): void {
       : reduceStroke(stroke, {
         mode: els.mode.value === "lsq" ? "lsq" : "even",
         spans: Number(els.spansSlider.value),
-        fullness: Number(els.fullnessSlider.value),
+        fullness: fullnessValue(),
         tolerance: tolerance(),
       });
   } catch (error) {
@@ -321,10 +354,15 @@ function render(): void {
   els.railsLeft.setAttribute("d", els.showRails.checked ? railLeft.join(" ") : "");
   els.railsRight.setAttribute("d", els.showRails.checked ? railRight.join(" ") : "");
   els.points.replaceChildren(...marks);
+  if (fitPending) {
+    fitView(controls);
+    fitPending = false;
+  }
   drawInset(controls, insetChain, insetSpine);
+  writeJson(controls, alpha);
 
   const lead = baseGuide
-    ? (alpha < 1 ? `from ${baseUid} · α ${alpha.toFixed(2)} · ` : `base ${baseUid} · `)
+    ? (alpha !== 1 ? `from ${baseUid} · α ${alpha.toFixed(2)} · ` : `base ${baseUid} · `)
     : "";
   els.readout.textContent = lead +
     `${spans.length} span${spans.length === 1 ? "" : "s"} · ${cubics} cubics · ` +
@@ -344,9 +382,45 @@ function render(): void {
       : "");
 }
 
+/** The save file, live in the box, so it can be copied without a server. */
+function writeJson(controls: Point[][], alpha: number): void {
+  const peakNames: Record<string, string> = {
+    "0.5": "middle",
+    "0.08": "beginning",
+    "0.92": "end",
+  };
+  const view: LabView = {
+    width: {
+      ends: Number(els.endsSlider.value),
+      middle: Number(els.middleSlider.value),
+      peak: Number(els.peak.value),
+      peakName: peakNames[els.peak.value] ?? "middle",
+      power: Number(els.powerSlider.value),
+    },
+    fullness: baseGuide ? alpha : fullnessValue(),
+    join: els.join.value === "g3" ? "g3" : "g1",
+    base: baseGuide ? baseUid : null,
+  };
+  els.json.value = JSON.stringify(buildLabFile(controls, view), null, 2);
+}
+
+els.copy.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(els.json.value);
+    els.copy.textContent = "Copied";
+  } catch {
+    els.json.select();
+    els.copy.textContent = "Press ⌘C";
+  }
+  setTimeout(() => {
+    els.copy.textContent = "Copy JSON";
+  }, 1500);
+});
+
 function syncOutputs(): void {
   els.spans.textContent = els.spansSlider.value;
   els.fullness.textContent = Number(els.fullnessSlider.value).toFixed(2);
+  els.offset.textContent = Number(els.offsetSlider.value).toFixed(1);
   els.ends.textContent = Number(els.endsSlider.value).toFixed(1);
   els.middle.textContent = Number(els.middleSlider.value).toFixed(1);
   els.power.textContent = Number(els.powerSlider.value).toFixed(1);
@@ -367,6 +441,8 @@ function schedule(): void {
 // -- drawing --------------------------------------------------------------
 
 let panStart: Point | null = null;
+/** One fit request, taken by the next render after the geometry is recomputed. */
+let fitPending = false;
 
 pad.addEventListener("pointerdown", (event) => {
   event.preventDefault();
@@ -432,6 +508,12 @@ pad.addEventListener("wheel", (event) => {
   applyView();
 }, { passive: false });
 
+for (const element of [els.fullnessSlider, els.offsetSlider]) {
+  element.addEventListener("input", () => {
+    fitPending = true;
+  });
+}
+
 els.fit.addEventListener("click", () => {
   view.s = 1;
   view.tx = 0;
@@ -445,7 +527,8 @@ pad.addEventListener("pointerleave", (event) => {
 
 // -- controls -------------------------------------------------------------
 
-for (const element of [els.spansSlider, els.fullnessSlider, els.endsSlider, els.middleSlider,
+for (const element of [els.spansSlider, els.fullnessSlider, els.offsetSlider,
+  els.endsSlider, els.middleSlider,
   els.powerSlider, els.toleranceSlider]) {
   element.addEventListener("input", schedule);
 }
@@ -487,8 +570,10 @@ function chooseBase(uid: string): void {
   // one curve, its own six points: the span count is fixed, fullness is yours
   els.spansSlider.value = "1";
   els.fullnessSlider.value = "1";
+  els.offsetSlider.value = "0";
   syncOutputs();
   setReductionEnabled(false);
+  fitPending = true;
   schedule();
 }
 

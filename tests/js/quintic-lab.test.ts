@@ -233,3 +233,16 @@ test("fullness from 0.20 to 0.50 stays on the integer store grid", () => {
   const x500 = ((5 - 1) * g0 + 1 * g5f) / 5;
   assert.ok(Number.isInteger(x500), "the 500x store can");
 });
+
+test("fullness extrapolates past the guide and mirrors through the chord", () => {
+  const guide: Point[] = [[0, 0], [40, 10], [80, 10], [120, -10], [160, -10], [200, 0]];
+  const chord = (i: number): Point => [(200 * i) / 5, 0];
+  const twice = blendFullness(guide, 2);
+  const mirrored = blendFullness(guide, -1);
+  for (let i = 1; i < 5; i += 1) {
+    const l = chord(i);
+    assert.ok(Math.abs(twice[i][1] - (l[1] + 2 * (guide[i][1] - l[1]))) < 1e-9, "alpha 2 doubles the deviation");
+    assert.ok(Math.abs(mirrored[i][1] - (2 * l[1] - guide[i][1])) < 1e-9, "alpha -1 mirrors through the chord");
+  }
+  assert.deepEqual(twice[0], guide[0], "the ends never move");
+});

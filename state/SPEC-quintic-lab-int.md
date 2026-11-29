@@ -58,7 +58,13 @@ offset and the crossing count.
    controls are disabled while a base is shown (they would be dead); fullness stays
    live, because it *reshapes* the base: at α = 1 it is the sheet's curve, below 1 it
    is a new curve blended with the chord, and the readout says
-   `from <uid> · α 0.50`. The stroke/demo/clear paths re-enable the two. Check: the
+   `from <uid> · α 0.50`.
+   Fullness is **two sliders**: a fine one from 0 to 1 in 0.01 steps, and an offset
+   from −10 to +10 in 0.5 steps; the effective α is their sum, so α can be negative
+   (mirrored through the chord) or above 1 (past the guide). The ends never move. A
+   change to either slider **refits the pad's view** to the control points with a
+   40 px margin, so a point pushed out of frame comes back into view; the fitted inset
+   follows as always. The stroke/demo/clear paths re-enable the two. Check: the
    browser check ("a base can be chosen", "a chosen base draws its curve", "fullness
    stays live on a base curve", "fullness reshapes a base curve"). The first version refitted the samples with best fit and drew 1.96 px
    away from the classic curve — a base must be the curve, not a fit of it.

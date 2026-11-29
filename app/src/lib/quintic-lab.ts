@@ -263,7 +263,10 @@ const chord = (p0: Point, p5: Point, i: number): Point => [
 
 /** The extension's one slider: P_i = (1 - α) L_i + α G_i, ends fixed. */
 export function blendFullness(guide: Point[], alpha: number): Point[] {
-  const a = Math.min(1, Math.max(0, alpha));
+  // The blend is defined for any real alpha; the guard only keeps the slider's
+  // declared range from being exceeded by a stray value. Above 1 is past the
+  // guide, below 0 is mirrored through the chord.
+  const a = Math.min(100, Math.max(-100, alpha));
   const p0 = guide[0];
   const p5 = guide[DEGREE];
   return guide.map((g, i) => {

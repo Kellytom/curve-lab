@@ -126,6 +126,28 @@ const fuller = await page.evaluate(async () => {
 check(fuller.spine !== based.spine, "fullness reshapes a base curve");
 check(/from q6-volute-01 · α 0\.50/.test(fuller.readout), "the readout names the fullness and the base");
 
+// the range is open for play, and changing fullness refits the view
+const extreme = await page.evaluate(async () => {
+  const fine = document.getElementById("ql-fullness-slider");
+  const offset = document.getElementById("ql-offset-slider");
+  fine.value = "1";
+  fine.dispatchEvent(new globalThis.Event("input", { bubbles: true }));
+  offset.value = "2";
+  offset.dispatchEvent(new globalThis.Event("input", { bubbles: true }));
+  await new Promise((r) => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)));
+  return {
+    fine: [fine.min, fine.max],
+    offset: [offset.min, offset.max],
+    readout: document.getElementById("ql-readout")?.textContent || "",
+    transform: document.getElementById("ql-view")?.getAttribute("transform") || "",
+  };
+});
+check(extreme.fine[0] === "0" && extreme.fine[1] === "1", "the fine fullness is 0 to 1");
+check(extreme.offset[0] === "-10" && extreme.offset[1] === "10", "the offset is -10 to 10");
+check(/α 3\.00/.test(extreme.readout), "an extreme fullness is named in the readout");
+const scale = Number((/scale\(([0-9.]+)\)/.exec(extreme.transform) || [])[1]);
+check(scale > 0 && scale < 1, "changing fullness refits the view");
+
 // the optional G3 join: exact at the join, and it says what it cost
 const withG3 = await page.evaluate(async () => {
   // G3 is a two-cubic join: loosen the tolerance so the chain is two cubics
