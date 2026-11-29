@@ -450,3 +450,31 @@ previous/next links. Before it, one album page was 5.5 MB of HTML; the largest i
 
 **A missing thumbnail shows a grey tile, never the full file.** Before that rule, one page linked 3.3 GB
 of images while the thumbnail job caught up.
+
+## 15. Tagging from a page — 2026-11-28
+
+The static site cannot write a file, so `scripts/photo-tagger.ts` serves a local page at
+**`http://127.0.0.1:8090/`** that can:
+
+- pick an album (one album per page, 120 pictures at a time),
+- click a picture, then click a tag in the bar — or press **1–9** — to toggle it,
+- move with **n** / **p** (or the arrow keys),
+- and it writes the same sidecar the command line writes, so both are the truth.
+
+It is bound to `127.0.0.1` only and has no auth, because it is not on the network. The tag index is
+loaded once at start and appended on each change; the static site picks the change up at its next
+build.
+
+Two faults found building it, both from doing the obvious thing:
+
+1. **It rendered every picture in one page** — 137,000 figures — and read 137,000 sidecars to draw it,
+   so the first request timed out. Now one album per page, from one index read.
+2. **The album page was 200,000 pixels tall** before pagination at 120.
+
+So the two doors, and when to use which:
+
+| | command line | page |
+|---|---|---|
+| bulk, by pattern | `photo-tag.ts --add diagram --album "Grid art"` | — |
+| judging one picture at a time | — | the page, at speed |
+| the record | the sidecar | the same sidecar |
