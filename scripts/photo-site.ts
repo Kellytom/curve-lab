@@ -162,7 +162,9 @@ function albumPage(
       weight += existsSync(path.join(ROOT, t.replace("../", "")))
         ? statSync(path.join(ROOT, t.replace("../", ""))).size
         : 0;
-      const picture = t ? `<img loading="lazy" src="${encodeURI(t)}" alt="${esc(name)}">` : `<span style="display:block;height:160px;background:#eee"></span>`;
+      const picture = t
+        ? `<img loading="lazy" src="${encodeURI(t)}" alt="${esc(name)}">`
+        : `<span style="display:block;height:160px;background:#eee"></span>`;
       return `<figure data-tags="${esc(tags.join(" "))}"><a href="../${encodeURI(item.out)}" target="_blank">${picture}</a>
 <figcaption><b>${esc(name)}</b><span>${kb(item.bytes)} KB${item.colour ? " · colour" : ""}${
         tags.length ? " · " + tags.join(", ") : ""
@@ -177,9 +179,11 @@ function albumPage(
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${CSS}</style>
 <p><a href="index.html">← all albums</a>${
-    parts > 1 ? ` · page ${part + 1} of ${parts} · ${part > 0 ? `<a href="${slug(album)}-${part}.html">previous</a>` : ""}${
-      part < parts - 1 ? ` <a href="${slug(album)}-${part + 2}.html">next</a>` : ""
-    }` : ""
+    parts > 1
+      ? ` · page ${part + 1} of ${parts} · ${part > 0 ? `<a href="${slug(album)}-${part}.html">previous</a>` : ""}${
+          part < parts - 1 ? ` <a href="${slug(album)}-${part + 2}.html">next</a>` : ""
+        }`
+      : ""
   }</p>
 <h1>${esc(displayName(album))}${parts > 1 ? ` <span style="color:#666;font-weight:400;font-size:.9rem">${part + 1}/${parts}</span>` : ""}</h1>
 <p class="sub">${list.length} files${parts > 1 ? ` on this page of ${parts}` : ""} · ${mb(bytes)} MB · click a picture for the full copy</p>

@@ -99,7 +99,9 @@ console.log("");
 try {
   execFileSync("rclone", args, { stdio: "inherit" });
   console.log(`\ndone. To make it public, point the site at the bucket and set a cache rule per prefix.`);
-  console.log(`The site's own pages live in ${path.join(ROOT, "_site")} and are uploaded with everything else.`);
+  console.log(
+    `The site's own pages live in ${path.join(ROOT, "_site")} and are uploaded with everything else.`,
+  );
 } catch (error) {
   console.error(`rclone failed: ${(error as Error).message}`);
   process.exit(1);

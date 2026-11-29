@@ -38,7 +38,11 @@ const flag = (name: string, fallback?: string): string | undefined => {
 };
 const has = (name: string) => argv.includes(name);
 
-const listOf = (name: string): string[] => (flag(name) ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+const listOf = (name: string): string[] =>
+  (flag(name) ?? "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
 
 /* ---------- the vocabulary ---------- */
 
@@ -91,7 +95,10 @@ function walk(dir: string): string[] {
 
 /** `*` and `?` only; a glob library for this would be a dependency for four characters. */
 function globToRegExp(glob: string): RegExp {
-  const escaped = glob.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".");
+  const escaped = glob
+    .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+    .replace(/\*/g, ".*")
+    .replace(/\?/g, ".");
   return new RegExp(`^${escaped}$`, "i");
 }
 
@@ -131,7 +138,10 @@ function writeTags(rel: string, tags: string[], dryRun: boolean): void {
   const sorted = [...new Set(tags)].sort();
   if (dryRun) return;
   const p = sidecarPath(rel);
-  writeFileSync(p, `${JSON.stringify({ tags: sorted, updated: new Date().toISOString(), by: "photo-tag" }, null, 1)}\n`);
+  writeFileSync(
+    p,
+    `${JSON.stringify({ tags: sorted, updated: new Date().toISOString(), by: "photo-tag" }, null, 1)}\n`,
+  );
 }
 
 /* ---------- the index ---------- */
@@ -179,7 +189,9 @@ const force = has("--force");
 
 for (const t of [...add, ...remove, ...set]) {
   if (!vocab.has(t) && !force) {
-    console.error(`"${t}" is not in the vocabulary (${[...vocab].join(", ")}). Add it to ${VOCAB}, or pass --force.`);
+    console.error(
+      `"${t}" is not in the vocabulary (${[...vocab].join(", ")}). Add it to ${VOCAB}, or pass --force.`,
+    );
     process.exit(2);
   }
 }
@@ -191,7 +203,8 @@ if (has("--list")) {
   for (const hit of hits) for (const t of readTags(hit.rel)) counts.set(t, (counts.get(t) ?? 0) + 1);
   console.log(`${hits.length} pictures under ${hits[0]?.album ?? "all albums"}`);
   if (counts.size === 0) console.log("  no tags yet");
-  for (const [t, n] of [...counts.entries()].sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(6)}  ${t}`);
+  for (const [t, n] of [...counts.entries()].sort((a, b) => b[1] - a[1]))
+    console.log(`  ${String(n).padStart(6)}  ${t}`);
   process.exit(0);
 }
 
@@ -221,5 +234,7 @@ for (const hit of hits) {
 }
 
 const summary = rebuildIndex();
-console.log(`\n${changed} ${dryRun ? "would change" : "changed"}; ${summary.tagged} of ${summary.files} pictures carry tags`);
+console.log(
+  `\n${changed} ${dryRun ? "would change" : "changed"}; ${summary.tagged} of ${summary.files} pictures carry tags`,
+);
 console.log(`sidecars live beside the files; index at ${INDEX}`);

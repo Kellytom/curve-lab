@@ -66,9 +66,13 @@ function thumb(row: Row): string | null {
     return `_thumbs/${key}.jpg`;
   }
   try {
-    execFileSync("sips", ["-Z", String(THUMB_PX), "-s", "format", "jpeg", "-s", "formatOptions", "70", full, "--out", out], {
-      stdio: "ignore",
-    });
+    execFileSync(
+      "sips",
+      ["-Z", String(THUMB_PX), "-s", "format", "jpeg", "-s", "formatOptions", "70", full, "--out", out],
+      {
+        stdio: "ignore",
+      },
+    );
     made += 1;
     return `_thumbs/${key}.jpg`;
   } catch {
@@ -90,27 +94,30 @@ const totalIn = rows.reduce((n, r) => n + r.original_bytes, 0);
 const totalOut = rows.reduce((n, r) => n + r.reduced_bytes, 0);
 
 const sections = [...byAlbum.entries()]
-  .sort((a, b) => b[1].reduce((n, x) => n + x.row.original_bytes, 0) - a[1].reduce((n, x) => n + x.row.original_bytes, 0))
+  .sort(
+    (a, b) =>
+      b[1].reduce((n, x) => n + x.row.original_bytes, 0) - a[1].reduce((n, x) => n + x.row.original_bytes, 0),
+  )
   .map(([album, items]) => {
     const inBytes = items.reduce((n, x) => n + x.row.original_bytes, 0);
     const outBytes = items.reduce((n, x) => n + x.row.reduced_bytes, 0);
     const cards = items
       .sort((a, b) => b.row.original_bytes - a.row.original_bytes)
       .map(({ row, thumb: t }) => {
-        const pct = Math.round(100 * row.reduced_bytes / row.original_bytes);
+        const pct = Math.round((100 * row.reduced_bytes) / row.original_bytes);
         const dims = row.width && row.height ? `${row.width}×${row.height}` : "";
         return `<figure>
   <a href="${encodeURI(row.out_path)}" target="_blank"><img loading="lazy" src="${t ?? ""}" alt="${esc(row.filename)}"></a>
   <figcaption>
     <b>${esc(row.filename)}</b>
     <span>${mb(row.original_bytes)} → ${mb(row.reduced_bytes)} MB · <em>${pct}%</em></span>
-    <span class="dim">${dims} · ${row.engine ?? ""}${row.quality ? " q" + row.quality : ""}</span>
+    <span class="dim">${dims} · ${row.engine ?? ""}${row.quality ? ` q${row.quality}` : ""}</span>
   </figcaption>
 </figure>`;
       })
       .join("\n");
     return `<section>
-  <h2>${esc(album)} <small>${items.length} files · ${mb(inBytes)} → ${mb(outBytes)} MB · ${Math.round(100 * outBytes / inBytes)}%</small></h2>
+  <h2>${esc(album)} <small>${items.length} files · ${mb(inBytes)} → ${mb(outBytes)} MB · ${Math.round((100 * outBytes) / inBytes)}%</small></h2>
   <div class="grid">${cards}</div>
 </section>`;
   })

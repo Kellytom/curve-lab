@@ -33,7 +33,13 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { quinticControls, type Frac, type Point } from "../app/src/lib/glue.ts";
-import { chainPathData, endFrame, quinticAt, selfCrossings, type Point as Pt } from "./lib/quintic-geometry.ts";
+import {
+  chainPathData,
+  endFrame,
+  quinticAt,
+  selfCrossings,
+  type Point as Pt,
+} from "./lib/quintic-geometry.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT_JSON = path.join(ROOT, "workbench", "quintic-connect.json");
@@ -108,7 +114,8 @@ const joins = spans.slice(0, -1).map((span, i) => {
     uid: `join:${i}`,
     a: { span: span.uid, end: "end" as const },
     b: { span: next.uid, end: "start" as const },
-    continuity: position < 1e-9 && deg < 1e-6 && relK < 1e-6 && relR < 1e-6 ? "G3" : relK < 1e-6 ? "G2" : "G1",
+    continuity:
+      position < 1e-9 && deg < 1e-6 && relK < 1e-6 && relR < 1e-6 ? "G3" : relK < 1e-6 ? "G2" : "G1",
     residual: { position, tangentDegrees: deg, kappa: dk, rate: dr },
     relative: { kappa: relK, rate: relR },
   };
@@ -131,15 +138,24 @@ const stationErrors = STATIONS.map((s, i) => {
 
 const record = {
   format: "curve-lab.connect/1",
-  method: "quinticControls from app/src/lib/glue.ts; handles 0.42 chord; measured with scripts/lib/quintic-geometry.endFrame",
+  method:
+    "quinticControls from app/src/lib/glue.ts; handles 0.42 chord; measured with scripts/lib/quintic-geometry.endFrame",
   stations: STATIONS,
   spans: spans.map((s) => ({
     uid: s.uid,
     kind: "quintic",
     points: s.points.map((p) => p.map((v) => +v.toFixed(6))),
     frame: {
-      start: { ...s.measured.start, kappa: +s.measured.start.kappa.toFixed(9), rate: +s.measured.start.rate.toFixed(9) },
-      end: { ...s.measured.end, kappa: +s.measured.end.kappa.toFixed(9), rate: +s.measured.end.rate.toFixed(9) },
+      start: {
+        ...s.measured.start,
+        kappa: +s.measured.start.kappa.toFixed(9),
+        rate: +s.measured.start.rate.toFixed(9),
+      },
+      end: {
+        ...s.measured.end,
+        kappa: +s.measured.end.kappa.toFixed(9),
+        rate: +s.measured.end.rate.toFixed(9),
+      },
     },
   })),
   joins: joins.map((j) => ({
@@ -190,12 +206,16 @@ const parts: string[] = [];
 parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`);
 parts.push(`<rect width="${W}" height="${H}" fill="#fff"/>`);
 parts.push(`<g font-family="Helvetica, Arial, sans-serif">`);
-parts.push(`<text x="${pad}" y="34" font-size="20" font-weight="600">Fig. QN1 — three spans solved to G3 at every join</text>`);
+parts.push(
+  `<text x="${pad}" y="34" font-size="20" font-weight="600">Fig. QN1 — three spans solved to G3 at every join</text>`,
+);
 parts.push(
   `<text x="${pad}" y="56" font-size="13" fill="#555">Handles 0.42 × chord, curvature and its rate met at both ends of each span. Worst curvature residual ${Math.max(...joins.map((j) => j.residual.kappa)).toExponential(1)}; measured from the control points, not from the solver.</text>`,
 );
 spans.forEach((span, i) => {
-  parts.push(`<path d="${chainPathData(span.points, 6, plot)}" fill="none" stroke="${colours[i % colours.length]}" stroke-width="2.2"/>`);
+  parts.push(
+    `<path d="${chainPathData(span.points, 6, plot)}" fill="none" stroke="${colours[i % colours.length]}" stroke-width="2.2"/>`,
+  );
 });
 STATIONS.forEach((s, i) => {
   const [x, y] = plot([s.x, s.y]).split(",");
@@ -204,10 +224,14 @@ STATIONS.forEach((s, i) => {
   if (i < STATIONS.length - 1) {
     const mid = quinticAt(spans[i].points, 0.5);
     const [mx, my] = plot(mid).split(",");
-    parts.push(`<text x="${mx}" y="${my}" font-size="11" fill="${colours[i % colours.length]}" text-anchor="middle">span ${i} · ${joins[i]?.continuity ?? ""}</text>`);
+    parts.push(
+      `<text x="${mx}" y="${my}" font-size="11" fill="${colours[i % colours.length]}" text-anchor="middle">span ${i} · ${joins[i]?.continuity ?? ""}</text>`,
+    );
   }
 });
-parts.push(`<text x="${pad}" y="${H - 22}" font-size="12" fill="#666">x right, y up, arbitrary units. Red circles are the stations (position, slope, κ, dκ/ds). Each coloured run is one quintic span, drawn as a six-span cubic chain.</text>`);
+parts.push(
+  `<text x="${pad}" y="${H - 22}" font-size="12" fill="#666">x right, y up, arbitrary units. Red circles are the stations (position, slope, κ, dκ/ds). Each coloured run is one quintic span, drawn as a six-span cubic chain.</text>`,
+);
 parts.push(`</g></svg>`);
 writeFileSync(OUT_SVG, `${parts.join("\n")}\n`);
 
@@ -226,5 +250,7 @@ for (const j of joins) {
       `tangent ${j.residual.tangentDegrees.toExponential(1)}°  pos ${j.residual.position.toExponential(1)}`,
   );
 }
-console.log(`worst station residual: ${Math.max(...stationErrors.map((s) => Math.max(s.position, s.slope, s.kappa, s.rate))).toExponential(2)}`);
+console.log(
+  `worst station residual: ${Math.max(...stationErrors.map((s) => Math.max(s.position, s.slope, s.kappa, s.rate))).toExponential(2)}`,
+);
 console.log(`self crossings in the chain: ${record.selfCrossings}`);

@@ -77,7 +77,9 @@ const humanName = (name: string): string | null => {
 const isYearBucket = (album: string) => album.startsWith("_by-year");
 
 const seen = new Set<string>();
-const plan: string[][] = [["kept_path", "current_name", "best_album", "original_name", "proposed_name", "aliases"]];
+const plan: string[][] = [
+  ["kept_path", "current_name", "best_album", "original_name", "proposed_name", "aliases"],
+];
 
 let renamed = 0;
 let keptAsIs = 0;
@@ -88,10 +90,12 @@ for (const row of rows) {
   if (!existsSync(path.join(ROOT, row.out_path))) continue;
   seen.add(row.out_path);
 
-  const names = [...(aliases.get(row.out_path) ?? new Set([`${row.album}\u0000${row.filename}`]))].map((s) => {
-    const [album, name] = s.split("\u0000");
-    return { album, name };
-  });
+  const names = [...(aliases.get(row.out_path) ?? new Set([`${row.album}\u0000${row.filename}`]))].map(
+    (s) => {
+      const [album, name] = s.split("\u0000");
+      return { album, name };
+    },
+  );
 
   const real = names.filter((x) => !isYearBucket(x.album));
   const pool = real.length ? real : names;
@@ -110,14 +114,20 @@ for (const row of rows) {
   plan.push([row.out_path, currentName, best.album, human ?? "", proposed, String(names.length)]);
 }
 
-writeFileSync(OUT, plan.map((line) => line.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n") + "\n");
+writeFileSync(
+  OUT,
+  `${plan.map((line) => line.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n")}\n`,
+);
 
 console.log(`${plan.length - 1} kept files`);
 console.log(`  would keep their name: ${keptAsIs}`);
 console.log(`  would be renamed:      ${renamed}`);
 const multi = plan.slice(1).filter((line) => Number(line[5]) > 1).length;
 console.log(`  with more than one alias: ${multi}`);
-const examples = plan.slice(1).filter((line) => line[4] !== line[1]).slice(0, 8);
+const examples = plan
+  .slice(1)
+  .filter((line) => line[4] !== line[1])
+  .slice(0, 8);
 console.log("\nfirst changes:");
 for (const line of examples) console.log(`  ${line[1]}\n    -> ${line[4]}   (album ${line[2]})`);
 console.log(`\nwrote ${OUT} — nothing renamed`);

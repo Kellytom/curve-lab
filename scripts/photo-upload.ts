@@ -17,8 +17,8 @@
  * After the upload: node scripts/photo-reduce.ts --from-dir ~/Pictures/photo-inbox
  */
 
-import { createWriteStream, existsSync, mkdirSync } from "node:fs";
-import { createHash, randomBytes } from "node:crypto";
+import { createWriteStream, mkdirSync } from "node:fs";
+import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import { homedir, networkInterfaces } from "node:os";
 import path from "node:path";
@@ -146,5 +146,5 @@ server.listen(PORT, "0.0.0.0", () => {
   console.log(`listening on ${host}:${PORT}`);
   console.log(`inbox: ${INBOX}`);
   console.log(`\nopen this on the phone:\n  http://${host}:${PORT}/?t=${TOKEN}\n`);
-  console.log("then: node scripts/photo-reduce.ts --from-dir " + INBOX);
+  console.log(`then: node scripts/photo-reduce.ts --from-dir ${INBOX}`);
 });

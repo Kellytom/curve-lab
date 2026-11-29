@@ -350,3 +350,14 @@ out (54 %), 4,410 duplicates, 56 GiB free**.
 
 Next, in order: let the batch finish (it resumes the Mac plan itself), review `duplicates.csv` and
 `naming-plan.csv`, then decide whether to apply the names. Nothing in the photo tree is in git.
+
+
+### Photos — the archive is a product, the names are not — 2026-11-29
+
+Landed: the database route, the reducer, the public tier, the site, the tag desk, Finder tags, the
+showcase, and the tooling (Biome, sharp, zod, fast-check, Dockerfile). At this block: 137,530 kept
+rows, 0 missing files, manifest 160,328 valid, register 38 pass, `--fast` green in 5.7 s.
+
+Next, one action: **apply the naming plan** (`naming-plan.csv`, 39,378 proposals). Rename the kept
+files, rewrite the manifest, aliases and sidecars, rebuild the site. The 2026-11-27 verdict was never
+written, so this row carries it forward rather than a new one.

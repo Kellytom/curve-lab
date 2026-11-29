@@ -4400,3 +4400,39 @@ in the suite. Final gate: quintic tests 25 JS + 4 Python, register 36, `--fast` 
 Tried and rejected: building a perceptual hash for near-duplicates — the operator's case is the same
 bytes in two folders, which the content hash already catches. Driving the library through AppleScript
 — measured to time out at 118k assets. Staging a full copy of the phone — 113 GB free cannot hold it.
+
+## 2026-11-29 (the photo archive becomes a product: tags in Finder, a site, a showcase)
+
+- **The photo pipeline is end to end.** `photo-db.ts` reads `Photos.sqlite` (118,612 assets,
+  8,557 albums, **56,341 in no album** — AppleScript saw 272 albums and times out); `photo-reduce.ts`
+  reduces straight from `originals/`; `photo-derivatives.ts` writes the public tier; `photo-site.ts`
+  builds the site; `photo-publish.ts` publishes with rclone (dry run by default, rclone v1.76.0 in
+  `~/bin`).
+- **Measured, not assumed:** 137,530 kept rows, 137,526 distinct paths, **0 missing files**,
+  **0 wrong byte counts** (`verify-photos.ts`); manifest validated by zod at **160,328 valid, 0
+  invalid**; public tier at ~93 KB a file; palette PNG 16 colours beats grey JPEG on PNG sources by
+  41 % and loses 6 % on JPEG sources.
+- **Tags travel with the picture.** A sidecar `IMG_1234.jpg.tags.json` beside the file, the same words
+  written to **`com.apple.metadata:_kMDItemUserTags`** (Finder tags, binary plist via `plutil`), and a
+  tag desk at `/tag` → `/tag/<album>` with a full-size viewer, display names and custom tags.
+- **The site** at `photo-public/_site` is static and relative: album index grouped by year, 1,173
+  paginated album pages (largest 205 KB, was 5.5 MB), 240 px thumbnails at ~12 KB, tag chips.
+- **`/showcase/`** — fifteen platform demos with no video or audio: `:has()`, container queries,
+  subgrid, `oklch`, scroll-driven animation, dialog/popover/details, an Astro HTML fragment, a web
+  component, anchor positioning, cross-document view transitions.
+- **Tooling adopted with proof:** Biome (0 errors on the files written since), sharp (**−46 % bytes,
+  2.7× faster** than sips), zod, fast-check (property tests incl. the rational parity fixture against
+  Python's `Fraction`), `Dockerfile` for a build image.
+- **At the gate:** register **38 pass**; `--fast` **14 modules, 5.7 s**, green; app 200, showcase 200,
+  tag 200, photo site 200; HEAD = origin = `d4791571`.
+- **The previous action did NOT land:** the 2026-11-27 handoff asked for a written verdict on
+  `duplicates.csv` and `naming-plan.csv`. Neither file has a verdict; the names are still machine
+  names. That is the next action, not a new project.
+- **Next:** apply the naming plan — rename the kept files to the proposed human names, rewrite the
+  manifest, alias and sidecar paths, rebuild the site.
+
+Tried and rejected: a second tagging server (`scripts/photo-tagger.ts`) — retired when tagging moved
+into Astro, so the sidecar writer exists once. `ClientRouter` in the page body — it swallowed the whole
+showcase page; `@view-transition` does the job in CSS. Full-file fallbacks for missing thumbnails — one
+page pointed at 3.3 GB of images. A repo-wide Biome format — 692 errors in code that predates the
+tool; it needs its own commit when DeepSeek2's tree is quiet.
