@@ -18,7 +18,8 @@
 			"!**/vendor/**",
 			"!**/app/public/**",
 			"!**/state/backups/**",
-			"!**/*.min.js"
+			"!**/*.min.js",
+			"!**/*.astro"
 		]
 	},
 	"formatter": {
