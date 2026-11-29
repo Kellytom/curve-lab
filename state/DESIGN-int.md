@@ -1226,3 +1226,15 @@ GeoGebra, and the exact object is the **six control points `P0…P5`**, not the 
   `archive/notes/deep-to-side.md`; a sibling decision belongs in `state/PORT-int.md` — an
   Inkscape extension is Python by the host's API, and that is the one place the TypeScript rule
   does not apply.
+
+## The quintic lab's grid: twelfths by default (2026-11-29)
+
+The operator: "the reason i chose 1/12 is because that is what we used elsewhere; if
+it makes the formula clean lets default to 1/12". So the lab snaps to **1/12 of 1024**
+— the house lattice — and the formula's coefficients are read from the resulting
+twelfths (`(1/12,1/6)`, `(3/4,5/12)`). The gcd line only *reduces* within that lattice
+(1/12 → 1/6 when every numerator is even); a different denominator (ninths,
+sixteenths) is an explicit choice for a particular curve, never the default. The
+reason is consistency: the Inkscape side, the fullness fractions (p/12 × m) and the
+studio's other pages all speak twelfths, so a curve written in ninths would need a
+translation at every hand-off.
