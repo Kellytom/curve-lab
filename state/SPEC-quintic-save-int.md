@@ -35,7 +35,7 @@ with one curve for now: kiss and a 746,496 grid".
   },
   "view": {
     "width": { "ends": 1, "middle": 14, "peak": 0.5, "peakName": "middle", "power": 1 },
-    "fullness": 1,
+    "fullness": "1/1",
     "join": "g1",
     "base": "q6-volute-01"
   }

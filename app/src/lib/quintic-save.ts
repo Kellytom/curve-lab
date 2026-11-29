@@ -1,0 +1,98 @@
+/**
+ * The sandbox's save file, built from the page's numbers.
+ *
+ * The wrapper (`curve-lab.quintic-lab/1`) holds the exact record untouched and the
+ * inputs beside it, because `curve-lab.quintic/1` forbids extra keys at every level.
+ * Points are the store grid's integers: 72,900 units per pad px, so 74,649,600 across
+ * the 1024 px pad. The cubic chain is not here: it is derived, and the file is the
+ * record.
+ */
+import type { Point } from "./quintic-lab.ts";
+
+/** The store grid: 74,649,600 across a 1024 px pad. */
+export const STORE_PER_PX = 72_900;
+
+export type LabView = {
+  width: { ends: number; middle: number; peak: number; peakName: string; power: number };
+  /** The fraction as text, e.g. "3/2" — exact, never a decimal. */
+  fullness: string;
+  join: "g1" | "g3";
+  base: string | null;
+};
+
+export type LabFile = {
+  format: "curve-lab.quintic-lab/1";
+  record: Record<string, unknown>;
+  view: LabView;
+};
+
+const toGrid = ([x, y]: Point): [number, number] => [
+  Math.round(x * STORE_PER_PX),
+  Math.round(y * STORE_PER_PX),
+];
+
+export function buildLabFile(
+  controls: Point[][],
+  view: LabView,
+  options: { uid?: string; name?: string; family?: string } = {},
+): LabFile {
+  const uid = options.uid ?? "q6-lab-draft";
+  const name = options.name ?? "sandbox draft";
+  const spans = controls.map((control, index) => {
+    const points = control.map(toGrid);
+    return {
+      uid: `${uid}:${index}`,
+      kind: "quintic",
+      points,
+      weights: null,
+      frame: {
+        start: {
+          p: points[0],
+          tangent: [points[1][0] - points[0][0], points[1][1] - points[0][1]],
+          // not computed here: the page shows curvature in the readout, not per end
+          kappa: null,
+          rate: null,
+        },
+        end: {
+          p: points[5],
+          tangent: [points[5][0] - points[4][0], points[5][1] - points[4][1]],
+          kappa: null,
+          rate: null,
+        },
+      },
+    };
+  });
+
+  const all = spans.flatMap((span) => span.points);
+  const xs = all.map(([x]) => x);
+  const ys = all.map(([, y]) => y);
+  const extent = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+
+  return {
+    format: "curve-lab.quintic-lab/1",
+    record: {
+      format: "curve-lab.quintic/1",
+      degree: 5,
+      axes: {
+        x: "right",
+        y: "up",
+        units: `unit = 1/${(STORE_PER_PX * 1024).toLocaleString("en-GB")} of the pad width ` +
+          `(${STORE_PER_PX.toLocaleString("en-GB")} per px)`,
+        extent,
+      },
+      count: 1,
+      curves: [
+        {
+          uid,
+          group: "math",
+          family: options.family ?? "sandbox",
+          name,
+          closed: false,
+          spans,
+          joins: [],
+        },
+      ],
+    },
+    view,
+  };
+}

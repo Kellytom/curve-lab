@@ -54,6 +54,7 @@ const els = {
   fullnessSlider: document.getElementById("ql-fullness-slider") as HTMLInputElement,
   offset: document.getElementById("ql-offset") as HTMLOutputElement,
   offsetSlider: document.getElementById("ql-offset-slider") as HTMLInputElement,
+  fullnessBox: document.getElementById("ql-fullness-box") as HTMLInputElement,
   ends: document.getElementById("ql-ends") as HTMLOutputElement,
   endsSlider: document.getElementById("ql-ends-slider") as HTMLInputElement,
   middle: document.getElementById("ql-middle") as HTMLOutputElement,
@@ -129,6 +130,9 @@ let baseUid = "";
 function setReductionEnabled(on: boolean): void {
   for (const element of [els.mode, els.spansSlider]) {
     element.disabled = !on;
+    // hidden, not merely greyed: on a base they would be two dead rows
+    const label = element.closest("label");
+    if (label) label.hidden = !on;
   }
 }
 
@@ -141,9 +145,29 @@ const profile = (): WidthProfile => ({
 
 const tolerance = (): number => Number(els.toleranceSlider.value);
 
-/** Fullness = the fine slider plus the offset, so one hand can go past 1. */
-const fullnessValue = (): number =>
-  Number(els.fullnessSlider.value) + Number(els.offsetSlider.value);
+/**
+ * Fullness: a numerator in twelfths (0..12) times a whole multiplier (-12..12).
+ * The product is always an exact number of twelfths, so the fraction never
+ * drifts: 4/12 x 3 = 1, 6/12 x -3 = -3/2. Reduction is only for display.
+ */
+function fullnessFraction(): { p: number; m: number; n: number; q: number } {
+  const p = Number(els.fullnessSlider.value);
+  const m = Number(els.offsetSlider.value);
+  const n = p * m;
+  const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
+  const g = gcd(n, 12) || 1;
+  return { p, m, n: n / g, q: 12 / g };
+}
+
+const fullnessValue = (): number => {
+  const f = fullnessFraction();
+  return f.q === 0 ? 0 : f.n / f.q;
+};
+
+const fullnessText = (): string => {
+  const f = fullnessFraction();
+  return `${f.n}/${f.q}`;
+};
 
 /** The smallest chain of cubics whose measured miss is inside the tolerance. */
 function cubicsFor(control: Point[]) {
@@ -362,7 +386,7 @@ function render(): void {
   writeJson(controls, alpha);
 
   const lead = baseGuide
-    ? (alpha !== 1 ? `from ${baseUid} · α ${alpha.toFixed(2)} · ` : `base ${baseUid} · `)
+    ? (alpha !== 1 ? `from ${baseUid} · α ${fullnessText()} · ` : `base ${baseUid} · `)
     : "";
   els.readout.textContent = lead +
     `${spans.length} span${spans.length === 1 ? "" : "s"} · ${cubics} cubics · ` +
@@ -397,7 +421,7 @@ function writeJson(controls: Point[][], alpha: number): void {
       peakName: peakNames[els.peak.value] ?? "middle",
       power: Number(els.powerSlider.value),
     },
-    fullness: baseGuide ? alpha : fullnessValue(),
+    fullness: fullnessText(),
     join: els.join.value === "g3" ? "g3" : "g1",
     base: baseGuide ? baseUid : null,
   };
@@ -419,8 +443,10 @@ els.copy.addEventListener("click", async () => {
 
 function syncOutputs(): void {
   els.spans.textContent = els.spansSlider.value;
-  els.fullness.textContent = Number(els.fullnessSlider.value).toFixed(2);
-  els.offset.textContent = Number(els.offsetSlider.value).toFixed(1);
+  const f = fullnessFraction();
+  els.fullness.textContent = `${f.p}/12`;
+  els.offset.textContent = String(f.m);
+  els.fullnessBox.value = `${f.n}/${f.q}`;
   els.ends.textContent = Number(els.endsSlider.value).toFixed(1);
   els.middle.textContent = Number(els.middleSlider.value).toFixed(1);
   els.power.textContent = Number(els.powerSlider.value).toFixed(1);
@@ -508,11 +534,21 @@ pad.addEventListener("wheel", (event) => {
   applyView();
 }, { passive: false });
 
+let lastMultiplier = 1;
+
 for (const element of [els.fullnessSlider, els.offsetSlider]) {
   element.addEventListener("input", () => {
     fitPending = true;
   });
 }
+
+// A zero multiplier collapses the curve to the chord; the slider steps over it.
+els.offsetSlider.addEventListener("input", () => {
+  if (Number(els.offsetSlider.value) === 0) {
+    els.offsetSlider.value = String(lastMultiplier < 0 ? -1 : 1);
+  }
+  lastMultiplier = Number(els.offsetSlider.value);
+});
 
 els.fit.addEventListener("click", () => {
   view.s = 1;
@@ -569,8 +605,9 @@ function chooseBase(uid: string): void {
   baseUid = uid;
   // one curve, its own six points: the span count is fixed, fullness is yours
   els.spansSlider.value = "1";
-  els.fullnessSlider.value = "1";
-  els.offsetSlider.value = "0";
+  els.fullnessSlider.value = "12";
+  els.offsetSlider.value = "1";
+  lastMultiplier = 1;
   syncOutputs();
   setReductionEnabled(false);
   fitPending = true;

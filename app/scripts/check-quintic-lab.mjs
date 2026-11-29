@@ -115,7 +115,7 @@ check(based.fullnessEnabled, "fullness stays live on a base curve");
 
 const fuller = await page.evaluate(async () => {
   const slider = document.getElementById("ql-fullness-slider");
-  slider.value = "0.5";
+  slider.value = "6";
   slider.dispatchEvent(new globalThis.Event("input", { bubbles: true }));
   await new Promise((r) => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)));
   return {
@@ -124,13 +124,14 @@ const fuller = await page.evaluate(async () => {
   };
 });
 check(fuller.spine !== based.spine, "fullness reshapes a base curve");
-check(/from q6-volute-01 · α 0\.50/.test(fuller.readout), "the readout names the fullness and the base");
+check(/from q6-volute-01 · α 1\/2/.test(fuller.readout), "the readout names the fullness and the base");
+check(await page.$eval("#ql-fullness-box", (el) => el.value === "1/2"), "the fraction box shows 1/2");
 
 // the range is open for play, and changing fullness refits the view
 const extreme = await page.evaluate(async () => {
   const fine = document.getElementById("ql-fullness-slider");
   const offset = document.getElementById("ql-offset-slider");
-  fine.value = "1";
+  fine.value = "12";
   fine.dispatchEvent(new globalThis.Event("input", { bubbles: true }));
   offset.value = "2";
   offset.dispatchEvent(new globalThis.Event("input", { bubbles: true }));
@@ -142,11 +143,25 @@ const extreme = await page.evaluate(async () => {
     transform: document.getElementById("ql-view")?.getAttribute("transform") || "",
   };
 });
-check(extreme.fine[0] === "0" && extreme.fine[1] === "1", "the fine fullness is 0 to 1");
-check(extreme.offset[0] === "-10" && extreme.offset[1] === "10", "the offset is -10 to 10");
-check(/α 3\.00/.test(extreme.readout), "an extreme fullness is named in the readout");
+check(extreme.fine[0] === "0" && extreme.fine[1] === "12", "the fine fullness is 0 to 12 twelfths");
+check(extreme.offset[0] === "-12" && extreme.offset[1] === "12", "the multiplier is -12 to 12");
+check(/α 2\/1/.test(extreme.readout), "an extreme fullness is named as a fraction");
 const scale = Number((/scale\(([0-9.]+)\)/.exec(extreme.transform) || [])[1]);
 check(scale > 0 && scale < 1, "changing fullness refits the view");
+
+// the multiplier steps over zero: a zero fullness is not a useful stop
+const overZero = await page.evaluate(async () => {
+  const m = document.getElementById("ql-offset-slider");
+  m.value = "6";
+  m.dispatchEvent(new globalThis.Event("input", { bubbles: true }));
+  await new Promise((r) => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)));
+  m.value = "0";
+  m.dispatchEvent(new globalThis.Event("input", { bubbles: true }));
+  await new Promise((r) => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)));
+  return { value: m.value, box: document.getElementById("ql-fullness-box")?.value || "" };
+});
+check(overZero.value === "1", "times steps over zero");
+check(overZero.box === "1/1", "zero is not a reachable fullness");
 
 // the optional G3 join: exact at the join, and it says what it cost
 const withG3 = await page.evaluate(async () => {
