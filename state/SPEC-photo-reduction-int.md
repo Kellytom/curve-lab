@@ -423,3 +423,30 @@ when a picture is clicked. Without thumbnails the same page would be 5.4 MB.
 thumbnails 2.6 MB, heaviest album page 1.38 MB of thumbnails for 217 files.
 
 Rebuild after the derivative run finishes; both are read-only over `photo-public` and safe to re-run.
+
+## 14. Tags that travel with the picture — 2026-11-28
+
+`scripts/photo-tag.ts` writes a **sidecar beside the file** — `IMG_1234.jpg.tags.json` — so the tag
+goes wherever the photo goes: copy the folder, zip it, upload it, and the tag is still there. The
+sidecar is the truth; `photo-reduced/tags.jsonl` is an index rebuilt from the sidecars, so the site
+reads one file instead of sixty thousand.
+
+**The vocabulary is fixed and lives in `photo-reduced/tags.json`**: curve, diagram, art, photo, text,
+person, window, ornament, reference, reject. A tag outside it is refused unless `--force`, so the set
+cannot sprawl into `Art`, `artwork` and `art work`.
+
+```sh
+node scripts/photo-tag.ts --list
+node scripts/photo-tag.ts --add diagram --album "Grid art"
+node scripts/photo-tag.ts --suggest --album "Grid art"   # proposes, writes nothing
+node scripts/photo-tag.ts --set art,curve --file "…" --dry-run
+```
+
+**The site shows them:** chips at the top of an album filter the grid by tag, the text filter still
+works, and each caption lists its tags. First pass tagged 844 pictures in `Grid art` as `diagram`.
+
+**Pagination, because a page is a page:** albums are split at 240 pictures (`--per-page`), with
+previous/next links. Before it, one album page was 5.5 MB of HTML; the largest is now 205 KB.
+
+**A missing thumbnail shows a grey tile, never the full file.** Before that rule, one page linked 3.3 GB
+of images while the thumbnail job caught up.
