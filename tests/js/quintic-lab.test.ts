@@ -5,6 +5,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import {
   bezierAt,
   blendFullness,
@@ -322,4 +324,23 @@ test("a curve that turns back in x has no y(x)", () => {
   assert.match(formula.text, /x\(t\) = /);
   assert.match(formula.text, /y\(t\) = /);
   assert.match(formula.text, /0 <= t <= 1/);
+});
+
+test("the CLI prints the operator's example, line for line", () => {
+  const root = fileURLToPath(new URL("../../", import.meta.url));
+  const run = spawnSync(
+    process.execPath,
+    ["scripts/format-quintic.ts", "9,6 4,8 12,0 0,5 6,5 7,4"],
+    { cwd: root, encoding: "utf8" },
+  );
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(
+    run.stdout,
+    /x\(t\) = 9\(1-t\)\^5 \+ 20\(1-t\)\^4t \+ 120\(1-t\)\^3t\^2 \+ 30\(1-t\)t\^4 \+ 7t\^5/,
+  );
+  assert.match(
+    run.stdout,
+    /y\(t\) = 6\(1-t\)\^5 \+ 40\(1-t\)\^4t \+ 50\(1-t\)\^2t\^3 \+ 25\(1-t\)t\^4 \+ 4t\^5/,
+  );
+  assert.match(run.stdout, /B\(t\) = \(1-t\)\^5\(9,6\)/);
 });

@@ -574,6 +574,8 @@ export type PlainFormula = {
   error: number;
   /** Where the 12-frame sits on the pad: (x0,y0) and px per unit. */
   frame: { x0: number; y0: number; pxPerUnit: number };
+  /** The Bernstein line with the control points, when the curve is parametric. */
+  bernstein?: string;
 };
 
 /**
@@ -671,13 +673,12 @@ export function plainFormula(control: Point[]): PlainFormula {
       const t = i === 0 ? "" : i === 1 ? "t" : `t^${i}`;
       return `${c === 1 ? "" : c}${u}${t}(${x},${y})`;
     });
+    const bernsteinText = `B(t) = ${bernstein.join(" + ")}, 0 <= t <= 1`;
     return {
       points,
       kind: "parametric",
-      text:
-        `B(t) = ${bernstein.join(" + ")}, 0 <= t <= 1\n` +
-        `x(t) = ${axis(0)}\n` +
-        `y(t) = ${axis(1)}`,
+      text: `${bernsteinText}\nx(t) = ${axis(0)}\ny(t) = ${axis(1)}`,
+      bernstein: bernsteinText,
       error: Number.NaN,
       frame,
     };
