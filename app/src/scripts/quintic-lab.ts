@@ -56,6 +56,8 @@ const els = {
   twelfths: document.getElementById("ql-twelfths") as HTMLParagraphElement,
   json: document.getElementById("ql-json") as HTMLTextAreaElement,
   copy: document.getElementById("ql-copy") as HTMLButtonElement,
+  download: document.getElementById("ql-download") as HTMLButtonElement,
+  reset: document.getElementById("ql-reset") as HTMLButtonElement,
   fit: document.getElementById("ql-fit") as HTMLButtonElement,
   points: document.getElementById("ql-points") as unknown as SVGGElement,
   readout: document.getElementById("ql-readout") as HTMLElement,
@@ -532,6 +534,35 @@ function writeJson(controls: Point[][], alpha: number): void {
   };
   els.json.value = JSON.stringify(buildLabFile(controls, view), null, 2);
 }
+
+els.download.addEventListener("click", () => {
+  const blob = new Blob([els.json.value], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "q6-lab-draft.quintic.json";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+els.reset.addEventListener("click", () => {
+  els.spansSlider.value = "1";
+  els.fullnessSlider.value = "12";
+  els.offsetSlider.value = "1";
+  lastMultiplier = 1;
+  els.endsSlider.value = "1";
+  els.middleSlider.value = "14";
+  els.peak.value = "0.5";
+  els.powerSlider.value = "1";
+  els.toleranceSlider.value = "0.05";
+  els.join.value = "g1";
+  els.showRails.checked = true;
+  els.showPoints.checked = true;
+  els.mode.value = "even";
+  syncOutputs();
+  fitPending = true;
+  schedule();
+});
 
 els.copy.addEventListener("click", async () => {
   try {

@@ -163,3 +163,12 @@ offset and the crossing count.
     same line for the curve on the page (`in 1/12s of 1024: … · worst 20.23 px`). The operator's wild example reads
     `(10/12,7/12) …` at 23.43 px — simple numbers cost that much. Check: the unit test
     ("pad fractions … no eighths").
+
+19. **The page is a desk like the others, and it is complete in its own right.** Four
+    buttons under the controls — Demo stroke, Clear, Fit, Reset; Reset restores every
+    control (12/12 fullness, times 1, widths 1 and 14, middle peak, G1, tolerance 0.050,
+    rails and marks on) and refits. The JSON box offers Copy and **Download**
+    (`q6-lab-draft.quintic.json`). The lede links the explainer, and the sandboxes hub
+    links this page. Check: the browser check (Reset restores the three readouts; the
+    download offers the draft file; the explainer link), and `check-pages /quintic-lab
+    /sandbox`.

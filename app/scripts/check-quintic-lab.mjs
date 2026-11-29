@@ -252,6 +252,32 @@ await page.click("#ql-fit");
 const fitted = await page.$eval("#ql-view", (el) => el.getAttribute("transform") || "");
 check(/scale\(1\)/.test(fitted) && /translate\(0 0\)/.test(fitted), "Fit resets the view");
 
+// reset restores every control, and download offers the draft file
+await page.evaluate(() => {
+  const slider = document.getElementById("ql-middle-slider");
+  slider.value = "30";
+  slider.dispatchEvent(new globalThis.Event("input", { bubbles: true }));
+});
+await page.click("#ql-reset");
+await page.waitForTimeout(200);
+const reset = await page.evaluate(() => ({
+  box: document.getElementById("ql-fullness-box")?.value || "",
+  middle: document.getElementById("ql-middle")?.textContent || "",
+  join: document.getElementById("ql-join")?.value || "",
+}));
+check(reset.box === "1/1", "Reset restores the fullness to 1/1");
+check(reset.middle === "14.0", "Reset restores the middle width");
+check(reset.join === "g1", "Reset restores the G1 join");
+
+const [download] = await Promise.all([
+  page.waitForEvent("download", { timeout: 5000 }).catch(() => null),
+  page.click("#ql-download"),
+]);
+check(download?.suggestedFilename() === "q6-lab-draft.quintic.json",
+  "Download offers q6-lab-draft.quintic.json");
+check(await page.$eval("a[href='/quintic-explained.html']", (el) => el.textContent?.includes("explainer") ?? false),
+  "the page links to the explainer");
+
 for (const message of errors) failures.push(message);
 await browser.close();
 

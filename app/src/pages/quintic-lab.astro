@@ -27,6 +27,8 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       sandbox takes six points off it, draws the quintic through them, and swells the
       curve thin at the ends and thicker in the middle — the shape the side curves use.
       Same maths as the Inkscape extension: <code>app/src/lib/quintic-lab.ts</code>.
+      How it was built, and why two kinds of formula exist:{" "}
+      <a href="/quintic-explained.html">the explainer</a>.
     </p>
 
     <div class="ql-one">
@@ -170,6 +172,7 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
           <button id="ql-demo" type="button">Demo stroke</button>
           <button id="ql-clear" type="button">Clear</button>
           <button id="ql-fit" type="button">Fit</button>
+          <button id="ql-reset" type="button">Reset</button>
         </span>
 
         <p class="ql-state" id="ql-readout" role="status" aria-live="polite">
@@ -188,6 +191,7 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       <div class="ql-save-head">
         <label for="ql-json">JSON — copy it, or paste it back later</label>
         <button id="ql-copy" type="button">Copy JSON</button>
+        <button id="ql-download" type="button">Download</button>
       </div>
       <textarea id="ql-json" readonly spellcheck="false" rows="14"></textarea>
       <p class="ql-save-note">
