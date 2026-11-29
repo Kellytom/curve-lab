@@ -210,6 +210,11 @@ decided. `Proves:` a sweep with calibrated counters only.
 
 ## Parked (decided, not started)
 
+- **The quintic lab's save/load impact** — `state/QUINTIC-LAB-IMPACT-int.md`: a `Quintic`
+  row and two endpoints, the extension reading the wrapper and quantising its export, the
+  store grid 74,649,600, columns later, the strict checker learning the wrapper. The
+  operator, 2026-11-28: "we can tackle that later". Not started, no row taken.
+
 - The comparison page's floor rungs stay marked BROKEN unless the operator
   reopens the floor; the 3-colour set survives in git history (`44c2ae9b`).
 - `state/PNG-COMPRESSION-int.md` carries the final numbers; no more passes
