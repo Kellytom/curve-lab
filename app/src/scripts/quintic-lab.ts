@@ -23,8 +23,8 @@ import {
 } from "../lib/quintic-lab.ts";
 import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
 
-const WIDTH = 1000;
-const HEIGHT = 540;
+const WIDTH = 1024;
+const HEIGHT = 729;
 
 const pad = document.getElementById("ql-pad") as unknown as SVGSVGElement;
 const els = {

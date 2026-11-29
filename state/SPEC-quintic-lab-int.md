@@ -14,10 +14,12 @@ measured between the quintic and the cubic chain, in px.
 **Layout.** Title and lede; then the desk grid every sandbox uses — the pad on the
 left in a white bordered figure (`minmax(0, 1fr)`) and the controls in a 360 px
 column beside it, with the slider fields in two columns, stacking under the figure
-below 940 px. At 1200 × 900 the whole desk is 532 px tall, so the curve and every
+below 940 px. At 1200 × 900 the whole desk is 591 px tall, so the curve and every
 control sit above the fold. The pad (`0 0 1000 540`)
 holds a grid, the filled outline, dashed rails, the dashed stroke, the spine, the
-six marks, a legend line naming those four, and the axis note. The readout is a
+drawn chain, the six marks, a legend line naming them, and the axis note. Its size is
+**1024 × 729** — chosen because 1024 × 729 = 746,496, the save grid, so one px is
+exactly 729 units. The readout is a
 panel line under the controls (legible at small widths); one note explains the
 offset and the crossing count.
 
