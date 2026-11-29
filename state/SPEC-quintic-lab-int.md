@@ -54,11 +54,13 @@ offset and the crossing count.
 8. **A chosen base is drawn from its own six points, not refitted.** Choosing one fits
    the sheet's control points to the pad with `fitControl` (aspect kept, 70 px
    margin), draws that quintic directly, and samples it as the dashed stroke; the
-   readout names the uid and reports stroke→quintic 0.00 px. The mode, spans and
-   fullness controls are disabled while a base is shown (they would be dead), and
-   the stroke/demo/clear paths re-enable them. Check: the browser check
-   ("a base can be chosen", "a chosen base draws its curve") and the readout text
-   "base q6-…". The first version refitted the samples with best fit and drew 1.96 px
+   readout names the uid and reports stroke→quintic 0.00 px. The mode and span
+   controls are disabled while a base is shown (they would be dead); fullness stays
+   live, because it *reshapes* the base: at α = 1 it is the sheet's curve, below 1 it
+   is a new curve blended with the chord, and the readout says
+   `from <uid> · α 0.50`. The stroke/demo/clear paths re-enable the two. Check: the
+   browser check ("a base can be chosen", "a chosen base draws its curve", "fullness
+   stays live on a base curve", "fullness reshapes a base curve"). The first version refitted the samples with best fit and drew 1.96 px
    away from the classic curve — a base must be the curve, not a fit of it.
 9. **Drawing replaces the base.** Starting a stroke, Demo or Clear empties the base
    select, so the control never claims a curve that is not on the pad. Check: read

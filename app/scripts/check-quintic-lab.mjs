@@ -102,6 +102,7 @@ const based = await page.evaluate(async () => {
     spine: document.getElementById("ql-spine")?.getAttribute("d") || "",
     chain: document.getElementById("ql-chain")?.getAttribute("d") || "",
     options: select.options.length,
+    fullnessEnabled: !(document.getElementById("ql-fullness-slider")?.disabled ?? true),
   };
 });
 check(based.options >= 20, "the dropdown carries the classic quintics");
@@ -110,6 +111,20 @@ check(/stroke→quintic/.test(based.readout), "a chosen base reports its miss");
 check(based.spine.length > 200, "a chosen base draws its curve");
 check(/joins G[123]/.test(based.readout), "the readout reports the join continuity");
 check(based.chain.includes("C "), "the cubic chain is drawn as beziers");
+check(based.fullnessEnabled, "fullness stays live on a base curve");
+
+const fuller = await page.evaluate(async () => {
+  const slider = document.getElementById("ql-fullness-slider");
+  slider.value = "0.5";
+  slider.dispatchEvent(new globalThis.Event("input", { bubbles: true }));
+  await new Promise((r) => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)));
+  return {
+    readout: document.getElementById("ql-readout")?.textContent || "",
+    spine: document.getElementById("ql-spine")?.getAttribute("d") || "",
+  };
+});
+check(fuller.spine !== based.spine, "fullness reshapes a base curve");
+check(/from q6-volute-01 · α 0\.50/.test(fuller.readout), "the readout names the fullness and the base");
 
 // the optional G3 join: exact at the join, and it says what it cost
 const withG3 = await page.evaluate(async () => {

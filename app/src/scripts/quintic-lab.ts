@@ -7,6 +7,7 @@
  */
 
 import {
+  blendFullness,
   chainErrorOf,
   fitControl,
   g3JoinPair,
@@ -90,13 +91,14 @@ const plot = (p: Point): string => `${p[0].toFixed(2)},${(HEIGHT - p[1]).toFixed
 
 let stroke: Point[] = [];
 let drawing = false;
-/** When a base curve is chosen, its six points are used as they are. */
+/** When a base curve is chosen, its six points are the starting shape. */
+let baseGuide: Point[] | null = null;
 let baseControl: Point[] | null = null;
 let baseUid = "";
 
-/** The three controls that only mean something for a reduced stroke. */
+/** The controls that only mean something for a reduced stroke. Fullness always does. */
 function setReductionEnabled(on: boolean): void {
-  for (const element of [els.mode, els.spansSlider, els.fullnessSlider]) {
+  for (const element of [els.mode, els.spansSlider]) {
     element.disabled = !on;
   }
 }
@@ -185,6 +187,16 @@ function tracePath(points: Point[]): string {
 }
 
 function render(): void {
+  let alpha = 1;
+  if (baseGuide) {
+    // a base at fullness 1 is the sheet's curve; any other fullness is a new curve
+    alpha = Number(els.fullnessSlider.value);
+    baseControl = blendFullness(baseGuide, alpha);
+    stroke = Array.from(
+      { length: BASE_SAMPLES + 1 },
+      (_, k) => quinticAt(baseControl as Point[], k / BASE_SAMPLES),
+    );
+  }
   const guide = tracePath(stroke);
   els.guide.setAttribute("d", guide);
 
@@ -311,7 +323,9 @@ function render(): void {
   els.points.replaceChildren(...marks);
   drawInset(controls, insetChain, insetSpine);
 
-  const lead = baseControl ? `base ${baseUid} · ` : "";
+  const lead = baseGuide
+    ? (alpha < 1 ? `from ${baseUid} · α ${alpha.toFixed(2)} · ` : `base ${baseUid} · `)
+    : "";
   els.readout.textContent = lead +
     `${spans.length} span${spans.length === 1 ? "" : "s"} · ${cubics} cubics · ` +
     `stroke→quintic ${drawnMiss.toFixed(2)} px · chain ${chainMiss.toFixed(4)} px · ` +
@@ -468,9 +482,9 @@ function chooseBase(uid: string): void {
   const next = baseStroke(uid);
   if (!base || !next) return;
   stroke = next;
-  baseControl = fitControl(base.control, WIDTH, HEIGHT);
+  baseGuide = fitControl(base.control, WIDTH, HEIGHT);
   baseUid = uid;
-  // one curve, its own six points: the two reduction values are fixed, not stale
+  // one curve, its own six points: the span count is fixed, fullness is yours
   els.spansSlider.value = "1";
   els.fullnessSlider.value = "1";
   syncOutputs();
@@ -480,10 +494,11 @@ function chooseBase(uid: string): void {
 
 /** Back to a drawn stroke: the six points come from the reduction again. */
 function leaveBase(): void {
-  if (baseControl === null) {
+  if (baseGuide === null) {
     els.base.value = "";
     return;
   }
+  baseGuide = null;
   baseControl = null;
   baseUid = "";
   setReductionEnabled(true);
