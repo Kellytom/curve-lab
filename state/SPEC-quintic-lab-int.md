@@ -159,6 +159,7 @@ offset and the crossing count.
 
 18. **A curve can be re-expressed on the twelfths lattice of 1024.** `simplifyControl`
     snaps the six points to p/12 (no eighths, no tenths) and reports the worst distance;
-    `scripts/simplify-quintic.ts "x,y …"` prints it. The operator's wild example reads
+    `scripts/simplify-quintic.ts "x,y …"` prints it, and the formula box prints the
+    same line for the curve on the page (`in 1/12s of 1024: … · worst 20.23 px`). The operator's wild example reads
     `(10/12,7/12) …` at 23.43 px — simple numbers cost that much. Check: the unit test
     ("pad fractions … no eighths").

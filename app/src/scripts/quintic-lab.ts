@@ -10,6 +10,7 @@ import {
   bezierAt,
   blendFullness,
   plainFormula,
+  simplifyControl,
   simplifyCurve,
   chainErrorOf,
   fitControl,
@@ -51,6 +52,7 @@ const els = {
   reducedText: document.getElementById("ql-reduced-text") as HTMLParagraphElement,
   formula: document.getElementById("ql-formula") as HTMLPreElement,
   formulaPretty: document.getElementById("ql-formula-pretty") as HTMLDivElement,
+  twelfths: document.getElementById("ql-twelfths") as HTMLParagraphElement,
   json: document.getElementById("ql-json") as HTMLTextAreaElement,
   copy: document.getElementById("ql-copy") as HTMLButtonElement,
   fit: document.getElementById("ql-fit") as HTMLButtonElement,
@@ -265,6 +267,7 @@ function drawSimplified(controls: Point[][]): void {
     els.reducedText.textContent = "distilled";
     els.formula.textContent = "";
     els.formulaPretty.replaceChildren();
+    els.twelfths.textContent = "";
     return;
   }
   const shapes = controls.map((control) => simplifyCurve(control, 0.5));
@@ -302,6 +305,12 @@ function drawSimplified(controls: Point[][]): void {
   els.reducedText.textContent =
     `Distilled: ${plain} — ${pairs} — worst ${error.toFixed(2)} px from the original. ` +
     "The same kind of shape, not a photo copy.";
+
+  // the same curve on the PAD's twelfths: where the points sit, not the shape box
+  const twelfths = simplifyControl(controls[0], WIDTH, 40);
+  els.twelfths.textContent =
+    `in 1/12s of 1024: ${twelfths.text} · worst ${twelfths.error.toFixed(2)} px ` +
+    "from the original curve";
 
   const formula = plainFormula(shapes[0].control);
   const small = formula.points.map(([x, y]) => `(${x},${y})`).join(" ");

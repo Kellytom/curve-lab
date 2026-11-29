@@ -103,6 +103,9 @@ const pretty = await page.evaluate(() => ({
   display: document.querySelectorAll("#ql-formula-pretty .katex-display").length,
 }));
 check(pretty.katex >= 1 && pretty.display >= 1, "the formula is also drawn as HTML (KaTeX)");
+const twelfthsLine = await page.$eval("#ql-twelfths", (el) => el.textContent || "");
+check(/in 1\/12s of 1024: \(/.test(twelfthsLine), "the pad-free twelfths line is in the box");
+check(/worst [0-9.]+ px/.test(twelfthsLine), "the twelfths line carries its cost");
 const visible = await page.$eval("#ql-formula-pretty .katex-html", (el) => el.textContent || "");
 check(/≤/.test(visible) && !/quad/.test(visible), "the rendered formula shows ≤, not TeX source");
 
