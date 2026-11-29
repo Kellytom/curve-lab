@@ -197,6 +197,17 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       turn, the two sides cross — the readout counts that instead of hiding it.
     </p>
     <p class="ql-note">
+      <strong>Why two kinds of formula.</strong> When x always increases, one equation
+      <code>y = …</code> describes the curve: pick an x, get a height. When the curve turns
+      back — a loop, a volute — one x can have two heights, so no single height describes
+      it. Then it is written with a parameter <code>t</code>: <code>x(t)</code> and
+      <code>y(t)</code> give the position at the moment <code>t</code>. The parameter is not
+      an axis, it is a clock: run it from 0 to 1 and you draw the curve in x and y.
+      <code>B(t)</code> is the same thing in one line, with the control points — each term
+      is a weight times a point.
+    </p>
+
+    <p class="ql-note">
       The teal line is the cubic chain actually drawn: its joins are G1 (the tangents
       meet), and the readout prints the curvature jump <code>Δκ</code> and the curvature
       rate <code>Δκ′</code> so the G2/G3 gap is visible rather than claimed. Forcing G3
@@ -297,7 +308,9 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       margin: 2px 0 0;
       font-family: "SF Mono", Menlo, Consolas, monospace;
       font-size: 0.86rem;
+      line-height: 1.5;
       color: #7a3b00;
+      white-space: pre-line;
     }
     .ql-distilled {
       margin: 6px 0 0;

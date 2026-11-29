@@ -663,11 +663,21 @@ export function plainFormula(control: Point[]): PlainFormula {
       });
       return terms.length ? terms.join(" + ") : "0";
     };
+    // Both readings: B(t) in one line with the control points, and x(t)/y(t)
+    // separately, because the plot is in xy and t is only the parameter.
+    const bernstein = points.map(([x, y], i) => {
+      const c = binomial(i);
+      const u = n - i === 0 ? "" : n - i === 1 ? "(1-t)" : `(1-t)^${n - i}`;
+      const t = i === 0 ? "" : i === 1 ? "t" : `t^${i}`;
+      return `${c === 1 ? "" : c}${u}${t}(${x},${y})`;
+    });
     return {
       points,
       kind: "parametric",
-      // x and y separately, because the plot is in xy: t is only the parameter
-      text: `x(t) = ${axis(0)}, y(t) = ${axis(1)}, 0 <= t <= 1`,
+      text:
+        `B(t) = ${bernstein.join(" + ")}, 0 <= t <= 1\n` +
+        `x(t) = ${axis(0)}\n` +
+        `y(t) = ${axis(1)}`,
       error: Number.NaN,
       frame,
     };

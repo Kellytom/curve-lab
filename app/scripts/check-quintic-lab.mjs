@@ -106,7 +106,8 @@ const parametric = await page.evaluate(async () => {
   await new Promise((r) => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)));
   return document.getElementById("ql-formula")?.textContent || "";
 });
-check(/^x\(t\) = /.test(parametric) && /y\(t\) = /.test(parametric), "a curve that turns back gets x(t) and y(t)");
+check(/^B\(t\) = /.test(parametric), "a curve that turns back keeps its B(t) form");
+check(/x\(t\) = /.test(parametric) && /y\(t\) = /.test(parametric), "and prints x(t) and y(t) separately");
 
 // a control changes the drawing: the swell in the middle
 const wide = await page.evaluate(async () => {
