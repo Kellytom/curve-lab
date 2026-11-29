@@ -830,13 +830,18 @@ export function simplifyControl(
       (f.y[0] / f.y[1]) * unit,
     ] as Point);
     const error = curveDistance(snapped, control);
-    // print over 12, not reduced: 10/12 says which lattice it is, 5/6 does not
+    // reduced, lowest terms: 12/12 = 1, 6/12 = 1/2, 4/12 = 1/3 - still the
+    // twelfths lattice, just the shortest name for each point
+    const show = (p: number): string => {
+      if (p === 0) return "0";
+      const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+      const g = gcd(Math.abs(p), 12);
+      const n = p / g;
+      const q = 12 / g;
+      return q === 1 ? `${n}` : `${n}/${q}`;
+    };
     const text = fractions
-      .map((f) => {
-        const px = f.x[0] === 0 ? "0" : `${f.x[0]}/12`;
-        const py = f.y[0] === 0 ? "0" : `${f.y[0]}/12`;
-        return `(${px},${py})`;
-      })
+      .map((f) => `(${show(f.x[0])},${show(f.y[0])})`)
       .join(" ");
     chosen = { points: fractions, maxDen, error, text };
     if (error <= tolerance) break;

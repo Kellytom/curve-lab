@@ -351,6 +351,7 @@ test("pad fractions: the operator's wild curve is (7/8,5/8) ... within 31 px, no
   const twelfths = simplifyControl(wild, 1024, 40);
   assert.equal(twelfths.maxDen, 12);
   assert.ok(!/\/8\b/.test(twelfths.text), "no eighths on a twelfths lattice");
-  assert.match(twelfths.text, /^\(10\/12,7\/12\)/);
+  assert.ok(!/12\/12/.test(twelfths.text), "12/12 is written 1");
+  assert.match(twelfths.text, /^\(5\/6,7\/12\)/);
   assert.ok(twelfths.error <= 40, `error ${twelfths.error}`);
 });
