@@ -123,3 +123,13 @@ offset and the crossing count.
     shape, not a photo copy." Check: the browser check ("the distilled display
     measures its cost", "names its degree", "the parabola is read as a degree-2 curve")
     and the unit tests (quadratic → 2, line → 1, trefoil → 5, volute → 3 at 0.47 px).
+
+16. **The distilled curve also prints a portable formula in small numbers.** Its control
+    points are scaled so the larger side is 12 (the smaller follows the aspect), and when
+    x always increases, y(x) is fitted as a polynomial of the same degree with
+    coefficients as fractions of denominator at most 12 — `y = -x^2/8 + 3x/2, 0 <= x <=
+    12`, points `(0,0) (6,9) (12,0)`, worst 0.000 in that frame. A curve that turns back
+    in x prints `no y(x): the curve turns back in x` rather than inventing a function.
+    Check: the unit tests ("a parabola becomes y = -x^2/8 + 3x/2 on a 12-unit frame",
+    "a curve that turns back in x has no y(x)") and the browser check ("a portable
+    formula is printed", "the formula carries its 12-unit points").

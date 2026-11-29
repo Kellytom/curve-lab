@@ -16,6 +16,7 @@ import {
   fitLeastSquares,
   hermiteChain,
   joinReport,
+  plainFormula,
   simplifyCurve,
   outline,
   outlineCrossings,
@@ -279,4 +280,21 @@ test("the volute reads as a cubic within 0.5 px — simplicity is a fact, not a 
   const simple = simplifyCurve(volute.control, 0.5);
   assert.equal(simple.degree, 3);
   assert.ok(simple.error <= 0.5, `error ${simple.error}`);
+});
+
+test("a parabola becomes y = -x^2/8 + 3x/2 on a 12-unit frame", () => {
+  const control: Point[] = [[70, 166], [512, 829], [954, 166]];
+  const formula = plainFormula(control);
+  assert.equal(formula.kind, "polynomial");
+  assert.deepEqual(formula.points, [[0, 0], [6, 9], [12, 0]]);
+  assert.match(formula.text, /x\^2\/8/);
+  assert.match(formula.text, /3x\/2/);
+  assert.ok(formula.error < 1e-6, `error ${formula.error}`);
+});
+
+test("a curve that turns back in x has no y(x)", () => {
+  const loop: Point[] = [[0, 0], [120, 80], [10, 90], [20, 20], [100, 10], [120, 0]];
+  const formula = plainFormula(loop);
+  assert.equal(formula.kind, "parametric");
+  assert.match(formula.text, /turns back/);
 });

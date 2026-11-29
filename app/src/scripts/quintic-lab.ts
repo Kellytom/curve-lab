@@ -9,6 +9,7 @@
 import {
   bezierAt,
   blendFullness,
+  plainFormula,
   simplifyCurve,
   chainErrorOf,
   fitControl,
@@ -47,6 +48,7 @@ const els = {
   reducedSpine: document.getElementById("ql-reduced-spine") as unknown as SVGPathElement,
   reducedPoints: document.getElementById("ql-reduced-points") as unknown as SVGGElement,
   reducedText: document.getElementById("ql-reduced-text") as HTMLParagraphElement,
+  formula: document.getElementById("ql-formula") as HTMLParagraphElement,
   json: document.getElementById("ql-json") as HTMLTextAreaElement,
   copy: document.getElementById("ql-copy") as HTMLButtonElement,
   fit: document.getElementById("ql-fit") as HTMLButtonElement,
@@ -259,6 +261,7 @@ function drawSimplified(controls: Point[][]): void {
     els.reducedSpine.setAttribute("d", "");
     els.reducedPoints.replaceChildren();
     els.reducedText.textContent = "distilled";
+    els.formula.textContent = "";
     return;
   }
   const shapes = controls.map((control) => simplifyCurve(control, 0.5));
@@ -296,6 +299,12 @@ function drawSimplified(controls: Point[][]): void {
   els.reducedText.textContent =
     `Distilled: ${plain} — ${pairs} — worst ${error.toFixed(2)} px from the original. ` +
     "The same kind of shape, not a photo copy.";
+
+  const formula = plainFormula(shapes[0].control);
+  const small = formula.points.map(([x, y]) => `(${x},${y})`).join(" ");
+  els.formula.textContent = formula.kind === "polynomial"
+    ? `${formula.text}  ·  in twelfths: ${small}  ·  worst ${formula.error.toFixed(3)} in that frame`
+    : `${formula.text}  ·  in twelfths: ${small}`;
 }
 
 function tracePath(points: Point[]): string {

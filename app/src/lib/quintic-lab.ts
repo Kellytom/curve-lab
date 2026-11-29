@@ -559,3 +559,111 @@ export function simplifyCurve(points: Point[], tolerance = 0.5): Simplification 
   const control = snap(points);
   return { degree: 5, control, error: curveDistance(control, points) };
 }
+
+export type PlainFormula = {
+  /** Control points normalised to a 12-unit box, smallest side 12. */
+  points: Point[];
+  kind: "polynomial" | "parametric";
+  /** A portable line: "y = -x^2/8 + 3x/2, 0 <= x <= 12", or why there is none. */
+  text: string;
+  /** Worst |y(x) - y_curve| over the curve, in the 12-unit frame. */
+  error: number;
+};
+
+/** The nearest p/q with q <= maxDen, or null when no such fraction is that close. */
+function fraction(value: number, maxDen = 12): [number, number] | null {
+  for (let q = 1; q <= maxDen; q += 1) {
+    const p = Math.round(value * q);
+    if (Math.abs(value - p / q) < 1e-9) return [p, q];
+  }
+  return null;
+}
+
+function polyAt(coefficients: number[], x: number): number {
+  let sum = 0;
+  for (let i = coefficients.length - 1; i >= 0; i -= 1) sum = sum * x + coefficients[i];
+  return sum;
+}
+
+/** Fit y = a0 + a1 x + ... + ad x^d to points, least squares. */
+function fitPolynomial(xs: number[], ys: number[], degree: number): number[] {
+  const m = degree + 1;
+  const gram = Array.from({ length: m }, () => new Array<number>(m).fill(0));
+  const rhs = new Array<number>(m).fill(0);
+  for (let k = 0; k < xs.length; k += 1) {
+    const x = xs[k];
+    for (let i = 0; i < m; i += 1) {
+      rhs[i] += ys[k] * x ** i;
+      for (let j = 0; j < m; j += 1) gram[i][j] += x ** (i + j);
+    }
+  }
+  return solveLinear(gram, rhs);
+}
+
+/**
+ * A portable formula in small numbers: the control points scaled so the larger
+ * side is 12, and y(x) as a polynomial when x always increases. This is the
+ * "x^5 + y^5" reading — the same kind of curve, in numbers you can carry to
+ * another program, with its error measured in the 12-unit frame.
+ */
+export function plainFormula(control: Point[]): PlainFormula {
+  const xs = control.map((p) => p[0]);
+  const ys = control.map((p) => p[1]);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const w = Math.max(maxX - minX, 1e-9);
+  const h = Math.max(maxY - minY, 1e-9);
+  const scale = 12 / Math.max(w, h);
+  const points = control.map(([x, y]) => [
+    Math.round((x - minX) * scale),
+    Math.round((y - minY) * scale),
+  ] as Point);
+
+  const increasing = xs.every((x, i) => i === 0 || x >= xs[i - 1] - 1e-9);
+  const decreasing = xs.every((x, i) => i === 0 || x <= xs[i - 1] + 1e-9);
+  const degree = control.length - 1;
+  if (!increasing && !decreasing) {
+    return {
+      points,
+      kind: "parametric",
+      text: "no y(x): the curve turns back in x",
+      error: Number.NaN,
+    };
+  }
+
+  const samples = 200;
+  const sx: number[] = [];
+  const sy: number[] = [];
+  for (let k = 0; k <= samples; k += 1) {
+    const p = bezierAt(control, k / samples);
+    sy.push((p[1] - minY) * scale);
+    sx.push(Math.max(0, Math.min(12, (p[0] - minX) * scale)));
+  }
+  const coefficients = fitPolynomial(sx, sy, degree);
+  let error = 0;
+  for (let k = 0; k <= samples; k += 1) {
+    error = Math.max(error, Math.abs(polyAt(coefficients, sx[k]) - sy[k]));
+  }
+
+  const terms: string[] = [];
+  for (let d = degree; d >= 0; d -= 1) {
+    const c = coefficients[d];
+    if (Math.abs(c) < 1e-12) continue;
+    const f = fraction(c);
+    const [p, q] = f ? (f.map(Math.abs) as [number, number]) : [0, 0];
+    const x = d === 0 ? "" : d === 1 ? "x" : `x^${d}`;
+    const body = f
+      ? q === 1
+        ? `${p}${x}`
+        : p === 1
+          ? `${x}/${q}`
+          : `${p}${x}/${q}`
+      : `${Math.abs(c).toFixed(4)}${x}`;
+    const sign = terms.length === 0 ? (c < 0 ? "-" : "") : c < 0 ? " - " : " + ";
+    terms.push(sign + body);
+  }
+  const text = "y = " + (terms.join("") || "0") + ", 0 <= x <= 12";
+  return { points, kind: "polynomial", text, error };
+}

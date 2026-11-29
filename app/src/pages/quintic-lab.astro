@@ -85,6 +85,7 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
           </g>
         </svg>
         <p class="ql-distilled" id="ql-reduced-text">distilled</p>
+        <p class="ql-formula" id="ql-formula"></p>
       </div>
 
       <form class="ql-form" aria-label="Quintic sandbox controls">
@@ -292,6 +293,12 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       resize: vertical;
     }
     .ql-save-note { font-size: 0.82rem; color: #6b6455; max-width: 65ch; }
+    .ql-formula {
+      margin: 2px 0 0;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      color: #7a3b00;
+    }
     .ql-distilled {
       margin: 6px 0 0;
       font-size: 0.86rem;

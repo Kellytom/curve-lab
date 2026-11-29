@@ -94,6 +94,9 @@ const parabola = await page.evaluate(async () => {
   return document.getElementById("ql-reduced-text")?.textContent || "";
 });
 check(/degree-2/.test(parabola), "the parabola is read as a degree-2 curve");
+const formula = await page.$eval("#ql-formula", (el) => el.textContent || "");
+check(/y = /.test(formula), "a portable formula is printed");
+check(/in twelfths/.test(formula), "the formula carries its 12-unit points");
 
 // a control changes the drawing: the swell in the middle
 const wide = await page.evaluate(async () => {
