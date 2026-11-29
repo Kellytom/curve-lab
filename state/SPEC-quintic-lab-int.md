@@ -196,4 +196,8 @@ offset and the crossing count.
     the setting. Reset returns the mirror to none but keeps the drawing. Check: the
     browser check (the axis is drawn, the mirrored half is across it, the shadow becomes
     the second half) and the composed stroke feeding the same reduction (`span` in the
-    readout).
+    readout). **The halves are forced to be identical**: after the fit, the six control
+    points are averaged with their own reflection about the chord midpoint
+    (`P_i ← (P_i + mirror(P_{5−i}))/2`), so a lopsided pen still yields a symmetric
+    curve; the reported stroke→quintic miss is then recomputed against the composed
+    stroke, not reused from the fit.

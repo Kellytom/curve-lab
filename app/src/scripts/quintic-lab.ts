@@ -9,6 +9,7 @@
 import {
   bezierAt,
   blendFullness,
+  distanceToQuintic,
   exactGrid,
   plainFormula,
   simplifyControl,
@@ -143,6 +144,22 @@ function drawAxis(axis: Point | null): void {
     els.axis.setAttribute("x2", String(WIDTH));
     els.axis.setAttribute("y2", String(svgY));
   }
+}
+
+/** Force the control points to be mirror-symmetric about their own midpoint. */
+function symmetrise(control: Point[], kind: MirrorKind): Point[] {
+  const chord: Point = [
+    (control[0][0] + control[5][0]) / 2,
+    (control[0][1] + control[5][1]) / 2,
+  ];
+  const reflect = (p: Point): Point =>
+    kind === "right" || kind === "left"
+      ? [2 * chord[0] - p[0], p[1]]
+      : [p[0], 2 * chord[1] - p[1]];
+  return control.map((p, i) => {
+    const q = reflect(control[5 - i]);
+    return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2] as Point;
+  });
 }
 
 /** Build `stroke` from the pen's points and the mirror settings. */
@@ -462,6 +479,18 @@ function render(): void {
   } catch (error) {
     els.readout.textContent = `Cannot reduce this stroke: ${(error as Error).message}`;
     return;
+  }
+
+  if (els.mirror.value !== "none" && !baseControl) {
+    const kind = els.mirror.value as MirrorKind;
+    spans = spans.map((span) => {
+      const control = symmetrise(span.control, kind);
+      const miss = stroke.reduce(
+        (worst, p) => Math.max(worst, distanceToQuintic(p, control)),
+        0,
+      );
+      return { ...span, control, strokeMiss: miss };
+    });
   }
 
   let drawnMiss = 0;

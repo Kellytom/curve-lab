@@ -274,6 +274,16 @@ check(mirrored.axis > 0, "the mirror axis is drawn");
 check(mirrored.minX < mirrored.axis && mirrored.maxX > mirrored.axis,
   "the mirrored half is on the other side of the axis");
 check(/span/.test(mirrored.readout), "the mirrored drawing is reduced like any stroke");
+const symmetry = await page.evaluate(() => {
+  const file = JSON.parse(document.getElementById("ql-json").value);
+  const P = file.record.curves[0].spans[0].points;
+  const a = (P[0][0] + P[5][0]) / 2;
+  return [0, 1, 2].map((i) => {
+    const j = 5 - i;
+    return Math.max(Math.abs(P[i][0] + P[j][0] - 2 * a), Math.abs(P[i][1] - P[j][1]));
+  });
+});
+check(Math.max(...symmetry) <= 1, `the mirrored curve's halves are the same (${symmetry})`);
 
 // the end method: the shadow becomes the second half on release
 await page.selectOption("#ql-mirror-method", "end");
