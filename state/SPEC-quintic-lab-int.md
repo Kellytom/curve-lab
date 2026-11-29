@@ -128,7 +128,10 @@ offset and the crossing count.
     points are scaled so the larger side is 12 (the smaller follows the aspect), and when
     x always increases, y(x) is fitted as a polynomial of the same degree with
     coefficients as fractions of denominator at most 12 — `y = -x^2/8 + 3x/2, 0 <= x <=
-    12`, points `(0,0) (6,9) (12,0)`, worst 0.000 in that frame. A curve that turns back
+    12`, then "control points, middle is a handle: (0,0) (6,9) (12,0)", then where that
+    frame sits (`73.7 px per unit, from (70,166)`), then the formula's own worst error in
+    units. The placement line is what lets another program rebuild the curve in the same
+    place, not just the same shape. A curve that turns back
     in x prints `no y(x): the curve turns back in x` rather than inventing a function.
     Check: the unit tests ("a parabola becomes y = -x^2/8 + 3x/2 on a 12-unit frame",
     "a curve that turns back in x has no y(x)") and the browser check ("a portable

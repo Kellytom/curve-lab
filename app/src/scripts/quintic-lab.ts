@@ -302,9 +302,13 @@ function drawSimplified(controls: Point[][]): void {
 
   const formula = plainFormula(shapes[0].control);
   const small = formula.points.map(([x, y]) => `(${x},${y})`).join(" ");
+  const place =
+    `${formula.frame.pxPerUnit.toFixed(1)} px per unit, from ` +
+    `(${formula.frame.x0},${formula.frame.y0})`;
   els.formula.textContent = formula.kind === "polynomial"
-    ? `${formula.text}  ·  in twelfths: ${small}  ·  worst ${formula.error.toFixed(3)} in that frame`
-    : `${formula.text}  ·  in twelfths: ${small}`;
+    ? `${formula.text}  ·  control points, middle is a handle: ${small}  ·  ` +
+      `${place}  ·  formula worst ${formula.error.toFixed(3)} units`
+    : `${formula.text}  ·  control points: ${small}  ·  ${place}`;
 }
 
 function tracePath(points: Point[]): string {

@@ -96,7 +96,8 @@ const parabola = await page.evaluate(async () => {
 check(/degree-2/.test(parabola), "the parabola is read as a degree-2 curve");
 const formula = await page.$eval("#ql-formula", (el) => el.textContent || "");
 check(/y = /.test(formula), "a portable formula is printed");
-check(/in twelfths/.test(formula), "the formula carries its 12-unit points");
+check(/control points/.test(formula), "the formula names its control points");
+check(/px per unit/.test(formula), "the formula says where its frame sits");
 
 // a control changes the drawing: the swell in the middle
 const wide = await page.evaluate(async () => {

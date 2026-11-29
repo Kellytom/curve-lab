@@ -568,6 +568,8 @@ export type PlainFormula = {
   text: string;
   /** Worst |y(x) - y_curve| over the curve, in the 12-unit frame. */
   error: number;
+  /** Where the 12-frame sits on the pad: (x0,y0) and px per unit. */
+  frame: { x0: number; y0: number; pxPerUnit: number };
 };
 
 /** The nearest p/q with q <= maxDen, or null when no such fraction is that close. */
@@ -624,12 +626,14 @@ export function plainFormula(control: Point[]): PlainFormula {
   const increasing = xs.every((x, i) => i === 0 || x >= xs[i - 1] - 1e-9);
   const decreasing = xs.every((x, i) => i === 0 || x <= xs[i - 1] + 1e-9);
   const degree = control.length - 1;
+  const frame = { x0: minX, y0: minY, pxPerUnit: 1 / scale };
   if (!increasing && !decreasing) {
     return {
       points,
       kind: "parametric",
       text: "no y(x): the curve turns back in x",
       error: Number.NaN,
+      frame,
     };
   }
 
@@ -665,5 +669,5 @@ export function plainFormula(control: Point[]): PlainFormula {
     terms.push(sign + body);
   }
   const text = "y = " + (terms.join("") || "0") + ", 0 <= x <= 12";
-  return { points, kind: "polynomial", text, error };
+  return { points, kind: "polynomial", text, error, frame };
 }
