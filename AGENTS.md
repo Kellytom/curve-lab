@@ -449,8 +449,10 @@ gcloud run deploy clothoid-web --source . --region us-central1 \
 
 ## Layout
 
-- **Every page carries the same margin**, set once in `app/public/vendor/app-shell.css`
-  (`main { max-width: 1180px; margin-inline: auto; padding: 0 1.25rem 3.5rem }`). A
+- **Every page carries the same margin: half an inch on every side** (operator,
+  2026-11-28: "1/2 inch margins on all html please unless i say so"), set once in
+  `app/public/vendor/app-shell.css`
+  (`main { max-width: 1180px; margin-inline: auto; padding: 0.5in 0.5in 3.5rem }`). A
   page does not invent its own.
 - **A panel of large numbers scrolls, it never widens the page.** Raw tables belong at
   the foot of the page: exact numbers are evidence, not the reading order.

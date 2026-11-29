@@ -171,7 +171,10 @@ main, main.container {
   width: 100%;
   max-width: 1180px;
   margin-inline: auto;
-  padding: 0 0.5in 3.5rem;
+  /* half an inch on every side (the operator, 2026-11-28: "1/2 inch margins on
+     all html please unless i say so"); the bottom keeps the 3.5rem breathing
+     room that was already there */
+  padding: 0.5in 0.5in 3.5rem;
 }
 /* A panel of very large numbers scrolls inside itself; it never widens the page. */
 .pm-panel, .gd-panel, .st-panel, .pm-chart, .gd-plot, .st-plot {
