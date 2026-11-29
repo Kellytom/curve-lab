@@ -253,6 +253,12 @@ const fitted = await page.$eval("#ql-view", (el) => el.getAttribute("transform")
 check(/scale\(1\)/.test(fitted) && /translate\(0 0\)/.test(fitted), "Fit resets the view");
 
 // mirror: draw one half, see the other half appear
+// a first stroke clears the base and brings the mirror controls back
+await page.mouse.move(480, 420);
+await page.mouse.down();
+await page.mouse.move(560, 380, { steps: 10 });
+await page.mouse.up();
+await page.waitForTimeout(200);
 await page.selectOption("#ql-mirror", "right");
 await page.mouse.move(560, 460);
 await page.mouse.down();
@@ -361,6 +367,19 @@ check(savedFormula?.kind === "polynomial" && /^y = /.test(savedFormula?.text ?? 
 check(Array.isArray(savedFormula?.latex) && savedFormula.latex.length > 0,
   "the JSON carries the LaTeX too");
 check(/grid of 1024/.test(savedFormula?.twelfths ?? ""), "the JSON carries the twelfths line");
+
+// a two-span file is refused, not trimmed
+const twoSpans = JSON.parse(draft);
+const span = twoSpans.record.curves[0].spans[0];
+twoSpans.record.curves[0].spans = [span, { ...span, uid: "q6-lab-draft:1" }];
+await page.setInputFiles("#ql-load-file", {
+  name: "two.quintic.json",
+  mimeType: "application/json",
+  buffer: Buffer.from(JSON.stringify(twoSpans), "utf8"),
+});
+await page.waitForTimeout(300);
+const refused = await page.$eval("#ql-load-status", (el) => el.textContent || "");
+check(/one span/.test(refused), `a two-span file is refused (${refused})`);
 
 for (const message of errors) failures.push(message);
 await browser.close();

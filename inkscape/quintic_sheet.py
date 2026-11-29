@@ -40,9 +40,17 @@ DEFAULT_SHEET = str(ROOT / "workbench" / "quintic-guides.json")
 
 def load_sheet(path):
     document = json.loads(Path(path).expanduser().read_text())
-    if document.get("format") != "curve-lab.quintic/1":
+    format_id = document.get("format")
+    # the lab wraps the shared record so it can carry the view and the formula
+    if format_id == "curve-lab.quintic-lab/1":
+        record = document.get("record") or {}
+        if record.get("format") == "curve-lab.quintic/1":
+            return record
+        raise ValueError("%s wraps %s, not curve-lab.quintic/1"
+                         % (path, record.get("format")))
+    if format_id != "curve-lab.quintic/1":
         raise ValueError("%s is %s, not curve-lab.quintic/1"
-                         % (path, document.get("format")))
+                         % (path, format_id))
     return document
 
 

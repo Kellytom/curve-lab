@@ -36,7 +36,7 @@ works table) once it is good enough, and which uid prefix the lab keeps.
 
 | change | why | check |
 |---|---|---|
-| Read the wrapper: accept `curve-lab.quintic-lab/1` (record + view) as well as the bare record | a saved lab file should open in the dialog and in the importer | `quintic_sheet.py` places a lab file's curve |
+| **DONE 2026-11-29** — read the wrapper: `load_sheet` accepts `curve-lab.quintic-lab/1` and uses its `record` | a saved lab file opens in the importer | `tests/test_quintic_sheet.py` (3 tests); the dialog path still to drive |
 | Write `view` on export (width profile, fullness, join) | so a round trip keeps the drawing, not just the points | export → load in the lab → the readout numbers match |
 | Quantise the exported points to the store grid and write `axes.units` honestly | Inkscape gives floats; the lab's record is integers | the strict checker on the export; the division is exact |
 | Fullness cap: `.inx` `max="1"` stays unless the lab allows α > 1; if it does, both change in one commit | a curve saved at 1.4 must be reproducible | a 1.4 export reopens at 1.4 |

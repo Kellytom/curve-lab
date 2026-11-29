@@ -237,10 +237,12 @@ let labUid = "q6-lab-draft";
 let labName = "sandbox draft";
 /** The distilled formula, as last drawn, for the save file. */
 let savedFormula: LabFormula | null = null;
+/** When the heavy distillation last ran, so a drag does not pay for it every frame. */
+let lastHeavy = 0;
 
 /** The controls that only mean something for a reduced stroke. Fullness always does. */
 function setReductionEnabled(on: boolean): void {
-  for (const element of [els.mode, els.spansSlider]) {
+  for (const element of [els.mode, els.spansSlider, els.mirror, els.mirrorMethod]) {
     element.disabled = !on;
     // hidden, not merely greyed: on a base they would be two dead rows
     const label = element.closest("label");
@@ -359,6 +361,10 @@ const REDUCED_H = 120;
 const REDUCED_MARGIN = 14;
 
 function drawSimplified(controls: Point[][]): void {
+  // the fits cost ~150k evaluations; during a drag they wait for the pen to lift
+  const now = performance.now();
+  if (drawing && now - lastHeavy < 250) return;
+  lastHeavy = now;
   if (controls.length === 0) {
     els.reducedSpine.setAttribute("d", "");
     els.reducedPoints.replaceChildren();

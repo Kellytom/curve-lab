@@ -583,9 +583,11 @@ export type PlainFormula = {
 /**
  * The nearest p/q with q <= maxDen, or null when the closest is further than
  * `tolerance`. The operator's ask: formulas carry fractions, not decimals —
- * "y = -0.1144x^2" should be "(x^2)/9" when that is close enough.
+ * "y = -0.1144x^2" should be "(x^2)/9" when that is close enough. The cap is 32 —
+ * not 1000 — so a formula cannot come back with a denominator nobody wants to read;
+ * when the cap fails, the decimals are printed and their cost measured.
  */
-function fraction(value: number, maxDen = 1000, tolerance = 1e-4): [number, number] | null {
+function fraction(value: number, maxDen = 32, tolerance = 1e-4): [number, number] | null {
   let best: [number, number] | null = null;
   let bestError = Number.POSITIVE_INFINITY;
   for (let q = 1; q <= maxDen; q += 1) {
