@@ -309,7 +309,7 @@ function drawSimplified(controls: Point[][]): void {
     ? `${formula.text}  ·  control points, middle is a handle: ${small}  ·  ` +
       `${place}  ·  formula error ${formula.error.toFixed(3)} units ` +
       `(${(formula.error * formula.frame.pxPerUnit).toFixed(2)} px)`
-    : `${formula.text}  ·  control points: ${small}  ·  ${place}`;
+    : `${formula.text}  ·  ${place}`;
 }
 
 function tracePath(points: Point[]): string {

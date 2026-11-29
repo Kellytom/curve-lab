@@ -644,10 +644,24 @@ export function plainFormula(control: Point[]): PlainFormula {
   // the larger side is 12; x may cover less (a tall arch is 8 wide, 12 high)
   const xMax = Math.max(1, Math.round(w * scale));
   if (!increasing && !decreasing) {
+    // x turns back, so no y(x) exists; give the Bernstein form with the points,
+    // which any reader can evaluate: B(t) = sum C(n,i) (1-t)^(n-i) t^i P_i.
+    const n = points.length - 1;
+    const binomial = (k: number): number => {
+      let c = 1;
+      for (let i = 0; i < k; i += 1) c = (c * (n - i)) / (i + 1);
+      return Math.round(c);
+    };
+    const terms = points.map(([x, y], i) => {
+      const c = binomial(i);
+      const u = n - i === 0 ? "" : n - i === 1 ? "(1-t)" : `(1-t)^${n - i}`;
+      const t = i === 0 ? "" : i === 1 ? "t" : `t^${i}`;
+      return `${c === 1 ? "" : c}${u}${t}(${x},${y})`;
+    });
     return {
       points,
       kind: "parametric",
-      text: "no y(x): the curve turns back in x",
+      text: `B(t) = ${terms.join(" + ")}, 0 <= t <= 1`,
       error: Number.NaN,
       frame,
     };

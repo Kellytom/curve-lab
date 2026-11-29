@@ -99,6 +99,15 @@ check(/y = /.test(formula), "a portable formula is printed");
 check(/control points/.test(formula), "the formula names its control points");
 check(/px per unit/.test(formula), "the formula says where its frame sits");
 
+const parametric = await page.evaluate(async () => {
+  const select = document.getElementById("ql-base");
+  select.value = "q6-volute-01";
+  select.dispatchEvent(new globalThis.Event("change", { bubbles: true }));
+  await new Promise((r) => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)));
+  return document.getElementById("ql-formula")?.textContent || "";
+});
+check(/^B\(t\) = /.test(parametric), "a curve that turns back gets its parametric form");
+
 // a control changes the drawing: the swell in the middle
 const wide = await page.evaluate(async () => {
   const slider = document.getElementById("ql-middle-slider");

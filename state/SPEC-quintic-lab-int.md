@@ -140,7 +140,7 @@ offset and the crossing count.
     the line**, not to the pixel curve, so a reader can check (6,8) — or (6,9) — against
     the formula and get the same number; the distance to the original stays in the
     distilled sentence. A curve that turns back
-    in x prints `no y(x): the curve turns back in x` rather than inventing a function.
+    in x prints the Bernstein form instead — `B(t) = (1-t)^4(2,0) + 4(1-t)^3t(3,1) + … + t^4(0,12), 0 <= t <= 1` — which any reader can evaluate, with the same frame placement.
     Check: the unit tests ("a parabola becomes y = -x^2/8 + 3x/2 on a 12-unit frame",
-    "a curve that turns back in x has no y(x)") and the browser check ("a portable
+    "eleven twelfths reads as (4x)/3 - (x^2)/9", and the parametric test) and the browser check ("a portable
     formula is printed", "the formula carries its 12-unit points").
