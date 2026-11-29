@@ -1,0 +1,130 @@
+{
+  "format": "curve-lab.quintic-lab/1",
+  "record": {
+    "format": "curve-lab.quintic/1",
+    "degree": 5,
+    "axes": {
+      "x": "right",
+      "y": "up",
+      "units": "unit = 1/74,649,600 of the pad width (72,900 per px)",
+      "extent": [
+        5103000,
+        69546600,
+        12072240,
+        41071860
+      ]
+    },
+    "count": 1,
+    "curves": [
+      {
+        "uid": "q6-parabola-01",
+        "group": "math",
+        "family": "sandbox",
+        "name": "parabola 1",
+        "closed": false,
+        "spans": [
+          {
+            "uid": "q6-parabola-01:0",
+            "kind": "quintic",
+            "points": [
+              [
+                5103000,
+                12072240
+              ],
+              [
+                17991720,
+                31405320
+              ],
+              [
+                30880440,
+                41071860
+              ],
+              [
+                43769160,
+                41071860
+              ],
+              [
+                56657880,
+                31405320
+              ],
+              [
+                69546600,
+                12072240
+              ]
+            ],
+            "weights": null,
+            "frame": {
+              "start": {
+                "p": [
+                  5103000,
+                  12072240
+                ],
+                "tangent": [
+                  12888720,
+                  19333080
+                ],
+                "kappa": null,
+                "rate": null
+              },
+              "end": {
+                "p": [
+                  69546600,
+                  12072240
+                ],
+                "tangent": [
+                  12888720,
+                  -19333080
+                ],
+                "kappa": null,
+                "rate": null
+              }
+            }
+          }
+        ],
+        "joins": []
+      }
+    ]
+  },
+  "view": {
+    "width": {
+      "ends": 1,
+      "middle": 14,
+      "peak": 0.5,
+      "peakName": "middle",
+      "power": 1
+    },
+    "fullness": "1/1",
+    "join": "g1",
+    "base": "q6-parabola-01"
+  },
+  "formula": {
+    "of": "distilled",
+    "kind": "polynomial",
+    "degree": 2,
+    "text": "y = -(x^2)/8 + (3x)/2, 0 <= x <= 12",
+    "latex": [
+      "y = -\\frac{x^{2}}{8} + \\frac{3x}{2},\\quad 0 \\le x \\le 12"
+    ],
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        6,
+        9
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "frame": {
+      "x0": 70,
+      "y0": 166,
+      "pxPerUnit": 73.66666666666667
+    },
+    "error": 5.806466418789569e-14,
+    "twelfths": "on a 1/12 grid of 1024, exactly: (1/12,1/6) (1/4,5/12) (5/12,7/12) (7/12,7/12) (3/4,5/12) (11/12,1/6) · worst 20.23 px from the original curve"
+  }
+}
