@@ -18,6 +18,7 @@ import {
   fitControl,
   fitLeastSquares,
   hermiteChain,
+  invertHalfToQuintic,
   joinReport,
   simplifyControl,
   plainFormula,
@@ -393,4 +394,17 @@ test("the save file carries the formula, its frame and its twelfths line", () =>
   assert.match(file.formula?.text ?? "", /^y = /);
   assert.equal(file.formula?.points.length, 3);
   assert.match(file.formula?.twelfths ?? "", /1\/12 grid/);
+});
+
+test("a fitted half closes into an exactly symmetric quintic", () => {
+  const P: Point[] = [[0, 0], [20, 40], [40, 60], [60, 60], [80, 40], [100, 0]];
+  // the true left half of P, from the middle (t = 0.5) to the left end
+  const half: Point[] = [[40, 60], [23.75, 43.75], [12.5, 27.5], [3.125, 10.625], [0, 0], [0, 0]];
+  const back = invertHalfToQuintic(half, [50, 0], true);
+  assert.deepEqual(back[0], half[0].map((v) => v) as Point);
+  // exactly symmetric about x = 50
+  for (let i = 0; i < 3; i += 1) {
+    assert.ok(Math.abs(back[i][0] + back[5 - i][0] - 100) < 1e-9);
+    assert.ok(Math.abs(back[i][1] - back[5 - i][1]) < 1e-9);
+  }
 });

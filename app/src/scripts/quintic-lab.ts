@@ -16,6 +16,7 @@ import {
   simplifyCurve,
   chainErrorOf,
   fitControl,
+  invertHalfToQuintic,
   g3JoinPair,
   hermiteChain,
   joinReport,
@@ -144,22 +145,6 @@ function drawAxis(axis: Point | null): void {
     els.axis.setAttribute("x2", String(WIDTH));
     els.axis.setAttribute("y2", String(svgY));
   }
-}
-
-/** Force the control points to be mirror-symmetric about their own midpoint. */
-function symmetrise(control: Point[], kind: MirrorKind): Point[] {
-  const chord: Point = [
-    (control[0][0] + control[5][0]) / 2,
-    (control[0][1] + control[5][1]) / 2,
-  ];
-  const reflect = (p: Point): Point =>
-    kind === "right" || kind === "left"
-      ? [2 * chord[0] - p[0], p[1]]
-      : [p[0], 2 * chord[1] - p[1]];
-  return control.map((p, i) => {
-    const q = reflect(control[5 - i]);
-    return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2] as Point;
-  });
 }
 
 /** Build `stroke` from the pen's points and the mirror settings. */
@@ -489,29 +474,49 @@ function render(): void {
 
   let spans;
   try {
-    spans = baseControl
-      ? [{ control: baseControl, cubics: 0, chainMiss: 0, strokeMiss: 0 }]
-      : reduceStroke(stroke, {
+    if (baseControl) {
+      spans = [{ control: baseControl, cubics: 0, chainMiss: 0, strokeMiss: 0 }];
+    } else if (els.mirror.value !== "none") {
+      // the drawn half is the fit; the other half is its reflection, exactly
+      const kind = els.mirror.value as MirrorKind;
+      const vertical = kind === "right" || kind === "left";
+      const axis = els.mirrorMethod.value === "middle"
+        ? rawStroke[0]
+        : rawStroke[rawStroke.length - 1];
+      const half = els.mirrorMethod.value === "middle"
+        ? rawStroke.slice()
+        : rawStroke.slice().reverse();
+      const fitted = reduceStroke(half, {
+        mode: els.mode.value === "lsq" ? "lsq" : "even",
+        spans: 1,
+        fullness: 1,
+        tolerance: tolerance(),
+      })[0].control;
+      const reflect = ([x, y]: Point): Point =>
+        vertical ? [2 * axis[0] - x, y] : [x, 2 * axis[1] - y];
+      const leftHalf = kind === "left" || kind === "bottom"
+        ? fitted
+        : fitted.map(reflect);
+      const control = blendFullness(
+        invertHalfToQuintic(leftHalf, axis, vertical),
+        fullnessValue(),
+      );
+      const miss = stroke.reduce(
+        (worst, p) => Math.max(worst, distanceToQuintic(p, control)),
+        0,
+      );
+      spans = [{ control, cubics: 2, chainMiss: 0, strokeMiss: miss }];
+    } else {
+      spans = reduceStroke(stroke, {
         mode: els.mode.value === "lsq" ? "lsq" : "even",
         spans: Number(els.spansSlider.value),
         fullness: fullnessValue(),
         tolerance: tolerance(),
       });
+    }
   } catch (error) {
     els.readout.textContent = `Cannot reduce this stroke: ${(error as Error).message}`;
     return;
-  }
-
-  if (els.mirror.value !== "none" && !baseControl) {
-    const kind = els.mirror.value as MirrorKind;
-    spans = spans.map((span) => {
-      const control = symmetrise(span.control, kind);
-      const miss = stroke.reduce(
-        (worst, p) => Math.max(worst, distanceToQuintic(p, control)),
-        0,
-      );
-      return { ...span, control, strokeMiss: miss };
-    });
   }
 
   let drawnMiss = 0;

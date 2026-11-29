@@ -872,3 +872,27 @@ export function exactGrid(points: Point[]): ExactGrid {
   if (g === 0) g = 1;
   return { g, unit: g, reduced: points.map(([x, y]) => [x / g, y / g] as Point) };
 }
+
+/**
+ * Build a full symmetric quintic from a fitted HALF, starting at the middle.
+ *
+ * A quintic split at t = 0.5 gives the left half's control points as
+ * Q0=P0, Q1=(P0+P1)/2, Q2=(P0+2P1+P2)/4 — invertible with addition and a factor
+ * of two. P3..P5 are then the reflections of P2..P0, so the curve is exactly
+ * symmetric by construction: the drawn half supplies P0..P2, the mirror supplies
+ * the rest. Q3 is not used — using it would fight the symmetry.
+ */
+export function invertHalfToQuintic(
+  half: Point[],
+  axis: Point,
+  vertical: boolean,
+): Point[] {
+  const reflect = ([x, y]: Point): Point =>
+    vertical ? [2 * axis[0] - x, y] : [x, 2 * axis[1] - y];
+  const add = (a: Point, b: Point): Point => [a[0] + b[0], a[1] + b[1]];
+  const scale = (a: Point, k: number): Point => [a[0] * k, a[1] * k];
+  const p0 = half[0];
+  const p1 = add(scale(half[1], 2), scale(p0, -1));
+  const p2 = add(add(scale(half[2], 4), scale(p0, -1)), scale(p1, -2));
+  return [p0, p1, p2, reflect(p2), reflect(p1), reflect(p0)];
+}
