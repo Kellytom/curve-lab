@@ -132,11 +132,14 @@ offset and the crossing count.
     wide shape, less for a tall one: the larger side is 12). Its control
     points are scaled so the larger side is 12 (the smaller follows the aspect), and when
     x always increases, y(x) is fitted as a polynomial of the same degree with
-    coefficients as fractions of denominator at most 12 — `y = -(x^2)/8 + (3x)/2, 0 <= x <=
-    12`, then "control points, middle is a handle: (0,0) (6,9) (12,0)", then where that
+    coefficients as fractions — searched to a denominator of 1000 within 1e-4, then
+    substituted and re-measured; `y = -(x^2)/8 + (3x)/2, 0 <= x <= 12`, then "control points, middle is a handle: (0,0) (6,9) (12,0)", then where that
     frame sits (`73.7 px per unit, from (70,166)`), then the formula's own worst error in
     units. The placement line is what lets another program rebuild the curve in the same
-    place, not just the same shape. A curve that turns back
+    place, not just the same shape. The polynomial is fitted to the **rounded points on
+    the line**, not to the pixel curve, so a reader can check (6,8) — or (6,9) — against
+    the formula and get the same number; the distance to the original stays in the
+    distilled sentence. A curve that turns back
     in x prints `no y(x): the curve turns back in x` rather than inventing a function.
     Check: the unit tests ("a parabola becomes y = -x^2/8 + 3x/2 on a 12-unit frame",
     "a curve that turns back in x has no y(x)") and the browser check ("a portable

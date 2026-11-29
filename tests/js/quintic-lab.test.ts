@@ -304,6 +304,16 @@ test("at fullness 2 the parabola is still degree 2, and x runs to 8 not 12", () 
   assert.ok(formula.error < 1e-6);
 });
 
+test("eleven twelfths reads as (4x)/3 - (x^2)/9, the fractions a reader expects", () => {
+  const control: Point[] = [[70, 166], [512, 773], [954, 166]];
+  const formula = plainFormula(control);
+  assert.deepEqual(formula.points, [[0, 0], [6, 8], [12, 0]]);
+  assert.match(formula.text, /\(x\^2\)\/9/);
+  assert.match(formula.text, /\(4x\)\/3/);
+  assert.ok(!/0\./.test(formula.text), "no decimals in the terms");
+  assert.ok(formula.error < 1e-6);
+});
+
 test("a curve that turns back in x has no y(x)", () => {
   const loop: Point[] = [[0, 0], [120, 80], [10, 90], [20, 20], [100, 10], [120, 0]];
   const formula = plainFormula(loop);

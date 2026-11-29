@@ -576,13 +576,23 @@ export type PlainFormula = {
   frame: { x0: number; y0: number; pxPerUnit: number };
 };
 
-/** The nearest p/q with q <= maxDen, or null when no such fraction is that close. */
-function fraction(value: number, maxDen = 12): [number, number] | null {
+/**
+ * The nearest p/q with q <= maxDen, or null when the closest is further than
+ * `tolerance`. The operator's ask: formulas carry fractions, not decimals —
+ * "y = -0.1144x^2" should be "(x^2)/9" when that is close enough.
+ */
+function fraction(value: number, maxDen = 1000, tolerance = 1e-4): [number, number] | null {
+  let best: [number, number] | null = null;
+  let bestError = Number.POSITIVE_INFINITY;
   for (let q = 1; q <= maxDen; q += 1) {
     const p = Math.round(value * q);
-    if (Math.abs(value - p / q) < 1e-9) return [p, q];
+    const error = Math.abs(value - p / q);
+    if (error < bestError) {
+      bestError = error;
+      best = [p, q];
+    }
   }
-  return null;
+  return bestError <= tolerance ? best : null;
 }
 
 function polyAt(coefficients: number[], x: number): number {
@@ -643,13 +653,17 @@ export function plainFormula(control: Point[]): PlainFormula {
     };
   }
 
+  // Fit the formula to the ROUNDED points, not to the pixel curve: the points on
+  // the line are the authority, so a reader can check (6,8) against the formula
+  // and get the same number. The error to the original stays with the distilled
+  // sentence (0.40 px), which is where that distance belongs.
   const samples = 200;
   const sx: number[] = [];
   const sy: number[] = [];
   for (let k = 0; k <= samples; k += 1) {
-    const p = bezierAt(control, k / samples);
-    sy.push((p[1] - minY) * scale);
-    sx.push(Math.max(0, Math.min(xMax, (p[0] - minX) * scale)));
+    const p = bezierAt(points, k / samples);
+    sy.push(p[1]);
+    sx.push(p[0]);
   }
   const coefficients = fitPolynomial(sx, sy, degree);
   let error = 0;
@@ -657,9 +671,28 @@ export function plainFormula(control: Point[]): PlainFormula {
     error = Math.max(error, Math.abs(polyAt(coefficients, sx[k]) - sy[k]));
   }
 
+  // Substitute the nearest fractions, then measure the formula that is actually
+  // printed. If the substitution costs more than 0.005 units (0.37 px), it is not
+  // a faithful reading and the decimals stay.
+  let printed = coefficients;
+  let substituted = coefficients.map((c) => {
+    if (Math.abs(c) < 1e-12) return c;
+    const f = fraction(c);
+    return f ? f[0] / f[1] : c;
+  });
+  if (substituted.some((c, i) => c !== coefficients[i])) {
+    let substitutedError = 0;
+    for (let k = 0; k <= samples; k += 1) {
+      substitutedError = Math.max(substitutedError, Math.abs(polyAt(substituted, sx[k]) - sy[k]));
+    }
+    if (substitutedError <= 0.005) error = substitutedError;
+    else substituted = coefficients;
+  }
+  printed = substituted;
+
   const terms: string[] = [];
   for (let d = degree; d >= 0; d -= 1) {
-    const c = coefficients[d];
+    const c = printed[d];
     if (Math.abs(c) < 1e-12) continue;
     const f = fraction(c);
     const [p, q] = f ? (f.map(Math.abs) as [number, number]) : [0, 0];
