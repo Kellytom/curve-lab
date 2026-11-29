@@ -1238,3 +1238,24 @@ sixteenths) is an explicit choice for a particular curve, never the default. The
 reason is consistency: the Inkscape side, the fullness fractions (p/12 × m) and the
 studio's other pages all speak twelfths, so a curve written in ninths would need a
 translation at every hand-off.
+
+## The exact lattice arithmetic (2026-11-29)
+
+Three facts are now code, not conversation (`app/src/lib/quintic-lattice.ts`, tests
+`tests/js/quintic-lattice.test.ts`):
+
+- **A hit at t = p/q is a congruence.** B(p/q) = (1/q⁵)·Σ C(5,i)p^i(q−p)^(5−i)P_i, so
+  the hit is an integer point iff that sum is 0 mod q⁵ in x and y. The coefficients' gcd
+  is 1, so the control sets that hit form a sublattice of index **q¹⁰**: one curve in
+  q¹⁰ hits at t = 1/2 (1024), one in 59,049 at t = 1/3. The sufficient trick — multiply
+  all six points by q⁵ — is the *large* sublattice, not the exact one.
+- **A C³ join is integer arithmetic.** Q0 = P5, Q1 = 2P5−P4, Q2 = P3−4P4+4P5,
+  Q3 = −P2+6P3−12P4+8P5; the last two points are free. No division, no square root, so
+  integers stay integers (G³ does not: unit normals need a root; PH is the only exact
+  offset route).
+- **Stepping is addition.** Scale the points by N⁵ and the six forward differences step
+  the curve exactly at k/N, with no multiplication after setup.
+
+Also encoded: `scripts/display-grids.ts` — 1024 (729 units/px, whole pixels at halves,
+quarters, eighths, sixteenths), 1152 (648, adds thirds, ninths, twelfths), 1296 (576),
+1536 (486, no ninths).
