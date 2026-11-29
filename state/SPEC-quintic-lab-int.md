@@ -85,3 +85,11 @@ offset and the crossing count.
     `joins G1 (G3 not solvable here)`. Check: the browser check ("the G3 join reports
     its cost", "the G3 join redraws the chain"), and the table
     `node scripts/g3_two_cubics.ts`.
+
+13. **The pad pans and zooms, and the drawing keeps its own units.** The wheel zooms
+    between 0.4× and 8× about the pointer, shift-drag pans, and Fit returns to 1× at
+    the origin; a `translate scale` on the drawing group is the only transform, and the
+    pointer is mapped back through it before a stroke point is taken. Panning and
+    zooming never change saved coordinates: those are model units, not screen pixels.
+    Check: the browser check ("the wheel zooms in", "shift-drag pans", "Fit resets the
+    view"), and drawing still works after a zoom.

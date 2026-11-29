@@ -2,7 +2,7 @@
  * The quintic sandbox's wiring. No maths here beyond plumbing: everything the page
  * draws comes from `app/src/lib/quintic-lab.ts`.
  *
- * Coordinates: the page (and the pointer) are y down; the model is y up. `toModel`
+ * Coordinates: the page (and the pointer) are y down; the model is y up. `pointerPoint`
  * on the way in and `plot` on the way out are the only two places a y flips.
  */
 
@@ -34,6 +34,8 @@ const els = {
   guide: document.getElementById("ql-guide") as unknown as SVGPathElement,
   spine: document.getElementById("ql-spine") as unknown as SVGPathElement,
   chain: document.getElementById("ql-chain") as unknown as SVGPathElement,
+  view: document.getElementById("ql-view") as unknown as SVGGElement,
+  fit: document.getElementById("ql-fit") as HTMLButtonElement,
   points: document.getElementById("ql-points") as unknown as SVGGElement,
   readout: document.getElementById("ql-readout") as HTMLElement,
   base: document.getElementById("ql-base") as HTMLSelectElement,
@@ -58,8 +60,27 @@ const els = {
   clear: document.getElementById("ql-clear") as HTMLButtonElement,
 };
 
-/** y up in the model, y down in the page: the one flip on the way in. */
-const toModel = (x: number, y: number): Point => [x, HEIGHT - y];
+/** The view: a uniform scale and a translation, applied to the drawing only. */
+const view = { s: 1, tx: 0, ty: 0 };
+
+function applyView(): void {
+  els.view.setAttribute("transform", `translate(${view.tx} ${view.ty}) scale(${view.s})`);
+}
+
+/** Pad coordinates (y down), before the view is undone. */
+function padPoint(event: PointerEvent | WheelEvent): Point {
+  const rect = pad.getBoundingClientRect();
+  return [
+    ((event.clientX - rect.left) / rect.width) * WIDTH,
+    ((event.clientY - rect.top) / rect.height) * HEIGHT,
+  ];
+}
+
+/** Page to model: undo the view, then flip y once. */
+function pointerPoint(event: PointerEvent | WheelEvent): Point {
+  const [x, y] = padPoint(event);
+  return [(x - view.tx) / view.s, HEIGHT - (y - view.ty) / view.s];
+}
 /** ... and the one flip on the way out. */
 const plot = (p: Point): string => `${p[0].toFixed(2)},${(HEIGHT - p[1]).toFixed(2)}`;
 
@@ -96,13 +117,6 @@ function cubicsFor(control: Point[]) {
     miss = chainErrorOf(chain, control);
   }
   return { cubics, miss, chain };
-}
-
-function pointerPoint(event: PointerEvent): Point {
-  const rect = pad.getBoundingClientRect();
-  const x = ((event.clientX - rect.left) / rect.width) * WIDTH;
-  const y = ((event.clientY - rect.top) / rect.height) * HEIGHT;
-  return toModel(x, y);
 }
 
 /** The drawn beziers: joins G1 by construction (the Hermite construction). */
@@ -279,9 +293,15 @@ function schedule(): void {
 
 // -- drawing --------------------------------------------------------------
 
+let panStart: Point | null = null;
+
 pad.addEventListener("pointerdown", (event) => {
   event.preventDefault();
   pad.setPointerCapture(event.pointerId);
+  if (event.shiftKey || event.button === 1) {
+    panStart = padPoint(event);
+    return;
+  }
   drawing = true;
   leaveBase();
   stroke = [pointerPoint(event)];
@@ -289,6 +309,14 @@ pad.addEventListener("pointerdown", (event) => {
 });
 
 pad.addEventListener("pointermove", (event) => {
+  if (panStart) {
+    const now = padPoint(event);
+    view.tx += now[0] - panStart[0];
+    view.ty += now[1] - panStart[1];
+    panStart = now;
+    applyView();
+    return;
+  }
   if (!drawing) return;
   const p = pointerPoint(event);
   const last = stroke[stroke.length - 1];
@@ -300,6 +328,15 @@ pad.addEventListener("pointermove", (event) => {
 });
 
 const stop = (event: PointerEvent): void => {
+  if (panStart) {
+    panStart = null;
+    try {
+      pad.releasePointerCapture(event.pointerId);
+    } catch {
+      /* already released */
+    }
+    return;
+  }
   if (!drawing) return;
   drawing = false;
   try {
@@ -310,6 +347,24 @@ const stop = (event: PointerEvent): void => {
   schedule();
 };
 pad.addEventListener("pointerup", stop);
+
+pad.addEventListener("wheel", (event) => {
+  event.preventDefault();
+  const [x, y] = padPoint(event);
+  const next = Math.min(8, Math.max(0.4, view.s * Math.exp(-event.deltaY * 0.0015)));
+  const k = next / view.s;
+  view.tx = x - k * (x - view.tx);
+  view.ty = y - k * (y - view.ty);
+  view.s = next;
+  applyView();
+}, { passive: false });
+
+els.fit.addEventListener("click", () => {
+  view.s = 1;
+  view.tx = 0;
+  view.ty = 0;
+  applyView();
+});
 pad.addEventListener("pointercancel", stop);
 pad.addEventListener("pointerleave", (event) => {
   if (drawing && event.buttons === 0) stop(event);

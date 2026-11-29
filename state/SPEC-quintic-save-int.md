@@ -27,8 +27,8 @@ with one curve for now: kiss and a 746,496 grid".
   "record": {
     "format": "curve-lab.quintic/1",
     "degree": 5,
-    "axes": { "x": "right", "y": "up", "units": "unit = 1/746496 of the pad width",
-              "extent": [0, 746496, 0, 531441] },
+    "axes": { "x": "right", "y": "up", "units": "unit = 1/74,649,600 of the pad width (72,900 per px)",
+              "extent": [0, 74649600, 0, 53144100] },
     "count": 1,
     "curves": [{ "uid": "q6-lab-0001", "group": "math", "family": "sandbox",
                  "name": "volute study", "closed": false, "spans": [ … ], "joins": [] }]
@@ -50,11 +50,17 @@ schema bump is the other route and is DeepSeek1's decision, not mine.
 
 ## Rules, each with a check that can fail
 
-1. **Grid 746,496 across the pad width, and the pad is 1024 × 729 px.** The two numbers
-   are chosen to divide exactly: 1024 × 729 = 746,496, so one px is **729 units** and a
-   point is `round(px × 729)` with no remainder. The height is 729 × 729 = 531,441
-   units. y is up; the page's y is flipped once, at saving. Check: every saved point is
-   an integer and `axes.extent` covers them — max `[746496, 531441]`.
+1. **Two grids: placement 746,496, store 74,649,600 — because fullness is not free.**
+   The pad is 1024 × 729 px and 1024 × 729 = 746,496, so one px is **729 placement
+   units**. Fullness blends each control point with a point on the straight chord,
+   `P_i = (1−α)L_i + αG_i`, and the chord points have **fifths** in them; α in 0.01
+   steps has the denominator 100. So the store grid is the placement grid × 100:
+   **74,649,600 across the width, 72,900 units per px**, and the height is
+   729 × 72,900 = 53,144,100. 72,900 is divisible by 5 and by 100, so both the fifths
+   and the percentages are exact. If a point is ever placed off the pixel grid, the
+   store needs ×500 (373,248,000 across the width) to keep the fifths whole. y is up;
+   the page flips y once, at saving. Check: `tests/js/quintic-lab.test.ts` ("fullness
+   from 0.20 to 0.50 stays on the integer store grid", including the off-pixel case).
 2. **The six points are the record; the chain is saved for Inkscape and glyphs, and
    marked derived.** The chain is what those tools can use (they take cubics, not
    quintics), so the file carries it in simple terms: a path-data string (`M … C … C …`)

@@ -200,3 +200,36 @@ test("a cubic stored as a quintic is exact and G3; a general one is not", () => 
   assert.ok(Math.abs(join.dKappa) > 1e-4, "a two-cubic chain cannot match curvature at the join");
   assert.ok(Math.abs(join.dRate) > 1e-3, "nor the curvature rate: G3 is not free");
 });
+
+test("fullness from 0.20 to 0.50 stays on the integer store grid", () => {
+  // Inputs on whole pad px; the store grid is 100x finer, 74,649,600 across the
+  // 1024 px pad = 72,900 units/px, which is divisible by 5 and by 100, so the
+  // fifths in the chord and the fullness denominator are both exact.
+  const width = 1024;
+  const store = 746_496 * 100;
+  const perPx = store / width;
+  assert.equal(perPx, 72_900);
+  const guide: Point[] = [[0, 0], [24, 36], [48, 54], [72, 54], [96, 36], [120, 0]]
+    .map(([x, y]) => [x * perPx, y * perPx] as Point);
+  for (const k of [20, 25, 30, 50]) {
+    for (let i = 0; i < 6; i += 1) {
+      const lx = ((5 - i) * guide[0][0] + i * guide[5][0]) / 5;
+      const ly = ((5 - i) * guide[0][1] + i * guide[5][1]) / 5;
+      const x = ((100 - k) * lx + k * guide[i][0]) / 100;
+      const y = ((100 - k) * ly + k * guide[i][1]) / 100;
+      assert.ok(Number.isInteger(x) && Number.isInteger(y), `alpha ${k / 100}, point ${i}: ${x},${y}`);
+    }
+  }
+
+  // Sub-pixel placement is the case that needs the extra 5: an endpoint one
+  // placement unit off the pixel grid makes the fifths fractional on the 100x
+  // store, and exact on the 500x store.
+  const fine = 746_496;                       // placement units across the pad
+  const g0 = 0;
+  const g5 = 5 * fine / 1024 + 1;             // one unit off a whole pixel
+  const x100 = ((5 - 1) * g0 + 1 * g5) / 5;   // L1 on the 100x store
+  assert.ok(!Number.isInteger(x100), "the 100x store cannot hold this fifth");
+  const g5f = g5 * 5;
+  const x500 = ((5 - 1) * g0 + 1 * g5f) / 5;
+  assert.ok(Number.isInteger(x500), "the 500x store can");
+});

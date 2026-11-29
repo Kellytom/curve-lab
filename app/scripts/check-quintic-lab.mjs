@@ -130,6 +130,23 @@ const peakAtStart = await page.evaluate(async () => {
 });
 check(peakAtStart !== wide.outline, "the width position changes the outline");
 
+// pan and zoom: the wheel scales, shift-drag moves, Fit resets
+await page.mouse.move(400, 420);
+await page.mouse.wheel(0, -400);
+const zoomed = await page.$eval("#ql-view", (el) => el.getAttribute("transform") || "");
+check(/scale\([2-9]/.test(zoomed) || /scale\(1\.[1-9]/.test(zoomed), "the wheel zooms in");
+await page.keyboard.down("Shift");
+await page.mouse.move(400, 420);
+await page.mouse.down();
+await page.mouse.move(460, 450);
+await page.mouse.up();
+await page.keyboard.up("Shift");
+const panned = await page.$eval("#ql-view", (el) => el.getAttribute("transform") || "");
+check(panned !== zoomed, "shift-drag pans");
+await page.click("#ql-fit");
+const fitted = await page.$eval("#ql-view", (el) => el.getAttribute("transform") || "");
+check(/scale\(1\)/.test(fitted) && /translate\(0 0\)/.test(fitted), "Fit resets the view");
+
 for (const message of errors) failures.push(message);
 await browser.close();
 
