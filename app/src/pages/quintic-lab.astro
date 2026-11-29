@@ -192,8 +192,11 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
         <label for="ql-json">JSON — copy it, or paste it back later</label>
         <button id="ql-copy" type="button">Copy JSON</button>
         <button id="ql-download" type="button">Download</button>
+        <button id="ql-load" type="button">Load…</button>
+        <input id="ql-load-file" type="file" accept=".json,application/json" hidden />
       </div>
       <textarea id="ql-json" readonly spellcheck="false" rows="14"></textarea>
+      <p class="ql-load-status" id="ql-load-status" role="status" aria-live="polite"></p>
       <p class="ql-save-note">
         The uid is a draft (<code>q6-lab-draft</code>): the database assigns the real one
         when the save lands. The cubic chain is not in the file — it is derived.
@@ -314,6 +317,7 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       resize: vertical;
     }
     .ql-save-note { font-size: 0.82rem; color: #6b6455; max-width: 65ch; }
+    .ql-load-status { margin: 2px 0 0; font-size: 0.82rem; color: #7a3b00; }
     .ql-twelfths {
       margin: 6px 0 0;
       font-family: "SF Mono", Menlo, Consolas, monospace;

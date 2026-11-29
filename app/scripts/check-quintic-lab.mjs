@@ -278,6 +278,30 @@ check(download?.suggestedFilename() === "q6-lab-draft.quintic.json",
 check(await page.$eval("a[href='/quintic-explained.html']", (el) => el.textContent?.includes("explainer") ?? false),
   "the page links to the explainer");
 
+// load the file back: change a control, feed the saved draft, see it restored
+const draft = await page.$eval("#ql-json", (el) => el.value);
+await page.evaluate(() => {
+  const slider = document.getElementById("ql-middle-slider");
+  slider.value = "30";
+  slider.dispatchEvent(new globalThis.Event("input", { bubbles: true }));
+});
+await page.setInputFiles("#ql-load-file", {
+  name: "draft.quintic.json",
+  mimeType: "application/json",
+  buffer: Buffer.from(draft, "utf8"),
+});
+await page.waitForTimeout(400);
+const loaded = await page.evaluate(() => ({
+  status: document.getElementById("ql-load-status")?.textContent || "",
+  middle: document.getElementById("ql-middle")?.textContent || "",
+  box: document.getElementById("ql-fullness-box")?.value || "",
+  readout: document.getElementById("ql-readout")?.textContent || "",
+}));
+check(/^loaded /.test(loaded.status), `the file loads: ${loaded.status}`);
+check(loaded.middle === "14.0", "the loaded view restores the middle width");
+check(loaded.box === "1/1", "the loaded view restores the fullness");
+check(/from |base /.test(loaded.readout), "the loaded curve is on the pad");
+
 for (const message of errors) failures.push(message);
 await browser.close();
 

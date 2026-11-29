@@ -96,3 +96,20 @@ export function buildLabFile(
     view,
   };
 }
+
+/**
+ * The fullness fraction back into the two controls: alpha = p/12 * m.
+ * Returns the smallest |m| that is exact, or null when the file's fraction is
+ * not one the controls can express.
+ */
+export function splitFullness(n: number, q: number): { p: number; m: number } | null {
+  if (q === 0 || n === 0) return { p: 0, m: 1 };
+  const target = (12 * Math.abs(n)) / q;
+  if (!Number.isInteger(target)) return null;
+  for (let m = 1; m <= 12; m += 1) {
+    if (target % m !== 0) continue;
+    const p = target / m;
+    if (p >= 0 && p <= 12) return { p, m: n < 0 ? -m : m };
+  }
+  return null;
+}

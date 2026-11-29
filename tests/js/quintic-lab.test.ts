@@ -35,6 +35,7 @@ import {
   type Point,
 } from "../../app/src/lib/quintic-lab.ts";
 import { cubicThrough, subQuintic } from "../../scripts/lib/quintic-geometry.ts";
+import { splitFullness } from "../../app/src/lib/quintic-save.ts";
 import { QUINTIC_BASES } from "../../app/src/lib/quintic-bases.ts";
 
 const wavy = (n = 61): Point[] =>
@@ -359,4 +360,11 @@ test("pad fractions: the operator's wild curve is (7/8,5/8) ... within 31 px, no
   const even = exactGrid([[2, 4], [6, 10], [10, 14], [14, 14], [18, 10], [22, 4]]);
   assert.equal(even.g, 2);
   assert.ok(twelfths.error <= 40, `error ${twelfths.error}`);
+});
+
+test("the fullness fraction splits back into twelfths times a whole", () => {
+  assert.deepEqual(splitFullness(3, 2), { p: 9, m: 2 });
+  assert.deepEqual(splitFullness(1, 1), { p: 12, m: 1 });
+  assert.deepEqual(splitFullness(-3, 2), { p: 9, m: -2 });
+  assert.equal(splitFullness(203, 96), null);
 });

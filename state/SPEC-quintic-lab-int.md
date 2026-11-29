@@ -172,3 +172,14 @@ offset and the crossing count.
     links this page. Check: the browser check (Reset restores the three readouts; the
     download offers the draft file; the explainer link), and `check-pages /quintic-lab
     /sandbox`.
+
+20. **The lab loads its own file back.** Load… reads a `curve-lab.quintic-lab/1` wrapper
+    (or a bare `curve-lab.quintic/1` record), takes the first curve's one span, converts
+    its six store-grid points back to pad px, and restores the view: widths, peak
+    position, join, and the fullness fraction split back into twelfths × times. The
+    curve's guide is recovered from the stored points by inverting the fullness blend
+    (`G = (P − (1−α)L)/α`), so a loaded curve is editable exactly like a base. A file
+    with more than one span is refused with a plain message in the status line, and the
+    uid and name travel from the file into the next save. Check: the browser check
+    ("the file loads", "restores the middle width", "restores the fullness") and the unit
+    test for `splitFullness`.

@@ -28,7 +28,7 @@ import {
   type WidthProfile,
 } from "../lib/quintic-lab.ts";
 import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
-import { buildLabFile, type LabView } from "../lib/quintic-save.ts";
+import { buildLabFile, splitFullness, STORE_PER_PX, type LabView } from "../lib/quintic-save.ts";
 import katex from "katex";
 
 const WIDTH = 1024;
@@ -57,6 +57,9 @@ const els = {
   json: document.getElementById("ql-json") as HTMLTextAreaElement,
   copy: document.getElementById("ql-copy") as HTMLButtonElement,
   download: document.getElementById("ql-download") as HTMLButtonElement,
+  load: document.getElementById("ql-load") as HTMLButtonElement,
+  loadFile: document.getElementById("ql-load-file") as HTMLInputElement,
+  loadStatus: document.getElementById("ql-load-status") as HTMLParagraphElement,
   reset: document.getElementById("ql-reset") as HTMLButtonElement,
   fit: document.getElementById("ql-fit") as HTMLButtonElement,
   points: document.getElementById("ql-points") as unknown as SVGGElement,
@@ -142,6 +145,9 @@ let drawing = false;
 let baseGuide: Point[] | null = null;
 let baseControl: Point[] | null = null;
 let baseUid = "";
+/** The uid and name the draft file carries. */
+let labUid = "q6-lab-draft";
+let labName = "sandbox draft";
 
 /** The controls that only mean something for a reduced stroke. Fullness always does. */
 function setReductionEnabled(on: boolean): void {
@@ -532,7 +538,11 @@ function writeJson(controls: Point[][], alpha: number): void {
     join: els.join.value === "g3" ? "g3" : "g1",
     base: baseGuide ? baseUid : null,
   };
-  els.json.value = JSON.stringify(buildLabFile(controls, view), null, 2);
+  els.json.value = JSON.stringify(
+    buildLabFile(controls, view, { uid: labUid, name: labName }),
+    null,
+    2,
+  );
 }
 
 els.download.addEventListener("click", () => {
@@ -562,6 +572,87 @@ els.reset.addEventListener("click", () => {
   syncOutputs();
   fitPending = true;
   schedule();
+});
+
+// -- load a saved file ----------------------------------------------------
+
+els.load.addEventListener("click", () => els.loadFile.click());
+
+els.loadFile.addEventListener("change", async () => {
+  const file = els.loadFile.files?.[0];
+  if (!file) return;
+  els.loadFile.value = "";
+  try {
+    const data = JSON.parse(await file.text()) as Record<string, unknown>;
+    const record = (data.record ?? data) as {
+      format?: string;
+      curves?: { uid?: string; name?: string; spans?: { points?: [number, number][] }[] }[];
+    };
+    if (record.format !== "curve-lab.quintic/1") {
+      throw new Error("not a curve-lab.quintic/1 file");
+    }
+    const curve = record.curves?.[0];
+    const spans = curve?.spans ?? [];
+    if (spans.length !== 1) {
+      throw new Error(`the lab loads one span; this file has ${spans.length}`);
+    }
+    const stored = spans[0].points ?? [];
+    if (stored.length !== 6) throw new Error("a span needs six points");
+    const points = stored.map(([x, y]) => [x / STORE_PER_PX, y / STORE_PER_PX] as Point);
+
+    const view = (data.view ?? null) as LabView | null;
+    let alpha = 1;
+    let fraction: [number, number] = [1, 1];
+    if (view?.fullness) {
+      const [n, q] = String(view.fullness).split("/").map(Number);
+      if (Number.isFinite(n) && Number.isFinite(q) && q > 0) {
+        alpha = n / q;
+        fraction = [n, q];
+      }
+    }
+    // the file holds the blended points; recover the guide they were blended from
+    const p0 = points[0];
+    const p5 = points[5];
+    const guide = points.map((p, i) => {
+      const l: Point = [
+        ((5 - i) * p0[0] + i * p5[0]) / 5,
+        ((5 - i) * p0[1] + i * p5[1]) / 5,
+      ];
+      if (alpha === 0) return l;
+      return [
+        (p[0] - (1 - alpha) * l[0]) / alpha,
+        (p[1] - (1 - alpha) * l[1]) / alpha,
+      ] as Point;
+    });
+
+    baseGuide = guide;
+    baseControl = points;
+    baseUid = curve?.uid ?? "";
+    labUid = curve?.uid ?? "q6-lab-draft";
+    labName = curve?.name ?? "loaded";
+
+    if (view) {
+      els.endsSlider.value = String(view.width.ends);
+      els.middleSlider.value = String(view.width.middle);
+      els.powerSlider.value = String(view.width.power);
+      const peakOption = [...els.peak.options].find(
+        (option) => Number(option.value) === Number(view.width.peak),
+      );
+      if (peakOption) els.peak.value = peakOption.value;
+      els.join.value = view.join === "g3" ? "g3" : "g1";
+    }
+    const split = splitFullness(fraction[0], fraction[1]);
+    els.fullnessSlider.value = String(split ? split.p : 12);
+    els.offsetSlider.value = String(split ? split.m : 1);
+    lastMultiplier = Number(els.offsetSlider.value);
+    syncOutputs();
+    setReductionEnabled(false);
+    fitPending = true;
+    schedule();
+    els.loadStatus.textContent = `loaded ${labUid} — ${labName}`;
+  } catch (error) {
+    els.loadStatus.textContent = `cannot load: ${(error as Error).message}`;
+  }
 });
 
 els.copy.addEventListener("click", async () => {
@@ -739,6 +830,8 @@ function chooseBase(uid: string): void {
   stroke = next;
   baseGuide = fitControl(base.control, WIDTH, HEIGHT);
   baseUid = uid;
+  labUid = uid;
+  labName = base.name;
   // one curve, its own six points: the span count is fixed, fullness is yours
   els.spansSlider.value = "1";
   els.fullnessSlider.value = "12";
@@ -759,6 +852,8 @@ function leaveBase(): void {
   baseGuide = null;
   baseControl = null;
   baseUid = "";
+  labUid = "q6-lab-draft";
+  labName = "sandbox draft";
   setReductionEnabled(true);
   els.base.value = "";
 }
