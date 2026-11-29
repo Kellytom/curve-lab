@@ -318,8 +318,7 @@ test("a curve that turns back in x has no y(x)", () => {
   const loop: Point[] = [[0, 0], [120, 80], [10, 90], [20, 20], [100, 10], [120, 0]];
   const formula = plainFormula(loop);
   assert.equal(formula.kind, "parametric");
-  assert.match(formula.text, /^B\(t\) = /);
-  assert.match(formula.text, /\(1-t\)\^5/);
-  assert.match(formula.text, /\(0,0\)/);
+  assert.match(formula.text, /^x\(t\) = /);
+  assert.match(formula.text, /y\(t\) = /);
   assert.match(formula.text, /0 <= t <= 1/);
 });

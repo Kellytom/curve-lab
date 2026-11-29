@@ -652,16 +652,22 @@ export function plainFormula(control: Point[]): PlainFormula {
       for (let i = 0; i < k; i += 1) c = (c * (n - i)) / (i + 1);
       return Math.round(c);
     };
-    const terms = points.map(([x, y], i) => {
-      const c = binomial(i);
-      const u = n - i === 0 ? "" : n - i === 1 ? "(1-t)" : `(1-t)^${n - i}`;
-      const t = i === 0 ? "" : i === 1 ? "t" : `t^${i}`;
-      return `${c === 1 ? "" : c}${u}${t}(${x},${y})`;
-    });
+    const axis = (pick: 0 | 1): string => {
+      const terms: string[] = [];
+      points.forEach((point, i) => {
+        const value = point[pick] * binomial(i);
+        if (value === 0) return;
+        const u = n - i === 0 ? "" : n - i === 1 ? "(1-t)" : `(1-t)^${n - i}`;
+        const t = i === 0 ? "" : i === 1 ? "t" : `t^${i}`;
+        terms.push(`${value === 1 && !u && !t ? "1" : `${value}${u}${t}`}`);
+      });
+      return terms.length ? terms.join(" + ") : "0";
+    };
     return {
       points,
       kind: "parametric",
-      text: `B(t) = ${terms.join(" + ")}, 0 <= t <= 1`,
+      // x and y separately, because the plot is in xy: t is only the parameter
+      text: `x(t) = ${axis(0)}, y(t) = ${axis(1)}, 0 <= t <= 1`,
       error: Number.NaN,
       frame,
     };

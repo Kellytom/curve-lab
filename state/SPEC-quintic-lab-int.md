@@ -140,7 +140,9 @@ offset and the crossing count.
     the line**, not to the pixel curve, so a reader can check (6,8) — or (6,9) — against
     the formula and get the same number; the distance to the original stays in the
     distilled sentence. A curve that turns back
-    in x prints the Bernstein form instead — `B(t) = (1-t)^4(2,0) + 4(1-t)^3t(3,1) + … + t^4(0,12), 0 <= t <= 1` — which any reader can evaluate, with the same frame placement.
+    in x prints the parametric form split along the two axes — `x(t) = 2(1-t)^4 + …, y(t)
+    = 4(1-t)^3t + …, 0 <= t <= 1` — because the plot is in xy and t is only the parameter;
+    the frame placement follows.
     Check: the unit tests ("a parabola becomes y = -x^2/8 + 3x/2 on a 12-unit frame",
     "eleven twelfths reads as (4x)/3 - (x^2)/9", and the parametric test) and the browser check ("a portable
     formula is printed", "the formula carries its 12-unit points").
