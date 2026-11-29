@@ -62,6 +62,19 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
                 font-size="12" fill="#777">x right, y up (the page flips y once, at drawing).
             Wheel zooms, shift-drag pans, Fit resets. Move the pointer to draw.</text>
         </svg>
+        <svg id="ql-inset" viewBox="0 0 1024 260" role="img"
+             aria-label="The curve with its six control points, fitted to the frame">
+          <rect width="1024" height="260" fill="#fffdf7" stroke="#e6dccb"/>
+          <g id="ql-inset-view">
+            <path id="ql-inset-chain" fill="none" stroke="#0f6b6b" stroke-width="2"
+                  vector-effect="non-scaling-stroke" d=""/>
+            <path id="ql-inset-spine" fill="none" stroke="#111" stroke-width="1.6"
+                  vector-effect="non-scaling-stroke" d=""/>
+            <g id="ql-inset-points"></g>
+          </g>
+          <text x="14" y="24" font-family="Helvetica, Arial, sans-serif" font-size="13"
+                fill="#777">the six points, fitted to this frame as you draw</text>
+        </svg>
       </div>
 
       <form class="ql-form" aria-label="Quintic sandbox controls">
@@ -181,6 +194,7 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       min-width: 0;
     }
     .ql-figure svg { display: block; width: 100%; height: auto; }
+    .ql-figure #ql-inset { margin-top: 10px; border-top: 1px solid #e6dccb; padding-top: 6px; }
     .ql-form { display: grid; gap: 8px; align-content: start; }
     .ql-fields {
       display: grid;

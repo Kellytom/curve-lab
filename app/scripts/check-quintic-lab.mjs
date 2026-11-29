@@ -66,6 +66,16 @@ check(after.guide.startsWith("M "), "the drawn guide is on the page");
 check(after.readout !== before, "the readout follows the new stroke");
 check(/stroke→quintic/.test(after.readout), "the readout reports the stroke→quintic miss");
 
+// the lower display: curve and six points, fitted to their own frame
+const inset = await page.evaluate(() => ({
+  transform: document.getElementById("ql-inset-view")?.getAttribute("transform") || "",
+  marks: document.querySelectorAll("#ql-inset-points circle").length,
+  spine: document.getElementById("ql-inset-spine")?.getAttribute("d") || "",
+}));
+check(/scale\(/.test(inset.transform), "the lower display fits the points");
+check(inset.marks === 6, "the lower display marks all six points");
+check(inset.spine.includes("L "), "the lower display draws the curve");
+
 // a control changes the drawing: the swell in the middle
 const wide = await page.evaluate(async () => {
   const slider = document.getElementById("ql-middle-slider");

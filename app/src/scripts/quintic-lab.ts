@@ -35,6 +35,10 @@ const els = {
   spine: document.getElementById("ql-spine") as unknown as SVGPathElement,
   chain: document.getElementById("ql-chain") as unknown as SVGPathElement,
   view: document.getElementById("ql-view") as unknown as SVGGElement,
+  insetView: document.getElementById("ql-inset-view") as unknown as SVGGElement,
+  insetChain: document.getElementById("ql-inset-chain") as unknown as SVGPathElement,
+  insetSpine: document.getElementById("ql-inset-spine") as unknown as SVGPathElement,
+  insetPoints: document.getElementById("ql-inset-points") as unknown as SVGGElement,
   fit: document.getElementById("ql-fit") as HTMLButtonElement,
   points: document.getElementById("ql-points") as unknown as SVGGElement,
   readout: document.getElementById("ql-readout") as HTMLElement,
@@ -126,6 +130,53 @@ function chainPath(chain: Point[][]): string {
   return parts.join(" ");
 }
 
+const INSET_W = 1024;
+const INSET_H = 260;
+const INSET_MARGIN = 18;
+
+/** Model coordinates without the page's y flip: the inset group carries the flip. */
+const raw = (p: Point): string => `${p[0].toFixed(2)},${p[1].toFixed(2)}`;
+
+function rawChainPath(chain: Point[][]): string {
+  const parts = [`M ${raw(chain[0][0])}`];
+  for (const c of chain) parts.push(`C ${raw(c[1])} ${raw(c[2])} ${raw(c[3])}`);
+  return parts.join(" ");
+}
+
+/** The lower display: the curve and its six points, fitted to their own frame. */
+function drawInset(controls: Point[][], chainPaths: string[], spinePaths: string[]): void {
+  els.insetChain.setAttribute("d", chainPaths.join(" "));
+  els.insetSpine.setAttribute("d", spinePaths.join(" "));
+  const all = controls.flat();
+  if (all.length === 0) {
+    els.insetView.removeAttribute("transform");
+    els.insetPoints.replaceChildren();
+    return;
+  }
+  const xs = all.map((p) => p[0]);
+  const ys = all.map((p) => p[1]);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const w = Math.max(maxX - minX, 1e-6);
+  const h = Math.max(maxY - minY, 1e-6);
+  const s = Math.min((INSET_W - 2 * INSET_MARGIN) / w, (INSET_H - 2 * INSET_MARGIN) / h);
+  const tx = (INSET_W - w * s) / 2 - minX * s;
+  const ty = INSET_MARGIN + s * maxY;
+  els.insetView.setAttribute("transform", `translate(${tx} ${ty}) scale(${s} ${-s})`);
+  els.insetPoints.replaceChildren(...all.map((p) => {
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("cx", String(p[0]));
+    circle.setAttribute("cy", String(p[1]));
+    circle.setAttribute("r", String(4 / s));
+    circle.setAttribute("fill", "#fff");
+    circle.setAttribute("stroke", "#c0392b");
+    circle.setAttribute("stroke-width", String(1.5 / s));
+    return circle;
+  }));
+}
+
 function tracePath(points: Point[]): string {
   if (points.length < 2) return "";
   return points
@@ -138,7 +189,10 @@ function render(): void {
   els.guide.setAttribute("d", guide);
 
   if (stroke.length < 4) {
-    for (const el of [els.outline, els.spine, els.chain, els.railsLeft, els.railsRight]) el.setAttribute("d", "");
+    for (const el of [els.outline, els.spine, els.chain, els.railsLeft, els.railsRight,
+      els.insetChain, els.insetSpine]) el.setAttribute("d", "");
+    els.insetPoints.replaceChildren();
+    els.insetView.removeAttribute("transform");
     els.points.replaceChildren();
     els.readout.textContent = "Pick a base quintic, or draw a stroke: press and drag in the box.";
     return;
@@ -174,6 +228,9 @@ function render(): void {
   let worstKappa = 0;
   let worstRate = 0;
   let joins = 0;
+  const insetChain: string[] = [];
+  const insetSpine: string[] = [];
+  const controls: Point[][] = [];
   let g3Used = false;
   let g3Failed = false;
   let g3Cost = 0;
@@ -204,6 +261,8 @@ function render(): void {
     chainMiss = Math.max(chainMiss, miss);
     drawnMiss = Math.max(drawnMiss, span.strokeMiss);
     chainPaths.push(chainPath(chain));
+    insetChain.push(rawChainPath(chain));
+    controls.push(span.control);
     for (const join of joinReport(chain)) {
       joins += 1;
       worstTurn = Math.max(worstTurn, join.angleDeg);
@@ -225,10 +284,9 @@ function render(): void {
 
     // the spine: the true quintic, sampled densely (the chain's miss is reported)
     const steps = 120;
-    spine.push(Array.from({ length: steps + 1 }, (_, k) => {
-      const q = quinticAt(span.control, k / steps);
-      return `${k === 0 ? "M" : "L"} ${plot(q)}`;
-    }).join(" "));
+    const sampled = Array.from({ length: steps + 1 }, (_, k) => quinticAt(span.control, k / steps));
+    spine.push(sampled.map((q, k) => `${k === 0 ? "M" : "L"} ${plot(q)}`).join(" "));
+    insetSpine.push(sampled.map((q, k) => `${k === 0 ? "M" : "L"} ${raw(q)}`).join(" "));
 
     if (els.showPoints.checked) {
       for (const p of span.control) {
@@ -251,6 +309,7 @@ function render(): void {
   els.railsLeft.setAttribute("d", els.showRails.checked ? railLeft.join(" ") : "");
   els.railsRight.setAttribute("d", els.showRails.checked ? railRight.join(" ") : "");
   els.points.replaceChildren(...marks);
+  drawInset(controls, insetChain, insetSpine);
 
   const lead = baseControl ? `base ${baseUid} · ` : "";
   els.readout.textContent = lead +

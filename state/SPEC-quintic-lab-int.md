@@ -93,3 +93,11 @@ offset and the crossing count.
     zooming never change saved coordinates: those are model units, not screen pixels.
     Check: the browser check ("the wheel zooms in", "shift-drag pans", "Fit resets the
     view"), and drawing still works after a zoom.
+
+14. **A second display shows the curve and its six points, fitted.** Below the pad —
+    which keeps its own view and is what you pan and zoom — an inset (1024 × 260) draws
+    the spine, the chain and the six rings, with a transform computed on every render
+    from the bounding box of the control points plus an 18-unit margin. It zooms out as
+    the drawing grows, so a point outside the pad's view is still visible there; the
+    pad's pan and zoom never affect it. Check: the browser check ("the lower display
+    fits the points", "marks all six points", "draws the curve").
