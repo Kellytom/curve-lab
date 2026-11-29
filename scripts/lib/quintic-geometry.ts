@@ -39,10 +39,7 @@ export function splitQuintic(points: Point[], t: number): [Point[], Point[]] {
     right.unshift(row[row.length - 1]);
     const next: Point[] = [];
     for (let i = 0; i < row.length - 1; i += 1) {
-      next.push([
-        row[i][0] + (row[i + 1][0] - row[i][0]) * t,
-        row[i][1] + (row[i + 1][1] - row[i][1]) * t,
-      ]);
+      next.push([row[i][0] + (row[i + 1][0] - row[i][0]) * t, row[i][1] + (row[i + 1][1] - row[i][1]) * t]);
     }
     row = next;
   }
@@ -116,7 +113,7 @@ export function chainError(points: Point[], spans: number, samples = 200): numbe
 export function chainPathData(points: Point[], spans: number, plot: (p: Point) => string): string {
   const chain = cubicChain(points, spans);
   return chain
-    .map((c, i) => (i === 0 ? `M ${plot(c[0])} ` : "") + `C ${plot(c[1])} ${plot(c[2])} ${plot(c[3])}`)
+    .map((c, i) => `${i === 0 ? `M ${plot(c[0])} ` : ""}C ${plot(c[1])} ${plot(c[2])} ${plot(c[3])}`)
     .join(" ");
 }
 
@@ -182,13 +179,7 @@ export function selfCrossings(points: Point[], samples = 240): number {
 /** B'(t) of the six control points, analytic. */
 export function quinticDerivative(points: Point[], t: number): Point {
   const u = 1 - t;
-  const w = [
-    5 * u ** 4,
-    20 * u ** 3 * t,
-    30 * u ** 2 * t * t,
-    20 * u * t ** 3,
-    5 * t ** 4,
-  ];
+  const w = [5 * u ** 4, 20 * u ** 3 * t, 30 * u ** 2 * t * t, 20 * u * t ** 3, 5 * t ** 4];
   const d: Point[] = [
     [points[1][0] - points[0][0], points[1][1] - points[0][1]],
     [points[2][0] - points[1][0], points[2][1] - points[1][1]],
@@ -222,12 +213,7 @@ export function hermiteChain(points: Point[], spans: number): Point[][] {
     const b = piece[5];
     const da = quinticDerivative(piece, 0);
     const db = quinticDerivative(piece, 1);
-    out.push([
-      a,
-      [a[0] + da[0] / 3, a[1] + da[1] / 3],
-      [b[0] - db[0] / 3, b[1] - db[1] / 3],
-      b,
-    ]);
+    out.push([a, [a[0] + da[0] / 3, a[1] + da[1] / 3], [b[0] - db[0] / 3, b[1] - db[1] / 3], b]);
   }
   return out;
 }
@@ -290,14 +276,8 @@ export function joinReport(chain: Point[][]): JoinReport[] {
   for (let i = 0; i < chain.length - 1; i += 1) {
     const left = chain[i];
     const right = chain[i + 1];
-    const inTangent = [
-      left[3][0] - left[2][0],
-      left[3][1] - left[2][1],
-    ];
-    const outTangent = [
-      right[1][0] - right[0][0],
-      right[1][1] - right[0][1],
-    ];
+    const inTangent = [left[3][0] - left[2][0], left[3][1] - left[2][1]];
+    const outTangent = [right[1][0] - right[0][0], right[1][1] - right[0][1]];
     const dot = inTangent[0] * outTangent[0] + inTangent[1] * outTangent[1];
     const cross = inTangent[0] * outTangent[1] - inTangent[1] * outTangent[0];
     const angle = Math.abs((Math.atan2(cross, dot) * 180) / Math.PI);
@@ -327,4 +307,107 @@ export function chainErrorOf(chain: Point[][], points: Point[], samples = 200): 
     worst = Math.max(worst, Math.hypot(x - truth[0], y - truth[1]));
   }
   return worst;
+}
+
+export type G3Pair = {
+  chain: Point[][];
+  /** |Δκ| + |dκ/ds| left at the join after the solve. */
+  residual: number;
+  /** How far the pair moved off the quintic, same units as the points. */
+  error: number;
+};
+
+function solveTwoByTwo(m: number[][], r: number[]): [number, number] {
+  const a = m.map((row) => row.slice());
+  const b = r.slice();
+  for (let col = 0; col < 2; col += 1) {
+    let pivot = col;
+    for (let row = col + 1; row < 2; row += 1) {
+      if (Math.abs(a[row][col]) > Math.abs(a[pivot][col])) pivot = row;
+    }
+    [a[col], a[pivot]] = [a[pivot], a[col]];
+    [b[col], b[pivot]] = [b[pivot], b[col]];
+    const d = a[col][col];
+    for (let j = col; j < 2; j += 1) a[col][j] /= d;
+    b[col] /= d;
+    for (let row = 0; row < 2; row += 1) {
+      if (row === col) continue;
+      const f = a[row][col];
+      for (let j = col; j < 2; j += 1) a[row][j] -= f * a[col][j];
+      b[row] -= f * b[col];
+    }
+  }
+  return [b[0], b[1]];
+}
+
+/**
+ * A two-cubic pair whose middle join is G3: curvature and curvature rate match.
+ *
+ * The solve moves the two handles at the join (Newton on |Δκ| + |Δκ′|). It is
+ * exact algebraically, but a cubic's third derivative is constant on each side,
+ * so the pair usually leaves the curve — 0 px on a degree-elevated cubic,
+ * 0.44 px on the rise, 150 thousand px on the s-curve. The cost is returned, not
+ * hidden; the caller decides whether to draw it. `null` when the solve fails to
+ * converge or the pair moves further than `limit`.
+ */
+export function g3JoinPair(points: Point[], limit = 1000): G3Pair | null {
+  const mid = quinticAt(points, 0.5);
+  const d0 = quinticDerivative(points, 0);
+  const d5 = quinticDerivative(points, 1);
+  const dj = quinticDerivative(points, 0.5);
+  const n0 = Math.hypot(d0[0], d0[1]);
+  const n5 = Math.hypot(d5[0], d5[1]);
+  const nj = Math.hypot(dj[0], dj[1]);
+  if (!(n0 > 0) || !(n5 > 0) || !(nj > 0)) return null;
+  const t0: Point = [d0[0] / n0, d0[1] / n0];
+  const t5: Point = [d5[0] / n5, d5[1] / n5];
+  const tj: Point = [dj[0] / nj, dj[1] / nj];
+  // each cubic's parameter spans half the quintic's interval
+  const h0 = n0 / 6;
+  const h5 = n5 / 6;
+  const left = (hL: number): Point[] => [
+    points[0],
+    [points[0][0] + t0[0] * h0, points[0][1] + t0[1] * h0],
+    [mid[0] - tj[0] * hL, mid[1] - tj[1] * hL],
+    mid,
+  ];
+  const right = (hR: number): Point[] => [
+    mid,
+    [mid[0] + tj[0] * hR, mid[1] + tj[1] * hR],
+    [points[5][0] - t5[0] * h5, points[5][1] - t5[1] * h5],
+    points[5],
+  ];
+  const f = (hL: number, hR: number): [number, number] => [
+    cubicCurvature(left(hL), 1) - cubicCurvature(right(hR), 0),
+    cubicCurvatureRate(left(hL), 1) - cubicCurvatureRate(right(hR), 0),
+  ];
+
+  let hL = nj / 6;
+  let hR = hL;
+  let best = { hL, hR, norm: Number.POSITIVE_INFINITY };
+  for (let step = 0; step < 40; step += 1) {
+    const here = f(hL, hR);
+    const norm = Math.abs(here[0]) + Math.abs(here[1]);
+    if (norm < best.norm) best = { hL, hR, norm };
+    if (norm < 1e-12) break;
+    const e1 = hL * 1e-4 + 1e-9;
+    const e2 = hR * 1e-4 + 1e-9;
+    const fl = f(hL + e1, hR);
+    const fr = f(hL, hR + e2);
+    const jac = [
+      [(fl[0] - here[0]) / e1, (fr[0] - here[0]) / e2],
+      [(fl[1] - here[1]) / e1, (fr[1] - here[1]) / e2],
+    ];
+    const [dl, dr] = solveTwoByTwo(jac, [-here[0], -here[1]]);
+    const scale = Math.max(Math.abs(dl) / (hL || 1), Math.abs(dr) / (hR || 1));
+    const damp = scale > 0.5 ? 0.5 / scale : 1;
+    hL = Math.max(1e-6, hL + dl * damp);
+    hR = Math.max(1e-6, hR + dr * damp);
+    if (!Number.isFinite(hL) || !Number.isFinite(hR)) return null;
+  }
+  if (!Number.isFinite(best.norm)) return null;
+  const chain = [left(best.hL), right(best.hR)];
+  const error = chainErrorOf(chain, points);
+  if (!Number.isFinite(error) || error > limit) return null;
+  return { chain, residual: best.norm, error };
 }

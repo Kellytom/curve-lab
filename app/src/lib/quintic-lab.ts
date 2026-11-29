@@ -27,6 +27,7 @@ export {
   chainErrorOf,
   hermiteChain,
   joinReport,
+  g3JoinPair,
 } from "./quintic-geometry.ts";
 
 export const DEGREE = 5;

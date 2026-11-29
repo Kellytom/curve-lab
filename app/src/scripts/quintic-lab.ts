@@ -9,6 +9,7 @@
 import {
   chainErrorOf,
   fitControl,
+  g3JoinPair,
   hermiteChain,
   joinReport,
   outline,
@@ -46,6 +47,7 @@ const els = {
   middle: document.getElementById("ql-middle") as HTMLOutputElement,
   middleSlider: document.getElementById("ql-middle-slider") as HTMLInputElement,
   peak: document.getElementById("ql-peak") as HTMLSelectElement,
+  join: document.getElementById("ql-join") as HTMLSelectElement,
   power: document.getElementById("ql-power") as HTMLOutputElement,
   powerSlider: document.getElementById("ql-power-slider") as HTMLInputElement,
   tolerance: document.getElementById("ql-tolerance") as HTMLOutputElement,
@@ -158,10 +160,32 @@ function render(): void {
   let worstKappa = 0;
   let worstRate = 0;
   let joins = 0;
+  let g3Used = false;
+  let g3Failed = false;
+  let g3Cost = 0;
 
   const marks: SVGElement[] = [];
   for (const span of spans) {
-    const { cubics: use, miss, chain } = cubicsFor(span.control);
+    const fitted = cubicsFor(span.control);
+    let use = fitted.cubics;
+    let chain = fitted.chain;
+    let miss = fitted.miss;
+    if (els.join.value === "g3") {
+      // the G3 construction is a pair: two cubics, whatever the tolerance says
+      use = 2;
+      const pair = g3JoinPair(span.control, 1000);
+      const fallback = hermiteChain(span.control, 2);
+      if (pair) {
+        chain = pair.chain;
+        miss = pair.error;
+        g3Cost = Math.max(g3Cost, pair.error);
+        g3Used = true;
+      } else {
+        chain = fallback;
+        miss = chainErrorOf(fallback, span.control);
+        g3Failed = true;
+      }
+    }
     cubics += use;
     chainMiss = Math.max(chainMiss, miss);
     drawnMiss = Math.max(drawnMiss, span.strokeMiss);
@@ -221,8 +245,15 @@ function render(): void {
     `width ${narrowest.toFixed(1)}–${widest.toFixed(1)} px` +
     (crossings ? ` · the outline folds itself (${crossings})` : "") +
     (joins
-      ? ` · ${worstKappa < 1e-9 && worstRate < 1e-6 ? "joins G3 (exact)" : "joins G1"} ` +
-        `(turn ${worstTurn.toFixed(2)}°, Δκ ${worstKappa.toFixed(3)}, Δκ′ ${worstRate.toFixed(2)})`
+      ? ` · ${
+        g3Used
+          ? `joins G3 (moved ${g3Cost.toFixed(2)} px)`
+          : g3Failed
+            ? "joins G1 (G3 not solvable here)"
+            : worstKappa < 1e-9 && worstRate < 1e-6
+              ? "joins G3 (exact)"
+              : "joins G1"
+      } (turn ${worstTurn.toFixed(2)}°, Δκ ${worstKappa.toFixed(3)}, Δκ′ ${worstRate.toFixed(2)})`
       : "");
 }
 
@@ -290,7 +321,7 @@ for (const element of [els.spansSlider, els.fullnessSlider, els.endsSlider, els.
   els.powerSlider, els.toleranceSlider]) {
   element.addEventListener("input", schedule);
 }
-for (const element of [els.mode, els.peak, els.showRails, els.showPoints]) {
+for (const element of [els.mode, els.peak, els.join, els.showRails, els.showPoints]) {
   element.addEventListener("change", schedule);
 }
 

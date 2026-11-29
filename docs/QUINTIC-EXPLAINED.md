@@ -230,8 +230,9 @@ parabola and bowl (they are degree-elevated cubics), **0.44 px** on the rise and
 on the trefoil. The solve is unstable because a cubic's third derivative is constant
 on each side; G3 is reachable only by leaving the curve.
 
-That is why the sandbox draws a G1 chain and prints `Δκ` and `Δκ′` at every join
-instead of claiming G3.
+That is why the sandbox draws a G1 chain by default and prints `Δκ` and `Δκ′` at
+every join instead of claiming G3. The G3 pair is still available as an opt-in join,
+and the readout then prints how far it moved the curve.
 
 ### Fullness is not recoverable from the curve alone
 

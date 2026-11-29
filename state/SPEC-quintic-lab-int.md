@@ -74,3 +74,12 @@ offset and the crossing count.
     off the sheet's bases. Check: the browser check ("the cubic chain is drawn as
     beziers", "the readout reports the join continuity") and the unit tests
     ("the drawn chain's joins are G1", "a cubic stored as a quintic is exact and G3").
+
+12. **The join is a choice, and G3 is opt-in with its cost shown.** A select offers
+    *G1 — tangents meet (stays on the curve)* and *G3 — curvature rate too (shows its
+    cost)*. G3 selects the two-cubic pair from `g3JoinPair`, whatever the tolerance
+    says, and the readout prints `joins G3 (moved N px)`; when the solve fails or moves
+    the pair past 1000 px it falls back to the G1 pair and says
+    `joins G1 (G3 not solvable here)`. Check: the browser check ("the G3 join reports
+    its cost", "the G3 join redraws the chain"), and the table
+    `node scripts/g3_two_cubics.ts`.

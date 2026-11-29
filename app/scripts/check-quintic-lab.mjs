@@ -90,6 +90,7 @@ const based = await page.evaluate(async () => {
     value: select.value,
     readout: document.getElementById("ql-readout")?.textContent || "",
     spine: document.getElementById("ql-spine")?.getAttribute("d") || "",
+    chain: document.getElementById("ql-chain")?.getAttribute("d") || "",
     options: select.options.length,
   };
 });
@@ -98,8 +99,26 @@ check(based.value === "q6-volute-01", "a base can be chosen");
 check(/stroke→quintic/.test(based.readout), "a chosen base reports its miss");
 check(based.spine.length > 200, "a chosen base draws its curve");
 check(/joins G[123]/.test(based.readout), "the readout reports the join continuity");
-const drawnChain = await page.evaluate(() => document.getElementById("ql-chain")?.getAttribute("d") || "");
-check(drawnChain.includes("C "), "the cubic chain is drawn as beziers");
+check(based.chain.includes("C "), "the cubic chain is drawn as beziers");
+
+// the optional G3 join: exact at the join, and it says what it cost
+const withG3 = await page.evaluate(async () => {
+  // G3 is a two-cubic join: loosen the tolerance so the chain is two cubics
+  const tolerance = document.getElementById("ql-tolerance-slider");
+  tolerance.value = "1";
+  tolerance.dispatchEvent(new globalThis.Event("input", { bubbles: true }));
+  await new Promise((r) => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)));
+  const select = document.getElementById("ql-join");
+  select.value = "g3";
+  select.dispatchEvent(new globalThis.Event("change", { bubbles: true }));
+  await new Promise((r) => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)));
+  return {
+    readout: document.getElementById("ql-readout")?.textContent || "",
+    chain: document.getElementById("ql-chain")?.getAttribute("d") || "",
+  };
+});
+check(/joins G3 \(moved [0-9.]+ px\)/.test(withG3.readout), "the G3 join reports its cost");
+check(withG3.chain !== based.chain, "the G3 join redraws the chain");
 
 // the width can sit at the beginning, the middle or the end
 const peakAtStart = await page.evaluate(async () => {
