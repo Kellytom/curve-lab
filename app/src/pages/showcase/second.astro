@@ -1,0 +1,17 @@
+---
+// The second page of the showcase: exists so the view transition has somewhere to go.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Showcase — second page">
+  <h1>Second page</h1>
+  <p>You arrived by a document transition. The heading and the background cross-faded; the URL changed; the back button works.</p>
+  <p><a class="btn" href="/showcase" >← back the same way</a></p>
+  <style>
+    .btn { display: inline-block; padding: .45rem .8rem; border: 1px solid #ccc; border-radius: 6px; text-decoration: none; }
+    ::view-transition-old(root) { animation: fade-out .2s ease both; }
+    ::view-transition-new(root) { animation: fade-in .25s ease both; }
+    @keyframes fade-out { to { opacity: 0; } }
+    @keyframes fade-in { from { opacity: 0; } }
+  </style>
+</BaseLayout>

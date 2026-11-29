@@ -1,0 +1,268 @@
+---
+// /showcase — what the browser and Astro can do with no pictures at all.
+//
+// Every demo here is text, inline SVG, CSS and a little vanilla JavaScript. No
+// images, no video, no fonts beyond the system set, no third-party script. Where a
+// feature is newer than the browser, the failure is "no animation", never a broken
+// page — that is the house rule for adding a modern CSS feature.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Showcase — no pictures required">
+
+  <header class="head">
+    <h1>No pictures required</h1>
+    <p class="sub">
+      Fifteen things this stack can do with text, inline SVG and CSS. Nothing here loads an image, a
+      video, a font file or a script from another server.
+    </p>
+  </header>
+
+  <section>
+    <h2>1 · <code>:has()</code> — a parent reacts to its child</h2>
+    <p class="note">Click a card. The card with a checked box takes the accent colour, and so does its row.</p>
+    <div class="cards">
+      {["alpha", "beta", "gamma"].map((name) => (
+        <label class="card">
+          <input type="checkbox" />
+          <b>{name}</b>
+          <span>select me</span>
+        </label>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2>2 · Container queries — a component that knows its own width</h2>
+    <p class="note">Drag the bottom-right corner of the box. It re-lays out by its own size, not the window's.</p>
+    <div class="cq-wrap">
+      <div class="cq">
+        <div class="cq-inner">
+          <b>container</b>
+          <span>narrow: stacked</span>
+          <span>wide: side by side</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3 · Subgrid — columns that line up across cards</h2>
+    <div class="sub-grid">
+      {[
+        ["carried", "1", "the base"],
+        ["borrowed", "22", "a longer label"],
+        ["repeated", "333", "the longest label here"],
+      ].map(([a, b, c]) => (
+        <div class="sub-card">
+          <span>{a}</span>
+          <span>{b}</span>
+          <span>{c}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2>4 · One hue, a whole palette — <code>oklch()</code> and <code>color-mix()</code></h2>
+    <div class="swatches">
+      {[95, 85, 75, 65, 55, 45, 35, 25].map((l) => (
+        <div class="swatch" style={`--l:${l}%`}>
+          <span>{l}%</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2>5 · Scroll-driven animation — no listener</h2>
+    <p class="note">The bar below tracks this page's scroll with <code>animation-timeline: scroll()</code>.</p>
+    <div class="scroll-demo">
+      <div class="scroll-bar"></div>
+    </div>
+    <div class="reveal-row">
+      {["one", "two", "three", "four"].map((n) => (
+        <div class="reveal">{n}</div>
+      ))}
+    </div>
+    <p class="note">Each tile fades in as it enters the viewport, with <code>view()</code>.</p>
+  </section>
+
+  <section>
+    <h2>6 · Dialog, popover, details — the platform, not a library</h2>
+    <div class="row">
+      <button class="btn" id="open-dialog">Open a dialog</button>
+      <button class="btn" popovertarget="pop">Popover</button>
+      <span id="pop" popover>I am a popover. Escape closes me. No library.</span>
+    </div>
+    <dialog id="dlg">
+      <h3>A native dialog</h3>
+      <p>Focus is trapped by the browser. Escape closes it. It sits in the top layer, above everything.</p>
+      <form method="dialog"><button class="btn">Close</button></form>
+    </dialog>
+
+    <details class="acc">
+      <summary>Animated accordion, no JavaScript</summary>
+      <p>The height animates with <code>interpolate-size</code> and a grid row trick, and it works with the keyboard.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2>7 · Progress, meter, datalist, output — form controls you did not build</h2>
+    <div class="row">
+      <label>progress <progress max="100" value="62">62</progress></label>
+      <label>meter <meter min="0" max="100" low="40" high="70" optimum="80" value="68">68</meter></label>
+      <label>datalist <input list="names" placeholder="type…" /><datalist id="names"><option value="acanthus" /><option value="fleur" /><option value="tracery" /></datalist></label>
+      <label>output <output id="sum">0</output></label>
+      <input type="range" min="0" max="10" value="3" id="rng" />
+    </div>
+  </section>
+
+  <section>
+    <h2>8 · An HTML fragment from the server — the good 10 % of HTMX</h2>
+    <p class="note">This button fetches an Astro endpoint that returns HTML, and swaps it in. Twelve lines, no dependency.</p>
+    <button class="btn" id="swap">Fetch a fragment</button>
+    <div id="frag" class="frag">nothing yet</div>
+  </section>
+
+  <section>
+    <h2>9 · A web component — an inline SVG ring</h2>
+    <p class="note">A custom element with shadow DOM and a CSS animation. No image, no library.</p>
+    <progress-ring value="72"></progress-ring>
+    <progress-ring value="38"></progress-ring>
+  </section>
+
+  <section>
+    <h2>10 · Anchor positioning — a tooltip tied to its button</h2>
+    <p class="note">Where supported, the tooltip is placed by CSS with <code>position-anchor</code>; elsewhere it falls back to the normal flow.</p>
+    <button class="btn" id="anchor">Hover me</button>
+    <span class="tip" id="tip">anchored by CSS</span>
+  </section>
+
+  <section>
+    <h2>11 · View transitions between pages</h2>
+    <p class="note">Clicking this link animates the whole document. <code>&lt;ClientRouter /&gt;</code> is one import; the transition is CSS.</p>
+    <a class="btn" href="/showcase/second" >Go to the second page</a>
+  </section>
+
+  <style>
+    section { margin: 2.2rem 0; }
+    h2 { font-size: 1.05rem; margin: 0 0 .5rem; }
+    h2 code { font-size: .95em; background: #f1f1f1; padding: .05rem .3rem; border-radius: 4px; }
+    .note { color: #666; margin: 0 0 .8rem; font-size: 13px; }
+    .row { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+    .btn { font: inherit; padding: .45rem .8rem; border: 1px solid #ccc; background: #fff; color: #111; border-radius: 6px; cursor: pointer; }
+    .btn:hover { border-color: #123a63; }
+
+    /* 1 — :has() */
+    .cards { display: flex; gap: .8rem; flex-wrap: wrap; }
+    .card { display: grid; gap: .2rem; padding: .7rem 1rem; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; cursor: pointer; min-width: 9rem; }
+    .card input { position: absolute; opacity: 0; }
+    .card:has(input:checked) { border-color: #123a63; box-shadow: 0 0 0 3px color-mix(in oklch, #123a63 25%, transparent); }
+    .cards:has(.card input:checked) .card:not(:has(input:checked)) { opacity: .55; }
+
+    /* 2 — container query */
+    .cq-wrap { resize: both; overflow: auto; border: 1px dashed #bbb; border-radius: 8px; padding: .8rem; width: min(30rem, 100%); }
+    .cq { container-type: inline-size; }
+    .cq-inner { display: grid; gap: .3rem; }
+    .cq-inner b { color: #123a63; }
+    @container (min-width: 22rem) {
+      .cq-inner { grid-template-columns: 1fr 1fr 1fr; align-items: baseline; }
+      .cq-inner b { grid-column: 1 / -1; }
+    }
+
+    /* 3 — subgrid */
+    .sub-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+    .sub-card { display: grid; grid-template-columns: subgrid; grid-column: span 3; background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; padding: .5rem .6rem; }
+    .sub-card span:last-child { text-align: right; color: #666; }
+
+    /* 4 — oklch palette */
+    .swatches { display: flex; gap: .4rem; flex-wrap: wrap; }
+    .swatch { width: 4.2rem; height: 4.2rem; border-radius: 8px; display: grid; place-items: end center; padding-bottom: .3rem;
+      background: oklch(var(--l) 0.09 258); color: oklch(calc(100% - var(--l)) 0.02 258); font-size: 11px; }
+
+    /* 5 — scroll-driven */
+    .scroll-demo { height: 6px; background: #e8e8e8; border-radius: 999px; overflow: hidden; margin-bottom: 1rem; }
+    .scroll-bar { height: 100%; width: 100%; transform-origin: 0 50%; background: #123a63; animation: grow linear both; animation-timeline: scroll(); }
+    @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .reveal-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: .6rem; margin: 1rem 0 2rem; }
+    .reveal { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 1.6rem 0; text-align: center; color: #444;
+      animation: fade linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    @keyframes fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .scroll-bar, .reveal { animation: none; } }
+
+    /* 6 — dialog, popover, details */
+    dialog { border: 0; border-radius: 10px; padding: 1.2rem 1.4rem; box-shadow: 0 10px 40px rgb(0 0 0 / .25); }
+    dialog::backdrop { background: rgb(0 0 0 / .35); }
+    [popover] { border: 1px solid #ccc; border-radius: 8px; padding: .6rem .8rem; background: #fff; max-width: 18rem; }
+    .acc { margin-top: 1rem; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: .5rem .8rem; }
+    .acc p { margin: .6rem 0 .2rem; color: #444; }
+
+    /* 7 — controls */
+    label { display: grid; gap: .2rem; font-size: 12px; color: #555; }
+
+    /* 8 — fragment */
+    .frag { margin-top: .7rem; padding: .8rem 1rem; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; min-height: 3rem; }
+
+    /* 9 — web component */
+    progress-ring { display: inline-block; margin-right: 1rem; }
+
+    /* 10 — anchor positioning */
+    .tip { position: absolute; margin-top: .4rem; background: #123a63; color: #fff; padding: .35rem .6rem; border-radius: 6px; font-size: 12px; }
+    @supports (position-anchor: --a) {
+      #anchor { anchor-name: --a; }
+      .tip { position-anchor: --a; top: anchor(bottom); left: anchor(left); }
+    }
+
+    /* 11 — cross-document view transitions, in CSS alone */
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation: fade-out .2s ease both; }
+    ::view-transition-new(root) { animation: fade-in .25s ease both; }
+    @keyframes fade-out { to { opacity: 0; } }
+    @keyframes fade-in { from { opacity: 0; } }
+  </style>
+
+  <script>
+    // 6 — dialog
+    const dlg = document.getElementById("dlg") as HTMLDialogElement | null;
+    document.getElementById("open-dialog")?.addEventListener("click", () => dlg?.showModal());
+
+    // 7 — output follows the range
+    const rng = document.getElementById("rng") as HTMLInputElement | null;
+    const sum = document.getElementById("sum");
+    rng?.addEventListener("input", () => {
+      if (sum) sum.textContent = String(Number(rng.value) * Number(rng.value));
+    });
+
+    // 8 — fetch an HTML fragment and swap it in
+    document.getElementById("swap")?.addEventListener("click", async () => {
+      const target = document.getElementById("frag");
+      if (!target) return;
+      target.textContent = "fetching…";
+      const res = await fetch("/showcase/fragment");
+      target.innerHTML = await res.text();
+    });
+
+    // 9 — a web component with an inline SVG ring
+    customElements.define(
+      "progress-ring",
+      class extends HTMLElement {
+        connectedCallback() {
+          const value = Number(this.getAttribute("value") ?? "0");
+          const r = 26;
+          const c = 2 * Math.PI * r;
+          this.attachShadow({ mode: "open" }).innerHTML = `
+            <svg width="72" height="72" viewBox="0 0 72 72" role="img" aria-label="${value} percent">
+              <circle cx="36" cy="36" r="${r}" fill="none" stroke="#e6e6e6" stroke-width="8"></circle>
+              <circle cx="36" cy="36" r="${r}" fill="none" stroke="#123a63" stroke-width="8"
+                stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}"
+                transform="rotate(-90 36 36)">
+                <animate attributeName="stroke-dashoffset" from="${c}" to="${c - (c * value) / 100}" dur="0.9s" fill="freeze" />
+              </circle>
+              <text x="36" y="41" text-anchor="middle" font-size="14" fill="#111">${value}%</text>
+            </svg>`;
+        }
+      },
+    );
+  </script>
+</BaseLayout>

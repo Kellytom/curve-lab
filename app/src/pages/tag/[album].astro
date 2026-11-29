@@ -1,0 +1,95 @@
+---
+// /tag/<album> — a grid you can tag. Click a picture, click a tag (or press 1-9).
+// Every toggle posts to /api/tag, which writes the sidecar beside the archive file.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { pictures, vocabulary } from "../../lib/photo-tags.ts";
+
+export const prerender = false;
+
+const album = decodeURIComponent(Astro.params.album ?? "");
+const list = pictures(album);
+const vocab = vocabulary();
+const PUBLIC_BASE = "/photo-public";
+---
+
+<BaseLayout title={`Tag: ${album}`}>
+  <p><a href="/tag">← all albums</a></p>
+  <h1>{album}</h1>
+  <p class="sub">{list.length} pictures · click one, then a tag below (keys 1–9)</p>
+
+  <div class="grid" id="grid">
+    {list.map((p) => (
+      <figure data-src={p.src} data-tags={p.tags.join(" ")} tabindex="0">
+        <img loading="lazy" src={`${PUBLIC_BASE}/${encodeURI(p.out)}`} alt="" />
+        <figcaption>
+          <b>{p.out.split("/").slice(1).join("/")}</b>
+          <span class="tags">{p.tags.join(" ") || "—"}</span>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <div class="bar" id="bar">
+    {vocab.map((v, i) => (
+      <button class="tag" data-tag={v.tag} title={v.note}>{i + 1} {v.tag}</button>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .sub { color: #666; margin-bottom: 1rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .8rem; padding-bottom: 4.5rem; }
+  figure { margin: 0; background: #fff; border: 1px solid #e3e3e3; border-radius: 6px; overflow: hidden; cursor: pointer; }
+  figure:focus, figure.focus { outline: 2px solid #123a63; outline-offset: -2px; }
+  img { display: block; width: 100%; height: 150px; object-fit: contain; background: #eee; }
+  figcaption { padding: .3rem .45rem; font-size: 12px; }
+  figcaption b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tags { color: #123a63; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #ddd; padding: .5rem .75rem; display: flex; gap: .35rem; flex-wrap: wrap; }
+  .tag { padding: .2rem .55rem; border: 1px solid #ccc; background: #fff; border-radius: 999px; font: inherit; cursor: pointer; }
+  .tag.on { background: #123a63; color: #fff; border-color: #123a63; }
+</style>
+
+<script>
+  const figures = [...document.querySelectorAll<HTMLElement>("figure[data-src]")];
+  const buttons = [...document.querySelectorAll<HTMLElement>(".tag")];
+  let focus: HTMLElement | null = null;
+
+  function paint(f: HTMLElement) {
+    for (const x of figures) x.classList.toggle("focus", x === f);
+    const tags = (f.dataset.tags || "").split(" ").filter(Boolean);
+    for (const b of buttons) b.classList.toggle("on", tags.includes(b.dataset.tag!));
+    f.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+
+  function setFocus(f: HTMLElement | null) {
+    focus = f;
+    if (f) paint(f);
+  }
+
+  async function toggle(tag: string, f: HTMLElement | null) {
+    if (!f) return;
+    const tags = (f.dataset.tags || "").split(" ").filter(Boolean);
+    const on = !tags.includes(tag);
+    const next = (on ? [...tags, tag] : tags.filter((t) => t !== tag)).sort();
+    f.dataset.tags = next.join(" ");
+    f.querySelector(".tags")!.textContent = next.join(" ") || "—";
+    paint(f);
+    await fetch("/api/tag", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ src: f.dataset.src, tag, on }),
+    });
+  }
+
+  for (const f of figures) f.addEventListener("click", () => setFocus(f));
+  for (const b of buttons) b.addEventListener("click", () => toggle(b.dataset.tag!, focus));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "n" || e.key === "ArrowRight") setFocus(figures[Math.min(figures.length - 1, figures.indexOf(focus!) + 1)] ?? figures[0]);
+    else if (e.key === "p" || e.key === "ArrowLeft") setFocus(figures[Math.max(0, figures.indexOf(focus!) - 1)] ?? figures[0]);
+    else if (e.key >= "1" && e.key <= "9") {
+      const b = buttons[Number(e.key) - 1];
+      if (b) toggle(b.dataset.tag!, focus);
+    }
+  });
+</script>

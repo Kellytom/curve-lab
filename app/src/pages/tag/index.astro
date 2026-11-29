@@ -1,0 +1,33 @@
+---
+// /tag — every album, with how many pictures it holds and how many are tagged.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { albums, taggedCount } from "../../lib/photo-tags.ts";
+
+const list = albums();
+const files = list.reduce((n, a) => n + a.files, 0);
+const tagged = taggedCount();
+---
+
+<BaseLayout title="Tag the pictures">
+  <h1>Tag the pictures</h1>
+  <p class="sub">
+    {files.toLocaleString()} pictures in {list.length} albums · {tagged.toLocaleString()} carry tags ·
+    tags are written beside each picture, so they travel with it
+  </p>
+  <ul class="albums">
+    {list.map((a) => (
+      <li>
+        <a href={`/tag/${encodeURIComponent(a.album)}`}>{a.album}</a>
+        <span>{a.files}</span>
+      </li>
+    ))}
+  </ul>
+  <p><a href="/">← back</a></p>
+</BaseLayout>
+
+<style>
+  .sub { color: #666; margin-bottom: 1rem; }
+  .albums { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .4rem; }
+  .albums li { display: flex; justify-content: space-between; gap: .5rem; padding: .45rem .6rem; background: #fff; border: 1px solid #e3e3e3; border-radius: 6px; }
+  .albums span { color: #666; font-variant-numeric: tabular-nums; }
+</style>
