@@ -434,3 +434,128 @@ export function fitControl(
   const offsetY = (height - spanY * scale) / 2 - minY * scale;
   return control.map((p) => [p[0] * scale + offsetX, p[1] * scale + offsetY] as Point);
 }
+
+/** A Bézier of any degree, evaluated at t. */
+export function bezierAt(points: Point[], t: number): Point {
+  const n = points.length - 1;
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i <= n; i += 1) {
+    let w = 1;
+    for (let k = 0; k < i; k += 1) w = (w * (n - k)) / (k + 1);
+    const weight = w * (1 - t) ** (n - i) * t ** i;
+    x += weight * points[i][0];
+    y += weight * points[i][1];
+  }
+  return [x, y];
+}
+
+function solveLinear(m: number[][], r: number[]): number[] {
+  const a = m.map((row) => row.slice());
+  const b = r.slice();
+  for (let col = 0; col < a.length; col += 1) {
+    let pivot = col;
+    for (let row = col + 1; row < a.length; row += 1) {
+      if (Math.abs(a[row][col]) > Math.abs(a[pivot][col])) pivot = row;
+    }
+    [a[col], a[pivot]] = [a[pivot], a[col]];
+    [b[col], b[pivot]] = [b[pivot], b[col]];
+    const d = a[col][col] || 1e-12;
+    for (let j = col; j < a.length; j += 1) a[col][j] /= d;
+    b[col] /= d;
+    for (let row = 0; row < a.length; row += 1) {
+      if (row === col) continue;
+      const f = a[row][col];
+      if (!f) continue;
+      for (let j = col; j < a.length; j += 1) a[row][j] -= f * a[col][j];
+      b[row] -= f * b[col];
+    }
+  }
+  return b;
+}
+
+/** Least-squares Bézier of `degree` through samples taken at uniform t. */
+export function fitBezier(samples: Point[], degree: number): Point[] {
+  const m = degree + 1;
+  const gram = Array.from({ length: m }, () => new Array<number>(m).fill(0));
+  const bx = new Array<number>(m).fill(0);
+  const by = new Array<number>(m).fill(0);
+  samples.forEach((p, index) => {
+    const t = index / (samples.length - 1);
+    const w = Array.from({ length: m }, (_, i) => {
+      let c = 1;
+      for (let k = 0; k < i; k += 1) c = (c * (degree - k)) / (k + 1);
+      return c * (1 - t) ** (degree - i) * t ** i;
+    });
+    for (let i = 0; i < m; i += 1) {
+      bx[i] += w[i] * p[0];
+      by[i] += w[i] * p[1];
+      for (let j = 0; j < m; j += 1) gram[i][j] += w[i] * w[j];
+    }
+  });
+  const cx = solveLinear(gram, bx);
+  const cy = solveLinear(gram, by);
+  return cx.map((x, i) => [x, cy[i]] as Point);
+}
+
+/** Worst distance from points on `a` to the curve `b` (nearest point, not matched t). */
+export function curveDistance(a: Point[], b: Point[], samples = 120): number {
+  let worst = 0;
+  for (let k = 0; k <= samples; k += 1) {
+    const t = k / samples;
+    const p = bezierAt(a, t);
+    let best = Number.POSITIVE_INFINITY;
+    const coarse = 80;
+    for (let i = 0; i <= coarse; i += 1) {
+      const q = bezierAt(b, i / coarse);
+      best = Math.min(best, Math.hypot(p[0] - q[0], p[1] - q[1]));
+    }
+    // refine around the coarse bracket
+    let centre = 0;
+    let shortest = Number.POSITIVE_INFINITY;
+    for (let i = 0; i <= coarse; i += 1) {
+      const q = bezierAt(b, i / coarse);
+      const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+      if (d < shortest) {
+        shortest = d;
+        centre = i;
+      }
+    }
+    const lo = Math.max(0, (centre - 1) / coarse);
+    const hi = Math.min(1, (centre + 1) / coarse);
+    for (let i = 0; i <= 40; i += 1) {
+      const q = bezierAt(b, lo + ((hi - lo) * i) / 40);
+      best = Math.min(best, Math.hypot(p[0] - q[0], p[1] - q[1]));
+    }
+    worst = Math.max(worst, best);
+  }
+  return worst;
+}
+
+export type Simplification = {
+  degree: number;
+  /** Whole-px control points, the small numbers the algorithm claims. */
+  control: Point[];
+  /** Worst distance from the simplified curve to the input, in px. */
+  error: number;
+};
+
+/**
+ * The simplest Bézier that stays within `tolerance` of the input, like reading
+ * y = x^2.01234 + 1.012345 as y = x^2 + 1: degrees 1..4 are fitted by least
+ * squares directly to the curve's samples, then snapped to whole px, and the
+ * worst nearest-point distance is measured on the snapped curve. Degree 5 (the
+ * input itself) comes back when nothing simpler fits.
+ */
+export function simplifyCurve(points: Point[], tolerance = 0.5): Simplification {
+  const samples = Array.from({ length: 200 }, (_, k) => quinticAt(points, k / 199));
+  const snap = (control: Point[]): Point[] =>
+    control.map(([x, y]) => [Math.round(x), Math.round(y)] as Point);
+  for (let degree = 1; degree <= 4; degree += 1) {
+    const control = snap(fitBezier(samples, degree));
+    const error = curveDistance(control, points);
+    if (error <= tolerance) return { degree, control, error };
+  }
+  const control = snap(points);
+  return { degree: 5, control, error: curveDistance(control, points) };
+}

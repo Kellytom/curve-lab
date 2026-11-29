@@ -6,7 +6,9 @@ import assert from "node:assert/strict";
 
 import { readFileSync } from "node:fs";
 import {
+  bezierAt,
   blendFullness,
+  fitBezier,
   catmullRomPath,
   chainErrorOf,
   distanceToQuintic,
@@ -14,6 +16,7 @@ import {
   fitLeastSquares,
   hermiteChain,
   joinReport,
+  simplifyCurve,
   outline,
   outlineCrossings,
   outlinePath,
@@ -245,4 +248,35 @@ test("fullness extrapolates past the guide and mirrors through the chord", () =>
     assert.ok(Math.abs(mirrored[i][1] - (2 * l[1] - guide[i][1])) < 1e-9, "alpha -1 mirrors through the chord");
   }
   assert.deepEqual(twice[0], guide[0], "the ends never move");
+});
+
+test("a curve that is really a quadratic is read as degree 2 with small integers", () => {
+  const quad: Point[] = [[10, 20], [300, 400], [600, 20]];
+  const samples = Array.from({ length: 120 }, (_, k) => bezierAt(quad, k / 119));
+  const five = fitBezier(samples, 5);
+  const simple = simplifyCurve(five, 0.5);
+  assert.equal(simple.degree, 2);
+  assert.ok(simple.error <= 0.5, `error ${simple.error}`);
+  simple.control.forEach(([x, y], i) => {
+    assert.ok(Math.abs(x - quad[i][0]) <= 1 && Math.abs(y - quad[i][1]) <= 1, `point ${i}`);
+  });
+});
+
+test("a straight line is degree 1", () => {
+  const line: Point[] = [[0, 0], [500, 250]];
+  const simple = simplifyCurve(fitBezier(Array.from({ length: 60 }, (_, k) => bezierAt(line, k / 59)), 5), 0.5);
+  assert.equal(simple.degree, 1);
+});
+
+test("a general quintic has no simpler curve within half a pixel", () => {
+  const trefoil = QUINTIC_BASES.find((entry) => entry.uid === "q6-trefoil-01")!;
+  const simple = simplifyCurve(trefoil.control, 0.5);
+  assert.equal(simple.degree, 5);
+});
+
+test("the volute reads as a cubic within 0.5 px — simplicity is a fact, not a guess", () => {
+  const volute = QUINTIC_BASES.find((entry) => entry.uid === "q6-volute-01")!;
+  const simple = simplifyCurve(volute.control, 0.5);
+  assert.equal(simple.degree, 3);
+  assert.ok(simple.error <= 0.5, `error ${simple.error}`);
 });

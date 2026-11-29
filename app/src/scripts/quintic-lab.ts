@@ -7,7 +7,9 @@
  */
 
 import {
+  bezierAt,
   blendFullness,
+  simplifyCurve,
   chainErrorOf,
   fitControl,
   g3JoinPair,
@@ -79,7 +81,9 @@ const els = {
 const view = { s: 1, tx: 0, ty: 0 };
 
 function applyView(): void {
-  els.view.setAttribute("transform", `translate(${view.tx} ${view.ty}) scale(${view.s})`);
+  const transform = `translate(${view.tx} ${view.ty}) scale(${view.s})`;
+  els.view.setAttribute("transform", transform);
+  if (els.reducedView) els.reducedView.setAttribute("transform", transform);
 }
 
 /** Pad coordinates (y down), before the view is undone. */
@@ -240,82 +244,56 @@ function drawInset(controls: Point[][], chainPaths: string[], spinePaths: string
   }));
 }
 
+/**
+ * The third display: the simplest Bézier that stays within 0.5 px of the curve —
+ * the "x^2.01234 + 1.012345 is really x^2 + 1" reading. It prints the degree, the
+ * small whole-px control points and the worst distance, so a claim of simplicity
+ * carries its error.
+ */
 const REDUCED_W = 1024;
 const REDUCED_H = 120;
 const REDUCED_MARGIN = 14;
-/** One design unit = one pad px; the store grid is 72,900 of them. */
-const DESIGN_PER_PX = 1;
 
-/**
- * The third display: the same curve rebuilt from the six points rounded to whole
- * pad px. It answers "how small can the numbers be, and what does it cost" — the
- * worst difference is measured at matched t, in px.
- */
-function drawReduced(controls: Point[][]): void {
-  const reduced = controls.map((control) =>
-    control.map(([x, y]) => [
-      Math.round(x / DESIGN_PER_PX),
-      Math.round(y / DESIGN_PER_PX),
-    ] as Point));
-  if (reduced.length === 0) {
+function drawSimplified(controls: Point[][]): void {
+  if (controls.length === 0) {
     els.reducedSpine.setAttribute("d", "");
     els.reducedPoints.replaceChildren();
-    els.reducedText.textContent = "reduced to whole px";
+    els.reducedText.textContent = "simplified";
     return;
   }
+  const shapes = controls.map((control) => simplifyCurve(control, 0.5));
+  const degree = Math.max(...shapes.map((shape) => shape.degree));
+  const error = Math.max(...shapes.map((shape) => shape.error));
 
-  let worst = 0;
-  for (let i = 0; i < controls.length; i += 1) {
-    for (let k = 0; k <= 120; k += 1) {
-      const t = k / 120;
-      const a = quinticAt(controls[i], t);
-      const b = quinticAt(reduced[i], t);
-      worst = Math.max(worst, Math.hypot(a[0] - b[0], a[1] - b[1]));
-    }
-  }
-
-  const all = reduced.flat();
-  const xs = all.map((p) => p[0]);
-  const ys = all.map((p) => p[1]);
-  const minX = Math.min(...xs);
-  const maxX = Math.max(...xs);
-  const minY = Math.min(...ys);
-  const maxY = Math.max(...ys);
-  const w = Math.max(maxX - minX, 1);
-  const h = Math.max(maxY - minY, 1);
-  const scale = Math.min(
-    (REDUCED_W - 2 * REDUCED_MARGIN) / w,
-    (REDUCED_H - 56) / h,
-  );
-  const tx = (REDUCED_W - w * scale) / 2 - minX * scale;
-  const ty = 44 + (REDUCED_H - 56 - h * scale) / 2 + h * scale;
-  els.reducedView.setAttribute("transform", `translate(${tx} ${ty}) scale(${scale} ${-scale})`);
-
+  // the pad's own frame and view: the distilled curve is the same size and place
+  applyView();
   const spine: string[] = [];
   const marks: SVGElement[] = [];
-  for (const control of reduced) {
-    const steps = 80;
+  for (const shape of shapes) {
+    const steps = 120;
     spine.push(Array.from({ length: steps + 1 }, (_, k) => {
-      const q = quinticAt(control, k / steps);
-      return `${k === 0 ? "M" : "L"} ${raw(q)}`;
+      const q = bezierAt(shape.control, k / steps);
+      return `${k === 0 ? "M" : "L"} ${plot(q)}`;
     }).join(" "));
-    for (const p of control) {
+    for (const p of shape.control) {
       const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       circle.setAttribute("cx", String(p[0]));
-      circle.setAttribute("cy", String(p[1]));
-      circle.setAttribute("r", String(4 / scale));
+      circle.setAttribute("cy", String(HEIGHT - p[1]));
+      circle.setAttribute("r", String(4 / view.s));
       circle.setAttribute("fill", "#fff");
       circle.setAttribute("stroke", "#7a3b00");
-      circle.setAttribute("stroke-width", String(1.4 / scale));
+      circle.setAttribute("stroke-width", String(1.4 / view.s));
       marks.push(circle);
     }
   }
   els.reducedSpine.setAttribute("d", spine.join(" "));
   els.reducedPoints.replaceChildren(...marks);
 
-  const pairs = reduced[0].map(([x, y]) => `(${x},${y})`).join(" ");
-  els.reducedText.textContent =
-    `whole px — worst ${worst.toFixed(2)} px at matched t: ${pairs}`;
+  const pairs = shapes[0].control.map(([x, y]) => `(${x},${y})`).join(" ");
+  const verdict = degree === 5
+    ? "degree 5 (no simpler curve within 0.5 px)"
+    : `degree ${degree}`;
+  els.reducedText.textContent = `${verdict} · worst ${error.toFixed(2)} px · ${pairs}`;
 }
 
 function tracePath(points: Point[]): string {
@@ -468,7 +446,7 @@ function render(): void {
     fitPending = false;
   }
   drawInset(controls, insetChain, insetSpine);
-  drawReduced(controls);
+  drawSimplified(controls);
   writeJson(controls, alpha);
 
   const lead = baseGuide
