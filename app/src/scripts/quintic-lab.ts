@@ -46,7 +46,7 @@ const els = {
   reducedView: document.getElementById("ql-reduced-view") as unknown as SVGGElement,
   reducedSpine: document.getElementById("ql-reduced-spine") as unknown as SVGPathElement,
   reducedPoints: document.getElementById("ql-reduced-points") as unknown as SVGGElement,
-  reducedText: document.getElementById("ql-reduced-text") as unknown as SVGTextElement,
+  reducedText: document.getElementById("ql-reduced-text") as HTMLParagraphElement,
   json: document.getElementById("ql-json") as HTMLTextAreaElement,
   copy: document.getElementById("ql-copy") as HTMLButtonElement,
   fit: document.getElementById("ql-fit") as HTMLButtonElement,
@@ -258,7 +258,7 @@ function drawSimplified(controls: Point[][]): void {
   if (controls.length === 0) {
     els.reducedSpine.setAttribute("d", "");
     els.reducedPoints.replaceChildren();
-    els.reducedText.textContent = "simplified";
+    els.reducedText.textContent = "distilled";
     return;
   }
   const shapes = controls.map((control) => simplifyCurve(control, 0.5));
@@ -290,10 +290,12 @@ function drawSimplified(controls: Point[][]): void {
   els.reducedPoints.replaceChildren(...marks);
 
   const pairs = shapes[0].control.map(([x, y]) => `(${x},${y})`).join(" ");
-  const verdict = degree === 5
-    ? "degree 5 (no simpler curve within 0.5 px)"
-    : `degree ${degree}`;
-  els.reducedText.textContent = `${verdict} · worst ${error.toFixed(2)} px · ${pairs}`;
+  const plain = degree === 5
+    ? "a degree-5 curve — nothing simpler is within half a pixel"
+    : `a degree-${degree} curve`;
+  els.reducedText.textContent =
+    `Distilled: ${plain} — ${pairs} — worst ${error.toFixed(2)} px from the original. ` +
+    "The same kind of shape, not a photo copy.";
 }
 
 function tracePath(points: Point[]): string {

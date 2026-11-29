@@ -85,7 +85,7 @@ const reduced = await page.evaluate(() => ({
 check(reduced.marks === 6, "the reduced display marks six whole-px points");
 check(reduced.spine.includes("L "), "the reduced display draws the curve");
 check(/worst [0-9.]+ px/.test(reduced.text), "the distilled display measures its cost");
-check(/degree [1-5]/.test(reduced.text), "the distilled display names its degree");
+check(/degree[- ][1-5]/.test(reduced.text), "the distilled display names its degree");
 const parabola = await page.evaluate(async () => {
   const select = document.getElementById("ql-base");
   select.value = "q6-parabola-01";
@@ -93,7 +93,7 @@ const parabola = await page.evaluate(async () => {
   await new Promise((r) => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(r)));
   return document.getElementById("ql-reduced-text")?.textContent || "";
 });
-check(/degree 2/.test(parabola), "the parabola is read as a degree-2 curve");
+check(/degree-2/.test(parabola), "the parabola is read as a degree-2 curve");
 
 // a control changes the drawing: the swell in the middle
 const wide = await page.evaluate(async () => {

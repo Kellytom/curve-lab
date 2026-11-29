@@ -118,7 +118,8 @@ offset and the crossing count.
     whole px, and measures the worst **nearest-point** distance; the first within 0.5 px
     wins, and degree 5 (the curve itself) when none does. The panel draws the winner in
     the pad's own frame and view, so it is the same size and place as the original, and
-    prints the degree, the error and the small control points: `degree 2 · worst 0.47 px
-    · (70,166) (512,829) (954,166)`. Check: the browser check ("the distilled display
+    writes one plain-English sentence **below** the panel: "Distilled: a degree-2 curve —
+    (70,166) (512,829) (954,166) — worst 0.47 px from the original. The same kind of
+    shape, not a photo copy." Check: the browser check ("the distilled display
     measures its cost", "names its degree", "the parabola is read as a degree-2 curve")
     and the unit tests (quadratic → 2, line → 1, trefoil → 5, volute → 3 at 0.47 px).
