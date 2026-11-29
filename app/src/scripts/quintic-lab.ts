@@ -307,7 +307,8 @@ function drawSimplified(controls: Point[][]): void {
     `(${formula.frame.x0},${formula.frame.y0})`;
   els.formula.textContent = formula.kind === "polynomial"
     ? `${formula.text}  ·  control points, middle is a handle: ${small}  ·  ` +
-      `${place}  ·  formula worst ${formula.error.toFixed(3)} units`
+      `${place}  ·  formula error ${formula.error.toFixed(3)} units ` +
+      `(${(formula.error * formula.frame.pxPerUnit).toFixed(2)} px)`
     : `${formula.text}  ·  control points: ${small}  ·  ${place}`;
 }
 
