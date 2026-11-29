@@ -187,3 +187,60 @@ main, main.container {
 .stars .label{font:11px/1.4 ui-monospace,Menlo,monospace;color:#777;margin-right:4px}
 .stars button{font:10px/1.1 ui-monospace,Menlo,monospace;padding:1px 4px;margin:0;background:#fbf7ec;border:1px solid #c9a441;color:#8c6a21;cursor:pointer}
 .stars button.on{background:#c9a441;color:#fff}
+
+/* ---------------------------------------------------------------------------
+   Controls, once, so a new page cannot ship an invisible button.
+
+   The theme sets the page ink to a dark brown but leaves the form-variable
+   defaults, which left plain <button> elements white-on-cream on /tag and
+   /showcase (operator, 2026-11-29: "the text inside is invisible"). Any page that
+   invents a button, an input or a pill now inherits a legible control without
+   writing its own colour.
+   --------------------------------------------------------------------------- */
+button,
+input[type="submit"],
+input[type="button"],
+input[type="reset"],
+.btn {
+  color: var(--pico-color, #2e2413);
+}
+
+button:not(.stars button),
+.btn {
+  background-color: #fff;
+  border: 1px solid var(--pico-muted-border-color, #cfc8b8);
+  border-radius: 6px;
+}
+
+button:not(.stars button):hover,
+.btn:hover {
+  border-color: var(--pico-primary, #123a63);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  color: var(--pico-color, #2e2413);
+  background-color: #fff;
+}
+
+/* a pill: tags, filters, counters */
+.pill,
+.tag {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--pico-muted-border-color, #cfc8b8);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--pico-color, #2e2413);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pill.on,
+.tag.on,
+.tag[aria-pressed="true"] {
+  background: var(--pico-primary, #123a63);
+  border-color: var(--pico-primary, #123a63);
+  color: #fff;
+}

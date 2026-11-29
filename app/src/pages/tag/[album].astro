@@ -1,6 +1,10 @@
 ---
-// /tag/<album> — a grid you can tag. Click a picture, click a tag (or press 1-9).
-// Every toggle posts to /api/tag, which writes the sidecar beside the archive file.
+// /tag/<album> — the tagging desk.
+//
+// Click a picture: it opens in a viewer at full size, with its name, its tags, a
+// box to type a better name, and a box for a word that is not in the vocabulary
+// yet. Every change is written beside the file (`<name>.tags.json`) and mirrored
+// into the macOS Finder tag attribute, so the same words filter in Finder.
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { pictures, vocabulary } from "../../lib/photo-tags.ts";
 
@@ -9,87 +13,179 @@ export const prerender = false;
 const album = decodeURIComponent(Astro.params.album ?? "");
 const list = pictures(album);
 const vocab = vocabulary();
-const PUBLIC_BASE = "/photo-public";
+const PUBLIC_BASE = "/api/photo";
 ---
 
 <BaseLayout title={`Tag: ${album}`}>
   <p><a href="/tag">← all albums</a></p>
   <h1>{album}</h1>
-  <p class="sub">{list.length} pictures · click one, then a tag below (keys 1–9)</p>
+  <p class="sub" id="count">{list.length} pictures · click one to open it</p>
 
   <div class="grid" id="grid">
-    {list.map((p) => (
-      <figure data-src={p.src} data-tags={p.tags.join(" ")} tabindex="0">
+    {list.map((p, i) => (
+      <figure data-src={p.src} data-out={p.out} data-name={p.name} data-tags={p.tags.join(" ")} data-i={i} tabindex="0">
         <img loading="lazy" src={`${PUBLIC_BASE}/${encodeURI(p.out)}`} alt="" />
         <figcaption>
-          <b>{p.out.split("/").slice(1).join("/")}</b>
+          <b>{p.name || p.out.split("/").slice(1).join("/")}</b>
           <span class="tags">{p.tags.join(" ") || "—"}</span>
         </figcaption>
       </figure>
     ))}
   </div>
 
-  <div class="bar" id="bar">
-    {vocab.map((v, i) => (
-      <button class="tag" data-tag={v.tag} title={v.note}>{i + 1} {v.tag}</button>
-    ))}
-  </div>
-</BaseLayout>
+  <dialog id="viewer">
+    <div class="v-head">
+      <b id="v-title">…</b>
+      <button class="icon" id="v-close" title="close (Esc)">✕</button>
+    </div>
+    <div class="v-body">
+      <button class="icon nav" id="v-prev" title="previous (←)">‹</button>
+      <img id="v-image" alt="" />
+      <button class="icon nav" id="v-next" title="next (→)">›</button>
+    </div>
+    <div class="v-form">
+      <label>name <input id="v-name" placeholder="a better name…" /></label>
+      <label>add a tag <input id="v-newtag" placeholder="type and press Enter" /></label>
+      <button class="btn" id="v-save">Save</button>
+      <span id="v-status" class="status"></span>
+    </div>
+    <div class="v-tags" id="v-tags">
+      {vocab.map((v) => (
+        <button class="tag" data-tag={v.tag} title={v.note}>{v.tag}</button>
+      ))}
+    </div>
+    <p class="hint">← → move · 1–9 toggle a tag · Esc closes · the file name never changes, the display name does</p>
+  </dialog>
 
-<style>
-  .sub { color: #666; margin-bottom: 1rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .8rem; padding-bottom: 4.5rem; }
-  figure { margin: 0; background: #fff; border: 1px solid #e3e3e3; border-radius: 6px; overflow: hidden; cursor: pointer; }
-  figure:focus, figure.focus { outline: 2px solid #123a63; outline-offset: -2px; }
-  img { display: block; width: 100%; height: 150px; object-fit: contain; background: #eee; }
-  figcaption { padding: .3rem .45rem; font-size: 12px; }
-  figcaption b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tags { color: #123a63; }
-  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #ddd; padding: .5rem .75rem; display: flex; gap: .35rem; flex-wrap: wrap; }
-  .tag { padding: .2rem .55rem; border: 1px solid #ccc; background: #fff; border-radius: 999px; font: inherit; cursor: pointer; }
-  .tag.on { background: #123a63; color: #fff; border-color: #123a63; }
-</style>
+  <style>
+    .sub { color: #666; margin-bottom: 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .8rem; }
+    figure { margin: 0; background: #fff; border: 1px solid #e3e3e3; border-radius: 6px; overflow: hidden; cursor: zoom-in; }
+    figure:focus { outline: 2px solid #123a63; outline-offset: -2px; }
+    img { display: block; width: 100%; height: 150px; object-fit: contain; background: #eee; }
+    figcaption { padding: .3rem .45rem; font-size: 12px; }
+    figcaption b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tags { color: #123a63; }
 
-<script>
-  const figures = [...document.querySelectorAll<HTMLElement>("figure[data-src]")];
-  const buttons = [...document.querySelectorAll<HTMLElement>(".tag")];
-  let focus: HTMLElement | null = null;
+    dialog { width: min(96vw, 1100px); max-height: 92vh; padding: 0; border: 0; border-radius: 10px; background: #fff; }
+    dialog::backdrop { background: rgb(0 0 0 / .55); }
+    .v-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem .9rem; border-bottom: 1px solid #eee; }
+    .v-head b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .v-body { position: relative; display: grid; grid-template-columns: 2.2rem 1fr 2.2rem; align-items: center; background: #111; }
+    .v-body img { max-height: 60vh; width: 100%; height: auto; object-fit: contain; background: #111; }
+    .icon { font: inherit; background: transparent; border: 0; color: #444; cursor: pointer; font-size: 1.1rem; padding: .3rem .5rem; }
+    .v-body .icon { color: #ddd; font-size: 2rem; }
+    .v-form { display: flex; flex-wrap: wrap; gap: .7rem; align-items: end; padding: .7rem .9rem 0; }
+    .v-form label { display: grid; gap: .2rem; font-size: 12px; color: #555; flex: 1 1 16rem; }
+    .v-form input { padding: .4rem .55rem; border: 1px solid #ccc; border-radius: 6px; font: inherit; color: #111; background: #fff; }
+    .status { font-size: 12px; color: #1f7a4d; }
+    .v-tags { display: flex; flex-wrap: wrap; gap: .35rem; padding: .7rem .9rem; }
+    .hint { margin: 0; padding: 0 .9rem .8rem; font-size: 12px; color: #777; }
+  </style>
 
-  function paint(f: HTMLElement) {
-    for (const x of figures) x.classList.toggle("focus", x === f);
-    const tags = (f.dataset.tags || "").split(" ").filter(Boolean);
-    for (const b of buttons) b.classList.toggle("on", tags.includes(b.dataset.tag!));
-    f.scrollIntoView({ block: "center", behavior: "smooth" });
-  }
+  <script>
+    const figures = [...document.querySelectorAll<HTMLElement>("figure[data-src]")];
+    const viewer = document.getElementById("viewer") as HTMLDialogElement;
+    const image = document.getElementById("v-image") as HTMLImageElement;
+    const title = document.getElementById("v-title")!;
+    const nameInput = document.getElementById("v-name") as HTMLInputElement;
+    const newTag = document.getElementById("v-newtag") as HTMLInputElement;
+    const status = document.getElementById("v-status")!;
+    const tagButtons = [...document.querySelectorAll<HTMLElement>("#v-tags .tag")];
+    const PUBLIC_BASE = "/api/photo";
+    let current: HTMLElement | null = null;
 
-  function setFocus(f: HTMLElement | null) {
-    focus = f;
-    if (f) paint(f);
-  }
+    const tagsOf = (f: HTMLElement) => (f.dataset.tags || "").split(" ").filter(Boolean);
 
-  async function toggle(tag: string, f: HTMLElement | null) {
-    if (!f) return;
-    const tags = (f.dataset.tags || "").split(" ").filter(Boolean);
-    const on = !tags.includes(tag);
-    const next = (on ? [...tags, tag] : tags.filter((t) => t !== tag)).sort();
-    f.dataset.tags = next.join(" ");
-    f.querySelector(".tags")!.textContent = next.join(" ") || "—";
-    paint(f);
-    await fetch("/api/tag", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ src: f.dataset.src, tag, on }),
-    });
-  }
-
-  for (const f of figures) f.addEventListener("click", () => setFocus(f));
-  for (const b of buttons) b.addEventListener("click", () => toggle(b.dataset.tag!, focus));
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "n" || e.key === "ArrowRight") setFocus(figures[Math.min(figures.length - 1, figures.indexOf(focus!) + 1)] ?? figures[0]);
-    else if (e.key === "p" || e.key === "ArrowLeft") setFocus(figures[Math.max(0, figures.indexOf(focus!) - 1)] ?? figures[0]);
-    else if (e.key >= "1" && e.key <= "9") {
-      const b = buttons[Number(e.key) - 1];
-      if (b) toggle(b.dataset.tag!, focus);
+    function paint() {
+      if (!current) return;
+      const tags = tagsOf(current);
+      for (const b of tagButtons) b.classList.toggle("on", tags.includes(b.dataset.tag!));
+      image.src = `${PUBLIC_BASE}/${encodeURI(current.dataset.out!)}`;
+      title.textContent = current.dataset.out!;
+      nameInput.value = current.dataset.name || "";
+      status.textContent = "";
+      // the caption in the grid follows the record, so the page does not lie
+      const tagsCell = current.querySelector(".tags");
+      if (tagsCell) tagsCell.textContent = tags.join(" ") || "—";
+      const nameCell = current.querySelector("figcaption b");
+      if (nameCell) nameCell.textContent = current.dataset.name || current.dataset.out!.split("/").slice(1).join("/");
     }
-  });
-</script>
+
+    function open(f: HTMLElement) {
+      current = f;
+      paint();
+      viewer.showModal();
+    }
+
+    function step(delta: number) {
+      if (!current) return;
+      const i = figures.indexOf(current);
+      const next = figures[Math.min(figures.length - 1, Math.max(0, i + delta))];
+      if (next) {
+        current = next;
+        paint();
+        next.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    async function save(payload: Record<string, unknown>) {
+      if (!current) return;
+      const body = JSON.stringify({ src: current.dataset.src, ...payload });
+      const res = await fetch("/api/tag", { method: "POST", headers: { "content-type": "application/json" }, body });
+      const data = (await res.json()) as { tags?: string[]; error?: string };
+      if (!res.ok) {
+        status.textContent = data.error ?? "failed";
+        return;
+      }
+      current.dataset.tags = (data.tags ?? []).join(" ");
+      current.dataset.name = nameInput.value.trim();
+      paint();
+      status.textContent = "saved";
+    }
+
+    for (const f of figures) {
+      f.addEventListener("click", () => open(f));
+      f.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") open(f);
+      });
+    }
+
+    for (const b of tagButtons) {
+      b.addEventListener("click", () => {
+        const tag = b.dataset.tag!;
+        const on = !tagsOf(current!).includes(tag);
+        void save({ tags: on ? [...tagsOf(current!), tag] : tagsOf(current!).filter((t) => t !== tag), name: nameInput.value.trim() });
+      });
+    }
+
+    newTag.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || !current) return;
+      const word = newTag.value.trim().toLowerCase();
+      if (!word) return;
+      newTag.value = "";
+      void save({ tags: [...tagsOf(current), word], name: nameInput.value.trim() });
+    });
+
+    nameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") void save({ tags: tagsOf(current!), name: nameInput.value.trim() });
+    });
+
+    document.getElementById("v-save")!.addEventListener("click", () =>
+      void save({ tags: tagsOf(current!), name: nameInput.value.trim() }),
+    );
+    document.getElementById("v-close")!.addEventListener("click", () => viewer.close());
+    document.getElementById("v-prev")!.addEventListener("click", () => step(-1));
+    document.getElementById("v-next")!.addEventListener("click", () => step(1));
+
+    document.addEventListener("keydown", (e) => {
+      if (!viewer.open) return;
+      if (e.key === "ArrowRight") step(1);
+      else if (e.key === "ArrowLeft") step(-1);
+      else if (e.key >= "1" && e.key <= "9") {
+        const b = tagButtons[Number(e.key) - 1];
+        if (b) b.click();
+      }
+    });
+  </script>
+</BaseLayout>
