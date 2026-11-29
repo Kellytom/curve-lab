@@ -183,3 +183,17 @@ offset and the crossing count.
     uid and name travel from the file into the next save. Check: the browser check
     ("the file loads", "restores the middle width", "restores the fullness") and the unit
     test for `splitFullness`.
+
+21. **A drawing can be mirrored from its first point.** Four kinds — right, left, top,
+    bottom — each reflecting the pen's half across the axis through the start point
+    (vertical for right/left, horizontal for top/bottom), and the mirrored half is drawn
+    as part of the same stroke, so the reducer still makes **one** six-point curve. Two
+    methods, offered side by side so they can be compared: **at the middle** (the pen
+    starts at the middle and the other half appears live, on the far side of a dashed
+    axis) and **at an end** (the pen starts at an end and a dashed shadow of the second
+    half springs from the pen; on release the shadow becomes real, and the drawn half is
+    the first). The mirror is a drawing aid: the saved file holds the composed curve, not
+    the setting. Reset returns the mirror to none but keeps the drawing. Check: the
+    browser check (the axis is drawn, the mirrored half is across it, the shadow becomes
+    the second half) and the composed stroke feeding the same reduction (`span` in the
+    readout).

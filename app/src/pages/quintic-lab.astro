@@ -49,6 +49,10 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
                 stroke-dasharray="4 3" d=""/>
           <path id="ql-rails-right" fill="none" stroke="#7d8a9b" stroke-width="1"
                 stroke-dasharray="4 3" d=""/>
+          <line id="ql-axis" stroke="#7a3b00" stroke-width="1" stroke-dasharray="8 5"
+                stroke-opacity="0.45" x1="0" y1="0" x2="0" y2="0"/>
+          <path id="ql-ghost" fill="none" stroke="#7a3b00" stroke-width="1.6"
+                stroke-dasharray="4 4" stroke-opacity="0.45" d=""/>
           <path id="ql-guide" fill="none" stroke="#c0392b" stroke-width="1.2"
                 stroke-dasharray="5 4" d=""/>
           <path id="ql-spine" fill="none" stroke="#111" stroke-width="1.1" d=""/>
@@ -97,6 +101,23 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
             {QUINTIC_BASES.map((base) => (
               <option value={base.uid}>{base.name}</option>
             ))}
+          </select>
+        </label>
+
+        <label class="ql-field">Mirror
+          <select id="ql-mirror">
+            <option value="none" selected>none</option>
+            <option value="right">right — draw the right, mirror the left</option>
+            <option value="left">left — draw the left, mirror the right</option>
+            <option value="top">top — draw the top, mirror the bottom</option>
+            <option value="bottom">bottom — draw the bottom, mirror the top</option>
+          </select>
+        </label>
+
+        <label class="ql-field">Mirror starts
+          <select id="ql-mirror-method">
+            <option value="middle" selected>at the middle</option>
+            <option value="end">at an end (shadow)</option>
           </select>
         </label>
 

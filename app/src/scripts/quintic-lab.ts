@@ -40,6 +40,8 @@ const els = {
   railsLeft: document.getElementById("ql-rails-left") as unknown as SVGPathElement,
   railsRight: document.getElementById("ql-rails-right") as unknown as SVGPathElement,
   guide: document.getElementById("ql-guide") as unknown as SVGPathElement,
+  ghost: document.getElementById("ql-ghost") as unknown as SVGPathElement,
+  axis: document.getElementById("ql-axis") as unknown as SVGLineElement,
   spine: document.getElementById("ql-spine") as unknown as SVGPathElement,
   chain: document.getElementById("ql-chain") as unknown as SVGPathElement,
   view: document.getElementById("ql-view") as unknown as SVGGElement,
@@ -65,6 +67,8 @@ const els = {
   points: document.getElementById("ql-points") as unknown as SVGGElement,
   readout: document.getElementById("ql-readout") as HTMLElement,
   base: document.getElementById("ql-base") as HTMLSelectElement,
+  mirror: document.getElementById("ql-mirror") as HTMLSelectElement,
+  mirrorMethod: document.getElementById("ql-mirror-method") as HTMLSelectElement,
   mode: document.getElementById("ql-mode") as HTMLSelectElement,
   spans: document.getElementById("ql-spans") as HTMLOutputElement,
   spansSlider: document.getElementById("ql-spans-slider") as HTMLInputElement,
@@ -107,6 +111,70 @@ function padPoint(event: PointerEvent | WheelEvent): Point {
   ];
 }
 
+// -- mirror ---------------------------------------------------------------
+
+type MirrorKind = "none" | "right" | "left" | "top" | "bottom";
+
+function mirrorPoints(points: Point[], axis: Point, kind: MirrorKind): Point[] {
+  if (kind === "right" || kind === "left") {
+    return points.map(([x, y]) => [2 * axis[0] - x, y] as Point);
+  }
+  return points.map(([x, y]) => [x, 2 * axis[1] - y] as Point);
+}
+
+function drawAxis(axis: Point | null): void {
+  const kind = els.mirror.value as MirrorKind;
+  if (!axis || kind === "none") {
+    els.axis.setAttribute("x1", "0");
+    els.axis.setAttribute("y1", "0");
+    els.axis.setAttribute("x2", "0");
+    els.axis.setAttribute("y2", "0");
+    return;
+  }
+  const svgY = HEIGHT - axis[1];
+  if (kind === "right" || kind === "left") {
+    els.axis.setAttribute("x1", String(axis[0]));
+    els.axis.setAttribute("y1", "0");
+    els.axis.setAttribute("x2", String(axis[0]));
+    els.axis.setAttribute("y2", String(HEIGHT));
+  } else {
+    els.axis.setAttribute("x1", "0");
+    els.axis.setAttribute("y1", String(svgY));
+    els.axis.setAttribute("x2", String(WIDTH));
+    els.axis.setAttribute("y2", String(svgY));
+  }
+}
+
+/** Build `stroke` from the pen's points and the mirror settings. */
+function compose(): void {
+  const kind = els.mirror.value as MirrorKind;
+  const method = els.mirrorMethod.value;
+  if (kind === "none" || rawStroke.length < 2) {
+    stroke = rawStroke.slice();
+    els.ghost.setAttribute("d", "");
+    drawAxis(rawStroke.length ? rawStroke[0] : null);
+    return;
+  }
+  if (method === "middle") {
+    const axis = rawStroke[0];
+    const mirrored = mirrorPoints(rawStroke, axis, kind);
+    if (kind === "right" || kind === "top") {
+      stroke = [...mirrored.slice().reverse(), ...rawStroke.slice(1)];
+    } else {
+      stroke = [...rawStroke, ...mirrored.slice(1)];
+    }
+    els.ghost.setAttribute("d", "");
+    drawAxis(axis);
+    return;
+  }
+  // at an end: the last point becomes the middle; the shadow springs from the pen
+  const axis = rawStroke[rawStroke.length - 1];
+  const mirrored = mirrorPoints(rawStroke, axis, kind);
+  stroke = [...rawStroke, ...mirrored.slice(1)];
+  els.ghost.setAttribute("d", tracePath(mirrored.slice().reverse()));
+  drawAxis(axis);
+}
+
 /** Fit the pad's view to the control points, with a 40 px margin. */
 function fitView(controls: Point[][]): void {
   const all = controls.flat();
@@ -140,6 +208,8 @@ function pointerPoint(event: PointerEvent | WheelEvent): Point {
 const plot = (p: Point): string => `${p[0].toFixed(2)},${(HEIGHT - p[1]).toFixed(2)}`;
 
 let stroke: Point[] = [];
+/** The pen's own points; `stroke` is these, plus the mirrored half when a mirror is on. */
+let rawStroke: Point[] = [];
 let drawing = false;
 /** When a base curve is chosen, its six points are the starting shape. */
 let baseGuide: Point[] | null = null;
@@ -569,6 +639,11 @@ els.reset.addEventListener("click", () => {
   els.showRails.checked = true;
   els.showPoints.checked = true;
   els.mode.value = "even";
+  els.mirror.value = "none";
+  els.mirrorMethod.value = "middle";
+  // reset the controls, not the drawing: the stroke stays
+  compose();
+  els.ghost.setAttribute("d", "");
   syncOutputs();
   fitPending = true;
   schedule();
@@ -706,7 +781,8 @@ pad.addEventListener("pointerdown", (event) => {
   }
   drawing = true;
   leaveBase();
-  stroke = [pointerPoint(event)];
+  rawStroke = [pointerPoint(event)];
+  compose();
   schedule();
 });
 
@@ -721,10 +797,11 @@ pad.addEventListener("pointermove", (event) => {
   }
   if (!drawing) return;
   const p = pointerPoint(event);
-  const last = stroke[stroke.length - 1];
+  const last = rawStroke[rawStroke.length - 1];
   // one point per 2 px of pen travel: the reduction resamples anyway
   if (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) > 2) {
-    stroke.push(p);
+    rawStroke.push(p);
+    compose();
     schedule();
   }
 });
@@ -746,6 +823,7 @@ const stop = (event: PointerEvent): void => {
   } catch {
     /* the pointer was already released */
   }
+  els.ghost.setAttribute("d", "");
   schedule();
 };
 pad.addEventListener("pointerup", stop);
@@ -795,7 +873,8 @@ for (const element of [els.spansSlider, els.fullnessSlider, els.offsetSlider,
   els.powerSlider, els.toleranceSlider]) {
   element.addEventListener("input", schedule);
 }
-for (const element of [els.mode, els.peak, els.join, els.showRails, els.showPoints]) {
+for (const element of [els.mode, els.peak, els.join, els.showRails, els.showPoints,
+  els.mirror, els.mirrorMethod]) {
   element.addEventListener("change", schedule);
 }
 
@@ -870,13 +949,17 @@ els.base.addEventListener("change", () => {
 
 els.demo.addEventListener("click", () => {
   leaveBase();
-  stroke = DEMO.map((p) => [...p] as Point);
+  rawStroke = DEMO.map((p) => [...p] as Point);
+  compose();
   schedule();
 });
 
 els.clear.addEventListener("click", () => {
   leaveBase();
-  stroke = [];
+  rawStroke = [];
+  compose();
+  els.ghost.setAttribute("d", "");
+  drawAxis(null);
   schedule();
 });
 

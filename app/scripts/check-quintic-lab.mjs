@@ -252,6 +252,49 @@ await page.click("#ql-fit");
 const fitted = await page.$eval("#ql-view", (el) => el.getAttribute("transform") || "");
 check(/scale\(1\)/.test(fitted) && /translate\(0 0\)/.test(fitted), "Fit resets the view");
 
+// mirror: draw one half, see the other half appear
+await page.selectOption("#ql-mirror", "right");
+await page.mouse.move(560, 460);
+await page.mouse.down();
+await page.mouse.move(700, 380, { steps: 15 });
+await page.mouse.move(820, 340, { steps: 15 });
+await page.mouse.up();
+await page.waitForTimeout(300);
+const mirrored = await page.evaluate(() => {
+  const d = document.getElementById("ql-guide")?.getAttribute("d") || "";
+  const pts = [...d.matchAll(/([0-9.]+),([0-9.]+)/g)].map((m) => Number(m[1]));
+  return {
+    axis: Number(document.getElementById("ql-axis")?.getAttribute("x1") || 0),
+    minX: Math.min(...pts),
+    maxX: Math.max(...pts),
+    readout: document.getElementById("ql-readout")?.textContent || "",
+  };
+});
+check(mirrored.axis > 0, "the mirror axis is drawn");
+check(mirrored.minX < mirrored.axis && mirrored.maxX > mirrored.axis,
+  "the mirrored half is on the other side of the axis");
+check(/span/.test(mirrored.readout), "the mirrored drawing is reduced like any stroke");
+
+// the end method: the shadow becomes the second half on release
+await page.selectOption("#ql-mirror-method", "end");
+await page.mouse.move(450, 420);
+await page.mouse.down();
+await page.mouse.move(600, 500, { steps: 15 });
+await page.mouse.move(700, 540, { steps: 15 });
+await page.mouse.up();
+await page.waitForTimeout(300);
+const ended = await page.evaluate(() => {
+  const d = document.getElementById("ql-guide")?.getAttribute("d") || "";
+  const pts = [...d.matchAll(/([0-9.]+),([0-9.]+)/g)].map((m) => Number(m[1]));
+  return {
+    axis: Number(document.getElementById("ql-axis")?.getAttribute("x1") || 0),
+    maxX: Math.max(...pts),
+  };
+});
+check(ended.axis > 0 && ended.maxX > ended.axis, "the shadow became the second half");
+await page.selectOption("#ql-mirror", "none");
+await page.selectOption("#ql-mirror-method", "middle");
+
 // reset restores every control, and download offers the draft file
 await page.evaluate(() => {
   const slider = document.getElementById("ql-middle-slider");
@@ -298,7 +341,7 @@ const loaded = await page.evaluate(() => ({
   readout: document.getElementById("ql-readout")?.textContent || "",
 }));
 check(/^loaded /.test(loaded.status), `the file loads: ${loaded.status}`);
-check(loaded.middle === "14.0", "the loaded view restores the middle width");
+check(loaded.middle === "14.0", `the loaded view restores the middle width (${loaded.status} / ${loaded.middle})`);
 check(loaded.box === "1/1", "the loaded view restores the fullness");
 check(/from |base /.test(loaded.readout), "the loaded curve is on the pad");
 
