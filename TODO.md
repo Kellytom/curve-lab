@@ -1082,3 +1082,20 @@ Parked because each needs a decision or a measurement, not because it is hard:
   it still answers before a gate; `gate.py --status` shows it, a supervisor could restart it.
 - **The `--changed` route map covers the 19 checked routes.** The other agent's new
   `/reduce/` pages are not in `ALL_ROUTES`; add them when they land.
+
+## Deferred from the ponder work — 2026-11-30
+
+Operator: "it is ok to put in a todo file for later remember". These were found while
+building `/ponder` and are **not** done now, on purpose.
+
+- **Bind the gate to the action, not to any clear ponder.** `dev.py next` opens when the
+  newest ponder is clear, so a lookup about the project satisfies the gate for an
+  unrelated septic-math action. The fix is a link: the queue row names the ponder id it
+  answers, and `next` refuses a row whose ponder is not clear.
+- **Condense `project.md` §draft A to one paragraph**, if the operator wants it. It is
+  four paragraphs today and still marked "a working draft". A ponder round refines it;
+  nothing else should.
+- **`ponder.py status` has no test of its printed text**, only that it returns 0. The
+  crash it had (undefined `text`) would be caught earlier by asserting one line.
+- **`state/PONDER-ARCHIVE-int.md` grows without bound.** One `---` block per parked or
+  closed question; fine for months, needs a roll once it passes a few hundred lines.
