@@ -4,9 +4,32 @@ description: Recall what curve-lab remembers — read-only, cited, from files no
 
 Memory is the committed files, not the conversation. `$ARGUMENTS` is the
 question. If `$ARGUMENTS` is empty, the command shows the map. Run it in this
-session, not in a subagent, and keep it to four tool calls.
+session, not in a subagent, and keep it to five tool calls.
 
 Work in `/Users/thomaskelly/developer/curve-lab`.
+
+## 0. Refresh the roll, then read it — one call, every time
+
+The `/said` data is written from the chat database by a script, not by the app, so
+it goes stale in silence. Refresh it before answering, or the reply is a week old
+and the gap it reports is not the gap that exists:
+
+```sh
+cd /Users/thomaskelly/developer/curve-lab
+.venv/bin/python scripts/said.py 250 --push >/dev/null 2>&1
+.venv/bin/python scripts/said.py --who deep2 200 --push >/dev/null 2>&1
+.venv/bin/python scripts/said_checklist.py --pending
+.venv/bin/python scripts/said_checklist.py --who deep2 --pending
+```
+
+That writes only the gitignored rolls (`data/said*.json`); it never touches a
+memory file. If either line reports messages not yet folded, say so in one sentence
+— "12 operator messages since the last fold; `/reflect` is due" — and answer the
+question anyway.
+
+`/memory` refreshes, it does not fold. Folding means judging each message against
+what answered it, and a recall command that edits the record it reports from is
+the one thing this command must not be.
 
 **You are the reader, not the printer.** These shell blocks find material; they do
 not answer anything. Never paste a block's output as the reply. Read it, say what

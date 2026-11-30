@@ -19,6 +19,23 @@ topic to reflect on; otherwise reflect on the whole session.
 For a survey of the whole repo's memory rather than one session, use
 `/ltreflect`, which is the long-term counterpart of this command.
 
+## 0. Fold the roll first
+
+`/memory` refreshed `data/said*.json` but did not read it into the register. Do
+that first, so this session answers the messages that actually arrived:
+
+```sh
+cd /Users/thomaskelly/developer/curve-lab
+.venv/bin/python scripts/said_checklist.py --write
+.venv/bin/python scripts/said_checklist.py --who deep2 --write
+.venv/bin/python scripts/said_checklist.py
+```
+
+Every new operator message becomes a row. Tick the rows this session answered with
+the commit or file that answered them; leave the rest `open` with a real next step.
+A row that records what the operator asked and nothing about what answered it is
+the fault the register exists to catch.
+
 ## 1. Harvest — only what can be cited
 
 List every fact the session produced that a file should hold:

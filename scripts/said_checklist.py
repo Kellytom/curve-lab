@@ -182,9 +182,29 @@ def check_roll():
     return 0
 
 
+def pending():
+    """How many messages on the roll have no row yet — the fold is due when > 0."""
+    if not SAID.exists():
+        print("said roll: no data/said.json")
+        return 0
+    messages = said_messages()
+    rows_ = ROLL.read_text() if ROLL.exists() else ""
+    known = {cells[0] for _n, cells in rows(rows_) if len(cells) == 6}
+    new = [m for m in messages if key_of(m["at"], m["text"]) not in known]
+    print(f"{SAID.name}: {len(new)} of {len(messages)} not folded")
+    for m in new[:5]:
+        print(f"  {m['at']}  {cell(m['text'], 70)}")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(add_help=True)
     parser.add_argument("--write", action="store_true", help="append new messages as open rows")
+    parser.add_argument(
+        "--pending",
+        action="store_true",
+        help="count the messages with no row yet; the fold is due when it is not zero",
+    )
     parser.add_argument(
         "--who",
         choices=["me", "deep2"],
@@ -194,6 +214,8 @@ def main():
     args = parser.parse_args()
     global SAID, ROLL
     SAID, ROLL = ROLLS[args.who]
+    if args.pending:
+        return pending()
     return write_roll() if args.write else check_roll()
 
 

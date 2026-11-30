@@ -30,6 +30,12 @@ optional; `/fhandon` is the same opening for a focused `/fstart` session.
   memory checker's line — about a tenth of what `/focus` loads.
 - `/memory` never replaces `/focus`. It answers what `/focus` deliberately does
   not load, and it never answers from a compaction summary.
+- **`/memory` refreshes the said roll; `/reflect` folds it.** The `/said` data comes
+  from a script, not from the app, so it goes stale without an error. Every
+  `/memory` run re-writes the gitignored rolls and says how many messages are
+  unfolded; folding — judging each message against what answered it — stays with
+  `/reflect`, because a recall command that edits the record it reports from can no
+  longer be trusted.
 - `/reflect` is the write side: it records what this session learned, one home
   per fact, and commits the memory files alone. `/ltreflect` surveys the whole
   repo's memory instead of one session, and closes at most three gaps. Both are
