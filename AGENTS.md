@@ -43,6 +43,11 @@ optional; `/fhandon` is the same opening for a focused `/fstart` session.
   commit runs it; the other reads the result through `/memory`. Run it every
   two to three days as a floor, or sooner when `state/MEMORY-GAPS-int.md` holds
   three open lines, or after a handoff that moved five or more state files.
+- `/think` reasons over the same files for a third purpose: it collects the open
+  problems that touch the point, and proposes at most three solutions, each with
+  its cost, its risk and a first measurable step. It writes nothing. An idea is
+  kept only when `/reflect` places it in `state/EXPLORATION-int.md`, or a
+  decision in `state/DESIGN-int.md`.
 
 ### The base files are shared — add to them as you go
 
