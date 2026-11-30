@@ -365,6 +365,14 @@ await page.waitForTimeout(250);
 const kept = await page.$$eval("#n-controls input[type=number]", els => Number(els[els.length - 1].value));
 if (kept !== 777) failures.push(`rung round trip lost the top value: ${kept}`);
 
+// the formula line must name the boxes it is actually showing. It said "the
+// twelve boxes" at every rung until 2026-11-30, so the count is checked at the
+// top rung, where a stale word is loudest: 15 numbers per axis, 30 boxes.
+const formulaLine = await page.textContent("#n-formula");
+if (!/the 30 boxes:/.test(formulaLine)) {
+  failures.push(`rung 30 formula line names the wrong box count: ${formulaLine.split("\n").pop()}`);
+}
+
 // the experimental page's mirror-safe tweaks: the multiply must keep the gap at
 // zero (a trimmed product leaned the curve) and undo must survive a grown rung
 await page.goto("http://127.0.0.1:8003/workbench/ph-nth-sandbox-exp.html?v=" + Date.now(), { waitUntil: "load" });

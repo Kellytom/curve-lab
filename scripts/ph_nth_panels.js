@@ -1126,9 +1126,12 @@
     document.getElementById("n-grade").textContent =
       `degree ${Math.max(degreeOf(curve.x), degreeOf(curve.y))} (x ${degreeOf(curve.x)}, y ${degreeOf(curve.y)})` +
       (m.inflection === null ? " | no inflection: a C, not an S" : "");
+    // The count comes from the rows, not from a word: the ladder runs from 12
+    // boxes at degree 11 to 30 at degree 29, so "the twelve boxes" was wrong
+    // from the first rung up (found 2026-11-30).
     document.getElementById("n-formula").textContent =
       `x(t) = ${polynomialText(curve.x)}\ny(t) = ${polynomialText(curve.y)}\n` +
-      `speed, the twelve boxes: x ${state.x.join(", ")} | y ${state.y.join(", ")}`;
+      `speed, the ${state.x.length + state.y.length} boxes: x ${state.x.join(", ")} | y ${state.y.join(", ")}`;
     // The worked example at the foot of the page: the same numbers the boxes
     // hold, written out through the formula.
     const explain = document.getElementById("n-formula-explain");
