@@ -412,6 +412,19 @@ describe("SaidRollTest", () => {
   });
 });
 
+describe("CommandLogTest", () => {
+  test("test_every_command_change_is_written_in_the_log", () => {
+    // The operator, 2026-11-30: "as you improve think memory and reflect keep a log
+    // in the same folder so nothing lost session to session". The four commands live
+    // in `.opencode/commands/`, which is in git, and in `~/.config/opencode/commands/`,
+    // which is not. `mem-refl-think/LOG.md` records both, so this check fails when the
+    // newest commit that touched a command is newer than the newest commit that
+    // touched the log.
+    const result = run(python(), [path.join(ROOT, "scripts", "check_command_log.py")]);
+    assert.equal(result.code, 0, result.out + result.err);
+  });
+});
+
 describe("CurveFlagsTest", () => {
   test("test_every_curve_has_a_status_and_its_png_follows_the_flag", () => {
     // The operator, 2026-11-23: "put a flag in the database for every curve that indicates

@@ -1,0 +1,121 @@
+# LOG — every change to /memory, /reflect, /ltreflect and /think
+
+Operator, 2026-11-30: "as you improve think memory and reflect keep a log in the
+same folder so nothing lost session to session".
+
+The four commands live in two places. The project copies are in
+`.opencode/commands/` and are in git. The doorways that make them appear when a
+session starts from `~` are in `~/.config/opencode/commands/` and are **not** in
+git: if one is deleted, or if a session cannot see it, this file is the only record
+that it existed and what it did.
+
+Rules:
+
+- Newest first. One entry per change, dated from the clock, with the commit when
+  there is one.
+- A change and its line here land in the same commit.
+- A change made outside git, such as a doorway edit, gets a line that says so.
+- A correction gets its own line. A log that only records successes cannot be
+  trusted to show what was wrong.
+
+---
+
+## 2026-11-30 16:11 · the log is created, and a check keeps it honest — this commit
+
+Operator: "as you improve think memory and reflect keep a log in the same folder so
+nothing lost session to session". `mem-refl-think/LOG.md` is backfilled from the real
+commits, newest first, including the doorway edits that are outside git.
+`scripts/check_command_log.py` fails when the newest commit touching
+`.opencode/commands/` is newer than the newest touching the log, and
+`CommandLogTest` runs it in the 39-test register. A log edited but not yet committed
+counts, so the check can run before the commit it describes.
+
+## 2026-11-30 15:49 · `/memory` refreshes the said roll, `/reflect` folds it — `93b32a22`
+
+The rolls went a week stale because nothing wrote `data/said.json`. `/memory` now
+rewrites both rolls in one shell call before answering and prints how many messages
+are unfolded; it writes no memory file. `/reflect` gains step 0: fold the new rows
+and tick the ones this session answered. Why the split: a recall command that
+edits the record it reports from can no longer be trusted to report it.
+`said_checklist.py` gains `--pending` for the count both use.
+
+## 2026-11-30 15:48 · the commands are prompts, not scripts — `6d828062`
+
+`/memory` said "run this block once and print its output as it arrives". All four
+commands now say the contract in their first paragraph: the shell finds the
+material, the model reads and judges it, and pasting a block is not an answer.
+`/memory`'s map path asks for the meaning in six lines instead of raw output.
+
+## 2026-11-30 15:45 · a match is a doorway, not an answer — `05698939`
+
+`reflect` matched "it reflects committed docs" and `base` matched both "the base
+files" and "a base curve". `/memory` §3 now throws the incidental hit away and
+names both senses of an ambiguous word; `/think` §2 accepts only the paragraph
+around a quoted line as evidence.
+
+## 2026-11-30 15:44 · classic, archetypal and base are one word; original is not — `423ae483`
+
+The operator asked whether those search terms existed beside *interesting*. They
+did, but nothing said which were synonyms. `/memory`'s expansion table gains all
+four plus *interesting*; `/think` starts from the definition and the synonym set.
+
+## 2026-11-30 14:54 · `/think` created — `8b8fa42f`
+
+A third job beside `/reflect` (record) and `/ltreflect` (survey): read the memory,
+take the open problems on the point, propose at most three solutions with a cost, a
+risk, a first step and a falsifier. Writes nothing by design.
+Doorway, outside git: `~/.config/opencode/commands/think.md`.
+
+## 2026-11-30 14:42 · the survey runs on a trigger, not only a calendar — `eb1cbbbd`
+
+Every two to three days as a floor, sooner when the gaps register holds three open
+lines, or after a handoff that moved five or more state files. The gap count is the
+signal that measures itself.
+
+## 2026-11-30 14:41 · `/ltreflect` created; the three doorways added — `ee2a7aee`
+
+Project-sized survey: orphans, stale map paths, grammar probes, at most three gaps
+closed. One run per tree, because both agents share the files.
+Doorways, outside git: `~/.config/opencode/commands/{memory,reflect,ltreflect}.md`,
+after the operator reported "/ reflect does not show up".
+
+## 2026-11-30 14:33 · `/reflect` written — `16cb1270`
+
+Harvest only what can be cited, one home per fact, a line not a story, close and
+open gaps, commit the memory files alone.
+
+## 2026-11-30 14:30 · lookup by who, what, where, when, why, how — `f0f60a67`
+
+Each question word names a home and the hole it leaves; every answer ends with a
+`gaps:` line.
+
+## 2026-11-30 14:27 · whole sentences, and a row for every kind of question — `e435a7ce`
+
+The earlier table keyed on one word per row and lost the question's shape.
+
+## 2026-11-30 14:24 · routes the question, expands the words, names its source — `98eae194`
+
+`memory:` and `code:` labels on every claim, so a reader can tell a recorded
+decision from a line of source.
+
+## 2026-11-30 14:23 · search the whole repo's memory, not a subset — `ef74f993`
+
+`state/`, `docs/`, the root files and the app docs. Code stays out of scope: a
+"where is this implemented" question is a source grep, not a memory question.
+
+## 2026-11-30 14:20 · the freshness line carries a clock — `54f58254`
+
+Fault: a freshness line read `2026-11-30` when the cited files were `2026-11-18`.
+The clock comes from `stat` or `git log`, never from memory.
+The same commit said DeepSeek2 owns the base files. **Corrected the same day** by
+the operator: "deep2 does not own the base files. you both add to them as you go
+along and find new things" (ASKS row 20).
+
+## 2026-11-30 14:15 · run in the session, not in a child — `4a492db0`
+
+A repo-wide grep costs 0.17–0.23 s; a child session pays a whole session start.
+
+## 2026-11-30 14:11 · `/memory` answers from the files, with line numbers — `c88cce04`
+
+The first version: read the committed files, cite `path:line`, never answer from
+the conversation or a compaction summary.

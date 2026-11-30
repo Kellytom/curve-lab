@@ -60,6 +60,13 @@ optional; `/fhandon` is the same opening for a focused `/fstart` session.
   2026-11-30: "make sure memory reflect and think are not crippled slash commands
   because they dont use ai and just 'search'" — a command that only greps cannot
   be wrong, which is the failure it exists to prevent.
+- **Every change to the memory commands is logged.** `mem-refl-think/LOG.md`
+  records each change to `/memory`, `/reflect`, `/ltreflect` and `/think`, newest
+  first, with its commit. The doorways in `~/.config/opencode/commands/` are
+  outside git, so the log is the only durable record that they exist and what they
+  did. Operator, 2026-11-30: "as you improve think memory and reflect keep a log in
+  the same folder so nothing lost session to session". `scripts/check_command_log.py`
+  fails when a command commit has no log line, and `CommandLogTest` runs it.
 
 ### The base files are shared — add to them as you go
 
@@ -377,6 +384,7 @@ node --test tests/test_regressions.ts               # the fixed-bug register, ~5
 .venv/bin/python scripts/check_asks.py               # the operator's asks are recorded and closed
 .venv/bin/python scripts/said_checklist.py --write   # fold new /said/ messages into the roll
 .venv/bin/python scripts/said_checklist.py           # the roll: every message a row, every done proved
+.venv/bin/python scripts/check_command_log.py        # a command change with no line in mem-refl-think/LOG.md
 node scripts/set_png_flag.mjs <uid> keep|ignore   # flip one curve's PNG in git, then apply the flag
 npm --prefix app run check                        # astro check + eslint: the static gate
 npm --prefix app run test:pages                   # the 12 pages, stars and names, in a browser

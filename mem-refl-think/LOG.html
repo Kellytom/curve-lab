@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOG — every change to /memory, /reflect, /ltreflect and /think — Curve Lab</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    color: #17150f; background: #fffdf7; }
+  main { padding: max(12px, 3.125vw); }
+  article { max-width: 65ch; margin: 0 auto; }
+  h1, h2, h3 { font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; line-height: 1.25;
+    margin: 2.2rem 0 0.6rem; }
+  h1 { font-size: 2rem; margin-top: 0; }
+  h2 { font-size: 1.35rem; border-top: 1px solid #e3ddcc; padding-top: 1.4rem; }
+  h3 { font-size: 1.08rem; }
+  p, li { max-width: 65ch; }
+  code, pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.86em; }
+  code { background: #f2eddf; padding: 0.1em 0.3em; border-radius: 3px; }
+  pre { background: #f7f2e6; border: 1px solid #e3ddcc; padding: 0.9rem 1rem; overflow-x: auto;
+    border-radius: 4px; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; font-size: 0.92em;
+    font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; display: block;
+    overflow-x: auto; }
+  th, td { border-bottom: 1px solid #e3ddcc; padding: 0.4rem 0.7rem; text-align: left;
+    white-space: nowrap; }
+  th { background: #f7f2e6; font-weight: 600; }
+  a { color: #7a3b00; }
+  hr { border: 0; border-top: 1px solid #e3ddcc; margin: 2.5rem 0; }
+  footer { max-width: 65ch; margin: 3rem auto 0; color: #6b6558; font-size: 0.82em;
+    border-top: 1px solid #e3ddcc; padding-top: 1rem; }
+</style>
+<main><article>
+<h1 id="log-every-change-to-memory-reflect-ltreflect-and-think">LOG — every change to /memory, /reflect, /ltreflect and /think</h1>
+<p>Operator, 2026-11-30: "as you improve think memory and reflect keep a log in the
+same folder so nothing lost session to session".</p>
+<p>The four commands live in two places. The project copies are in
+<code>.opencode/commands/</code> and are in git. The doorways that make them appear when a
+session starts from <code>~</code> are in <code>~/.config/opencode/commands/</code> and are <strong>not</strong> in
+git: if one is deleted, or if a session cannot see it, this file is the only record
+that it existed and what it did.</p>
+<p>Rules:</p>
+<ul>
+<li>Newest first. One entry per change, dated from the clock, with the commit when
+  there is one.</li>
+<li>A change and its line here land in the same commit.</li>
+<li>A change made outside git, such as a doorway edit, gets a line that says so.</li>
+<li>A correction gets its own line. A log that only records successes cannot be
+  trusted to show what was wrong.</li>
+</ul>
+<hr>
+<h2 id="2026-11-30-1611-the-log-is-created-and-a-check-keeps-it-honest-this-commit">2026-11-30 16:11 · the log is created, and a check keeps it honest — this commit</h2>
+<p>Operator: "as you improve think memory and reflect keep a log in the same folder so
+nothing lost session to session". <code>mem-refl-think/LOG.md</code> is backfilled from the real
+commits, newest first, including the doorway edits that are outside git.
+<code>scripts/check_command_log.py</code> fails when the newest commit touching
+<code>.opencode/commands/</code> is newer than the newest touching the log, and
+<code>CommandLogTest</code> runs it in the 39-test register. A log edited but not yet committed
+counts, so the check can run before the commit it describes.</p>
+<h2 id="2026-11-30-1549-memory-refreshes-the-said-roll-reflect-folds-it-93b32a22">2026-11-30 15:49 · <code>/memory</code> refreshes the said roll, <code>/reflect</code> folds it — <code>93b32a22</code></h2>
+<p>The rolls went a week stale because nothing wrote <code>data/said.json</code>. <code>/memory</code> now
+rewrites both rolls in one shell call before answering and prints how many messages
+are unfolded; it writes no memory file. <code>/reflect</code> gains step 0: fold the new rows
+and tick the ones this session answered. Why the split: a recall command that
+edits the record it reports from can no longer be trusted to report it.
+<code>said_checklist.py</code> gains <code>--pending</code> for the count both use.</p>
+<h2 id="2026-11-30-1548-the-commands-are-prompts-not-scripts-6d828062">2026-11-30 15:48 · the commands are prompts, not scripts — <code>6d828062</code></h2>
+<p><code>/memory</code> said "run this block once and print its output as it arrives". All four
+commands now say the contract in their first paragraph: the shell finds the
+material, the model reads and judges it, and pasting a block is not an answer.
+<code>/memory</code>'s map path asks for the meaning in six lines instead of raw output.</p>
+<h2 id="2026-11-30-1545-a-match-is-a-doorway-not-an-answer-05698939">2026-11-30 15:45 · a match is a doorway, not an answer — <code>05698939</code></h2>
+<p><code>reflect</code> matched "it reflects committed docs" and <code>base</code> matched both "the base
+files" and "a base curve". <code>/memory</code> §3 now throws the incidental hit away and
+names both senses of an ambiguous word; <code>/think</code> §2 accepts only the paragraph
+around a quoted line as evidence.</p>
+<h2 id="2026-11-30-1544-classic-archetypal-and-base-are-one-word-original-is-not-423ae483">2026-11-30 15:44 · classic, archetypal and base are one word; original is not — <code>423ae483</code></h2>
+<p>The operator asked whether those search terms existed beside <em>interesting</em>. They
+did, but nothing said which were synonyms. <code>/memory</code>'s expansion table gains all
+four plus <em>interesting</em>; <code>/think</code> starts from the definition and the synonym set.</p>
+<h2 id="2026-11-30-1454-think-created-8b8fa42f">2026-11-30 14:54 · <code>/think</code> created — <code>8b8fa42f</code></h2>
+<p>A third job beside <code>/reflect</code> (record) and <code>/ltreflect</code> (survey): read the memory,
+take the open problems on the point, propose at most three solutions with a cost, a
+risk, a first step and a falsifier. Writes nothing by design.
+Doorway, outside git: <code>~/.config/opencode/commands/think.md</code>.</p>
+<h2 id="2026-11-30-1442-the-survey-runs-on-a-trigger-not-only-a-calendar-eb1cbbbd">2026-11-30 14:42 · the survey runs on a trigger, not only a calendar — <code>eb1cbbbd</code></h2>
+<p>Every two to three days as a floor, sooner when the gaps register holds three open
+lines, or after a handoff that moved five or more state files. The gap count is the
+signal that measures itself.</p>
+<h2 id="2026-11-30-1441-ltreflect-created-the-three-doorways-added-ee2a7aee">2026-11-30 14:41 · <code>/ltreflect</code> created; the three doorways added — <code>ee2a7aee</code></h2>
+<p>Project-sized survey: orphans, stale map paths, grammar probes, at most three gaps
+closed. One run per tree, because both agents share the files.
+Doorways, outside git: <code>~/.config/opencode/commands/{memory,reflect,ltreflect}.md</code>,
+after the operator reported "/ reflect does not show up".</p>
+<h2 id="2026-11-30-1433-reflect-written-16cb1270">2026-11-30 14:33 · <code>/reflect</code> written — <code>16cb1270</code></h2>
+<p>Harvest only what can be cited, one home per fact, a line not a story, close and
+open gaps, commit the memory files alone.</p>
+<h2 id="2026-11-30-1430-lookup-by-who-what-where-when-why-how-f0f60a67">2026-11-30 14:30 · lookup by who, what, where, when, why, how — <code>f0f60a67</code></h2>
+<p>Each question word names a home and the hole it leaves; every answer ends with a
+<code>gaps:</code> line.</p>
+<h2 id="2026-11-30-1427-whole-sentences-and-a-row-for-every-kind-of-question-e435a7ce">2026-11-30 14:27 · whole sentences, and a row for every kind of question — <code>e435a7ce</code></h2>
+<p>The earlier table keyed on one word per row and lost the question's shape.</p>
+<h2 id="2026-11-30-1424-routes-the-question-expands-the-words-names-its-source-98eae194">2026-11-30 14:24 · routes the question, expands the words, names its source — <code>98eae194</code></h2>
+<p><code>memory:</code> and <code>code:</code> labels on every claim, so a reader can tell a recorded
+decision from a line of source.</p>
+<h2 id="2026-11-30-1423-search-the-whole-repos-memory-not-a-subset-ef74f993">2026-11-30 14:23 · search the whole repo's memory, not a subset — <code>ef74f993</code></h2>
+<p><code>state/</code>, <code>docs/</code>, the root files and the app docs. Code stays out of scope: a
+"where is this implemented" question is a source grep, not a memory question.</p>
+<h2 id="2026-11-30-1420-the-freshness-line-carries-a-clock-54f58254">2026-11-30 14:20 · the freshness line carries a clock — <code>54f58254</code></h2>
+<p>Fault: a freshness line read <code>2026-11-30</code> when the cited files were <code>2026-11-18</code>.
+The clock comes from <code>stat</code> or <code>git log</code>, never from memory.
+The same commit said DeepSeek2 owns the base files. <strong>Corrected the same day</strong> by
+the operator: "deep2 does not own the base files. you both add to them as you go
+along and find new things" (ASKS row 20).</p>
+<h2 id="2026-11-30-1415-run-in-the-session-not-in-a-child-4a492db0">2026-11-30 14:15 · run in the session, not in a child — <code>4a492db0</code></h2>
+<p>A repo-wide grep costs 0.17–0.23 s; a child session pays a whole session start.</p>
+<h2 id="2026-11-30-1411-memory-answers-from-the-files-with-line-numbers-c88cce04">2026-11-30 14:11 · <code>/memory</code> answers from the files, with line numbers — <code>c88cce04</code></h2>
+<p>The first version: read the committed files, cite <code>path:line</code>, never answer from
+the conversation or a compaction summary.</p>
+</article></main>
+<footer>Generated by <code>scripts/mem_refl_think.py</code> from
+<code>LOG.md</code>. Edit the markdown, not this page.</footer>
