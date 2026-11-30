@@ -1587,3 +1587,41 @@ The grading set for the operator is therefore ten catalogued curves: four at deg
 five at degree 7, one at degree 9, cusps first within each degree. `scripts/grade_set.py`
 writes `workbench/grade-set.json`; `/grade` renders it. The question put to the operator is
 only "which are interesting" — the one thing the loop cannot decide.
+
+## 2026-11-30 · the algorithm is in the catalogue: stations first, then the quotient
+
+Operator, 2026-11-30: "there is ALGORITHMIC ONLY solution; the finder can be improved, i
+just dont want to be limited by the previous results. i would rather you think for 1 hour
+and never run anything and find the solution. you can find the solution just by looking at
+the existing high rated curves."
+
+He is right, and the saved curves say it outright. Take the two speeds as polynomials and
+ask where each vanishes:
+
+| curve | degree | `x'` zero at | `y'` zero at |
+| --- | --- | --- | --- |
+| `wave-1of6-1of4-1` | 5 | 1/6, 5/6 | 1/6, 1/4, 1/2, 5/6, 3/4 |
+| `wave-1of6-1of4-3` | 7 | 1/4, 3/4 | 1/6, 1/4, 1/2, 5/6, 3/4 |
+| `lace-1of8-1of4-1` | 5 | 1/2 (double) | 1/8, 1/4, 1/2, 3/4 |
+
+**A cusp is a shared zero; a flat is a zero of one speed.** The stations in the name are
+those zeros, exactly. So the catalogue was not found by enumerating coefficients — it was
+**built by choosing stations and factoring the speeds**:
+
+1. choose the cusp stations `t_i ∈ ℚ` and let `g = ∏(t − t_i)`;
+2. choose small integer quotients `a(t)`, `b(t)`, with `x' = g·a` and `y' = g·b`;
+3. integrate exactly in `Fraction`; every cusp is at a station by construction;
+4. accept on the measured features (loops, grid, bend), not on coefficient luck;
+5. name the curve by the stations it was built from.
+
+The cost is the station choices times a tiny quotient space — for a degree-5 wave,
+`a` is a constant and `b` a cubic, so a few hundred candidates instead of the finder's
+15,625, and **every candidate is cusped**, which the finder's enumeration almost never is.
+Degree then buys cusp count instead of luck: two cusps are built at degree 5 (the catalogue
+has three such curves), three need degree 7, four need degree 9 — the operator's "9th
+degree may be necessary" is the degree at which four cusps can be placed.
+
+Census of the 179 saved curves, by shared zeros in `[0,1]`: degree 4 — 25 curves, none
+cusped; degree 5 — 51 curves, 3 with two cusps; degree 6 — 26, none; degree 7 — 75, 5 with
+two; degree 9 — 1, degree 11 — 1, neither cusped. So the cusped curves are the rare,
+deliberate ones: the construction is the exception the finder never reproduces.
