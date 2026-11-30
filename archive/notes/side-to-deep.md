@@ -140,3 +140,13 @@ touched: `scripts/autodraw-quintics.ts`, `app/public/quintic-autodraw/`, `app/sr
 - Dupes and dead ends: an in-page `autoControl` path now draws an autodraw curve's own six points, because the base/blend path re-blended them.
 
 touched: `app/src/lib/quintic-lab.ts`, `app/src/scripts/quintic-lab.ts`, `app/src/pages/quintic-lab.astro`, `scripts/autodraw-quintics.ts`, `app/public/quintic-autodraw/`, `tests/js/{gesture,autodraw}.test.ts`, `app/scripts/{check-autodraw,check-quintic-lab}.mjs`, `state/REGRESSIONS-int.md` · ran: `node --test tests/js/gesture.test.ts tests/js/autodraw.test.ts tests/js/quintic-lab.test.ts` → 42 pass; `node app/scripts/check-quintic-lab.mjs` → ok; `check-autodraw.mjs` → ok
+
+**2026-11-30 (sidechat, DeepSeek2)** — a score out of ten, measured and manual:
+
+- `rateCurve(points)` in `app/src/lib/quintic-lab.ts`: territory (0..4 at 45% of the box), mean sine of the acute crossing angles (0..2), crossing at all weighted by squareness (0..1), a square box (0..1), plus a base of 1.
+- **The operator's example scores 1.5 → 2 stars**: it encloses 2% of its box and its two crossings are at 4°, which the crossing term values at 0.07 of 2. A roomy loop (37% territory, ~60° crossings) scores 6.8 → 7.
+- The save file carries `rating: {auto, stars, manual, parts, why}` beside the record; `auto` is never overwritten by `manual`, and `why` names the complaint in words ("long and thin (4.2:1)", "a crossing at 4°").
+- The page shows `auto N★` next to the JSON and a `mine` select 1..10; changing it rewrites the JSON in place, and Load restores it. The manifest carries each curve's rating.
+- Weights are a design choice, not a law: the rule is written beside the function so the senior can retune it in one place.
+
+touched: `app/src/lib/quintic-lab.ts`, `app/src/lib/quintic-save.ts`, `app/src/scripts/quintic-lab.ts`, `app/src/pages/quintic-lab.astro`, `scripts/autodraw-quintics.ts`, `app/public/quintic-autodraw/`, `tests/js/{gesture,autodraw}.test.ts`, `state/SPEC-quintic-save-int.md` · ran: `node --test tests/js/gesture.test.ts tests/js/autodraw.test.ts` → 15 pass; `check-quintic-lab` → ok; `check-autodraw` → ok

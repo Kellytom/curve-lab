@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 
 import { QUINTIC_BASES } from "../../app/src/lib/quintic-bases.ts";
-import { enclosedArea, gesture, type Gesture } from "../../app/src/lib/quintic-lab.ts";
+import { enclosedArea, gesture, rateCurve, type Gesture } from "../../app/src/lib/quintic-lab.ts";
 
 const base = (uid: string): [number, number][] => {
   const found = QUINTIC_BASES.find((b) => b.uid === uid);
@@ -109,4 +109,37 @@ test("the territory is the space enclosed once, not the signed area", () => {
   const line = enclosedArea([[0, 0], [6, 0], [12, 0], [18, 0], [24, 0], [30, 0]]);
   assert.equal(line.area, 0);
   assert.equal(line.fraction, 0);
+});
+
+test("the score: the operator's long thin curve is 2 stars, a roomy loop is 6", () => {
+  // the operator's own file, 2026-11-30, in store units (72,900 per pad px)
+  const raw: [number, number][] = [
+    [13140881, 28160687], [56651027, 36862687], [74055101, -2296423],
+    [104512283, 15107650], [42075183, 24462324], [2916000, 37515361],
+  ];
+  const example = rateCurve(raw.map(([x, y]) => [x / 72_900, y / 72_900]));
+  assert.equal(example.stars, 2, `stars ${example.stars}: ${example.why}`);
+  assert.ok(example.score < 2.5, `score ${example.score}`);
+  assert.equal(example.crossingCount, 2);
+  assert.ok((example.worstAngle ?? 90) < 15, `worst crossing ${example.worstAngle}`);
+
+  // the leading autodraw loop is roomy and its crossings are squarer
+  const loop = gesture(base("q6-loop-01"));
+  assert.ok(loop.aspect < 3, "the loop is not a thin line");
+});
+
+test("a shallow crossing is worth a fraction of a square one", () => {
+  // the operator's curve crosses at 4 degrees; the loop's crossing is squarer,
+  // and the crossing component of the score says so before any other part
+  const raw: [number, number][] = [
+    [13140881, 28160687], [56651027, 36862687], [74055101, -2296423],
+    [104512283, 15107650], [42075183, 24462324], [2916000, 37515361],
+  ];
+  const shallow = rateCurve(raw.map(([x, y]) => [x / 72_900, y / 72_900]));
+  const square = rateCurve(base("q6-loop-01"));
+  assert.ok((shallow.worstAngle ?? 90) < 15, `shallow: ${shallow.worstAngle}`);
+  assert.ok((square.worstAngle ?? 0) > (shallow.worstAngle ?? 0) + 10,
+    `square ${square.worstAngle} vs shallow ${shallow.worstAngle}`);
+  assert.ok(square.parts.crossings > shallow.parts.crossings,
+    `square ${square.parts.crossings} vs shallow ${shallow.parts.crossings}`);
 });

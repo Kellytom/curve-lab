@@ -53,6 +53,25 @@ with one curve for now: kiss and a 746,496 grid".
 }
 ```
 
+**The rating (added 2026-11-30).** Beside the record, the file carries two scores, never merged:
+
+```json
+"rating": {
+  "auto": 1.5, "stars": 2,
+  "manual": 7,
+  "parts": { "base": 1, "territory": 0.19, "aspect": 0, "crossings": 0.19,
+             "interest": 0.1, "meanAngle": 5.55 },
+  "why": "encloses little, a crossing at 4\u00b0"
+}
+```
+
+`auto` is measured from the drawing: territory (up to 4 points at 45% of the box), the
+mean sine of its crossing angles (up to 2), crossing at all (up to 1, weighted by how square
+the crossings are), and a square box (up to 1) — the rule is written beside `rateCurve` in
+`app/src/lib/quintic-lab.ts`. `manual` is the operator's own 1..10, or null. The operator's
+curve of 2026-11-30 — long and thin, crossings at 4° — scores 1.5 and **2 stars**; a roomy
+loop with square crossings scores about 7.
+
 The wrapper exists because the shared contract forbids extra keys at every level:
 `view` cannot live inside `curve-lab.quintic/1` without a schema change. The wrapper
 keeps the record pure, so it still passes `scripts/check_quintic_contract.py --strict`

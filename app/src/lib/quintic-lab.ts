@@ -1160,3 +1160,131 @@ export function enclosedArea(points: Point[], rows = 256, samples = 600): Enclos
   const boxes = w * h;
   return { area: inside, boxes, fraction: inside / boxes };
 }
+
+// ---------------------------------------------------------------------------
+// the rating: how good a curve is, measured
+// ---------------------------------------------------------------------------
+
+/**
+ * Where the curve crosses itself and how square each crossing is.
+ *
+ * A crossing at a shallow angle reads as a tangle; the operator, 2026-11-30:
+ * "if the crossing is a little more perpendicular (even just 5 degrees) it will
+ * be better". So each crossing reports the acute angle between the two tangents,
+ * 0 to 90 degrees. Found by sampling and intersecting segments; a crossing closer
+ * than `samples / 20` apart in t is the same crossing.
+ */
+export type Crossing = { t: [number, number]; point: Point; angle: number };
+
+export function crossingAngles(points: Point[], samples = 400): Crossing[] {
+  const at = (k: number): Point => quinticAt(points, k / samples);
+  const tangent = (t: number): Point => {
+    const [dx, dy] = derivative(points, t);
+    return [dx, dy];
+  };
+  const out: Crossing[] = [];
+  for (let i = 0; i < samples; i += 1) {
+    const a = at(i);
+    const b = at(i + 1);
+    for (let j = i + 20; j < samples; j += 1) {
+      const c = at(j);
+      const d = at(j + 1);
+      const denom = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]);
+      if (Math.abs(denom) < 1e-12) continue;
+      const t1 = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / denom;
+      const t2 = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / denom;
+      if (t1 < 0 || t1 > 1 || t2 < 0 || t2 > 1) continue;
+      const s1 = (i + t1) / samples;
+      const s2 = (j + t2) / samples;
+      const p1 = tangent(s1);
+      const p2 = tangent(s2);
+      const dot = p1[0] * p2[0] + p1[1] * p2[1];
+      const cross = p1[0] * p2[1] - p1[1] * p2[0];
+      const rad = Math.abs(Math.atan2(cross, dot));
+      const acute = Math.min(rad, Math.PI - rad);
+      out.push({
+        t: [s1, s2],
+        point: [a[0] + t1 * (b[0] - a[0]), a[1] + t1 * (b[1] - a[1])],
+        angle: (acute * 180) / Math.PI,
+      });
+    }
+  }
+  // the same crossing found twice by neighbouring samples is one crossing
+  return out.filter((crossing, i) => out.findIndex((other) =>
+    Math.abs(other.t[0] - crossing.t[0]) < 0.05 && Math.abs(other.t[1] - crossing.t[1]) < 0.05) === i);
+}
+
+/**
+ * A score out of ten, in two halves: the drawing (territory, aspect, how square
+ * its crossings are) and the spare stars the operator may give by hand.
+ *
+ * The rule, written where it can be checked. The operator's example — a long,
+ * thin curve whose crossings sit at 4 degrees — is the 2, and a roomy loop with
+ * square crossings is the 8:
+ *
+ *   base           1.0
+ *   territory      0..4   four points at 45% of the bounding box, linear below
+ *   crossing       0..2   twice the mean sine of the acute angles: perpendicular
+ *                         is worth twice 30 degrees, and 4 degrees is worth 0.07
+ *   interest       0..1   for crossing at all, weighted by how square the crossings
+ *                         are, so a tangle of shallow crossings earns almost nothing
+ *   aspect         0..1   one point up to 2:1, falling to zero at 5:1
+ * A curve with no crossings scores its drawing only; the operator's manual score
+ * sits beside it and proves nothing about the drawing, so it is kept apart.
+ */
+export type Rating = {
+  /** 1..10, one decimal. */
+  score: number;
+  /** The score as whole stars, 1..10. */
+  stars: number;
+  parts: {
+    base: number;
+    territory: number;
+    aspect: number;
+    crossings: number;
+    interest: number;
+    meanAngle: number | null;
+  };
+  /** How many times it crosses itself, by the shared counter. */
+  crossingCount: number;
+  /** The worst crossing, in degrees, or null. */
+  worstAngle: number | null;
+  why: string;
+};
+
+export function rateCurve(points: Point[]): Rating {
+  const territory = enclosedArea(points, 96, 300);
+  const shape = gesture(points);
+  const aspect = shape.aspect;
+  const crossings = crossingAngles(points, 320);
+
+  const base = 1;
+  const territoryPoints = 4 * Math.min(1, territory.fraction / 0.45);
+  const aspectPoints = 1 * Math.max(0, Math.min(1, (3 - aspect) / 2));
+  const sines = crossings.map((crossing) => Math.sin((crossing.angle * Math.PI) / 180));
+  const meanAngle = crossings.length
+    ? crossings.reduce((sum, crossing) => sum + crossing.angle, 0) / crossings.length
+    : null;
+  const meanSin = sines.length ? sines.reduce((a, b) => a + b, 0) / sines.length : 0;
+  const crossingPoints = 2 * meanSin;
+  const interest = crossings.length ? Math.min(1, shape.crossings / 2) * meanSin : 0;
+
+  const score = Math.max(1, Math.min(10, base + territoryPoints + aspectPoints + crossingPoints + interest));
+  const rounded = Math.round(score * 10) / 10;
+  const worst = crossings.length ? Math.min(...crossings.map((crossing) => crossing.angle)) : null;
+
+  const complaints: string[] = [];
+  if (territory.fraction < 0.1) complaints.push("encloses little");
+  if (aspect > 4) complaints.push(`long and thin (${aspect.toFixed(1)}:1)`);
+  if (worst !== null && worst < 30) complaints.push(`a crossing at ${worst.toFixed(0)}°`);
+  const why = complaints.length ? complaints.join(", ") : "roomy, square crossings";
+
+  return {
+    score: rounded,
+    stars: Math.max(1, Math.min(10, Math.round(rounded))),
+    parts: { base, territory: territoryPoints, aspect: aspectPoints, crossings: crossingPoints, interest, meanAngle },
+    crossingCount: shape.crossings,
+    worstAngle: worst,
+    why,
+  };
+}

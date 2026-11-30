@@ -12,6 +12,7 @@ import {
   catmullRomPath,
   distanceToQuintic,
   enclosedArea,
+  rateCurve,
   exactGrid,
   plainFormula,
   simplifyControl,
@@ -673,6 +674,13 @@ function render(): void {
       : "");
 }
 
+/** The operator's own score, or null; it rides beside the measured one. */
+function manualRating(): number | null {
+  const select = document.getElementById("ql-manual") as HTMLSelectElement | null;
+  const value = Number(select?.value ?? "");
+  return select?.value && Number.isFinite(value) ? Math.max(1, Math.min(10, value)) : null;
+}
+
 /** The save file, live in the box, so it can be copied without a server. */
 function writeJson(controls: Point[][], alpha: number): void {
   const peakNames: Record<string, string> = {
@@ -692,8 +700,20 @@ function writeJson(controls: Point[][], alpha: number): void {
     join: els.join.value === "g3" ? "g3" : "g1",
     base: baseGuide ? baseUid : null,
   };
+  const rating = controls.length ? rateCurve(controls[0]) : null;
+  if (rating) {
+    const auto = document.getElementById("ql-auto-rating");
+    if (auto) auto.textContent = `auto ${rating.stars}\u2605`;
+  }
   els.json.value = JSON.stringify(
-    buildLabFile(controls, view, { uid: labUid, name: labName, formula: savedFormula }),
+    buildLabFile(controls, view, {
+      uid: labUid,
+      name: labName,
+      formula: savedFormula,
+      rating: rating
+        ? { auto: rating.score, stars: rating.stars, manual: manualRating(), parts: rating.parts, why: rating.why }
+        : null,
+    }),
     null,
     2,
   );
@@ -808,10 +828,17 @@ els.loadFile.addEventListener("change", async () => {
     setReductionEnabled(false);
     fitPending = true;
     schedule();
+    const manual = (data.rating as { manual?: number | null } | undefined)?.manual ?? null;
+    const select = document.getElementById("ql-manual") as HTMLSelectElement | null;
+    if (select) select.value = manual === null ? "" : String(manual);
     els.loadStatus.textContent = `loaded ${labUid} — ${labName}`;
   } catch (error) {
     els.loadStatus.textContent = `cannot load: ${(error as Error).message}`;
   }
+});
+
+document.getElementById("ql-manual")?.addEventListener("change", () => {
+  schedule();
 });
 
 els.copy.addEventListener("click", async () => {
@@ -1066,6 +1093,7 @@ type AutoCurve = {
   points: [number, number][];
   gesture: { crossings: number; inflections: number; xTurns: number; yTurns: number; aspect: number };
   formula: string;
+  rating?: { score: number; stars: number; why: string };
 };
 
 const AUTO_MANIFEST = "/quintic-autodraw/manifest.json";
@@ -1133,8 +1161,9 @@ async function showAutoCurve(next: number): Promise<void> {
   const entry = curves[autodrawIndex];
   applyAutoCurve(entry);
   autodrawBar(true, curves.length, entry.name);
+  const stars = entry.rating ? ` · auto ${entry.rating.stars}\u2605 (${entry.rating.why})` : "";
   els.loadStatus.textContent =
-    `autodraw ${autodrawIndex + 1}/${curves.length} — ${entry.name} · ${entry.formula}`;
+    `autodraw ${autodrawIndex + 1}/${curves.length} — ${entry.name} · ${entry.formula}${stars}`;
 }
 
 /** All of them at once, 10 across, each scaled to its own cell. */

@@ -225,6 +225,17 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
         <button id="ql-download" type="button">Download</button>
         <button id="ql-load" type="button">Load…</button>
         <input id="ql-load-file" type="file" accept=".json,application/json" hidden />
+        <span class="ql-rating">
+          <span id="ql-auto-rating">auto −★</span>
+          <label>mine
+            <select id="ql-manual">
+              <option value="">–</option>
+              <option>1</option><option>2</option><option>3</option><option>4</option>
+              <option>5</option><option>6</option><option>7</option><option>8</option>
+              <option>9</option><option>10</option>
+            </select>
+          </label>
+        </span>
       </div>
       <textarea id="ql-json" readonly spellcheck="false" rows="14"></textarea>
       <p class="ql-load-status" id="ql-load-status" role="status" aria-live="polite"></p>
@@ -348,6 +359,10 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
     }
     .ql-save-note { font-size: 0.82rem; color: #6b6455; max-width: 65ch; }
     .ql-load-status { margin: 2px 0 0; font-size: 0.82rem; color: #7a3b00; }
+    .ql-rating { display: inline-flex; align-items: baseline; gap: 8px;
+      font-size: 0.82rem; color: #555; }
+    .ql-rating select { font: inherit; font-size: 0.82rem; padding: 1px 4px; }
+    .ql-rating #ql-auto-rating { color: #7a3b00; font-variant-numeric: tabular-nums; }
     .ql-autodraw-bar { display: flex; align-items: baseline; flex-wrap: wrap;
       gap: 10px; margin: 0 0 6px; font-size: 0.82rem; color: #555; }
     .ql-autodraw-bar button { font: inherit; font-size: 0.82rem; cursor: pointer;

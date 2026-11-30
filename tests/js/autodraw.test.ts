@@ -22,6 +22,7 @@ type Entry = {
   maxCurvature: number | null;
   enclosed: number;
   formula: string;
+  rating: { score: number; stars: number; why: string };
 };
 
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", DIR), "utf8")) as {
@@ -130,5 +131,14 @@ test("every manifest entry has a save file the lab can load, with the same six p
       assert.ok(Math.abs(x - mx) < 0.01 && Math.abs(y - my) < 0.01, `${curve.uid}: point ${index}`);
     });
     assert.ok(file.formula && file.formula.text.length > 0, `${curve.uid}: carries its formula`);
+  }
+});
+
+test("every autodraw curve carries its auto rating, 1 to 10, with a reason", () => {
+  for (const curve of manifest.curves) {
+    assert.ok(curve.rating, `${curve.uid}: no rating`);
+    assert.ok(curve.rating.score >= 1 && curve.rating.score <= 10, `${curve.uid}: score ${curve.rating.score}`);
+    assert.ok(Number.isInteger(curve.rating.stars), `${curve.uid}: stars ${curve.rating.stars}`);
+    assert.ok(curve.rating.why.length > 0, `${curve.uid}: no reason`);
   }
 });

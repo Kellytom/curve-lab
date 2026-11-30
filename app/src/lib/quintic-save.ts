@@ -7,7 +7,7 @@
  * the 1024 px pad. The cubic chain is not here: it is derived, and the file is the
  * record.
  */
-import type { Point } from "./quintic-lab.ts";
+import type { Point, Rating } from "./quintic-lab.ts";
 
 /** The store grid: 74,649,600 across a 1024 px pad. */
 export const STORE_PER_PX = 72_900;
@@ -43,6 +43,21 @@ export type LabFile = {
   view: LabView;
   /** The distilled formula, so a reader does not have to recompute it. */
   formula: LabFormula | null;
+  /**
+   * Two scores, kept apart: `auto` is measured from the drawing (territory,
+   * aspect, how square the crossings are), `manual` is the operator's 1..10 or
+   * null. Neither stands in for the other.
+   */
+  rating?: {
+    /** The measured score, 1..10, one decimal. */
+    auto: number;
+    /** The same as whole stars, 1..10. */
+    stars: number;
+    /** The operator's own 1..10, or null. Never merged with `auto`. */
+    manual: number | null;
+    parts: Rating["parts"];
+    why: string;
+  };
 };
 
 const toGrid = ([x, y]: Point): [number, number] => [
@@ -58,6 +73,7 @@ export function buildLabFile(
     name?: string;
     family?: string;
     formula?: LabFormula | null;
+    rating?: { auto: number; stars: number; manual: number | null; parts: Rating["parts"]; why: string } | null;
   } = {},
 ): LabFile {
   const uid = options.uid ?? "q6-lab-draft";
@@ -119,6 +135,7 @@ export function buildLabFile(
     },
     view,
     formula: options.formula ?? null,
+    ...(options.rating ? { rating: options.rating } : {}),
   };
 }
 

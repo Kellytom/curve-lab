@@ -20,7 +20,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { QUINTIC_BASES } from "../app/src/lib/quintic-bases.ts";
-import { blendFullness, curvature, derivative, enclosedArea, gesture, plainFormula, quinticAt, selfCrossings, type Point } from "../app/src/lib/quintic-lab.ts";
+import { blendFullness, curvature, derivative, enclosedArea, gesture, plainFormula, quinticAt, rateCurve, selfCrossings, type Point } from "../app/src/lib/quintic-lab.ts";
 import { buildLabFile, type LabFormula } from "../app/src/lib/quintic-save.ts";
 
 const OUT = join(import.meta.dirname, "..", "app", "public", "quintic-autodraw");
@@ -408,6 +408,7 @@ const manifest: {
     minSpeed: number | null;
     maxCurvature: number | null;
     enclosed: number;
+    rating: ReturnType<typeof rateCurve>;
     formula: string;
   }[];
 } = {
@@ -448,6 +449,7 @@ kept.forEach((candidate, index) => {
     minSpeed: candidate.minSpeed ?? null,
     maxCurvature: Number.isFinite(candidate.maxCurvature ?? 0) ? (candidate.maxCurvature ?? null) : null,
     enclosed: Math.round(enclosedArea(candidate.points, 128, 400).fraction * 1000) / 1000,
+    rating: (({ score, stars, why }) => ({ score, stars, why }))(rateCurve(candidate.points)),
     formula: formula.text.split("\n")[0],
   });
 });
