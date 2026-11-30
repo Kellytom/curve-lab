@@ -20,6 +20,19 @@ Rules:
 
 ---
 
+## 2026-11-30 16:38 · "do that" is a row, and a proof must be a real commit — this commit
+
+Operator: "what is the difference between /dev and me just saying 'do that'". The
+honest answer was: little, and that was the gap. The sentence carried his judgement
+but left no row, no tick and no proof, so the log could not show the work.
+
+`scripts/dev.py do "<words>" "<proof>"` now turns the sentence into a queue row,
+makes it the choice and puts it in the run; the tick and the proof are then the same
+as any other action. `/dev` chooses by rank; "do that" chooses by him.
+
+Also fixed: `proof_ok` accepted any seven-character hex string. It now asks git
+whether the commit exists, so an invented hash no longer closes a row.
+
 ## 2026-11-30 16:35 · the workflow, and a claimed change that was not made — this commit
 
 Operator: "so what is the workflow". `dev/DEV.md` now carries it as a table: open

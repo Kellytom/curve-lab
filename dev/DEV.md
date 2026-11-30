@@ -42,6 +42,13 @@ instead of one session.
 steer (`/sharpen`), run again, then record (`/reflect`). Questions never go to
 `/dev`; the loop never answers one.
 
+**`/dev` against "do that".** Both end in one action, a tick and a proof; the
+difference is who chose and when. `/dev` takes the top row, written hours ago, and
+records the source. "Do that" takes the operator's sentence, now — `dev.py do
+"<his words>" "<proof>"` turns it into a row first, so it is ticked and logged like
+any other. If the two disagree, the operator's sentence wins and the queue row is
+stale: say so.
+
 **What is automatic, and what is not.** The five-action budget, the refusal to
 choose while a run is done, the proof rule on a tick, the log, the staleness
 check and the command-log check are all enforced by scripts. The sharpen, the

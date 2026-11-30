@@ -15,6 +15,20 @@ can say whether the chosen action is the right one, and the last word is the
 operator's: if the action is wrong, say so and change the queue row, do not
 silently pick another.
 
+## "Do that" — the operator's sentence is a row too
+
+When the operator says "do that", the sentence is the choice. Do not act on it
+loose in the chat; run:
+
+```sh
+.venv/bin/python scripts/dev.py do "<his words>" "<what will prove it>"
+```
+
+That writes a queue row, makes it the choice, and puts it in the current run. Then
+do it, and tick it with the commit. The difference from `/dev` is who chose: he
+did, now instead of the queue's rank. Everything after that — the proof rule, the
+budget, the log — is the same. An instruction that leaves no row leaves no proof.
+
 ## If you were handed words
 
 `/dev` takes no question. If `$ARGUMENTS` is not empty, route it before doing

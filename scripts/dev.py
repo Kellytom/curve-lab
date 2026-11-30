@@ -97,8 +97,11 @@ def open_gaps() -> list[str]:
 
 
 def proof_ok(proof: str) -> bool:
-    if any(SHA.fullmatch(sha) for sha in SHA.findall(proof)):
-        return True
+    for sha in SHA.findall(proof):
+        run = subprocess.run(["git", "cat-file", "-e", f"{sha}^{{commit}}"],
+                             cwd=ROOT, capture_output=True)
+        if run.returncode == 0:
+            return True
     for token in re.findall(r"`([^`]+)`", proof):
         target = token.split()[0]
         if "/" in target and (ROOT / target).exists():
@@ -148,11 +151,11 @@ def candidates() -> list[dict[str, str]]:
     return found
 
 
-def write_next(chosen: dict[str, str] | None) -> None:
+def write_next(chosen: dict[str, str] | None, by: str = "scripts/dev.py next") -> None:
     if chosen is None:
         body = (
             "# DEV-NEXT-int — the one action\n\n"
-            f"**Chosen:** {now()}, by `scripts/dev.py next`\n\n"
+            f"**Chosen:** {now()}, by `{by}`\n\n"
             "Nothing is open: the sharpen register, the queue, the asks and the gaps\n"
             "are all closed. That is the moment to run `/think` on a new area, or ask\n"
             "the operator what to sharpen next.\n"
@@ -160,7 +163,7 @@ def write_next(chosen: dict[str, str] | None) -> None:
     else:
         body = (
             "# DEV-NEXT-int — the one action\n\n"
-            f"**Chosen:** {now()}, by `scripts/dev.py next`\n"
+            f"**Chosen:** {now()}, by `{by}`\n"
             f"**From:** {chosen['source']}\n"
             f"**Id:** {chosen['id']}\n\n"
             f"**Action:** {chosen['action']}\n\n"
@@ -394,6 +397,32 @@ def cmd_queue(action: str, proof: str, source: str) -> int:
     return 0
 
 
+def cmd_do(words: str, proof: str) -> int:
+    """The operator said "do that": take his sentence as the row and the choice.
+
+    /dev chooses by rank; this chooses by him. Both leave the same row, the same
+    tick and the same proof, so an instruction in the chat is as checkable as one
+    from the queue.
+    """
+    words = " ".join(words.split())
+    if not words:
+        print('dev: give the instruction, e.g. dev.py do "add the cusp count to the ranking"')
+        return 1
+    ident = next_id(QUEUE, "Q")
+    row = f"| {ident} | {words} | {proof} | operator, {now()} | open |"
+    QUEUE.write_text(QUEUE.read_text(encoding="utf-8").rstrip("\n") + "\n" + row + "\n", encoding="utf-8")
+    if run_state() is None:
+        start_run(1)
+    chosen = {"id": ident, "action": words, "proof": proof, "source": f"operator, {now()}"}
+    write_next(chosen, by="scripts/dev.py do")
+    append_log(ident, "chose", words, f"operator, {now()}")
+    add_to_run("What this run did", f"- chose {ident} on the operator's words\n")
+    print(f"{ident} · {words}")
+    print(f"proves: {proof}")
+    print(f"wrote: {rel(NEXT)}")
+    return 0
+
+
 def cmd_tick(ident: str, proof: str) -> int:
     width, path = (6, SHARPEN) if ident.startswith("SH-") else (5, QUEUE)
     if not path.exists() or not set_status(path, ident, "done", width):
@@ -495,6 +524,9 @@ def main() -> int:
     t.add_argument("proof")
     s = sub.add_parser("spec")
     s.add_argument("name", choices=list(JOBS))
+    do = sub.add_parser("do")
+    do.add_argument("words", nargs="+")
+    do.add_argument("proof", nargs="?", default="the operator's own words in the chat")
     sub.add_parser("end")
     sub.add_parser("check")
     args = parser.parse_args()
@@ -509,6 +541,8 @@ def main() -> int:
         return cmd_queue(args.action, args.proof, args.source)
     if args.job == "tick":
         return cmd_tick(args.id, args.proof)
+    if args.job == "do":
+        return cmd_do(" ".join(args.words), args.proof)
     if args.job == "end":
         return cmd_end()
     if args.job == "spec":
