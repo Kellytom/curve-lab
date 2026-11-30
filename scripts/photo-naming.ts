@@ -2,6 +2,7 @@
  * photo-naming.ts — propose a name for every kept file, from the aliases we have.
  *
  *   node scripts/photo-naming.ts            # write naming-plan.csv and print a summary
+ *   node scripts/photo-naming.ts --out x.csv  # a second proposal, without touching the first
  *
  * Read-only. It never renames anything; it prepares the decision the operator
  * said to make later ("we can go through and name exactly later").
@@ -18,13 +19,18 @@
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { proposedName } from "./lib/photo-name.ts";
 import path from "node:path";
 import { homedir } from "node:os";
 
 const ROOT = path.join(homedir(), "Pictures", "photo-reduced");
 const MANIFEST = path.join(ROOT, "manifest.jsonl");
 const ALIASES = path.join(ROOT, "aliases.jsonl");
-const OUT = path.join(ROOT, "naming-plan.csv");
+const outAt = process.argv.indexOf("--out");
+const OUT =
+  outAt >= 0 && process.argv[outAt + 1]
+    ? path.resolve(process.argv[outAt + 1])
+    : path.join(ROOT, "naming-plan.csv");
 
 type Row = { out_path: string; album: string; filename: string; taken_at?: string; status: string };
 type Alias = { p: string; a: string; n: string };
@@ -54,15 +60,6 @@ if (existsSync(ALIASES)) {
     }
   }
 }
-
-const slug = (text: string) =>
-  text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40) || "unnamed";
 
 /** A filename worth keeping: it has letters or a recognisable camera pattern. */
 const humanName = (name: string): string | null => {
@@ -105,7 +102,12 @@ for (const row of rows) {
   const human = names.map((x) => humanName(x.name)).find((n) => n) ?? null;
   const ext = path.extname(row.out_path).toLowerCase();
   const currentName = path.basename(row.out_path);
-  const proposed = `${slug(best.album)}-${human ?? path.basename(currentName, path.extname(currentName))}${ext}`;
+  // One rule, shared with the applier's tests: `scripts/lib/photo-name.ts`.
+  const proposed = proposedName(
+    best.album,
+    human ?? path.basename(currentName, path.extname(currentName)),
+    ext,
+  );
 
   const same = proposed === currentName;
   if (same) keptAsIs += 1;
