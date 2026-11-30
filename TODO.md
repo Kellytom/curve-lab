@@ -1106,3 +1106,8 @@ building `/ponder` and are **not** done now, on purpose.
   `minmax(26rem, 1fr)`, and 26rem = 416 px is wider than a 420 px window minus the
   margin. It predates the full-width `main` (the old 20 px padding left even less room),
   so it is not caused by that change. Fix: `minmax(min(26rem, 100%), 1fr)`.
+
+## Deferred from the chosen mark — 2026-11-30
+
+- `app/src/lib/duplicates.ts` still uses `^c-\d{4}$`, so the ten variant curves are
+  invisible to the twin audit. The save path now accepts them; the audit does not.

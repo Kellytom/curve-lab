@@ -1715,3 +1715,16 @@ Two things this cost, recorded so they are not repeated: the database had the co
 the Prisma client did (`prisma generate` must run, and the dev server restarted, or every
 query fails with `Unknown argument`), and the page was down for a few minutes while the
 machine sat at load 24 from a leftover enumeration job.
+
+## 2026-11-30 · a variant uid is a curve: c-0022a, not c-0022 plus noise
+
+Operator, 2026-11-30: "i cannot click c-0022a wave3-balance-trimmed."
+
+The save path's uid rule was `^c-\d{4}$`, written when every curve was c-0001. The
+catalogue holds ten variants — seven `a`, two `b`, one `c` — so a name, an importance or a
+mark on any of them was refused by validation before it could be saved. The rule is now
+`^c-\d{4}[a-z]?$`, in the same one place (`app/src/lib/curve-notes.ts`), so the letter is
+part of the key and not decoration.
+
+The twin audit (`app/src/lib/duplicates.ts`) still carries the old rule; that is recorded in
+`TODO.md` because it is a separate action, not this one.

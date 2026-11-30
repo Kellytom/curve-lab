@@ -8,12 +8,14 @@ import { prisma } from "./db.js";
 import { repoRoot } from "./gallery.js";
 
 const Note = z.object({
-  uid: z.string().regex(/^c-\d{4}$/, "uid must look like c-0001"),
+  // A curve is c-0022; a variant of it is c-0022a, c-0022b or c-0022c. Ten of the
+  // catalogue's curves are variants, so a rule that refuses the letter refuses them.
+  uid: z.string().regex(/^c-\d{4}[a-z]?$/, "uid must look like c-0001 or c-0022a"),
   name: z.string().trim().min(1).max(80).optional(),
   importance: z.number().int().min(0).max(10).optional(),
   rotation: z.number().int().min(-360).max(360).optional(),
   pieces: z.union([z.literal(1), z.literal(2), z.literal(4)]).optional(),
-  border_uid: z.string().regex(/^c-\d{4}$/, "border uid must look like c-0001").optional(),
+  border_uid: z.string().regex(/^c-\d{4}[a-z]?$/, "border uid must look like c-0001 or c-0022a").optional(),
   perSide: z.number().int().min(3).max(40).optional(),
   borderTurn: z.union([z.literal(0), z.literal(90)]).optional(),
   offsets: z.number().int().min(0).max(1).optional(),

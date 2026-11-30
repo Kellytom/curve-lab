@@ -781,6 +781,13 @@ describe("ChosenMarkTest", () => {
     // record or says it did not.
     const accepted = validateNotes({ curves: [{ uid: "c-0091", chosen: true }] });
     assert.equal(accepted[0].chosen, true);
+    // Operator, 2026-11-30: "i cannot click c-0022a wave3-balance-trimmed". A variant is
+    // c-0022 plus a letter; the save path refused the letter, so seven a's, two b's and
+    // one c in the catalogue could not hold a mark at all.
+    const variant = validateNotes({ curves: [{ uid: "c-0022a", chosen: true }] });
+    assert.equal(variant[0].chosen, true, "a variant uid is a curve");
+    assert.throws(() => validateNotes({ curves: [{ uid: "c-0022aa", chosen: true }] }),
+      /uid must look like/, "one letter only");
     const cleared = validateNotes({ curves: [{ uid: "c-0091", chosen: false }] });
     assert.equal(cleared[0].chosen, false);
     assert.throws(() => validateNotes({ curves: [{ uid: "../../etc/passwd", chosen: true }] }),
