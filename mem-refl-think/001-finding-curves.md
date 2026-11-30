@@ -117,3 +117,14 @@ Paths the memory already rejects, listed so it is clear they were considered:
 
 freshness: 2026-11-30 14:53 `state/DESIGN-int.md` (`state/ACHIEVEMENTS-int.md`
 2026-11-23 18:45; `scripts/ph_finder.py` 2026-11-17 19:35)
+
+## Addendum — 2026-11-30 15:55
+
+Question 3 is answered, in the operator's own words of 2026-11-29 20:31
+(`state/DESIGN-int.md` §2026-11-29 20:31): interesting means the most complicated
+quintic curves — most loops, most cusps, tight bends beside easy ones.
+
+The run above was right that the memory could not supply it at the time. The
+reason is worth keeping: the said roll stopped on 2026-11-23, so every question
+asked after that date looked unanswered. The rolls are refilled to the 30th and
+the definition is now in the memory, so a later `/think` can start from it.

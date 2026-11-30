@@ -50,3 +50,4 @@ Note (2026-11-30, V2): the shared service no longer leaves `default_agent` unrea
 V2 reads it and also loads every `.json` in `~/.config/opencode/`, so the sidechat
 profile there set the default agent for all clients. It now lives in
 `profiles/sidechat.json`; the launcher still sets the agent on the session.
+| 24 | 2026-11-29 | "these are what i would call classic or interesting. keep that in mind for agents your memory everywhere." | fixed | `state/DESIGN-int.md` §2026-11-29 20:31 | found in the said roll on 2026-11-30; the definition (loops, cusps, tight beside easy) is now readable by `/memory` |

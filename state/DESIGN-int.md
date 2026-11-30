@@ -1366,3 +1366,33 @@ gaps comment: eg 'memory is missing for...'"
   The second half's place in the polygon is not a per-mode rule: if the pivot is the stroke's first
   point the copy runs first, otherwise it runs last. Only an edge mirror can build one whole quintic
   from a half (`mirrorIsEdge`), because that shortcut inverts an edge mirror.
+
+## 2026-11-29 20:31 · what "interesting" means, in the operator's words
+
+`/think` asked what "interesting" meant and the memory could not answer, because the
+said roll stopped on 2026-11-23. The operator had answered it six days later:
+
+> "before i see all these curves which are oK, i want to see the most compicated quintic
+> curves possible. That means the most loops, the most cusps, and the most tight curves
+> combines with easy curves. these are what i would call classic or interesting. keep that
+> in mind for agents your memory everywhere. we hae the basic curves already. we need the
+> interesting ones,."
+
+What it settles:
+
+- **Interesting is a property of the shape, not of the search.** Most loops, most cusps, and
+  tight bends placed beside easy ones. A curve that is merely new, or merely smooth, is
+  "ok", not interesting.
+- **The finder cannot rank it.** `scripts/ph_finder.py` scores crossings, symmetry, flat
+  points and grid coarseness. It counts neither loops nor cusps, so a list ordered by its
+  scores is not ordered by what the operator asked for.
+- **Symmetry is a building tool, not the test.** The only curve the operator has called
+  interesting by name is `c-0134 mobile-exact-helmet-45-5`, which has no mirror (9.97 %,
+  `state/ASKS-int.md` row 7). The one aesthetic complaint on record rejects shapes that
+  look like animals or people: "too anthropomorphic or zoomorphic" (2026-11-23 14:40).
+- **The vocabulary is a canon, not a list of shapes.** "classic designs, roman, greek,
+  french" (2026-11-26 23:45) names where the archetypes come from.
+
+The quote lives in `data/said.json`, message of 2026-11-29 20:31. That file is personal and
+gitignored, so this section is the durable home: the words are repeated here so the fact
+survives the data. Recorded 2026-11-30, after `/think` could not answer it.

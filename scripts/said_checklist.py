@@ -42,8 +42,7 @@ SAID, ROLL = ROLLS["me"]
 STATES = {"ask", "open", "done", "chat", "command", "dropped"}
 SHA = re.compile(r"\b[0-9a-f]{7,40}\b")
 TICKED = re.compile(r"`([^`]+)`")
-HEAD = ("| key | at | what was said | state | proof | note |\n"
-        "|---|---|---|---|---|---|\n")
+HEAD = "| key | at | what was said | state | proof | note |\n|---|---|---|---|---|---|\n"
 
 
 def key_of(at, text):
@@ -51,15 +50,21 @@ def key_of(at, text):
 
 
 def cell(text, limit=220):
-    one = " ".join(text.replace("|", "\\|").split())
-    return one if len(one) <= limit else f"{one[:limit].rstrip()} …"
+    # shorten before escaping: cutting "|" -> "\|" in half leaves a lone
+    # backslash that no longer matches the message
+    one = " ".join(text.split())
+    if len(one) > limit:
+        one = f"{one[:limit].rstrip()} …"
+    return one.replace("|", "\\|")
 
 
 def rows(text):
     for number, line in enumerate(text.splitlines(), 1):
         if not line.startswith("| "):
             continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        # a message may contain a pipe; the writer escapes it as \|, so split on
+        # unescaped pipes only, or one message looks like many columns
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
         if cells[0] in {"key", "---"} or set(cells[0]) == {"-"}:
             continue
         yield number, cells
@@ -71,8 +76,9 @@ def said_messages():
 
 
 def commit_exists(sha):
-    run = subprocess.run(["git", "cat-file", "-e", f"{sha}^{{commit}}"],
-                         cwd=ROOT, capture_output=True, text=True)
+    run = subprocess.run(
+        ["git", "cat-file", "-e", f"{sha}^{{commit}}"], cwd=ROOT, capture_output=True, text=True
+    )
     return run.returncode == 0
 
 
@@ -84,7 +90,11 @@ def same_words(shown, text):
     shorn = shown.replace("\\|", "|")
     norm = " ".join(text.split())
     if shorn.endswith("…"):
-        return norm.startswith(shorn[:-1].rstrip())
+        stem = shorn[:-1].rstrip()
+        # a row written before the escape order was fixed can end on a lone "\"
+        if stem.endswith("\\"):
+            stem = stem[:-1].rstrip()
+        return norm.startswith(stem)
     return shorn == norm
 
 
@@ -97,8 +107,7 @@ def write_roll():
         key = key_of(message["at"], message["text"])
         if key in known:
             continue
-        added.append(f"| {key} | {message['at']} | {cell(message['text'])} "
-                     f"| open | | |")
+        added.append(f"| {key} | {message['at']} | {cell(message['text'])} | open | | |")
     if not added:
         print(f"said roll: no new messages ({len(messages)} in {SAID.name})")
         return 0
@@ -113,7 +122,8 @@ def write_roll():
             f"`{SAID.name}` is personal and gitignored.\n\n"
             "States: `ask` (a request, not started), `open` (started or blocked, next step in\n"
             "proof), `done` (a commit or file proves it), `chat` (nothing asked), `command`\n"
-            "(a slash command or a paste), `dropped` (the operator dropped it).\n\n" + HEAD)
+            "(a slash command or a paste), `dropped` (the operator dropped it).\n\n" + HEAD
+        )
         existing = ROLL.read_text()
     head, _sep, body = existing.partition(HEAD)
     lines = body.splitlines()
@@ -152,7 +162,8 @@ def check_roll():
                 bad.append(f"{where}: the words are not the message's words")
         if state == "done":
             evidence = any(commit_exists(sha) for sha in SHA.findall(proof)) or any(
-                file_exists(token) for token in TICKED.findall(proof))
+                file_exists(token) for token in TICKED.findall(proof)
+            )
             if not evidence:
                 bad.append(f"{where}: done, but the proof names no real commit or file")
         elif state in {"ask", "open"} and len(proof) < 10:
@@ -174,8 +185,12 @@ def check_roll():
 def main():
     parser = argparse.ArgumentParser(add_help=True)
     parser.add_argument("--write", action="store_true", help="append new messages as open rows")
-    parser.add_argument("--who", choices=["me", "deep2"], default="me",
-                        help="whose said file and roll: the main chat or the sidechat")
+    parser.add_argument(
+        "--who",
+        choices=["me", "deep2"],
+        default="me",
+        help="whose said file and roll: the main chat or the sidechat",
+    )
     args = parser.parse_args()
     global SAID, ROLL
     SAID, ROLL = ROLLS[args.who]
