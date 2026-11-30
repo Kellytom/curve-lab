@@ -26,6 +26,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+import { readChosen, toggleChosen, chosenFile } from "../app/src/lib/chosen.ts";
+
 const PANELS = "scripts/ph_nth_panels.js";
 const TEMPLATE = "scripts/ph_nth_sandbox.py";
 const EXP = "scripts/ph_nth_sandbox_exp.py";
@@ -766,6 +768,34 @@ describe("SidechatWindowTest", () => {
       assert.ok(create.includes(`"id":"${match[1]}"`), "the opened session is the one created");
     } finally {
       rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("ChosenMarkTest", () => {
+  test("test_the_chosen_mark_is_one_click_and_one_file", () => {
+    // The operator, 2026-11-30: "add a 'chosen' button with a special ascii mark and we
+    // will mark them." One click writes one line to workbench/chosen.json, a second click
+    // takes the mark off, and a uid that is not a curve is refused before anything is
+    // written — a page that says "saved" must have saved.
+    const root = mkdtempSync(path.join(tmpdir(), "chosen-"));
+    try {
+      assert.deepEqual(readChosen(root), [], "no file is an empty list, not an error");
+
+      const on = toggleChosen(root, "c-0091", "loop-t1of2-3of4");
+      assert.equal(on.added, true);
+      assert.equal(on.curves.length, 1);
+      assert.equal(readChosen(root)[0].name, "loop-t1of2-3of4");
+      assert.match(chosenFile(root), /workbench\/chosen\.json$/);
+
+      const off = toggleChosen(root, "c-0091");
+      assert.equal(off.added, false);
+      assert.deepEqual(readChosen(root), [], "a second click takes the mark off");
+
+      assert.throws(() => toggleChosen(root, "../../etc/passwd"), /not a curve uid/);
+      assert.deepEqual(readChosen(root), [], "a refused click writes nothing");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
   });
 });

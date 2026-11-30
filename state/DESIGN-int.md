@@ -1664,3 +1664,32 @@ does the rest.
 
 **Supersedes the wording above** ("choose small integer quotients"): the quotient is not a
 free polynomial. It is `A·(1−2t)^{2m}`, fixed by two numbers.
+
+## 2026-11-30 · the page fills the window; the type control changes the type, not the margin
+
+Operator, with `docs/margins.png`: "please fix the silly margins: put a +- button in every
+astro css so wiwiwig what i want is what i get: 1/2 margins and type that gets bigger or
+smaller depending on my needs."
+
+**Settled.** `main` fills the window: no `max-width` ceiling, no `margin-inline: auto`.
+The half-inch margin is `max(12px, 3.125vw)` of padding, and a narrow inner column
+(`max-width: 65ch`) inside it is a second margin, so it is gone too. The header carries
+`A− / 100% / A+`, which sets `--type-scale` (70% to 200%); `main` is zoomed by it and its
+padding is divided by it, so the type grows and the rendered margin stays 3.125vw. The
+width is **not** divided: `width: 100%` already resolves against the zoomed viewport, and
+dividing it makes the document scroll sideways below 100% (measured at 70%).
+
+Reason: a ceiling and a centred column are margins the reader did not ask for, and a
+physical margin that moves with browser zoom is the fault the 3.125vw rule already fixed.
+The control gives the reader the size without touching the margin.
+
+## 2026-11-30 · a star is a like; `**` chosen is the pick
+
+Operator, 2026-11-30: "add a 'chosen' button with a special ascii mark and we will mark them."
+
+The plates page already used the word "chosen" for the book's set (2 stars or more), so that
+sentence now says "the book's set". The operator's mark is **chosen**, written `**` — ASCII,
+because `☆` is already the star and a like is not a pick. One click writes one line to
+`workbench/chosen.json` (`uid`, `name`, clock) through `/api/chosen`; a second click takes it
+off; a uid that is not `c-NNNN` is refused before anything is written. The file is the record,
+so a reload, a restart or a script sees the same picks.

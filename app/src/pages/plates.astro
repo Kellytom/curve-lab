@@ -8,6 +8,7 @@ import { loadRegistry } from "../lib/registry.ts";
 import { repoRoot } from "../lib/gallery.js";
 import { isKept, provenanceFor } from "../lib/provenance.js";
 import { orderPlates } from "../lib/plate-order.js";
+import { readChosen } from "../lib/chosen.ts";
 
 const registry = await loadRegistry();
 const print = path.join(repoRoot(), "book", "print");
@@ -29,6 +30,9 @@ const rows = orderPlates(registry.curves.filter((curve) => isKept(curve, byUid))
     } catch { return 0; } })(),
   }));
 const done = rows.filter((row) => row.exported).length;
+// the operator's own mark, read from workbench/chosen.json on every request
+const chosen = new Set(readChosen(repoRoot()).map((one) => one.uid));
+const isChosen = (uid) => chosen.has(uid);
 ---
 
 <BaseLayout title="the print plates" pageTitle="The print plates">
@@ -44,20 +48,29 @@ const done = rows.filter((row) => row.exported).length;
     To cut a mirrored curve into a gothic arch, open <a href="/gothic/">the gothic desk</a>.
     To cut any curve's legs off at a rational t, open <a href="/trim/">the trim desk</a>.</p>
   <p class="plates-count">{done} of {rows.length} plates exported · {rows.length} of
-    {registry.curves.length} records chosen (2 stars or more; a new curve joins its parent) ·
+    {registry.curves.length} records in the book's set (2 stars or more; a new curve joins its parent) ·
     order: {order === "stars"
       ? <><b>stars</b>, a variant beside its parent · <a href="/plates/?order=uid">uid</a></>
       : <><a href="/plates/">stars</a> · <b>uid</b></>} · <a href="/review/">review the
     set</a> · generator <code>scripts/print_plates.mjs</code></p>
 
+  <p class="plates-count">Click <b>**</b> to mark a curve <b>chosen</b> — the pick, not the like.
+    <span id="chosen-count">{chosen.size}</span> marked, kept in
+    <code>workbench/chosen.json</code>. <span id="chosen-status" aria-live="polite"></span></p>
+
   <div class="plates-grid">
     {rows.map((row) => (
-      <article class="plate-card" id={row.uid}>
+      <article class={`plate-card${isChosen(row.uid) ? " chosen" : ""}`} id={row.uid}>
         <a href={`/tune/${row.uid}`} title="open the tuning engine for this curve">
           <img src={`/api/print-plate/${row.uid}?format=svg&v=${row.stamp}`}
             alt={row.name} loading="lazy" />
         </a>
-        <p class="plate-name"><code>{row.uid}</code> {row.name}</p>
+        <p class="plate-name">
+          <button class="chosen-mark" type="button" data-uid={row.uid} data-name={row.name}
+            aria-pressed={isChosen(row.uid) ? "true" : "false"}
+            title={isChosen(row.uid) ? "chosen - click to take the mark off" : "mark this curve ** chosen"}>**</button>
+          <code>{row.uid}</code> {row.name}
+        </p>
         <p class="plate-provenance">{row.provenance}</p>
         <p class="plate-meta">
           {row.exported
@@ -72,6 +85,7 @@ const done = rows.filter((row) => row.exported).length;
       </article>
     ))}
   </div>
+  <script>import "../scripts/chosen.ts";</script>
 </BaseLayout>
 
 <style is:global>
@@ -83,4 +97,12 @@ const done = rows.filter((row) => row.exported).length;
   .plate-meta { margin: 0 0 4px; font-size: 12px; color: #7a6a55; }
   .plate-formula { margin: 0; font-size: 12px; color: #5a4a36; overflow-wrap: anywhere; }
   .plate-provenance { margin: 0 0 6px; font: 13px/1.5 inherit; color: #3f3a33; }
+  /* the operator's mark: ASCII ** beside the uid, dim until it is chosen */
+  .chosen-mark { background: none; border: 1px solid #e6dccb; border-radius: 3px;
+    font: 13px/1 ui-monospace, Menlo, monospace; color: #b9ac97; cursor: pointer;
+    padding: 2px 5px; margin-right: 4px; vertical-align: 1px; }
+  .chosen-mark:hover { color: #7a3b00; border-color: #c9a441; }
+  .chosen-mark[aria-pressed="true"] { color: #7a3b00; border-color: #7a3b00; background: #f7ecd8; font-weight: 700; }
+  .plate-card.chosen { border-color: #7a3b00; background: #fffaf0; }
+  .plate-card.chosen .plate-name code { color: #7a3b00; }
 </style>
