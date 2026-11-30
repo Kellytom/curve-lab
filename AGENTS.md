@@ -14,6 +14,23 @@ Instructions accumulate. The operator's latest message is authoritative, and a
 new emphasis adds to the work rather than replacing what came before. Read what
 the work needs, not only what the handoff names.
 
+## How a session begins
+
+Every session opens by hand: `/focus` then `/handon`. The sidechat's pair is
+`/sfocus` then `/shandon`. Operator, 2026-11-30: "every session begins manually
+with /focus and /handon so remember that". The pair is neither automatic nor
+optional; `/fhandon` is the same opening for a focused `/fstart` session.
+
+- `/focus` moves the session to this repo and reads what is already fixed.
+  `/handon` takes the one focused action from `next-fhandoff-int.md` and stops
+  at its `Proves:` line.
+- `/memory` is the read-only recall command. With a question it answers from the
+  committed files, with `path:line` citations. With no question it prints the
+  map: the Tier 0 table from `state/READING-int.md`, both pointers, and the
+  memory checker's line — about a tenth of what `/focus` loads.
+- `/memory` never replaces `/focus`. It answers what `/focus` deliberately does
+  not load, and it never answers from a compaction summary.
+
 ## Plain English, always
 
 Write in plain English: short sentences, everyday words, one idea per sentence.
