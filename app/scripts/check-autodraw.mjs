@@ -74,6 +74,8 @@ const check = (ok, what) => {
   check(await page.locator("#ql-next").isVisible(), "the stepper did not appear");
   const pos = await page.locator("#ql-autodraw-pos").textContent();
   check((pos ?? "").includes(`1/${count}`), `position readout: ${pos}`);
+  // the stars sit beside the name, where they cannot be read past
+  check((pos ?? "").includes("\u2605"), `no stars beside the name: ${pos}`);
   const curve = (await page.locator("#ql-spine").getAttribute("d")) ?? "";
   check(curve.length > 100, "the button drew nothing");
   // and the sheet button works from the same page

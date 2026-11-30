@@ -1104,7 +1104,9 @@ let autodrawOn = false;
 
 async function loadAutodraw(): Promise<AutoCurve[]> {
   if (autodrawCurves === null) {
-    const response = await fetch(AUTO_MANIFEST);
+    // no-store: a regenerated manifest kept the old copy in the browser and the
+    // stars were missing from a name that otherwise looked current
+    const response = await fetch(AUTO_MANIFEST, { cache: "no-store" });
     const data = await response.json() as { curves?: AutoCurve[] };
     autodrawCurves = data.curves ?? [];
   }
@@ -1135,6 +1137,12 @@ function applyAutoCurve(entry: AutoCurve): void {
   schedule();
 }
 
+/** The stars that belong beside the name, so they are never read past. */
+function ratingText(index: number): string {
+  const stars = autodrawCurves?.[index]?.rating?.stars;
+  return stars ? ` \u00b7 \u2605${stars}/10` : "";
+}
+
 /** The bar above the pad: the stepper is visible only while stepping. */
 function autodrawBar(on: boolean, total = 0, label = ""): void {
   const prev = document.getElementById("ql-prev") as HTMLButtonElement | null;
@@ -1146,7 +1154,7 @@ function autodrawBar(on: boolean, total = 0, label = ""): void {
   // ones beside it, and the operator asked for it to stay put at the line's start
   if (prev) prev.disabled = !on;
   if (next) next.disabled = !on;
-  if (pos) pos.textContent = on ? `${autodrawIndex + 1}/${total} — ${label}` : "";
+  if (pos) pos.textContent = on ? `${autodrawIndex + 1}/${total} — ${label}${ratingText(autodrawIndex)}` : "";
 }
 
 /** Show curve `next`, wrapping at either end. */
@@ -1161,7 +1169,7 @@ async function showAutoCurve(next: number): Promise<void> {
   const entry = curves[autodrawIndex];
   applyAutoCurve(entry);
   autodrawBar(true, curves.length, entry.name);
-  const stars = entry.rating ? ` · auto ${entry.rating.stars}\u2605 (${entry.rating.why})` : "";
+  const stars = entry.rating ? ` \u00b7 \u2605${entry.rating.stars}/10` : " \u00b7 no rating (reload: \u2318R)";
   els.loadStatus.textContent =
     `autodraw ${autodrawIndex + 1}/${curves.length} — ${entry.name} · ${entry.formula}${stars}`;
 }
