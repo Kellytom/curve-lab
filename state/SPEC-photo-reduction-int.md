@@ -356,8 +356,12 @@ one name. This is the input a deliberate naming pass needs.
 | proposal: `<album-slug>-<original stem>` | the album is readable without opening the folder |
 
 Of **39,378** kept files, the plan proposes a new name for all of them, because the current names are
-`album-0001-date` and the proposal adds the album slug in words. **Nothing is renamed** — this is a
-decision for the operator, made at a moment of their choosing.
+`album-0001-date` and the proposal adds the album slug in words.
+
+**Applied 2026-11-29** by `scripts/photo-rename.ts` (the plan file stays as the proposal; the archive
+is the answer). The plan was written 2026-11-27, before the batch grew the archive to 137,526 kept
+files, so it names the 39,378 it knew and every other file keeps its name. The rules the applier
+keeps are in `state/DESIGN-int.md` §The naming plan is applied once.
 
 ## 12. The public tier — grey 1200 px, 6 GB, one free bucket — 2026-11-28
 

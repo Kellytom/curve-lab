@@ -109,6 +109,7 @@ plant-forms that becomes the ornament grammar, not a gallery of drawings.
 | unresolved curves (need a link) | `state/UNRESOLVED-int.md` |
 | talking to the side chat | `archive/notes/deep-to-side.md`, `archive/notes/side-to-deep.md` — one direction each, newest entry at the top |
 | the datasets and their formats | `state/DATA-int.md`, `curve_lab/datafile.py`, `scripts/data_format.py`, `scripts/data_audit.py`, `tests/test_data_audit.py` |
+| the photo archive (reduction, naming, site) | `state/SPEC-photo-reduction-int.md`, `scripts/photo-naming.ts`, `scripts/photo-rename.ts`, `scripts/lib/photo-rename.ts`, `scripts/photo-site.ts`, `scripts/verify-photos.ts` |
 | verification | `scripts/recheck.py`, `scripts/test.py` |
 | architecture / print review | `app/src/content/docs/docs/architecture.md`, `app/src/content/docs/docs/review.md` — after the current work, not before |
 

@@ -253,8 +253,10 @@ curves. Do these in order and do not guess the one decision.
 - [x] **Photo reduction — the pipeline is live.** Spec is written:
   `state/SPEC-photo-reduction-int.md`. The database route, the reducer, the public tier, the static
   site, the tag desk and Finder tags are all in place (2026-11-29).
-- [ ] **Apply the naming plan.** `photo-reduced/naming-plan.csv` holds 39,378 proposals; nothing has
-  been renamed. Rename the files, rewrite the manifest/aliases/sidecars, rebuild the site.
+- [x] **Apply the naming plan — done 2026-11-29.** `scripts/photo-rename.ts` renamed the 39,378 files
+  the plan names (the plan predates the batch, so the other kept files keep their names), and repointed
+  the manifest, aliases, hashes, tag index, `duplicates.csv` and the public tier from one old→new map.
+  39,351 public copies renamed, 6,025 thumbnails re-keyed; the site was rebuilt.
 - [ ] **Publish the public tier to a bucket.** `scripts/photo-publish.ts` is a dry run only; rclone is
   installed. Needs the operator to pick R2, B2 or Tigris and create one remote.
 - [ ] **Deposit the archive.** A checksummed tar of `photo-reduced` plus its manifest to the Internet

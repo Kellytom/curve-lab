@@ -361,3 +361,9 @@ rows, 0 missing files, manifest 160,328 valid, register 38 pass, `--fast` green 
 Next, one action: **apply the naming plan** (`naming-plan.csv`, 39,378 proposals). Rename the kept
 files, rewrite the manifest, aliases and sidecars, rebuild the site. The 2026-11-27 verdict was never
 written, so this row carries it forward rather than a new one.
+
+**Landed 2026-11-29** — `scripts/photo-rename.ts` moved 39,378 archive files (15.18 GB in place) and
+39,351 public copies, re-keyed 6,025 thumbnails, and repointed the manifest (42,017 rows), aliases
+(41,828), hashes (25,150), the tag index (210) and `duplicates.csv` (218) from one map. The plan names
+only the 39,378 files it knew before the batch grew the archive to 137,526; regenerating it for the
+whole archive is a new proposal for the operator. Tests: `tests/js/photo-rename.test.ts` (10 pass).

@@ -1259,3 +1259,30 @@ Three facts are now code, not conversation (`app/src/lib/quintic-lattice.ts`, te
 Also encoded: `scripts/display-grids.ts` — 1024 (729 units/px, whole pixels at halves,
 quarters, eighths, sixteenths), 1152 (648, adds thirds, ninths, twelfths), 1296 (576),
 1536 (486, no ninths).
+
+## The naming plan is applied once, to the archive and the public tier — 2026-11-29
+
+The operator: "apply the naming plan". `scripts/photo-naming.ts` stays read-only (it proposes);
+`scripts/photo-rename.ts` is the half that moves the bytes, with the rules in `scripts/lib/photo-rename.ts`.
+
+- **One path map, one pass.** Every index is rewritten from the same old→new map: the manifest's
+  `out_path`, the aliases' `p`, the hashes' `p`, the tag index's `p`, `duplicates.csv`, and the public
+  manifest's `src` and `out`. A path cannot be moved twice, because the map is built before anything moves.
+- **A name is one file's.** A clash gets `-2`, `-3` in plan order, compared without case because APFS
+  compares without case; a file that keeps its name holds it, so a renamed neighbour cannot take it.
+- **Two phases, so a swap is safe.** Every file goes to a temporary name before its final one
+  (`A→B, B→A` loses neither).
+- **The sidecar travels.** `name.png.tags.json` is renamed with its file; the tag stays beside the
+  picture it describes, and no sidecar is left naming a file that no longer exists.
+- **The public copy follows the stem, not the extension.** `.png` (palette) and `.jpg` (colour) are the
+  derivative's own choice, so the new name keeps it. The thumbnail is **re-keyed, not rebuilt**: the
+  cache key is sha1 of the public path, so a rename is a rename rather than 6,025 `sips` calls.
+- **The manifest is the record.** The pre-rename files stay beside it as `*.pre-rename`; the plan file
+  itself is not rewritten — it is the proposal, and the archive is now the answer.
+- **The plan is what it is.** It was written 2026-11-27 with 39,378 rows; the archive has since grown
+  to 137,526 kept files, so the rest keep their names. Regenerating the plan over the whole archive is
+  a new proposal that needs the operator's word, not a repair.
+
+**Measured at the run:** 39,378 files moved (15.18 GB in place), 42,017 manifest rows, 41,828 alias
+rows, 25,150 hash rows, 210 tag rows and 218 duplicate rows repointed; 39,351 public copies renamed and
+6,025 thumbnails re-keyed.
