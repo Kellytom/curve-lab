@@ -71,6 +71,15 @@ appended once under `## Open` in `state/MEMORY-GAPS-int.md`. That append is the 
 write. The file is the list of things to write down next, so a gap cannot vanish with the
 conversation that found it.
 
+### The write side: `/reflect` (2026-11-30)
+
+`/reflect` changes the memory and nothing else — no code, no feature, no gate. It harvests the
+facts a session produced that can be cited, gives each one exactly one home by the table above,
+closes any gap it filled, opens any gap it found, refreshes the line counts and this page, and
+commits. It refuses to record a fact it cannot point at, and it says `no new facts` rather than
+writing a diary. Its rule against two homes for one fact is the same rule §6 gives for state
+files: several small truths that disagree is the failure mode, not the goal.
+
 ## 4. The fault it caught, 2026-11-30
 
 `next-shandoff-int.md` was committed on 2026-11-29 and still asked for `gesture(control)` to be
