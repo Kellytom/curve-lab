@@ -1357,6 +1357,12 @@ gaps comment: eg 'memory is missing for...'"
 - **Rejected: S = "quadrant 1 to quadrant 4".** That is the existing `top`/`bottom` mode, not a third
   one; in the square's symmetry group only the half turn sends Q1→Q3 with Q4→Q2. Written down because
   the wrong version was proposed once and would have shipped a duplicate control.
-- **Open — S is undefined.** Operator, 2026-11-30: "the Z and S mirror". Z is built; S has two
-  readings — **S1** the same half turn joined at the far end, **S2** the diagonal reflection y = −x.
-  Do not guess; `state/MEMORY-GAPS-int.md` carries it as an open gap.
+- **Z and S are the same half turn at opposite pivots; `diagonal` is the other reading, also built.**
+  Operator, 2026-11-30: "implement s1 and s2, use better names". So all three are modes on the one
+  **Mirror** select, and the visible labels say what they do, never "S1"/"S2":
+  `z` = half turn about the end the "Mirror starts" control names; `s` = the same half turn about the
+  other end (that is the whole difference — `mirrorAxis` returns the far end for `s`); `diagonal` =
+  flip across the 45° line `y = −x` through the pivot, which sends Q1→Q3 and leaves Q2, Q4 alone.
+  The second half's place in the polygon is not a per-mode rule: if the pivot is the stroke's first
+  point the copy runs first, otherwise it runs last. Only an edge mirror can build one whole quintic
+  from a half (`mirrorIsEdge`), because that shortcut inverts an edge mirror.

@@ -1,14 +1,16 @@
 ```text
-The S mirror is the one open row (2026-11-30 14:37). Z is built, tested and in the lab's Mirror
-select; S has two readings — S1 the same half turn joined at the far end, S2 the diagonal
-reflection y = −x. Operator, 2026-11-30: "the Z and S mirror". Ask which, then add it beside `z`
-in `MirrorKind` and pin the quadrant mapping in `tests/js/mirror-modes.test.ts`.
+The operator is playing with the three new mirror modes on the lab (2026-11-30): `z` is a half
+turn about the named end, `s` the same turn about the other end, `diagonal` a flip across
+y = −x. Nothing is waiting on me there until he says which reads as a Z and which as an S.
 
-Proves: the operator says S1 or S2, the option is in the lab's Mirror select, and
-`node --test tests/js/mirror-modes.test.ts` passes with the chosen mapping asserted.
+The open question is still the senior's: does degree 7 become a mode on this lab or a second
+page? `state/QUINTIC-TODO-int.md` row 10, then `state/QUINTIC-MODEL-int.md` §The object and
+§The grids. The maths is ready (`scripts/lib/degree-n.ts`, proved equal to the quintic at 5).
 
-Source: state/DESIGN-int.md §2026-11-30 14:37, Verified 2026-11-30. The septic engine
-(`scripts/lib/degree-n.ts`), the two-quintics condition (`scripts/mirror-two-quintics.ts`) and the
-`z` mirror are committed (`492f1233`, `fb4b4afd`). Check the pointer with
-`node scripts/sc_memory_check.mjs` before trusting it.
+Proves: the operator says the mirror modes are right, or the senior names the page shape and
+the lab takes eight points, the fit and the cubic chain, proved by one round-trip file.
+
+Source: state/SPEC-quintic-lab-int.md §21 and state/DESIGN-int.md §2026-11-30 14:37; the
+engine and the two-quintics condition are committed (`492f1233`, `fb4b4afd`), the mirror
+modes in the commit that closed register row 85. Check with `node scripts/sc_memory_check.mjs`.
 ```

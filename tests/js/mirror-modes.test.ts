@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  mirrorAxis,
   mirrorCopy,
+  mirrorIsDiagonal,
+  mirrorIsEdge,
+  mirrorIsTurn,
   mirrorIsVertical,
   mirrorPoint,
   type MirrorKind,
@@ -64,5 +68,54 @@ test("a copy keeps the stroke length and the axis point maps to itself", () => {
     const copy = mirrorCopy(stroke, stroke[0], kind);
     assert.equal(copy.length, stroke.length);
     assert.deepEqual(copy[0], stroke[0], `${kind}: the mirror point is fixed`);
+  }
+});
+
+test("the diagonal flip pairs quadrant 1 with quadrant 3 and leaves 2 and 4 alone", () => {
+  const q2: Point = [-1, 1];
+  assert.deepEqual(mirrorPoint(Q1, ORIGIN, "diagonal"), [-1, -1]);
+  assert.deepEqual(mirrorPoint(q2, ORIGIN, "diagonal"), q2);
+  assert.deepEqual(mirrorPoint(Q4, ORIGIN, "diagonal"), Q4);
+  assert.equal(mirrorIsDiagonal("diagonal"), true);
+});
+
+test("the diagonal flip is a reflection: its own inverse, and it keeps distances", () => {
+  const axis: Point = [3, -2];
+  const points: Point[] = [
+    [0, 0],
+    [7, 5],
+    [-4, 9],
+    [3.5, -6.25],
+  ];
+  for (const p of points) {
+    const once = mirrorPoint(p, axis, "diagonal");
+    assert.deepEqual(mirrorPoint(once, axis, "diagonal"), p, `inverse at ${p}`);
+  }
+  const [a, b] = [points[0], points[1]];
+  const near = Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const [ma, mb] = [mirrorPoint(a, axis, "diagonal"), mirrorPoint(b, axis, "diagonal")];
+  const far = Math.hypot(ma[0] - mb[0], ma[1] - mb[1]);
+  assert.ok(Math.abs(near - far) < 1e-12, `length ${near} vs ${far}`);
+});
+
+test("z and s are the same half turn at opposite ends of the stroke", () => {
+  const stroke: Point[] = [
+    [1, 0],
+    [3, 2],
+    [5, -1],
+  ];
+  assert.deepEqual(mirrorAxis("z", stroke, "middle"), stroke[0]);
+  assert.deepEqual(mirrorAxis("s", stroke, "middle"), stroke[2]);
+  assert.deepEqual(mirrorAxis("z", stroke, "end"), stroke[2]);
+  assert.deepEqual(mirrorAxis("s", stroke, "end"), stroke[0]);
+  assert.equal(mirrorIsTurn("z"), true);
+  assert.equal(mirrorIsTurn("s"), true);
+});
+
+test("only the four edge names count as edge mirrors", () => {
+  const edges: MirrorKind[] = ["right", "left", "top", "bottom"];
+  for (const kind of edges) assert.equal(mirrorIsEdge(kind), true, kind);
+  for (const kind of ["none", "z", "s", "diagonal"] as MirrorKind[]) {
+    assert.equal(mirrorIsEdge(kind), false, kind);
   }
 });

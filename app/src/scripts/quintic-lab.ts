@@ -7,9 +7,14 @@
  */
 
 import {
+  mirrorAxis,
   mirrorCopy,
+  mirrorIsDiagonal,
+  mirrorIsEdge,
+  mirrorIsTurn,
   mirrorIsVertical,
   type MirrorKind,
+  type MirrorMethod,
   bezierAt,
   blendFullness,
   catmullRomPath,
@@ -124,7 +129,7 @@ function padPoint(event: PointerEvent | WheelEvent): Point {
 
 function drawAxis(axis: Point | null): void {
   const kind = els.mirror.value as MirrorKind;
-  if (!axis || kind === "none" || kind === "z") {
+  if (!axis || kind === "none" || mirrorIsTurn(kind)) {
     els.axis.setAttribute("x1", "0");
     els.axis.setAttribute("y1", "0");
     els.axis.setAttribute("x2", "0");
@@ -132,11 +137,18 @@ function drawAxis(axis: Point | null): void {
     return;
   }
   const svgY = HEIGHT - axis[1];
-  if (kind === "right" || kind === "left") {
+  if (mirrorIsVertical(kind)) {
     els.axis.setAttribute("x1", String(axis[0]));
     els.axis.setAttribute("y1", "0");
     els.axis.setAttribute("x2", String(axis[0]));
     els.axis.setAttribute("y2", String(HEIGHT));
+  } else if (mirrorIsDiagonal(kind)) {
+    // the 45-degree line through the pivot; it runs past every corner
+    const long = WIDTH + HEIGHT;
+    els.axis.setAttribute("x1", String(axis[0] - long));
+    els.axis.setAttribute("y1", String(svgY + long));
+    els.axis.setAttribute("x2", String(axis[0] + long));
+    els.axis.setAttribute("y2", String(svgY - long));
   } else {
     els.axis.setAttribute("x1", "0");
     els.axis.setAttribute("y1", String(svgY));
@@ -145,33 +157,30 @@ function drawAxis(axis: Point | null): void {
   }
 }
 
-/** Build `stroke` from the pen's points and the mirror settings. */
+/**
+ * Build `stroke` from the pen's points and the mirror settings.
+ *
+ * The pivot comes from `mirrorAxis`; whether the copy runs before or after the
+ * drawn half follows from where that pivot sits. That one rule covers every
+ * mode: an edge mirror at the first point puts the copy first, `s` puts it last,
+ * and the rest follow the same logic with no per-mode branches.
+ */
 function compose(): void {
   const kind = els.mirror.value as MirrorKind;
-  const method = els.mirrorMethod.value;
+  const method = els.mirrorMethod.value as MirrorMethod;
   if (kind === "none" || rawStroke.length < 2) {
     stroke = rawStroke.slice();
     els.ghost.setAttribute("d", "");
     drawAxis(rawStroke.length ? rawStroke[0] : null);
     return;
   }
-  if (method === "middle") {
-    const axis = rawStroke[0];
-    const mirrored = mirrorCopy(rawStroke, axis, kind);
-    if (mirrorIsVertical(kind) || kind === "top" || kind === "z") {
-      stroke = [...mirrored.slice().reverse(), ...rawStroke.slice(1)];
-    } else {
-      stroke = [...rawStroke, ...mirrored.slice(1)];
-    }
-    els.ghost.setAttribute("d", "");
-    drawAxis(axis);
-    return;
-  }
-  // at an end: the last point becomes the middle; the shadow springs from the pen
-  const axis = rawStroke[rawStroke.length - 1];
+  const axis = mirrorAxis(kind, rawStroke, method);
   const mirrored = mirrorCopy(rawStroke, axis, kind);
-  stroke = [...rawStroke, ...mirrored.slice(1)];
-  els.ghost.setAttribute("d", tracePath(mirrored.slice().reverse()));
+  const copyFirst = axis === rawStroke[0];
+  stroke = copyFirst
+    ? [...mirrored.slice().reverse(), ...rawStroke.slice(1)]
+    : [...rawStroke, ...mirrored.slice(1)];
+  els.ghost.setAttribute("d", copyFirst && method === "end" ? tracePath(mirrored.slice().reverse()) : "");
   drawAxis(axis);
 }
 
@@ -490,13 +499,12 @@ function render(): void {
       spans = [{ control: autoControl, cubics: 0, chainMiss: 0, strokeMiss: 0 }];
     } else if (baseControl) {
       spans = [{ control: baseControl, cubics: 0, chainMiss: 0, strokeMiss: 0 }];
-    } else if (els.mirror.value !== "none" && els.mirror.value !== "z") {
-      // the drawn half is the fit; the other half is its reflection, exactly
+    } else if (mirrorIsEdge(els.mirror.value as MirrorKind)) {
+      // the drawn half is the fit; the other half is its reflection, exactly.
+      // Turns and the diagonal cannot use this: it inverts an edge mirror.
       const kind = els.mirror.value as MirrorKind;
-      const vertical = kind === "right" || kind === "left";
-      const axis = els.mirrorMethod.value === "middle"
-        ? rawStroke[0]
-        : rawStroke[rawStroke.length - 1];
+      const vertical = mirrorIsVertical(kind);
+      const axis = mirrorAxis(kind, rawStroke, els.mirrorMethod.value as MirrorMethod);
       const half = els.mirrorMethod.value === "middle"
         ? rawStroke.slice()
         : rawStroke.slice().reverse();
@@ -1013,10 +1021,19 @@ for (const element of [els.spansSlider, els.fullnessSlider, els.offsetSlider,
     schedule();
   });
 }
-for (const element of [els.mode, els.peak, els.join, els.showRails, els.showPoints,
-  els.mirror, els.mirrorMethod]) {
+for (const element of [els.mode, els.peak, els.join, els.showRails, els.showPoints]) {
   element.addEventListener("change", () => {
     rememberControls();
+    schedule();
+  });
+}
+
+// The mirror controls rebuild the stroke, not just the fit: choosing z after a
+// stroke must change the picture at once, without drawing again.
+for (const element of [els.mirror, els.mirrorMethod]) {
+  element.addEventListener("change", () => {
+    rememberControls();
+    if (rawStroke.length >= 2) compose();
     schedule();
   });
 }

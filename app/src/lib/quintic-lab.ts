@@ -1290,35 +1290,68 @@ export function rateCurve(points: Point[]): Rating {
 }
 
 /**
- * How the second half is made. The four edge modes keep one coordinate and
- * negate the other, about the mirror point. `z` is different in kind: it negates
- * both, so the copy is a half turn through the mirror point.
+ * How the second half is made.
  *
- *   mode        a point in quadrant 1 goes to
- *   right/left  quadrant 2   (negate x — the plain vertical mirror)
- *   top/bottom  quadrant 4   (negate y — the plain horizontal mirror)
- *   z           quadrant 3   (negate both — the half turn, and a Z's own symmetry)
+ *   mode       a point in quadrant 1 goes to
+ *   right/left quadrant 2   (negate x — the plain vertical mirror)
+ *   top/bottom quadrant 4   (negate y — the plain horizontal mirror)
+ *   z          quadrant 3   (negate both — a half turn about the mirror point)
+ *   s          quadrant 3   (same half turn; the page takes the pivot at the far
+ *                            end of the stroke instead of the near end)
+ *   diagonal   quadrant 3   (flip across the 45-degree line through the mirror
+ *                            point, y = -x; quadrants 2 and 4 stay put)
  *
  * The operator's words (2026-11-30): "a typical x axis mirror will put Quadrant
- * 1 mirrored in Quadrant 2, and Quad 4 mirrored in Quad 3. The Z button would
+ * 1 mirrored in Quadrant 2, and Quad 4 mirrored in Quadrant 3. The Z button would
  * flip quad 1 to quad 3, and quad 4 to quad 2."
  */
-export type MirrorKind = "none" | "right" | "left" | "top" | "bottom" | "z";
+export type MirrorKind = "none" | "right" | "left" | "top" | "bottom" | "z" | "s" | "diagonal";
 
 /** True when the mirror negates x (the copy sits across a vertical line). */
 export function mirrorIsVertical(kind: MirrorKind): boolean {
   return kind === "right" || kind === "left";
 }
 
-/** The one point rule. `axis` is the mirror point on the stroke, in model units. */
+/** True when the copy is turned rather than reflected; the pivot decides which. */
+export function mirrorIsTurn(kind: MirrorKind): boolean {
+  return kind === "z" || kind === "s";
+}
+
+/** True when the mirror line is the 45-degree diagonal through the pivot. */
+export function mirrorIsDiagonal(kind: MirrorKind): boolean {
+  return kind === "diagonal";
+}
+
+/** The one point rule. `axis` is the pivot on the stroke, in model units. */
 export function mirrorPoint(p: Point, axis: Point, kind: MirrorKind): Point {
-  if (kind === "z") return [2 * axis[0] - p[0], 2 * axis[1] - p[1]];
-  return mirrorIsVertical(kind)
-    ? [2 * axis[0] - p[0], p[1]]
-    : [p[0], 2 * axis[1] - p[1]];
+  const [ax, ay] = axis;
+  if (mirrorIsTurn(kind)) return [2 * ax - p[0], 2 * ay - p[1]];
+  if (mirrorIsDiagonal(kind)) return [ax - (p[1] - ay), ay - (p[0] - ax)];
+  return mirrorIsVertical(kind) ? [2 * ax - p[0], p[1]] : [p[0], 2 * ay - p[1]];
 }
 
 /** The mirrored copy of a stroke. The caller decides how to join it. */
 export function mirrorCopy(points: Point[], axis: Point, kind: MirrorKind): Point[] {
   return points.map((p) => mirrorPoint(p, axis, kind));
+}
+
+/** Which end of the stroke the "Mirror starts" control names. */
+export type MirrorMethod = "middle" | "end";
+
+/** True when the mirror line is one of the four page edges (an edge mirror). */
+export function mirrorIsEdge(kind: MirrorKind): boolean {
+  return mirrorIsVertical(kind) || kind === "top" || kind === "bottom";
+}
+
+/**
+ * The pivot a mirror turns or flips about, in model units.
+ *
+ * An edge mirror and `z` use the end the "Mirror starts" control names. `s` is
+ * the same half turn at the OTHER end, so the second half joins the first the
+ * other way round — that is the whole difference between a Z and an S figure.
+ */
+export function mirrorAxis(kind: MirrorKind, points: Point[], method: MirrorMethod): Point {
+  const near = method === "middle" ? points[0] : points[points.length - 1];
+  if (kind !== "s") return near;
+  return method === "middle" ? points[points.length - 1] : points[0];
 }

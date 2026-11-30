@@ -26,10 +26,13 @@ const check = (ok, what) => {
 };
 
 await gotoStable(page, URL);
-await page.waitForFunction(() => {
-  const el = document.getElementById("ql-readout");
-  return el && /span/.test(el.textContent || "");
-}, { timeout: 20000 });
+await page.waitForFunction(
+  () => {
+    const el = document.getElementById("ql-readout");
+    return el && /span/.test(el.textContent || "");
+  },
+  { timeout: 20000 },
+);
 
 // the demo stroke is drawn on load: outline, spine and six-point marks exist
 const state = await page.evaluate(() => ({
@@ -282,8 +285,10 @@ const mirrored = await page.evaluate(() => {
   };
 });
 check(mirrored.axis > 0, "the mirror axis is drawn");
-check(mirrored.minX < mirrored.axis && mirrored.maxX > mirrored.axis,
-  "the mirrored half is on the other side of the axis");
+check(
+  mirrored.minX < mirrored.axis && mirrored.maxX > mirrored.axis,
+  "the mirrored half is on the other side of the axis",
+);
 check(/span/.test(mirrored.readout), "the mirrored drawing is reduced like any stroke");
 const symmetry = await page.evaluate(() => {
   const file = JSON.parse(document.getElementById("ql-json").value);
@@ -313,7 +318,80 @@ const ended = await page.evaluate(() => {
   };
 });
 check(ended.axis > 0 && ended.maxX > ended.axis, "the shadow became the second half");
+
+// the three turn/flip modes: a half turn draws no axis, the diagonal draws a 45-degree one
+async function guideBounds() {
+  return page.evaluate(() => {
+    const d = document.getElementById("ql-guide")?.getAttribute("d") || "";
+    const pts = [...d.matchAll(/(-?[0-9.]+),(-?[0-9.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    const axis = ["x1", "y1", "x2", "y2"].map((a) =>
+      Number(document.getElementById("ql-axis")?.getAttribute(a) || 0),
+    );
+    return {
+      minX: Math.min(...xs),
+      maxX: Math.max(...xs),
+      minY: Math.min(...ys),
+      maxY: Math.max(...ys),
+      axis,
+      readout: document.getElementById("ql-readout")?.textContent || "",
+    };
+  });
+}
+
+// a plain three-point stroke: one span, so the formula check below still sees a
+// polynomial. The boxes are compared against this same stroke.
+async function drawPlain() {
+  await page.mouse.move(500, 500);
+  await page.mouse.down();
+  await page.mouse.move(620, 380, { steps: 15 });
+  await page.mouse.move(700, 320, { steps: 15 });
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+}
+
 await page.selectOption("#ql-mirror", "none");
+await page.selectOption("#ql-mirror-method", "middle");
+await drawPlain();
+const plain = await guideBounds();
+
+// z: the copy is the half turn about the FIRST point, so it reaches left and down
+await page.selectOption("#ql-mirror", "z");
+await page.waitForTimeout(300);
+const zed = await guideBounds();
+check(
+  zed.axis.every((v) => v === 0),
+  "z draws no axis line",
+);
+check(/span/.test(zed.readout), "z is reduced like any stroke");
+check(zed.minX < plain.minX - 20, `the z copy sits left of the first point (${zed.minX})`);
+
+// s: the same turn about the LAST point, so it reaches right and up instead
+await page.selectOption("#ql-mirror", "s");
+await page.waitForTimeout(300);
+const essed = await guideBounds();
+check(
+  essed.axis.every((v) => v === 0),
+  "s draws no axis line",
+);
+check(/span/.test(essed.readout), "s is reduced like any stroke");
+check(essed.maxX > plain.maxX + 20, `the s copy sits right of the last point (${essed.maxX})`);
+check(Math.abs(essed.maxX - zed.maxX) > 20, "z and s are different figures");
+
+// diagonal: a line at 45 degrees, and the copy lands across it
+await page.selectOption("#ql-mirror", "diagonal");
+await page.waitForTimeout(300);
+const flipped = await guideBounds();
+check(flipped.axis[2] > flipped.axis[0], "the diagonal draws a line");
+check(
+  Math.abs(Math.abs(flipped.axis[3] - flipped.axis[1]) - Math.abs(flipped.axis[2] - flipped.axis[0])) < 1,
+  "the diagonal line is at 45 degrees",
+);
+check(/span/.test(flipped.readout), "the diagonal is reduced like any stroke");
+
+await page.selectOption("#ql-mirror", "none");
+await page.waitForTimeout(400);
 await page.selectOption("#ql-mirror-method", "middle");
 
 // reset restores every control, and download offers the draft file
@@ -337,10 +415,17 @@ const [download] = await Promise.all([
   page.waitForEvent("download", { timeout: 5000 }).catch(() => null),
   page.click("#ql-download"),
 ]);
-check(download?.suggestedFilename() === "q6-lab-draft.quintic.json",
-  "Download offers q6-lab-draft.quintic.json");
-check(await page.$eval("a[href='/quintic-explained.html']", (el) => el.textContent?.includes("explainer") ?? false),
-  "the page links to the explainer");
+check(
+  download?.suggestedFilename() === "q6-lab-draft.quintic.json",
+  "Download offers q6-lab-draft.quintic.json",
+);
+check(
+  await page.$eval(
+    "a[href='/quintic-explained.html']",
+    (el) => el.textContent?.includes("explainer") ?? false,
+  ),
+  "the page links to the explainer",
+);
 
 // load the file back: change a control, feed the saved draft, see it restored
 const draft = await page.$eval("#ql-json", (el) => el.value);
@@ -362,15 +447,19 @@ const loaded = await page.evaluate(() => ({
   readout: document.getElementById("ql-readout")?.textContent || "",
 }));
 check(/^loaded /.test(loaded.status), `the file loads: ${loaded.status}`);
-check(loaded.middle === "14.0", `the loaded view restores the middle width (${loaded.status} / ${loaded.middle})`);
+check(
+  loaded.middle === "14.0",
+  `the loaded view restores the middle width (${loaded.status} / ${loaded.middle})`,
+);
 check(loaded.box === "1/1", "the loaded view restores the fullness");
 check(/from |base /.test(loaded.readout), "the loaded curve is on the pad");
 
 const savedFormula = await page.evaluate(() => JSON.parse(document.getElementById("ql-json").value).formula);
-check(savedFormula?.kind === "polynomial" && /^y = /.test(savedFormula?.text ?? ""),
-  "the JSON carries the actual formula");
-check(Array.isArray(savedFormula?.latex) && savedFormula.latex.length > 0,
-  "the JSON carries the LaTeX too");
+check(
+  savedFormula?.kind === "polynomial" && /^y = /.test(savedFormula?.text ?? ""),
+  "the JSON carries the actual formula",
+);
+check(Array.isArray(savedFormula?.latex) && savedFormula.latex.length > 0, "the JSON carries the LaTeX too");
 check(/grid of 1024/.test(savedFormula?.twelfths ?? ""), "the JSON carries the twelfths line");
 
 // a two-span file is refused, not trimmed

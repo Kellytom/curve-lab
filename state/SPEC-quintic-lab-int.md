@@ -184,20 +184,36 @@ offset and the crossing count.
     ("the file loads", "restores the middle width", "restores the fullness") and the unit
     test for `splitFullness`.
 
-21. **A drawing can be mirrored from its first point.** Four kinds — right, left, top,
-    bottom — each reflecting the pen's half across the axis through the start point
-    (vertical for right/left, horizontal for top/bottom), and the mirrored half is drawn
-    as part of the same stroke, so the reducer still makes **one** six-point curve. Two
-    methods, offered side by side so they can be compared: **at the middle** (the pen
-    starts at the middle and the other half appears live, on the far side of a dashed
-    axis) and **at an end** (the pen starts at an end and a dashed shadow of the second
-    half springs from the pen; on release the shadow becomes real, and the drawn half is
-    the first). The mirror is a drawing aid: the saved file holds the composed curve, not
-    the setting. Reset returns the mirror to none but keeps the drawing. Check: the
-    browser check (the axis is drawn, the mirrored half is across it, the shadow becomes
-    the second half) and the composed stroke feeding the same reduction (`span` in the
-    readout). **The halves are forced to be identical**: after the fit, the six control
-    points are averaged with their own reflection about the chord midpoint
-    (`P_i ← (P_i + mirror(P_{5−i}))/2`), so a lopsided pen still yields a symmetric
-    curve; the reported stroke→quintic miss is then recomputed against the composed
-    stroke, not reused from the fit.
+21. **A drawing can be mirrored.** Seven kinds, in one **Mirror** select, each named by
+    what it does to a point in quadrant 1 (operator, 2026-11-30: "a typical x axis mirror
+    will put Quadrant 1 mirrored in Quadrant 2, and Quad 4 mirrored in Quadrant 3. The Z
+    button would flip quad 1 to quad 3, and quad 4 to quad 2"):
+
+    | mode | rule about the pivot | quadrant 1 goes to |
+    | --- | --- | --- |
+    | `right`, `left` | negate x | 2 |
+    | `top`, `bottom` | negate y | 4 |
+    | `z` | negate both (half turn) | 3 |
+    | `s` | negate both, about the **other** end | 3 |
+    | `diagonal` | flip across `y = −x` | 3; 2 and 4 stay put |
+
+    **At the middle** pivots on the first point of the stroke, **at an end** on the last;
+    `s` takes the end the method does not name, so `z` and `s` are the same turn about
+    opposite pivots and the figure joins the other way round. The second half is drawn as
+    part of the same stroke, so the reducer still makes **one** curve, and the copy's place
+    in the polygon follows from whether the pivot is the stroke's first point (copy first)
+    or not (copy last) — one rule, no per-mode branch.
+
+    A mode change **recomposes the stroke at once**, so trying `z` on a drawing already on
+    the pad shows the new figure without drawing again. A turn or a diagonal draws no axis
+    line; the four edge mirrors draw theirs, and `diagonal` draws the 45° line.
+
+    Only an **edge** mirror builds one whole quintic by inverting a half (`invertHalfToQuintic`
+    assumes an edge), so the turns and the diagonal go through the ordinary reduction.
+    Consequently the "halves are forced identical" average (`P_i ← (P_i + mirror(P_{5−i}))/2`)
+    applies to the edge mirrors only; a turn is exact by construction instead. Reset returns
+    the mirror to none but keeps the drawing. Check: `app/scripts/check-quintic-lab.mjs`
+    (axis drawn for the edges, a 45° line for the diagonal, none for `z`/`s`; `z` reaches
+    left of the first point and `s` right of the last on the same stroke; the shadow becomes
+    the second half) and `tests/js/mirror-modes.test.ts` (the quadrant table, `mirrorAxis`
+    at both ends, the diagonal flip is its own inverse and keeps lengths).

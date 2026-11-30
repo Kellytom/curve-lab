@@ -1,3 +1,18 @@
+## 6. A new mirror mode did nothing until the pen drew again (2026-11-30)
+
+The operator: "implement s1 and s2, use better names, and i will play with them".
+He would press a mode on a drawing already on the pad — and the pad would keep
+the old figure. The mirror select only ran `schedule()`, which re-fits the stroke
+that was already composed; nothing recomposed it, so a newly chosen mode looked
+dead. The old browser check hid this because it always selected a mode *before*
+drawing.
+
+**Fix.** `compose()` runs on a mirror or method change, so the stroke is rebuilt
+from the pen points at once. **Guard.** `app/scripts/check-quintic-lab.mjs`
+selects `z`, `s` and `diagonal` on a stroke already drawn and requires the guide
+to change: `z` reaches left of the first point, `s` right of the last (same
+stroke, opposite pivots), `diagonal` draws a 45° line and no axis is drawn for the
+turns. Register row 85.
 
 ## 4. The drawn chain met at a kink, and G3 is not free (2026-11-28)
 

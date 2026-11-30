@@ -56,24 +56,23 @@ lines. The sidechat = `deep2` = DeepSeek2; DeepSeek1 is the other, and the `f` f
 3. **"we can try both methods and see which is the less distracting"** — both are on the page;
    draw with each and judge.
 4. **"the sides are not the same for right side mirror"** — fixed: the drawn half is the fit,
-   the other exact. Verify in the saved JSON. Open `state/QUINTIC-TODO-int.md` row 4.
+   the other exact. Open `state/QUINTIC-TODO-int.md` row 4.
 5. **"make sure the json copies the actual formulae"** — done: `formula` in the wrapper with
-   text, LaTeX, 12-frame points, frame and error. Open `state/SPEC-quintic-save-int.md`.
+   text, LaTeX, 12-frame points, frame and error: `state/SPEC-quintic-save-int.md`.
 6. **The senior's decisions**: the fullness law, the wrapper vs a schema bump, the database
-   identity. Open `state/QUINTIC-MODEL-int.md` §Awaiting the senior.
+   identity: `state/QUINTIC-MODEL-int.md` §Awaiting the senior.
 7. **"integrate the septic theory into the quintic lab … without reinventing the wheel"**:
-   engine landed — `scripts/lib/degree-n.ts` (any degree, tested at 5 by equality with
-   `quinticAt`/`quinticDerivative`) and `scripts/septic-mirror-check.ts`, which measures that
-   mirroring halves the knobs and makes joins exact but does **not** lower the degree.
-   **The page-shape call is the senior's.**
+   `scripts/lib/degree-n.ts` (any degree, tested at 5), `scripts/septic-mirror-check.ts` and
+   `scripts/mirror-two-quintics.ts` (a mirrored degree-n curve keeps **6** free numbers at every
+   odd n; two quintics iff the s⁷ term of x and the s⁶ of y vanish). **The page shape is the senior's.**
+8. **"the Z and S mirror"** — `z`, `s`, `diagonal` on the Mirror select: `state/SPEC-quintic-lab-int.md` §21.
 
 ## 3. Environment facts a fresh session must not rediscover
 
 - **Node 24 is `~/node24/bin`** — put it on PATH before `node`, `npm` or any page check.
 - **The dev server on 4321 is shared.** Another session's untracked pages can serve an Astro
-  error overlay on a reload: `curl http://127.0.0.1:4321/quintic-lab` and reload; the lab is
-  not the fault. **The lab check needs a drawing first**: the mirror selects hide on a base
-  or a loaded curve, so `check-quintic-lab.mjs` draws before it selects a mirror.
+  error overlay on a reload: `curl http://127.0.0.1:4321/quintic-lab` and reload. **The lab
+  check needs a drawing first**: the mirror selects hide on a base, so it draws before selecting.
 - **Three coordinate systems**: pad px, store units (72,900 per px, `STORE_PER_PX`), the
   12-frame. Never mix them: the record is in store units, the formula in the 12-frame.
 - **KaTeX needs double backslashes** in a TS template literal: `\\quad`, `\\le`.
@@ -105,7 +104,8 @@ The shape of the row, and the questions it opens (DeepSeek1's to settle, none mi
   five differences; each needs the degree generalised, and **the Inkscape extension** writes
   `"degree": 5` too and follows the schema decision.
 
-Engine started; the `z` mirror mode landed on the lab page; **`s` is undefined — ask.**
+Engine started; **`z`, `s` and `diagonal` all landed** on the lab's Mirror select (the operator's
+"implement s1 and s2, use better names"), each proved by `app/scripts/check-quintic-lab.mjs`.
 
 ## 5. Two `Proves:` claims that did not reproduce, measured
 
