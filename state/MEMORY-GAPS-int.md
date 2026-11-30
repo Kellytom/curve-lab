@@ -15,5 +15,5 @@ Format:
 
 ## Filled
 
-- 2026-11-30 19:5x · what · "the Z and S mirror" · filled in: `state/DESIGN-int.md` §2026-11-30 and `state/SPEC-quintic-lab-int.md` §21 — `s` is the half turn about the other end and `diagonal` is the y = −x flip; both built · commit `91e70d03`
+- 2026-11-30 19:5x · what · "the Z and S mirror" · filled in: `state/DESIGN-int.md` §2026-11-30 and `state/SPEC-quintic-lab-int.md` §21 — `s` is the half turn about the other end and `diagonal` is the y = −x flip; both built · commit `489b5f86`
 - 2026-11-30 14:24 · what · "what is the project in one paragraph plain english" · filled in: `app/src/content/docs/docs/project.md` and `LTMemory-int.md` §The point · commit `a417fe0c`
