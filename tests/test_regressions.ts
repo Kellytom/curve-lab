@@ -412,6 +412,18 @@ describe("SaidRollTest", () => {
   });
 });
 
+describe("SyncDataTest", () => {
+  test("test_the_data_sync_commits_only_its_own_paths", () => {
+    // 2026-11-30: a plain `git commit` in the background sync took the whole index, so
+    // four staged renames left in a commit called `data: sync` and were pushed. The
+    // script must commit with --only and its five paths.
+    const script = readFileSync(path.join(ROOT, "scripts", "sync-data.sh"), "utf8");
+    assert.match(script, /git commit -q --only/, "the sync commits only its own paths");
+    assert.match(script, /--paths|\$PATHS/, "its paths are named once");
+    assert.doesNotMatch(script, /^git commit -q -m/m, "a plain commit takes the whole index");
+  });
+});
+
 describe("DevLoopTest", () => {
   test("test_dev_chooses_from_written_rows_and_refuses_a_proofless_tick", () => {
     // The operator, 2026-11-30: "you should be able to combine /memory / reflect and
