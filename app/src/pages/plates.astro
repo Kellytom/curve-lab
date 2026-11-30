@@ -54,7 +54,7 @@ const isChosen = (uid) => chosen.has(uid);
       : <><a href="/plates/">stars</a> · <b>uid</b></>} · <a href="/review/">review the
     set</a> · generator <code>scripts/print_plates.mjs</code></p>
 
-  <p class="plates-count">Click <b>**</b> to mark a curve <b>chosen</b> — the pick, not the like.
+  <p class="plates-count">Click <b>[ ]</b> beside a plate to mark it <b>[**]</b> chosen — the pick, not the like.
     <span id="chosen-count">{chosen.size}</span> marked, kept in
     <code>workbench/chosen.json</code>. <span id="chosen-status" aria-live="polite"></span></p>
 
@@ -68,7 +68,7 @@ const isChosen = (uid) => chosen.has(uid);
         <p class="plate-name">
           <button class="chosen-mark" type="button" data-uid={row.uid} data-name={row.name}
             aria-pressed={isChosen(row.uid) ? "true" : "false"}
-            title={isChosen(row.uid) ? "chosen - click to take the mark off" : "mark this curve ** chosen"}>**</button>
+            title={isChosen(row.uid) ? "[**] chosen - click to take the mark off" : "click to mark this curve [**] chosen"}>{isChosen(row.uid) ? "[**]" : "[ ]"}</button>
           <code>{row.uid}</code> {row.name}
         </p>
         <p class="plate-provenance">{row.provenance}</p>
@@ -102,6 +102,7 @@ const isChosen = (uid) => chosen.has(uid);
     font: 13px/1 ui-monospace, Menlo, monospace; color: #b9ac97; cursor: pointer;
     padding: 2px 5px; margin-right: 4px; vertical-align: 1px; }
   .chosen-mark:hover { color: #7a3b00; border-color: #c9a441; }
+  .chosen-mark[aria-pressed="false"] { color: #cfc3ae; }
   .chosen-mark[aria-pressed="true"] { color: #7a3b00; border-color: #7a3b00; background: #f7ecd8; font-weight: 700; }
   .plate-card.chosen { border-color: #7a3b00; background: #fffaf0; }
   .plate-card.chosen .plate-name code { color: #7a3b00; }

@@ -10,7 +10,8 @@ const counter = document.getElementById("chosen-count");
 
 function show(button: HTMLButtonElement, chosen: boolean, total: number): void {
   button.setAttribute("aria-pressed", String(chosen));
-  button.title = chosen ? "chosen — click to take the mark off" : "mark this curve chosen";
+  button.textContent = chosen ? "[**]" : "[ ]";
+  button.title = chosen ? "[**] chosen - click to take the mark off" : "click to mark this curve [**] chosen";
   button.closest("article")?.classList.toggle("chosen", chosen);
   if (counter) counter.textContent = String(total);
 }
