@@ -25,6 +25,21 @@ session that holds the commit for this block; the other session reads the result
 through `/memory`. `/reflect` is the per-agent command, because a conversation's
 facts belong to only one session.
 
+## When to run
+
+Every two to three days as a floor, and sooner on either trigger:
+
+- **`state/MEMORY-GAPS-int.md` holds three or more lines under `## Open`.** A gap
+  is a question the operator already asked and the files could not answer, so
+  three of them is the survey's cue rather than a calendar's.
+- **A handoff moved five or more state files, or the direction changed** (a
+  parked focus pushed or popped). That is when map rows and pointers fall out of
+  date fastest.
+
+Do not run it twice for one tree, and do not run it to answer a single question:
+`/memory` does that. On 2026-11-30 the state directory had 53 of its 105 files
+touched in seven days, so wait by the calendar alone and the map is a week behind.
+
 ## 1. Measure the drift before judging anything
 
 Run the checkers that already know the answer. Each is fast. A FAIL is a finding,

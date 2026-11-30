@@ -40,7 +40,9 @@ optional; `/fhandon` is the same opening for a focused `/fstart` session.
   conversation's facts belong to one session. `/ltreflect` reads the shared
   committed files, so DeepSeek1 and DeepSeek2 running it would find the same
   gaps, append the same lines and race one commit. The session holding the
-  commit runs it; the other reads the result through `/memory`.
+  commit runs it; the other reads the result through `/memory`. Run it every
+  two to three days as a floor, or sooner when `state/MEMORY-GAPS-int.md` holds
+  three open lines, or after a handoff that moved five or more state files.
 
 ### The base files are shared — add to them as you go
 
