@@ -20,6 +20,19 @@ Rules:
 
 ---
 
+## 2026-11-30 16:35 · the workflow, and a claimed change that was not made — this commit
+
+Operator: "so what is the workflow". `dev/DEV.md` now carries it as a table: open
+with `/focus` and `/handon`, ask with `/memory` or `/think`, run with `/dev`, steer
+with `/sharpen`, record with `/reflect`, copy with `/md`. Questions never go to
+`/dev`.
+
+**Correction.** The previous reply said `dev/commands/dev.md` had gained the routing
+section. It had not; the claim was ahead of the file. The section exists now, so the
+sentence "if you were handed words" routes a fact question to `/memory`, a "how
+should we" question to `/think`, and a `sharpen:` phrase to `/sharpen`, then runs the
+loop. A claim about a file must be made after the edit, not before it.
+
 ## 2026-11-30 16:29 · the unit is a run: run, sharpen, run again — this commit
 
 Operator: "one run, then sharpened then another run is the usual loop". Dev gained a

@@ -15,6 +15,22 @@ can say whether the chosen action is the right one, and the last word is the
 operator's: if the action is wrong, say so and change the queue row, do not
 silently pick another.
 
+## If you were handed words
+
+`/dev` takes no question. If `$ARGUMENTS` is not empty, route it before doing
+anything, and say in one line where it went:
+
+- **What, who, where, when, why, how** — a fact question. Run `/memory` with those
+  words and answer it. Then choose as usual.
+- **"How should we", "how could we", "what is the best way"** — a reasoning
+  question. Run `/think` and give its answer with the options. Do not let an
+  option become a tick: add at most three rows with `dev.py queue`.
+- **`sharpen:<area>` or a short noun phrase** — steering. Run `/sharpen` with the
+  area; that closes the current run and starts the next with it first.
+
+A question has no action and no proof, so it cannot be a row. Answer it with the
+command that owns it, then run the loop.
+
 ## 0. Know which run you are in
 
 ```sh

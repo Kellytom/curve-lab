@@ -20,6 +20,34 @@ operator naming the next step.
 The loop is **memory → think → choose → work → reflect → tick**. Each arrow is a
 file, so the loop survives a session ending in the middle.
 
+## The workflow, in order
+
+What you type, what it answers, and what it leaves behind.
+
+| # | you type | it does | it leaves |
+| --- | --- | --- | --- |
+| 1 | `/focus` then `/handon` | opens the session, reads what is fixed, takes the pointed action | nothing new; the session knows the repo |
+| 2 | `/memory "<question>"` | answers from the committed files, with citations, and says what is stale | the gitignored rolls are refreshed; no memory file is written |
+| 3 | `/think "<question>"` | weighs the open problems touching the question, at most three options, each with a cost, a risk and a first step | nothing; if you like an option, it becomes a queue row |
+| 4 | `/dev` | one run: five actions at most, each chosen from a row and ticked with a proof | `DEV-NEXT`, `DEV-RUN`, `DEV-LOG`, and the work done |
+| 5 | `/sharpen <area>` | closes the run and starts the next with that area first | a row in `DEV-SHARPEN`, a new run |
+| 6 | `/reflect` | folds what the session learned into the base files, one home per fact | the memory files, committed |
+| 7 | `/md` | copies the previous reply as markdown | `~/notes/replies/` and the clipboard |
+
+`/ltreflect` sits beside step 6 but runs once per tree, every two or three days,
+or when the gaps register holds three open lines: it surveys the whole memory
+instead of one session.
+
+**The shape of a working session:** ask (`/memory`, `/think`), run (`/dev`),
+steer (`/sharpen`), run again, then record (`/reflect`). Questions never go to
+`/dev`; the loop never answers one.
+
+**What is automatic, and what is not.** The five-action budget, the refusal to
+choose while a run is done, the proof rule on a tick, the log, the staleness
+check and the command-log check are all enforced by scripts. The sharpen, the
+reading of a report, and every judgement about whether a curve is good are yours.
+Nothing schedules a run: you start it.
+
 ## Where every part lives
 
 One home per thing. Nothing is described twice.
