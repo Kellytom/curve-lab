@@ -128,3 +128,8 @@ The run above was right that the memory could not supply it at the time. The
 reason is worth keeping: the said roll stopped on 2026-11-23, so every question
 asked after that date looked unanswered. The rolls are refilled to the 30th and
 the definition is now in the memory, so a later `/think` can start from it.
+
+One more thing the same search turned up: the target has four names. *classic*,
+*archetypal* and *base* are the same set ("all the base or classic quintics",
+2026-11-28), and *original* is not — it means the curve before a cut, an offset or
+a mirror. All four are now in the `/memory` expansion table.

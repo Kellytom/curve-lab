@@ -1396,3 +1396,27 @@ What it settles:
 The quote lives in `data/said.json`, message of 2026-11-29 20:31. That file is personal and
 gitignored, so this section is the durable home: the words are repeated here so the fact
 survives the data. Recorded 2026-11-30, after `/think` could not answer it.
+
+### The four words for the same target, and the one that is not
+
+The operator uses **classic**, **archetypal** and **base** for one thing: the
+well-known starting shapes. They are interchangeable in his own sentences, so a
+search for one must search all three.
+
+- "put in a drop down with all the base or classic quintics" — 2026-11-28 11:46.
+- "use classic curves if you have to… i assume a parabola, hyperbola, an s and a c
+  at least" — 2026-11-26 23:35. That is the list: a parabola, a hyperbola, an S, a C.
+- "interesting curves, classic designs, roman, greek, french" — 2026-11-26 23:45,
+  the sources the shapes come from.
+- "find the classic and archetypal curves" — `project.md:9`, the aim itself.
+- "classic or interesting" — 2026-11-29 20:31, so the two words sit in one sentence
+  but are not synonyms: classic is the known shape, interesting is the complicated
+  one.
+
+**Original** is a different word and must not be searched with them. It means the
+curve before an operation — before the cut, the offset or the mirror — as in "the
+original curve" and "the original stem" (photo naming). Searching *original* for
+archetypes returns the wrong file.
+
+`/memory` carries all four in its expansion table so a question phrased in either
+vocabulary finds the same home.

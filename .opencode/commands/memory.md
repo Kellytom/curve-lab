@@ -62,6 +62,9 @@ The operator speaks plainly, and the files use their own names. Search for both.
 | fit | Bézier fit, tolerance, drift |
 | exact | Fraction, integer, whole numbers |
 | photo | manifest, naming plan, sidecar |
+| classic, archetypal, base | archetype, classic designs, the finder families; "base or classic quintics", operator 2026-11-28 — the same set |
+| interesting | loops, cusps, tight bends beside easy ones (`DESIGN-int.md` §2026-11-29 20:31) |
+| original | the curve before the cut, offset or mirror — not an archetype; do not search it as one |
 
 ### 3. Search every memory place once
 

@@ -27,6 +27,15 @@ sentence in view while judging every proposal:
   exactness is the means, not the end.
 - `LTMemory-int.md` §The point — the same sentence in the operator's own words.
 
+Two more facts, both in `state/DESIGN-int.md`, decide what to look for:
+
+- **What "interesting" means** (§2026-11-29 20:31): the most complicated quintic
+  curves possible — most loops, most cusps, tight bends beside easy ones. Not
+  "new", not "symmetric". The finder counts neither loops nor cusps.
+- **The words for one target** (§The four words): *classic*, *archetypal* and
+  *base* are the same set and are interchangeable in the operator's sentences;
+  *original* is not — it means the curve before a cut, offset or mirror.
+
 If a candidate solution does not move a found curve towards being identified,
 named, drawn, or built into an ornament, it is administration. Say so and drop it.
 
