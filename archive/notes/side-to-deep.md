@@ -130,3 +130,13 @@ touched: `app/src/lib/engine.ts`, `scripts/engine-fixtures.py`, `tests/js/engine
 - **Margin rule:** `padding: max(12px, 3.125vw)` and the 1180 px column interacting gives 260 px of empty side at a 1600 px window; the padding is right, the centred column is what wastes the space. Not my file — for your call.
 
 touched: `scripts/autodraw-quintics.ts`, `app/public/quintic-autodraw/`, `app/src/scripts/quintic-lab.ts`, `app/src/pages/quintic-lab.astro`, `tests/js/autodraw.test.ts`, `app/scripts/check-autodraw.mjs`, `state/SCmemory-int.md` · ran: `node --test tests/js/autodraw.test.ts` → 5 pass; `node app/scripts/check-autodraw.mjs` → ok
+
+**2026-11-29 (sidechat, DeepSeek2)** — territory, and the loop that was drawn small:
+
+- `enclosedArea(points)` in `app/src/lib/quintic-lab.ts` counts enclosed space the way Go counts territory: the bounding box is swept row by row and a stretch counts once its **winding number** is non-zero, so two overlapping loops are not worth twice one loop.
+- Measured on the bases: arch **0.667** of its box, loop **0.202**, the retraced semicubical cusp **0**, a line **0**.
+- The page fills the territory pale teal and the readout says "encloses N% of its box"; the manifest carries `enclosed` per curve and the loop bucket ranks by it, not by crossing count.
+- **A real fault found on the way, register 83:** both the generator and the page fitted the **control-point hull**. A loop's six handles reach far past the loop, so a 600-unit loop was drawn 141 units in the middle of the pad — literally "the loops are too small". Both now fit the drawn curve (sampled), and the check was amended: a fuller curve may need a zoom in or out, so it asserts the refit happened, not its direction.
+- Dupes and dead ends: an in-page `autoControl` path now draws an autodraw curve's own six points, because the base/blend path re-blended them.
+
+touched: `app/src/lib/quintic-lab.ts`, `app/src/scripts/quintic-lab.ts`, `app/src/pages/quintic-lab.astro`, `scripts/autodraw-quintics.ts`, `app/public/quintic-autodraw/`, `tests/js/{gesture,autodraw}.test.ts`, `app/scripts/{check-autodraw,check-quintic-lab}.mjs`, `state/REGRESSIONS-int.md` · ran: `node --test tests/js/gesture.test.ts tests/js/autodraw.test.ts tests/js/quintic-lab.test.ts` → 42 pass; `node app/scripts/check-quintic-lab.mjs` → ok; `check-autodraw.mjs` → ok

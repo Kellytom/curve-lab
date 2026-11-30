@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 
 import { QUINTIC_BASES } from "../../app/src/lib/quintic-bases.ts";
-import { gesture, type Gesture } from "../../app/src/lib/quintic-lab.ts";
+import { enclosedArea, gesture, type Gesture } from "../../app/src/lib/quintic-lab.ts";
 
 const base = (uid: string): [number, number][] => {
   const found = QUINTIC_BASES.find((b) => b.uid === uid);
@@ -93,4 +93,20 @@ test("the analyzer and the gesture report the same counts, curve for curve", () 
     const crosses = crossLine.startsWith("self-crossing");
     assert.equal(crosses, g.crossings > 0, `${uid}: ${crossLine}`);
   }
+});
+
+test("the territory is the space enclosed once, not the signed area", () => {
+  // the arch closes on its chord: two thirds of its box, measured at 256 rows
+  const arch = enclosedArea(base("q6-parabola-01"));
+  assert.ok(Math.abs(arch.fraction - 0.667) < 0.01, `arch encloses ${arch.fraction}`);
+  // the loop: one loop, a fifth of the box
+  const loop = enclosedArea(base("q6-loop-01"));
+  assert.ok(Math.abs(loop.fraction - 0.202) < 0.01, `loop encloses ${loop.fraction}`);
+  // the semicubical parabola retraces itself, so its winding is zero throughout
+  const cusp = enclosedArea(base("q6-cusp-01"));
+  assert.equal(cusp.fraction, 0);
+  // a straight line encloses nothing at all
+  const line = enclosedArea([[0, 0], [6, 0], [12, 0], [18, 0], [24, 0], [30, 0]]);
+  assert.equal(line.area, 0);
+  assert.equal(line.fraction, 0);
 });

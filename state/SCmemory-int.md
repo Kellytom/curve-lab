@@ -232,3 +232,10 @@ DeepSeek2's page). What is known:
   click cannot shift them under the pointer.
 - **Margins:** half an inch on every page, at every type size — set once in
   `app/public/vendor/app-shell.css`; do not restate it in a page.
+- **Territory, not signed area (2026-11-29):** `enclosedArea(points)` sweeps the bounding box and counts
+  cells with a non-zero winding number, so overlapping loops count once — the way a Go board counts.
+  The page fills it pale teal and prints "encloses N% of its box". Rank loops by territory: a tangle
+  of small loops reads as no character even when it crosses four times.
+- **Fit the drawn curve, never the handles.** A loop's six control points reach far past the loop;
+  fitting them draws the loop small in the middle of the pad. Both `fitToPad` (the generator) and
+  `fitView` (the page) sample the curve to build the box. Register 83.

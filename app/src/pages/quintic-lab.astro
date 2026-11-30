@@ -50,6 +50,8 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
           <rect width="1024" height="729" fill="#ffffff"/>
           <rect width="1024" height="729" fill="url(#ql-grid)"/>
           <g id="ql-view">
+          <path id="ql-enclosed" fill="#0f6b6b" fill-opacity="0.10" fill-rule="evenodd"
+                stroke="none" d=""/>
           <path id="ql-outline" fill="#1f3a5f" fill-opacity="0.16" stroke="#1f3a5f"
                 stroke-width="0.8" stroke-opacity="0.9" d=""/>
           <path id="ql-rails-left" fill="none" stroke="#7d8a9b" stroke-width="1"
@@ -67,7 +69,7 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
           <g id="ql-points"></g>
           </g>
           <text id="ql-legend" x="16" y="26" font-family="Helvetica, Arial, sans-serif" font-size="14">
-            <tspan fill="#111">solid black: the quintic spine · </tspan>
+            <tspan fill="#111">solid black: the quintic spine · </tspan><tspan fill="#0f6b6b">pale teal: the space it encloses · </tspan>
             <tspan fill="#0f6b6b">teal: the cubic chain · </tspan>
             <tspan fill="#c0392b">dashed red: the stroke · </tspan>
             <tspan fill="#7d8a9b">dotted grey: rails</tspan>

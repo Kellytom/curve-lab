@@ -11,6 +11,7 @@ import {
   blendFullness,
   catmullRomPath,
   distanceToQuintic,
+  enclosedArea,
   exactGrid,
   plainFormula,
   simplifyControl,
@@ -46,6 +47,7 @@ const els = {
   ghost: document.getElementById("ql-ghost") as unknown as SVGPathElement,
   axis: document.getElementById("ql-axis") as unknown as SVGLineElement,
   spine: document.getElementById("ql-spine") as unknown as SVGPathElement,
+  enclosed: document.getElementById("ql-enclosed") as unknown as SVGPathElement,
   chain: document.getElementById("ql-chain") as unknown as SVGPathElement,
   view: document.getElementById("ql-view") as unknown as SVGGElement,
   insetView: document.getElementById("ql-inset-view") as unknown as SVGGElement,
@@ -180,7 +182,11 @@ function compose(): void {
 
 /** Fit the pad's view to the control points, with a 40 px margin. */
 function fitView(controls: Point[][]): void {
-  const all = controls.flat();
+  // fit the DRAWN curve, not the handles: a loop's six points reach far past the
+  // loop, so fitting them draws the loop small in the middle of the pad
+  const all = controls.flatMap((control) => control.length === 6
+    ? Array.from({ length: 201 }, (_, k) => quinticAt(control, k / 200))
+    : control);
   if (all.length === 0) return;
   const xs = all.map((p) => p[0]);
   const ys = all.map((p) => p[1]);
@@ -216,6 +222,8 @@ let rawStroke: Point[] = [];
 let drawing = false;
 /** When a base curve is chosen, its six points are the starting shape. */
 let baseGuide: Point[] | null = null;
+/** An autodraw curve's own six points: drawn exactly, never blended again. */
+let autoControl: Point[] | null = null;
 let baseControl: Point[] | null = null;
 let baseUid = "";
 /** The uid and name the draft file carries. */
@@ -479,7 +487,9 @@ function render(): void {
 
   let spans;
   try {
-    if (baseControl) {
+    if (autoControl) {
+      spans = [{ control: autoControl, cubics: 0, chainMiss: 0, strokeMiss: 0 }];
+    } else if (baseControl) {
       spans = [{ control: baseControl, cubics: 0, chainMiss: 0, strokeMiss: 0 }];
     } else if (els.mirror.value !== "none") {
       // the drawn half is the fit; the other half is its reflection, exactly
@@ -616,6 +626,17 @@ function render(): void {
 
   els.outline.setAttribute("d", d.join(" "));
   els.spine.setAttribute("d", spine.join(" "));
+
+  // the territory: the space the curve encloses, counted once however many loops
+  // run around it (a winding-number sweep, not a signed-area sum)
+  const ring = spans.length
+    ? Array.from({ length: 161 }, (_, k) => quinticAt(spans[0].control, k / 160))
+    : [];
+  els.enclosed.setAttribute(
+    "d",
+    ring.length ? ring.map((p, i) => `${i === 0 ? "M" : "L"}${plot(p)}`).join(" ") + " Z" : "",
+  );
+  const territory = spans.length ? enclosedArea(spans[0].control, 128, 400) : { area: 0, boxes: 0, fraction: 0 };
   els.chain.setAttribute("d", chainPaths.join(" "));
   els.railsLeft.setAttribute("d", els.showRails.checked ? railLeft.join(" ") : "");
   els.railsRight.setAttribute("d", els.showRails.checked ? railRight.join(" ") : "");
@@ -635,6 +656,7 @@ function render(): void {
     `${spans.length} span${spans.length === 1 ? "" : "s"} · ${cubics} cubics · ` +
     `stroke→quintic ${drawnMiss.toFixed(2)} px · chain ${chainMiss.toFixed(4)} px · ` +
     `width ${narrowest.toFixed(1)}–${widest.toFixed(1)} px` +
+    (territory.fraction > 0 ? ` · encloses ${(territory.fraction * 100).toFixed(0)}% of its box` : "") +
     (crossings ? ` · the outline folds itself (${crossings})` : "") +
     (joins
       ? ` · ${
@@ -963,6 +985,7 @@ function baseStroke(uid: string): Point[] | null {
 
 /** Load a base: one curve, its own six points, so best fit, one span, no tension. */
 function chooseBase(uid: string): void {
+  autoControl = null;
   const base = QUINTIC_BASES.find((entry) => entry.uid === uid);
   const next = baseStroke(uid);
   if (!base || !next) return;
@@ -984,6 +1007,7 @@ function chooseBase(uid: string): void {
 
 /** Back to a drawn stroke: the six points come from the reduction again. */
 function leaveBase(): void {
+  autoControl = null;
   if (baseGuide === null) {
     els.base.value = "";
     return;
@@ -1062,8 +1086,10 @@ function applyAutoCurve(entry: AutoCurve): void {
   sheetMode = false;
   const points = entry.points as Point[];
   stroke = Array.from({ length: 129 }, (_, k) => quinticAt(points, k / 128));
-  baseGuide = points;
-  baseControl = points;
+  // its own points, drawn exactly: the base/blend path would re-blend them
+  autoControl = points;
+  baseGuide = null;
+  baseControl = null;
   baseUid = entry.uid;
   labUid = entry.uid;
   labName = entry.name;
@@ -1073,7 +1099,9 @@ function applyAutoCurve(entry: AutoCurve): void {
   lastMultiplier = 1;
   syncOutputs();
   setReductionEnabled(false);
-  fitPending = true;
+  // fit now, not on the next frame: a scheduled fit races the render that drew it
+  fitView([points]);
+  fitPending = false;
   schedule();
 }
 
@@ -1147,7 +1175,7 @@ function drawSheet(curves: AutoCurve[]): void {
   document.getElementById("ql-legend")?.setAttribute("visibility", "hidden");
   document.getElementById("ql-pad-note")?.setAttribute("visibility", "hidden");
   els.spine.setAttribute("d", paths.join(" "));
-  for (const key of ["outline", "chain", "railsLeft", "railsRight", "guide"] as const) {
+  for (const key of ["outline", "chain", "railsLeft", "railsRight", "guide", "enclosed"] as const) {
     els[key].setAttribute("d", "");
   }
   els.points.replaceChildren();

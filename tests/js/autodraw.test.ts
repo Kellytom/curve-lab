@@ -5,6 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { quinticAt } from "../../app/src/lib/quintic-lab.ts";
 
 const DIR = new URL("../../app/public/quintic-autodraw/", import.meta.url);
 
@@ -19,6 +20,7 @@ type Entry = {
   kind: "interesting" | "representative";
   minSpeed: number | null;
   maxCurvature: number | null;
+  enclosed: number;
   formula: string;
 };
 
@@ -36,7 +38,11 @@ test("the autodraw manifest lists the set, each curve with six points on the pad
     assert.equal(curve.points.length, 6, `${curve.uid}: six points`);
     for (const [x, y] of curve.points) {
       assert.ok(Number.isFinite(x) && Number.isFinite(y), `${curve.uid}: finite point`);
-      assert.ok(x >= 0 && x <= 1024 && y >= 0 && y <= 729, `${curve.uid}: (${x},${y}) off the pad`);
+    }
+    // the DRAWN curve is on the pad; its handles may reach outside (a loop's do)
+    const drawn = Array.from({ length: 201 }, (_, k) => quinticAt(curve.points, k / 200));
+    for (const [x, y] of drawn) {
+      assert.ok(x >= -1 && x <= 1025 && y >= -1 && y <= 730, `${curve.uid}: curve at (${x.toFixed(0)},${y.toFixed(0)}) off the pad`);
     }
   }
 });
@@ -54,6 +60,16 @@ test("the hardest curves come first: loops, then cusps, then tight bends", () =>
   assert.ok(cusps.length >= 5, `only ${cusps.length} cusps lead the set`);
   // a cusp has no finite curvature, and the file says null rather than 1e30
   assert.ok(cusps.every((curve) => curve.maxCurvature === null), "a cusp printed a finite curvature");
+  // "the loops are too small or overlapping": the loops that lead enclose real
+  // territory, and the one with the most crossings but a tangle is not first
+  const loops = leading.filter((curve) => curve.gesture.crossings >= 2);
+  assert.ok(loops.length >= 3, `only ${loops.length} loops lead the set`);
+  assert.ok(Math.max(...loops.map((curve) => curve.enclosed)) >= 0.3,
+    `the best loop encloses only ${Math.max(...loops.map((curve) => curve.enclosed))} of its box`);
+  // the loop with the most crossings can still be a tangle: territory decides
+  const byTerritory = [...loops].map((curve) => curve.enclosed);
+  assert.deepEqual(byTerritory, [...byTerritory].sort((a, b) => b - a),
+    `loops not ordered by territory: ${byTerritory.join(", ")}`);
   const curvatures = leading.map((curve) => curve.maxCurvature).filter((k): k is number => typeof k === "number");
   const median = [...curvatures].sort((a, b) => a - b)[Math.floor(curvatures.length / 2)];
   assert.ok(Math.max(...curvatures) > median, "no tight bend stands out among the leaders");

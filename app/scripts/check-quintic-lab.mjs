@@ -186,11 +186,16 @@ const extreme = await page.evaluate(async () => {
     transform: document.getElementById("ql-view")?.getAttribute("transform") || "",
   };
 });
+const basedScale = Number((/scale\(([0-9.]+)\)/.exec(based.transform) || [])[1]);
 check(extreme.fine[0] === "0" && extreme.fine[1] === "12", "the fine fullness is 0 to 12 twelfths");
 check(extreme.offset[0] === "-12" && extreme.offset[1] === "12", "the multiplier is -12 to 12");
 check(/α 2\/1/.test(extreme.readout), "an extreme fullness is named as a fraction");
+// The view fits the DRAWN curve now, not the handles (a loop's handles reach far
+// past the loop). A fuller curve can therefore need a zoom in or a zoom out, so
+// the assertion is that the fit happened, not which way.
 const scale = Number((/scale\(([0-9.]+)\)/.exec(extreme.transform) || [])[1]);
-check(scale > 0 && scale < 1, "changing fullness refits the view");
+check(Number.isFinite(scale) && scale > 0, `changing fullness refits the view: ${extreme.transform}`);
+check(scale !== basedScale, "the fullness change moved the view");
 
 // the multiplier steps over zero: a zero fullness is not a useful stop
 const overZero = await page.evaluate(async () => {

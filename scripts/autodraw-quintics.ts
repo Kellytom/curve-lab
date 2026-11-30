@@ -20,7 +20,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { QUINTIC_BASES } from "../app/src/lib/quintic-bases.ts";
-import { blendFullness, curvature, derivative, gesture, plainFormula, selfCrossings, type Point } from "../app/src/lib/quintic-lab.ts";
+import { blendFullness, curvature, derivative, enclosedArea, gesture, plainFormula, quinticAt, selfCrossings, type Point } from "../app/src/lib/quintic-lab.ts";
 import { buildLabFile, type LabFormula } from "../app/src/lib/quintic-save.ts";
 
 const OUT = join(import.meta.dirname, "..", "app", "public", "quintic-autodraw");
@@ -53,10 +53,17 @@ const reflect = (points: Point[], pick: 0 | 1): Point[] => {
   });
 };
 
-/** Scale a curve to the pad, centred, so every file draws at the pad's size. */
+/**
+ * Scale a curve to the pad, centred, so every file draws at the pad's size.
+ *
+ * The box is the DRAWN curve's, not its control points': a loop's six handles
+ * reach far past the loop itself, so fitting the hull drew the loop small in the
+ * middle of the pad (the fault of 2026-11-29, "the loops are too small").
+ */
 function fitToPad(points: Point[]): Point[] {
-  const xs = points.map((p) => p[0]);
-  const ys = points.map((p) => p[1]);
+  const drawn = Array.from({ length: 401 }, (_, k) => quinticAt(points, k / 400));
+  const xs = drawn.map((p) => p[0]);
+  const ys = drawn.map((p) => p[1]);
   const minX = Math.min(...xs);
   const maxX = Math.max(...xs);
   const minY = Math.min(...ys);
@@ -213,10 +220,11 @@ type Crafted = {
   crossings: number;
   maxCurvature: number;
   minSpeed: number;
+  enclosed: number;
 };
 
 /** The three numbers a crafted curve is judged on, measured on the pad's fit. */
-function statsOf(points: Point[]): { crossings: number; maxCurvature: number; minSpeed: number } {
+function statsOf(points: Point[]): { crossings: number; maxCurvature: number; minSpeed: number; enclosed: number } {
   const fitted = fitToPad(points);
   let maxCurvature = 0;
   let minSpeed = Number.POSITIVE_INFINITY;
@@ -237,6 +245,10 @@ function statsOf(points: Point[]): { crossings: number; maxCurvature: number; mi
     crossings: selfCrossings(fitted),
     maxCurvature: relative < 1e-6 ? Number.POSITIVE_INFINITY : maxCurvature,
     minSpeed: relative,
+    // territory as a fraction of the bounding box, so a big loose loop beats a
+    // tangle of small ones — the operator, 2026-11-29: "the loops are too small
+    // or overlapping"
+    enclosed: enclosedArea(fitted, 128, 400).fraction,
   };
 }
 
@@ -349,7 +361,7 @@ const pick = (
 
 const loops = pick(
   (curve) => curve.gesture.crossings >= 2,
-  (a, b) => b.gesture.crossings - a.gesture.crossings || b.maxCurvature - a.maxCurvature,
+  (a, b) => b.enclosed - a.enclosed || b.gesture.crossings - a.gesture.crossings,
   10,
 );
 const cusps = pick(
@@ -395,6 +407,7 @@ const manifest: {
     kind: "interesting" | "representative";
     minSpeed: number | null;
     maxCurvature: number | null;
+    enclosed: number;
     formula: string;
   }[];
 } = {
@@ -434,6 +447,7 @@ kept.forEach((candidate, index) => {
     kind: candidate.kind,
     minSpeed: candidate.minSpeed ?? null,
     maxCurvature: Number.isFinite(candidate.maxCurvature ?? 0) ? (candidate.maxCurvature ?? null) : null,
+    enclosed: Math.round(enclosedArea(candidate.points, 128, 400).fraction * 1000) / 1000,
     formula: formula.text.split("\n")[0],
   });
 });

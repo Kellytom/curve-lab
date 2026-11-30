@@ -1099,3 +1099,64 @@ export function gesture(control: Point[]): Gesture {
     aspect: short > 0 ? long / short : Infinity,
   };
 }
+
+// ---------------------------------------------------------------------------
+// the territory: how much space the curve encloses
+// ---------------------------------------------------------------------------
+
+/**
+ * How much space a curve encloses, counted the way a Go board counts
+ * territory: a point counts once however many loops run around it, so two
+ * overlapping small loops are not worth twice one large one.
+ *
+ * The curve is sampled into a polygon, then the bounding box is swept row by
+ * row: each row's crossings are sorted along x and the winding number between
+ * them says whether that stretch is inside. `rows` is the resolution; 256 rows
+ * is about 0.4% of the box on the shapes here, and the docstring says so rather
+ * than claiming exactness. A straight line encloses nothing.
+ */
+export type Enclosed = {
+  /** Enclosed area in the same units as the points, squared. */
+  area: number;
+  /** The bounding box's area, for the fraction below. */
+  boxes: number;
+  /** area / boxes, or 0 when the curve has no extent. */
+  fraction: number;
+};
+
+export function enclosedArea(points: Point[], rows = 256, samples = 600): Enclosed {
+  const poly = Array.from({ length: samples + 1 }, (_, k) => quinticAt(points, k / samples));
+  const xs = poly.map((p) => p[0]);
+  const ys = poly.map((p) => p[1]);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const w = maxX - minX;
+  const h = maxY - minY;
+  if (!(w > 0) || !(h > 0)) return { area: 0, boxes: 0, fraction: 0 };
+
+  const step = h / rows;
+  let inside = 0;
+  for (let r = 0; r < rows; r += 1) {
+    const y = minY + (r + 0.5) * step;
+    const hits: { x: number; dir: number }[] = [];
+    for (let i = 0; i < poly.length - 1; i += 1) {
+      const [x0, y0] = poly[i];
+      const [x1, y1] = poly[i + 1];
+      if ((y0 <= y && y1 > y) || (y1 <= y && y0 > y)) {
+        const t = (y - y0) / (y1 - y0);
+        hits.push({ x: x0 + t * (x1 - x0), dir: y1 > y0 ? 1 : -1 });
+      }
+    }
+    if (hits.length < 2) continue;
+    hits.sort((a, b) => a.x - b.x);
+    let winding = 0;
+    for (let i = 0; i < hits.length - 1; i += 1) {
+      winding += hits[i].dir;
+      if (winding !== 0) inside += (hits[i + 1].x - hits[i].x) * step;
+    }
+  }
+  const boxes = w * h;
+  return { area: inside, boxes, fraction: inside / boxes };
+}
