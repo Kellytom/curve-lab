@@ -107,6 +107,13 @@ the 1,571 that <code>/focus</code> reads.</p>
 <p>Two rules make its answers checkable: every claim carries a line number, and the freshness
 line carries a clock taken from <code>git log</code> or <code>stat</code>. A date without a time is a guess — on
 the day it was added, one read <code>2026-11-30</code> for files that were <code>2026-11-18 07:36</code>.</p>
+<p>The lookup is by the grammar of the question. <strong>Who, what, where, when, why, how</strong> each name
+a home file and a hole: <em>why</em> belongs in <code>DESIGN-int.md</code>, so a gap there is a change with no
+recorded reason; <em>where</em> belongs in the map, so a gap there means the map is incomplete. Every
+answer ends with one line, <code>gaps: none</code> or <code>gaps: memory is missing for …</code>, and a real gap is
+appended once under <code>## Open</code> in <code>state/MEMORY-GAPS-int.md</code>. That append is the command's only
+write. The file is the list of things to write down next, so a gap cannot vanish with the
+conversation that found it.</p>
 <h2 id="4-the-fault-it-caught-2026-11-30">4. The fault it caught, 2026-11-30</h2>
 <p><code>next-shandoff-int.md</code> was committed on 2026-11-29 and still asked for <code>gesture(control)</code> to be
 added to <code>app/src/lib/quintic-lab.ts</code>. That function had landed in <code>c36ba7aa</code> on 2026-11-30,

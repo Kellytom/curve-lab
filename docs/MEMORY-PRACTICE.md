@@ -63,6 +63,14 @@ Two rules make its answers checkable: every claim carries a line number, and the
 line carries a clock taken from `git log` or `stat`. A date without a time is a guess — on
 the day it was added, one read `2026-11-30` for files that were `2026-11-18 07:36`.
 
+The lookup is by the grammar of the question. **Who, what, where, when, why, how** each name
+a home file and a hole: *why* belongs in `DESIGN-int.md`, so a gap there is a change with no
+recorded reason; *where* belongs in the map, so a gap there means the map is incomplete. Every
+answer ends with one line, `gaps: none` or `gaps: memory is missing for …`, and a real gap is
+appended once under `## Open` in `state/MEMORY-GAPS-int.md`. That append is the command's only
+write. The file is the list of things to write down next, so a gap cannot vanish with the
+conversation that found it.
+
 ## 4. The fault it caught, 2026-11-30
 
 `next-shandoff-int.md` was committed on 2026-11-29 and still asked for `gesture(control)` to be

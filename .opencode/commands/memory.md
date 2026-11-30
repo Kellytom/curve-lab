@@ -3,8 +3,8 @@ description: Recall what curve-lab remembers — read-only, cited, from files no
 ---
 
 Memory is the committed files, not the conversation. `$ARGUMENTS` is the
-question. If `$ARGUMENTS` is empty, the command prints the map. It only reads.
-Run it in this session, not in a subagent, and keep it to three tool calls.
+question. If `$ARGUMENTS` is empty, the command prints the map. Run it in this
+session, not in a subagent, and keep it to four tool calls.
 
 Work in `/Users/thomaskelly/developer/curve-lab`.
 
@@ -21,28 +21,32 @@ node scripts/sc_memory_check.mjs | tail -1
 git log -1 --format='%h %ad %s' --date=format:'%Y-%m-%d %H:%M'
 stat -f '%Sm  %N' -t '%Y-%m-%d %H:%M' next-shandoff-int.md next-fhandoff-int.md state/READING-int.md
 echo "dirty files: $(git status --porcelain | wc -l | tr -d ' ')"
+echo '--- gaps ---'; sed -n '/^## Open/,/^## Filled/p' state/MEMORY-GAPS-int.md
 ```
 
 Then write one sentence: the next action that the pointer names. Do not summarise
 the project.
 
-## A question: three calls
+## A question: look it up by its grammar
 
-### 1. Route the question
+### 1. Read the grammar of the question
 
-The shape of the question decides which file to read first, so that the search
-starts where the answer lives.
+Every question starts with one of six words, and that word is the lookup key.
+Each key names the file that holds the answer and the hole it leaves when that
+file has nothing.
 
-| The question asks | Read first |
-| --- | --- |
-| why we did something, or what we decided | `state/DESIGN-int.md` |
-| what has been proved | `state/ACHIEVEMENTS-int.md` |
-| what broke, and what now guards it | `state/REGRESSIONS-int.md` |
-| where the work stands, and what is next | the two pointers, then the last 80 lines of `state/HANDOFF-int.md` |
-| what the thing is, or what the project does | `app/src/content/docs/docs/project.md`, then the map in `LTMemory-int.md`, then `goals.md` |
-| where something is, or how it works | the map in `LTMemory-int.md`, then the source |
-| what the operator asked for | `state/ASKS-int.md` |
-| when something happened | the commit log |
+| grammar | it asks | home | a gap means |
+| --- | --- | --- | --- |
+| **who** | who decided, who owns, who asked | `state/ASKS-int.md`, then `state/DESIGN-int.md` | a decision with no name attached |
+| **what** | what it is, what we decided, what is proved, what broke | `project.md`, `DESIGN`, `ACHIEVEMENTS`, `REGRESSIONS` | an object, decision or result nobody wrote down |
+| **where** | where it lives, which file | the map in `LTMemory-int.md`, then the source | the map is incomplete |
+| **when** | when it happened, what came first | the commit log | an event with no commit behind it |
+| **why** | why it is like this, what was rejected | `state/DESIGN-int.md`, decision and reason | a change with no recorded reason |
+| **how** | how it works, how it is done | the map, then the source, then `docs/` | behaviour with no written rule |
+
+A question often carries two keys: "why is the margin where it is" is **why**
+(DESIGN) and then **where** (the CSS). Read the first home, and go to the second
+only when the first is thin.
 
 ### 2. Expand the words
 
@@ -71,7 +75,7 @@ grep -rn -i -E '<term1>|<term2>|<term3>' \
 ```
 
 If fewer than two files match, or none is on point, search again with the
-expanded words and then read the commit log. That is the second call.
+expanded words and then read the commit log.
 
 ### 4. Read three slices at most
 
@@ -94,18 +98,28 @@ stat -f '%Sm  %N' -t '%Y-%m-%d %H:%M' <cited files>
 git log -1 --format='%ad' --date=format:'%Y-%m-%d %H:%M' <commit>
 ```
 
-### 6. When nothing matches
+### 6. Name the gap
 
-Reply exactly `not in memory: <the terms you tried>`, then the three closest file
-names. For a question about behaviour, also name the one source path worth
-grepping. Never answer from general knowledge, and never fill a gap from a
-compaction summary. If the answer needed inference rather than a line, name the
-line that is missing, so that it can be written later.
+Every answer ends with exactly one gap line, whether or not anything is missing:
+
+    gaps: none
+    gaps: memory is missing for "<the question>" — <grammar> — <what is missing> — home: <the file that should hold it>
+
+Write the gap line when any part of the answer was absent, stale, or inferred
+rather than read. Then append that same line, once, under `## Open` in
+`state/MEMORY-GAPS-int.md`. That append is the command's only write; never rewrite
+the file, and never write anywhere else. If the same gap is already listed, say
+so and do not add it twice.
+
+If nothing matched at all, reply exactly `not in memory: <the terms you tried>`,
+then the three closest file names, then the gap line. Never answer from general
+knowledge, and never fill a gap from a compaction summary.
 
 ## Rules
 
 - The files win over every summary, including a compaction summary.
-- The command only reads. It never edits, commits, builds or tests.
+- The command reads. Its one write is a single appended line in
+  `state/MEMORY-GAPS-int.md`; it never edits, commits, builds or tests.
 - If two files disagree, give both answers and name both places. Do not choose.
 - A freshness line without a time is a guess. Fault, 2026-11-30: a line read
   `2026-11-30` when the cited files were `2026-11-18 07:36`.
