@@ -1625,3 +1625,42 @@ Census of the 179 saved curves, by shared zeros in `[0,1]`: degree 4 — 25 curv
 cusped; degree 5 — 51 curves, 3 with two cusps; degree 6 — 26, none; degree 7 — 75, 5 with
 two; degree 9 — 1, degree 11 — 1, neither cusped. So the cusped curves are the rare,
 deliberate ones: the construction is the exception the finder never reproduces.
+
+## 2026-11-30 · the closed form: a curve is a product of its stations, nothing searched
+
+Operator, 2026-11-30: "pleasae do not go anywhere near 15,625 candidates to enumerate or
+anything like it for a solution. elegant only."
+
+The quotients are not searched. They are a scalar and a power of `(1 − 2t)`. Checked exactly
+against three saved curves (`Fraction` arithmetic, no search):
+
+```
+wave-1of6-1of4-1   x' =  36 · (t−1/6)(t−5/6)
+                   y' = 1152 · (t−1/6)(t−1/4)(t−1/2)(t−3/4)(t−5/6)
+
+wave-1of6-1of4-3   x' =  16 · (t−1/4)(t−3/4)
+                   y' = 1152 · (1−2t)² · (t−1/6)(t−1/4)(t−1/2)(t−3/4)(t−5/6)
+
+lace-1of8-1of4-1   x' =   4 · (1−2t)²
+                   y' = 2048 · (t−1/8)(t−1/4)(t−1/2)(t−3/4)(t−7/8)
+```
+
+So every speed is **a scalar times a product of linear factors at rational stations, times a
+power of `(1−2t)`**. The stations are symmetric about 1/2. A curve is therefore written down,
+not found:
+
+    x'(t) = A · (1−2t)^(2m) · ∏ (t − c)      for the cusp stations c
+    y'(t) = B · (1−2t)^(2n) · ∏ (t − s)      for the full station set s, c ⊂ s
+
+- a **cusp** is a station in both products;
+- a **flat** is a station in one;
+- a **double factor at 1/2** raises the degree without adding a station — that is how a
+  degree-7 curve keeps five stations and still bends;
+- **degree** = stations + 2·(doubled factors) + 1, which is where 5, 7 and 9 come from.
+
+There is no candidate list: choose the station set and the two powers, integrate in
+`Fraction`, and the curve is exact. The operator's eye chooses the stations; the formula
+does the rest.
+
+**Supersedes the wording above** ("choose small integer quotients"): the quotient is not a
+free polynomial. It is `A·(1−2t)^{2m}`, fixed by two numbers.
