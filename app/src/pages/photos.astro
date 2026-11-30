@@ -1,0 +1,248 @@
+---
+// The photo archive: what it is, what it weighs, how a picture gets from the library
+// to a page, and what is still waiting on a decision.
+// Spec: state/SPEC-photos-int.md — change the spec first. Faults: state/PROBLEMS-photos-int.md.
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+// Fig. P2 — three tiers on one log scale, so 44 MB is visible beside 43.9 GB.
+const tiers = [
+  { label: "the archive", note: "colour, the record", bytes: 43.9e9, text: "43.9 GB" },
+  { label: "the public tier", note: "16 colours, 1200 px", bytes: 21.9e9, text: "21.9 GB" },
+  { label: "the site's pages", note: "HTML, 1,546 files", bytes: 44e6, text: "44 MB" },
+];
+const LOG_MIN = 7; // 10 MB
+const LOG_MAX = 11; // 100 GB
+const BAR_X = 250;
+const BAR_SPAN = 560;
+const barWidth = (bytes) => Math.max(2, ((Math.log10(bytes) - LOG_MIN) / (LOG_MAX - LOG_MIN)) * BAR_SPAN);
+const tick = (exponent) => ((exponent - LOG_MIN) / (LOG_MAX - LOG_MIN)) * BAR_SPAN;
+const ticks = [
+  { at: 7, label: "10 MB" },
+  { at: 8, label: "100 MB" },
+  { at: 9, label: "1 GB" },
+  { at: 10, label: "10 GB" },
+  { at: 11, label: "100 GB" },
+];
+---
+
+<BaseLayout title="the photo archive" pageTitle="The photo archive: draft A">
+  <h1>The photo archive</h1>
+
+  <p>This project keeps two collections. The curves are exact numbers and small vector files; the
+    photographs are the reference material — about <strong>137,530</strong> kept pictures, mostly
+    engravings, ornament and line art. This page explains the photograph half: what a file is, how it
+    is reduced, how it is named, and what it weighs.</p>
+
+  <p>Three trees, one record. The <strong>archive</strong> is the colour copy at full size and it is
+    the record. The <strong>public tier</strong> is a smaller grey-and-palette copy made from the
+    archive for the web. The <strong>site</strong> is static HTML that opens by double-clicking a file.
+    One line of JSON per picture — the manifest — says what every file is and where it came from; any
+    of the three trees can be rebuilt from it.</p>
+
+  <h2>The numbers, now</h2>
+  <table>
+    <thead>
+      <tr><th>what</th><th>number</th><th>where it comes from</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>kept pictures</td><td>137,530 rows · 0 missing</td><td><code>verify-photos.ts</code></td></tr>
+      <tr><td>manifest lines</td><td>160,328 (22,367 duplicates, 431 failed)</td><td><code>manifest.jsonl</code></td></tr>
+      <tr><td>the archive</td><td>43.9 GB · 312 KB a picture on average</td><td>manifest <code>reduced_bytes</code></td></tr>
+      <tr><td>the public tier</td><td>21.9 GB · 156 KB a picture</td><td><code>photo-public/manifest.jsonl</code></td></tr>
+      <tr><td>the site</td><td>1,546 pages · 44 MB · 669 albums</td><td><code>photo-site.ts</code></td></tr>
+      <tr><td>the tiles</td><td>141,460 · 1.2 GB · about 13.7 KB each</td><td><code>_thumbs/</code></td></tr>
+      <tr><td>Camera library read once</td><td>118,612 assets · 8,557 albums · 56,341 in no album</td><td><code>photo-db.ts</code></td></tr>
+      <tr><td>Google Photos zips</td><td>131, processed one at a time</td><td><code>photo-reduce.ts --from-dir</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Fig. P1 · how a picture gets here</h2>
+  <figure class="pip">
+    <svg viewBox="0 0 760 500" role="img" aria-label="Six stages from the camera library and the Google zips to publishing">
+      <title>Fig. P1 · the pipeline, from two sources to a published page</title>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#8a7350" />
+        </marker>
+      </defs>
+      <g font-family="ui-monospace, Menlo, monospace" font-size="12.5">
+        <rect x="20" y="20" width="330" height="66" rx="6" fill="#f6f0e2" stroke="#c9b48c" />
+        <text x="34" y="42">1 · the sources</text>
+        <text x="34" y="61" font-size="11">Photos.sqlite: 118,612 assets, 8,557 albums</text>
+        <text x="34" y="77" font-size="11">and 131 Google Photos album zips</text>
+
+        <rect x="410" y="20" width="330" height="66" rx="6" fill="#f6f0e2" stroke="#c9b48c" />
+        <text x="424" y="42">2 · the plan</text>
+        <text x="424" y="61" font-size="11">plan.jsonl — one row per picture,</text>
+        <text x="424" y="77" font-size="11">with its album and original name</text>
+
+        <rect x="410" y="126" width="330" height="80" rx="6" fill="#fff" stroke="#c9b48c" />
+        <text x="424" y="148">3 · the reducer</text>
+        <text x="424" y="167" font-size="11">one rule per file: longest side 3000 px;</text>
+        <text x="424" y="183" font-size="11">small files copied, not re-encoded;</text>
+        <text x="424" y="199" font-size="11">the result is 23 % of the original bytes</text>
+
+        <rect x="20" y="126" width="330" height="80" rx="6" fill="#fff" stroke="#c9b48c" />
+        <text x="34" y="148">4 · the record</text>
+        <text x="34" y="167" font-size="11">manifest.jsonl · hashes.jsonl (content)</text>
+        <text x="34" y="183" font-size="11">aliases.jsonl (every name it answers to)</text>
+        <text x="34" y="199" font-size="11">duplicates.csv · the review list</text>
+
+        <rect x="20" y="246" width="330" height="80" rx="6" fill="#fff" stroke="#c9b48c" />
+        <text x="34" y="268">5 · the public tier</text>
+        <text x="34" y="287" font-size="11">1200 px, 16-colour palette PNG;</text>
+        <text x="34" y="303" font-size="11">colour kept where it carries meaning —</text>
+        <text x="34" y="319" font-size="11">glass, paintings, illumination</text>
+
+        <rect x="410" y="246" width="330" height="80" rx="6" fill="#fff" stroke="#c9b48c" />
+        <text x="424" y="268">6 · the site</text>
+        <text x="424" y="287" font-size="11">index by year, one page per album,</text>
+        <text x="424" y="303" font-size="11">240 px tiles, tag chips, relative links,</text>
+        <text x="424" y="319" font-size="11">no server and no database</text>
+
+        <rect x="20" y="366" width="720" height="54" rx="6" fill="#fbf6ea" stroke="#c9b48c" />
+        <text x="34" y="388">7 · publish (a dry run by default)</text>
+        <text x="34" y="407" font-size="11">pages and images to one bucket; the archive deposited to the Internet Archive</text>
+
+        <line x1="350" y1="53" x2="404" y2="53" stroke="#8a7350" marker-end="url(#arrow)" />
+        <line x1="575" y1="86" x2="575" y2="120" stroke="#8a7350" marker-end="url(#arrow)" />
+        <line x1="410" y1="166" x2="356" y2="166" stroke="#8a7350" marker-end="url(#arrow)" />
+        <line x1="185" y1="206" x2="185" y2="240" stroke="#8a7350" marker-end="url(#arrow)" />
+        <line x1="350" y1="286" x2="404" y2="286" stroke="#8a7350" marker-end="url(#arrow)" />
+        <line x1="575" y1="326" x2="575" y2="360" stroke="#8a7350" marker-end="url(#arrow)" />
+        <line x1="185" y1="326" x2="185" y2="360" stroke="#8a7350" marker-end="url(#arrow)" />
+      </g>
+      <text x="20" y="446" font-size="11.5" fill="#6b5b3e" font-family="ui-monospace, Menlo, monospace">Legend: a box is a program, an arrow is a file it writes. The record (4) is written before</text>
+      <text x="20" y="463" font-size="11.5" fill="#6b5b3e" font-family="ui-monospace, Menlo, monospace">the public tier (5), so the rendering can never become the truth.</text>
+      <text x="20" y="483" font-size="11.5" fill="#6b5b3e" font-family="ui-monospace, Menlo, monospace">Measured 2026-11-29: 43.9 GB archive · 21.9 GB public tier · 44 MB of pages · 1.2 GB of tiles.</text>
+    </svg>
+    <figcaption>Fig. P1 · the pipeline. Two sources, one manifest, one rendering.</figcaption>
+  </figure>
+
+  <h2>Fig. P2 · what each tier weighs</h2>
+  <figure class="pip">
+    <svg viewBox="0 0 900 250" role="img" aria-label="Three horizontal bars comparing the archive, the public tier and the site pages, on a log scale">
+      <title>Fig. P2 · bytes on disk for each copy, log scale from 10 MB to 100 GB</title>
+      <g font-family="ui-monospace, Menlo, monospace" font-size="12">
+        {ticks.map((t) => (
+          <g>
+            <line x1={BAR_X + tick(t.at)} y1="30" x2={BAR_X + tick(t.at)} y2="186" stroke="#e3d9c4" />
+            <text x={BAR_X + tick(t.at)} y="204" text-anchor="middle" font-size="10.5" fill="#6b5b3e">{t.label}</text>
+          </g>
+        ))}
+        {tiers.map((tier, i) => (
+          <g>
+            <text x={BAR_X - 12} y={56 + i * 46} text-anchor="end" font-size="12">{tier.label}</text>
+            <text x={BAR_X - 12} y={71 + i * 46} text-anchor="end" font-size="10.5" fill="#6b5b3e">{tier.note}</text>
+            <rect x={BAR_X} y={40 + i * 46} width={barWidth(tier.bytes)} height="20" fill="#c9a86a" stroke="#8a7350" />
+            <text x={BAR_X + barWidth(tier.bytes) + 8} y={55 + i * 46} font-size="11.5">{tier.text}</text>
+          </g>
+        ))}
+        <line x1={BAR_X} y1="186" x2={BAR_X + BAR_SPAN} y2="186" stroke="#8a7350" />
+        <text x="20" y="230" font-size="11" fill="#6b5b3e">Legend: bar length is log of bytes on disk (axis ticks above); the value is printed at each bar.</text>
+        <text x="20" y="245" font-size="11" fill="#6b5b3e">The 1.2 GB of tiles sits inside the public tier; a linear bar would hide the 44 MB of pages.</text>
+      </g>
+    </svg>
+    <figcaption>Fig. P2 · the log scale is stated on the axis; the numbers are printed, not estimated.</figcaption>
+  </figure>
+
+  <h2>One picture, one row</h2>
+  <p>The manifest is append-only: a re-reduction adds a row, it never edits history. A row says where
+    the picture came from (<code>asset_id</code>, <code>album</code>, <code>filename</code>), what came
+    out (<code>out_path</code>, <code>reduced_bytes</code>, <code>width</code>, <code>height</code>,
+    <code>sha256</code>), and what happened to it (<code>status</code>). The statuses, counted today:</p>
+  <table>
+    <thead><tr><th>status</th><th>rows</th><th>meaning</th></tr></thead>
+    <tbody>
+      <tr><td>skipped-small</td><td>97,467</td><td>already smaller than the target: copied as it was</td></tr>
+      <tr><td>reduced</td><td>29,076</td><td>re-encoded to the target</td></tr>
+      <tr><td>duplicate</td><td>22,367</td><td>the same bytes as a kept file; not written twice</td></tr>
+      <tr><td>over-target</td><td>7,690</td><td>kept larger than the target on purpose</td></tr>
+      <tr><td>skipped-larger</td><td>3,297</td><td>re-encoding would have made it bigger</td></tr>
+      <tr><td>failed</td><td>431</td><td>could not be read; the reason is in the row</td></tr>
+    </tbody>
+  </table>
+
+  <h2>The naming rule</h2>
+  <p>A name should say where the picture came from without opening a folder. The rule is one line:</p>
+  <p><code>&lt;album-slug&gt;-&lt;original stem&gt;&lt;extension&gt;</code></p>
+  <table>
+    <thead><tr><th>album</th><th>original name</th><th>proposed</th></tr></thead>
+    <tbody>
+      <tr><td>Hotels mexico</td><td>IMG_7008.PNG</td><td>hotels-mexico-IMG_7008.png</td></tr>
+      <tr><td>Bw</td><td>bw-copy-of-mass-0002.jpg</td><td>bw-copy-of-mass-0002.jpg <em>(already right)</em></td></tr>
+      <tr><td>345 grid</td><td>345-grid-345-grid-0028.jpeg</td><td>345-grid-0028.jpeg <em>(one slug, not two)</em></td></tr>
+    </tbody>
+  </table>
+  <p><strong>Applied 2026-11-29:</strong> 39,378 files renamed in place, and every index and the
+    public tier repointed from the same old-to-new map. The plan was written before the archive grew,
+    so it named 29 % of the kept files; the other 98,148 keep the names the pipeline gave them.
+    A full second plan is written and <strong>renames nothing</strong>: 81,627 keep their name,
+    55,899 would change. It waits for a word.</p>
+
+  <h2>Tags that travel with the picture</h2>
+  <p>A tag lives in a sidecar beside the file — <code>name.png.tags.json</code> — and in the file's
+    own Finder tag, so it survives a copy, a zip or an upload. An index, <code>tags.jsonl</code>,
+    is rebuilt from the sidecars so the site reads one file instead of thousands. The vocabulary is
+    fixed at ten words — curve, diagram, art, photo, text, person, window, ornament, reference,
+    reject — and anything else is refused, so the set cannot sprawl into "Art", "artwork" and
+    "art work".</p>
+
+  <h2>The site</h2>
+  <p>Static, relative, and openable from a USB stick: <code>photo-public/_site/index.html</code>.
+    Albums are grouped by year and paginate at 240 pictures. Each grid cell is a 240 px tile, about
+    13.7 KB, so a page of 240 pictures is <strong>3.30 MB</strong> of images and 72 KB of HTML; the
+    full copy is fetched only when a picture is clicked. A picture with no tile yet shows a grey box
+    — never the full file, which once meant a single page linked 3.3 GB of images. Tag chips at the
+    top of an album filter it, and a text box filters by name.</p>
+
+  <h2>Faults, and the check that keeps each fixed</h2>
+  <table>
+    <thead><tr><th>fault</th><th>check</th></tr></thead>
+    <tbody>
+      <tr><td>The naming plan named 39,378 files while the archive had 137,526 — a partial answer
+        that read as a complete one</td><td>the page prints both numbers; the second plan exists and
+        renames nothing</td></tr>
+      <tr><td>The naming pass doubled the album slug on a second run</td>
+        <td><code>tests/js/photo-name.test.ts</code> · register 80</td></tr>
+      <tr><td>The site was a grid of grey tiles; a missing tile linked the full file; a parallel fill
+        shrank the index; the weight report summed full copies</td>
+        <td><code>tests/js/photo-site.test.ts</code> · register 79</td></tr>
+      <tr><td>67 portrait HEIC rows had width and height swapped</td>
+        <td><code>tests/js/photo-verify.test.ts</code> · register 81</td></tr>
+      <tr><td>A rename that missed its indexes would leave the manifest naming files that no longer
+        exist</td><td><code>tests/js/photo-rename.test.ts</code> · and <code>verify-photos.ts</code>,
+        which reports 0 missing</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What waits on the operator</h2>
+  <ul>
+    <li><strong>The second naming plan</strong> — <code>/Users/thomaskelly/Pictures/photo-reduced/naming-plan-2.csv</code>,
+      55,899 renames across the whole archive, nothing renamed yet.</li>
+    <li><strong>A bucket</strong> for <code>photo-publish.ts</code> (a dry run today): R2, B2 or Tigris,
+      one remote, then a real publish.</li>
+    <li><strong>The archive deposit</strong> — a checksummed tar to the Internet Archive. Blocked by
+      disk: the archive is 42 GB and 17 GiB is free.</li>
+  </ul>
+
+  <h2>Where things live</h2>
+  <ul>
+    <li>the archive: <code>/Users/thomaskelly/Pictures/photo-reduced</code> (colour, the record)</li>
+    <li>the public tier and the site: <code>/Users/thomaskelly/Pictures/photo-public</code></li>
+    <li>the words: <code>state/SPEC-photo-reduction-int.md</code>; this page's rules:
+      <code>state/SPEC-photos-int.md</code>; its faults: <code>state/PROBLEMS-photos-int.md</code></li>
+    <li>the programs: <code>scripts/photo-db.ts</code>, <code>photo-reduce.ts</code>,
+      <code>photo-derivatives.ts</code>, <code>photo-naming.ts</code>, <code>photo-rename.ts</code>,
+      <code>photo-site.ts</code>, <code>photo-tag.ts</code>, <code>photo-publish.ts</code>,
+      <code>verify-photos.ts</code></li>
+  </ul>
+</BaseLayout>
+
+<style>
+  /* Nothing here touches the page margin: it is the shell's half inch on every side. */
+  figure.pip { margin: 1.5rem 0; }
+  figure.pip svg { display: block; width: 100%; height: auto; }
+  figure.pip figcaption { font-size: 12px; color: #6b5b3e; margin-top: 0.4rem; }
+  table { font-size: 0.95rem; }
+</style>

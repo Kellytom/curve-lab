@@ -1,3 +1,10 @@
+> **THE FIRST RULE — half-inch margins on every HTML page, on every side.** Operator,
+> 2026-11-28, repeated 2026-11-29: "use 1/2 inch margins ... i just dont see why you insist on
+> wasting the margin space". Set once in `app/public/vendor/app-shell.css`
+> (`main, main.container { max-width: 1180px; margin-inline: auto; padding: 0.5in 0.5in 3.5rem }`).
+> No page adds its own, narrows it, or resets it. If a page feels cramped, the content is too
+> wide — the margin is not the problem.
+
 # senior-dev.md — how to work in this repository
 
 Read this on every focus command. It is short on purpose: these are the rules
