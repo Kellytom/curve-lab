@@ -110,3 +110,27 @@ which would mean tightness is not what they share.
 
 freshness: 2026-11-30 15:45 `state/DESIGN-int.md` (`features.py` 2026-11-18 07:36;
 `ph_finder.py` 2026-11-17 19:35; `reduce.ts` 2026-11-24 07:46)
+
+## Addendum — 2026-11-30 16:20 · symmetry is not demoted any more
+
+Operator: "symmetric search is the promising idea for half the curvwes... lol".
+That was one instance used to kill a general idea — the same error as counting
+words. Measured instead of guessed:
+
+| measure | number |
+| --- | --- |
+| registry curves | 412 |
+| carrying a speed polynomial | 220 |
+| symmetric within 0.5 % of size | **187 (85 %)** |
+| half-turn symmetric | 55 (25 %) |
+| symmetric among the finder's 56 | **0** |
+
+The last row is the finding. The finder is not neutral about symmetry: it throws
+away every candidate with fewer than two self-crossings (`ph_finder.py:159`), and a
+symmetric arch or S has none. So symmetry-first search is not a variation of the
+current search — it is the box the current search cannot enter.
+
+**Question 4, replacing the demotion above.** What does a symmetry-first search
+find that the crossing-first box cannot? First step: remove the crossing filter,
+require a mirror instead, and count what arrives. It is the same script with its
+two conditions inverted, so the answer is cheap.

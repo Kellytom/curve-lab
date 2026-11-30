@@ -1443,3 +1443,18 @@ and an ambiguous word is named in both senses before it is used.
   meanings is disambiguated aloud.
 - `/think` §2: only the paragraph around a quoted line counts as evidence.
 - `AGENTS.md` §Reading discipline: the same sentence, so every command inherits it.
+
+## 2026-11-30 · symmetry-first search is a different box, not a variant
+
+Operator, 2026-11-30: "symmetric search is the promising idea for half the curvwes".
+He is right, and the number is 85 %. Of the 412 registry curves, 220 carry a speed
+polynomial; 187 of those are symmetric within 0.5 % of size, and 55 are half-turn
+symmetric. Measured from `curve_lab/features.py:symmetry`, positions integrated from
+`speedX`/`speedY`, on 2026-11-30.
+
+The finder cannot see them. `scripts/ph_finder.py:159` discards every candidate with
+fewer than two self-crossings, and a symmetric arch, S or C has none. Its own 56
+curves are therefore 0 % symmetric. So a symmetry-first search is not a variation
+of the crossing-first search; it explores the region that search excludes by
+construction. Rank symmetry first, and the finding is a different population, not a
+reordering of the same one.
