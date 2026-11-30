@@ -1,0 +1,142 @@
+{
+  "format": "curve-lab.quintic-lab/1",
+  "record": {
+    "format": "curve-lab.quintic/1",
+    "degree": 5,
+    "axes": {
+      "x": "right",
+      "y": "up",
+      "units": "unit = 1/74,649,600 of the pad width (72,900 per px)",
+      "extent": [
+        2916000,
+        71733600,
+        15102450,
+        38041650
+      ]
+    },
+    "count": 1,
+    "curves": [
+      {
+        "uid": "q6-auto-0019",
+        "group": "math",
+        "family": "rocaille (x mirror)",
+        "name": "rocaille C-scroll (French) 1 · α 1/1 · mirrored in x",
+        "closed": false,
+        "spans": [
+          {
+            "uid": "q6-auto-0019:0",
+            "kind": "quintic",
+            "points": [
+              [
+                71733600,
+                21410730
+              ],
+              [
+                57970080,
+                27719010
+              ],
+              [
+                44206560,
+                38041650
+              ],
+              [
+                30443040,
+                15102450
+              ],
+              [
+                16679520,
+                25425090
+              ],
+              [
+                2916000,
+                31733370
+              ]
+            ],
+            "weights": null,
+            "frame": {
+              "start": {
+                "p": [
+                  71733600,
+                  21410730
+                ],
+                "tangent": [
+                  -13763520,
+                  6308280
+                ],
+                "kappa": null,
+                "rate": null
+              },
+              "end": {
+                "p": [
+                  2916000,
+                  31733370
+                ],
+                "tangent": [
+                  -13763520,
+                  6308280
+                ],
+                "kappa": null,
+                "rate": null
+              }
+            }
+          }
+        ],
+        "joins": []
+      }
+    ]
+  },
+  "view": {
+    "width": {
+      "ends": 1,
+      "middle": 14,
+      "peak": 0.5,
+      "peakName": "middle",
+      "power": 1
+    },
+    "fullness": "1/1",
+    "join": "g1",
+    "base": null
+  },
+  "formula": {
+    "of": "distilled",
+    "kind": "polynomial",
+    "degree": 5,
+    "text": "y = 0.0001x^5 - 0.0032x^4 + 0.0258x^3 - 0.0029x^2 - 0.5245x + 3.0033, 0 <= x <= 12",
+    "latex": [
+      "y = 0.0001x^{5} - 0.0032x^{4} + 0.0258x^{3} - 0.0029x^{2} - 0.5245x + 3.0033,\\quad 0 \\le x \\le 12"
+    ],
+    "points": [
+      [
+        12,
+        1
+      ],
+      [
+        10,
+        2
+      ],
+      [
+        7,
+        4
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "frame": {
+      "x0": 40,
+      "y0": 207.16666666666669,
+      "pxPerUnit": 78.66666666666666
+    },
+    "error": 0.003259761921694082,
+    "twelfths": ""
+  }
+}

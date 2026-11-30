@@ -1,0 +1,142 @@
+{
+  "format": "curve-lab.quintic-lab/1",
+  "record": {
+    "format": "curve-lab.quintic/1",
+    "degree": 5,
+    "axes": {
+      "x": "right",
+      "y": "up",
+      "units": "unit = 1/74,649,600 of the pad width (72,900 per px)",
+      "extent": [
+        2916000,
+        71733600,
+        11088090,
+        42056010
+      ]
+    },
+    "count": 1,
+    "curves": [
+      {
+        "uid": "q6-auto-0001",
+        "group": "math",
+        "family": "parabola",
+        "name": "parabola 1 · α 1/1",
+        "closed": false,
+        "spans": [
+          {
+            "uid": "q6-auto-0001:0",
+            "kind": "quintic",
+            "points": [
+              [
+                2916000,
+                11088090
+              ],
+              [
+                16679520,
+                31733370
+              ],
+              [
+                30443040,
+                42056010
+              ],
+              [
+                44206560,
+                42056010
+              ],
+              [
+                57970080,
+                31733370
+              ],
+              [
+                71733600,
+                11088090
+              ]
+            ],
+            "weights": null,
+            "frame": {
+              "start": {
+                "p": [
+                  2916000,
+                  11088090
+                ],
+                "tangent": [
+                  13763520,
+                  20645280
+                ],
+                "kappa": null,
+                "rate": null
+              },
+              "end": {
+                "p": [
+                  71733600,
+                  11088090
+                ],
+                "tangent": [
+                  13763520,
+                  -20645280
+                ],
+                "kappa": null,
+                "rate": null
+              }
+            }
+          }
+        ],
+        "joins": []
+      }
+    ]
+  },
+  "view": {
+    "width": {
+      "ends": 1,
+      "middle": 14,
+      "peak": 0.5,
+      "peakName": "middle",
+      "power": 1
+    },
+    "fullness": "1/1",
+    "join": "g1",
+    "base": null
+  },
+  "formula": {
+    "of": "distilled",
+    "kind": "polynomial",
+    "degree": 5,
+    "text": "y = -0.0008x^4 + 0.0202x^3 - 0.2712x^2 + 1.8024x + 0.0444, 0 <= x <= 12",
+    "latex": [
+      "y = -0.0008x^{4} + 0.0202x^{3} - 0.2712x^{2} + 1.8024x + 0.0444,\\quad 0 \\le x \\le 12"
+    ],
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        7,
+        5
+      ],
+      [
+        10,
+        4
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "frame": {
+      "x0": 40,
+      "y0": 152.10000000000002,
+      "pxPerUnit": 78.66666666666666
+    },
+    "error": 0.0444127316618294,
+    "twelfths": ""
+  }
+}

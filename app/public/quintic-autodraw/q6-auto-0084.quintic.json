@@ -1,0 +1,142 @@
+{
+  "format": "curve-lab.quintic-lab/1",
+  "record": {
+    "format": "curve-lab.quintic/1",
+    "degree": 5,
+    "axes": {
+      "x": "right",
+      "y": "up",
+      "units": "unit = 1/74,649,600 of the pad width (72,900 per px)",
+      "extent": [
+        2916000,
+        71733600,
+        23656860,
+        29487240
+      ]
+    },
+    "count": 1,
+    "curves": [
+      {
+        "uid": "q6-auto-0084",
+        "group": "math",
+        "family": "arabesque",
+        "name": "arabesque vine 1 · α 1/6",
+        "closed": false,
+        "spans": [
+          {
+            "uid": "q6-auto-0084:0",
+            "kind": "quintic",
+            "points": [
+              [
+                2916000,
+                26237520
+              ],
+              [
+                16679520,
+                25472880
+              ],
+              [
+                30443040,
+                29487240
+              ],
+              [
+                44206560,
+                24230340
+              ],
+              [
+                57970080,
+                23656860
+              ],
+              [
+                71733600,
+                26237520
+              ]
+            ],
+            "weights": null,
+            "frame": {
+              "start": {
+                "p": [
+                  2916000,
+                  26237520
+                ],
+                "tangent": [
+                  13763520,
+                  -764640
+                ],
+                "kappa": null,
+                "rate": null
+              },
+              "end": {
+                "p": [
+                  71733600,
+                  26237520
+                ],
+                "tangent": [
+                  13763520,
+                  2580660
+                ],
+                "kappa": null,
+                "rate": null
+              }
+            }
+          }
+        ],
+        "joins": []
+      }
+    ]
+  },
+  "view": {
+    "width": {
+      "ends": 1,
+      "middle": 14,
+      "peak": 0.5,
+      "peakName": "middle",
+      "power": 1
+    },
+    "fullness": "1/1",
+    "join": "g1",
+    "base": null
+  },
+  "formula": {
+    "of": "distilled",
+    "kind": "polynomial",
+    "degree": 5,
+    "text": "y = -0x^5 + 0.0012x^4 - 0.0144x^3 + 0.0539x^2 + 0.0310x - 0.0056, 0 <= x <= 12",
+    "latex": [
+      "y = -0x^{5} + 0.0012x^{4} - 0.0144x^{3} + 0.0539x^{2} + 0.0310x - 0.0056,\\quad 0 \\le x \\le 12"
+    ],
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        12,
+        0
+      ]
+    ],
+    "frame": {
+      "x0": 40,
+      "y0": 324.5111111111112,
+      "pxPerUnit": 78.66666666666666
+    },
+    "error": 0.005551673442654746,
+    "twelfths": ""
+  }
+}

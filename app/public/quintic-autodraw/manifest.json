@@ -1,0 +1,4407 @@
+{
+  "format": "curve-lab.autodraw/1",
+  "count": 100,
+  "note": "Written by scripts/autodraw-quintics.ts; each file is the lab's own save format.",
+  "curves": [
+    {
+      "uid": "q6-auto-0001",
+      "name": "parabola 1 · α 1/1",
+      "family": "parabola",
+      "fullness": "1/1",
+      "file": "q6-auto-0001.quintic.json",
+      "points": [
+        [
+          40,
+          152.1
+        ],
+        [
+          228.8,
+          435.3
+        ],
+        [
+          417.6,
+          576.9
+        ],
+        [
+          606.4,
+          576.9
+        ],
+        [
+          795.2,
+          435.3
+        ],
+        [
+          984,
+          152.1
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 354,
+        "aspect": 2.6666666666666665
+      },
+      "formula": "y = -0.0008x^4 + 0.0202x^3 - 0.2712x^2 + 1.8024x + 0.0444, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0002",
+      "name": "cubic S 1 · α 1/1",
+      "family": "s-curve",
+      "fullness": "1/1",
+      "file": "q6-auto-0002.quintic.json",
+      "points": [
+        [
+          40,
+          222.9
+        ],
+        [
+          228.8,
+          395.967
+        ],
+        [
+          417.6,
+          395.967
+        ],
+        [
+          606.4,
+          333.033
+        ],
+        [
+          795.2,
+          333.033
+        ],
+        [
+          984,
+          506.1
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 283.20000000000005,
+        "aspect": 3.3333333333333326
+      },
+      "formula": "y = 0x^5 - 0.0014x^4 + 0.0227x^3 - 0.2126x^2 + 0.9459x + 0.0078, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0003",
+      "name": "cubic S 1 · α 1/1 · mirrored in x",
+      "family": "s-curve (x mirror)",
+      "fullness": "1/1",
+      "file": "q6-auto-0003.quintic.json",
+      "points": [
+        [
+          984,
+          222.9
+        ],
+        [
+          795.2,
+          395.967
+        ],
+        [
+          606.4,
+          395.967
+        ],
+        [
+          417.6,
+          333.033
+        ],
+        [
+          228.8,
+          333.033
+        ],
+        [
+          40,
+          506.1
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 283.20000000000005,
+        "aspect": 3.3333333333333326
+      },
+      "formula": "y = -0x^5 + 0.0017x^4 - 0.0302x^3 + 0.2945x^2 - 1.3883x + 3.9794, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0004",
+      "name": "C: half a circle 1 · α 1/1",
+      "family": "c-curve",
+      "fullness": "1/1",
+      "file": "q6-auto-0004.quintic.json",
+      "points": [
+        [
+          301.514,
+          40
+        ],
+        [
+          503.23,
+          40
+        ],
+        [
+          722.486,
+          197.865
+        ],
+        [
+          722.486,
+          531.135
+        ],
+        [
+          503.23,
+          689
+        ],
+        [
+          301.514,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 1,
+        "yTurns": 0,
+        "width": 326.14442567567573,
+        "height": 649,
+        "aspect": 1.9899159663865542
+      },
+      "formula": "B(t) = (1-t)^5(0,0) + 5(1-t)^4t(4,0) + 10(1-t)^3t^2(8,3) + 10(1-t)^2t^3(8,9) + 5(1-t)t^4(4,12) + t^5(0,12), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0005",
+      "name": "hyperbola 1 · α 1/1",
+      "family": "hyperbola",
+      "fullness": "1/1",
+      "file": "q6-auto-0005.quintic.json",
+      "points": [
+        [
+          40,
+          463.62
+        ],
+        [
+          228.8,
+          274.82
+        ],
+        [
+          417.6,
+          350.34
+        ],
+        [
+          606.4,
+          265.38
+        ],
+        [
+          795.2,
+          293.7
+        ],
+        [
+          984,
+          274.82
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 0,
+        "width": 944,
+        "height": 188.8,
+        "aspect": 5
+      },
+      "formula": "y = -0x^5 + 0.0029x^4 - 0.0440x^3 + 0.3255x^2 - 1.3314x + (89)/30, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0006",
+      "name": "hyperbola 1 · α 1/1 · mirrored in x",
+      "family": "hyperbola (x mirror)",
+      "fullness": "1/1",
+      "file": "q6-auto-0006.quintic.json",
+      "points": [
+        [
+          984,
+          463.62
+        ],
+        [
+          795.2,
+          274.82
+        ],
+        [
+          606.4,
+          350.34
+        ],
+        [
+          417.6,
+          265.38
+        ],
+        [
+          228.8,
+          293.7
+        ],
+        [
+          40,
+          274.82
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 0,
+        "width": 944,
+        "height": 188.8,
+        "aspect": 5
+      },
+      "formula": "y = 0x^5 - 0.0016x^4 + 0.0116x^3 - 0.0230x^2 + 0.0368x - 0.0115, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0007",
+      "name": "cusp (semicubical parabola) 1 · α 1/1",
+      "family": "cusp",
+      "fullness": "1/1",
+      "file": "q6-auto-0007.quintic.json",
+      "points": [
+        [
+          901.4,
+          40
+        ],
+        [
+          382.2,
+          429.4
+        ],
+        [
+          122.6,
+          429.4
+        ],
+        [
+          122.6,
+          299.6
+        ],
+        [
+          382.2,
+          299.6
+        ],
+        [
+          901.4,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 1,
+        "yTurns": 1,
+        "width": 649,
+        "height": 649,
+        "aspect": 1
+      },
+      "formula": "B(t) = (1-t)^5(12,0) + 5(1-t)^4t(4,6) + 10(1-t)^3t^2(0,6) + 10(1-t)^2t^3(0,4) + 5(1-t)t^4(4,4) + t^5(12,10), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0008",
+      "name": "sine wave 1 · α 1/1",
+      "family": "wave",
+      "fullness": "1/1",
+      "file": "q6-auto-0008.quintic.json",
+      "points": [
+        [
+          59.209,
+          364.5
+        ],
+        [
+          240.326,
+          251.302
+        ],
+        [
+          421.442,
+          40
+        ],
+        [
+          602.558,
+          689
+        ],
+        [
+          783.674,
+          477.698
+        ],
+        [
+          964.791,
+          364.5
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 905.5813953488373,
+        "height": 200.32134132143858,
+        "aspect": 4.520643628757098
+      },
+      "formula": "y = 0.0002x^5 - 0.0066x^4 + 0.0547x^3 - 0.0284x^2 - 0.5730x + 4.0120, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0009",
+      "name": "sine wave 1 · α 1/1 · mirrored in x",
+      "family": "wave (x mirror)",
+      "fullness": "1/1",
+      "file": "q6-auto-0009.quintic.json",
+      "points": [
+        [
+          964.791,
+          364.5
+        ],
+        [
+          783.674,
+          251.302
+        ],
+        [
+          602.558,
+          40
+        ],
+        [
+          421.442,
+          689
+        ],
+        [
+          240.326,
+          477.698
+        ],
+        [
+          59.209,
+          364.5
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 2,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 905.5813953488373,
+        "height": 200.32134132143858,
+        "aspect": 4.520643628757098
+      },
+      "formula": "y = -0.0002x^5 + 0.0063x^4 - 0.0471x^3 - 0.0535x^2 + 1.0154x + 4.0007, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0010",
+      "name": "loop 1 · α 1/1",
+      "family": "loop",
+      "fullness": "1/1",
+      "file": "q6-auto-0010.quintic.json",
+      "points": [
+        [
+          151.444,
+          100.093
+        ],
+        [
+          734.343,
+          538.769
+        ],
+        [
+          241.583,
+          689
+        ],
+        [
+          211.537,
+          130.139
+        ],
+        [
+          680.259,
+          40
+        ],
+        [
+          872.556,
+          100.093
+        ]
+      ],
+      "gesture": {
+        "crossings": 1,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 2,
+        "yTurns": 2,
+        "width": 721.1111111111111,
+        "height": 355.49737383175807,
+        "aspect": 2.028456928777152
+      },
+      "formula": "B(t) = (1-t)^5(0,1) + 5(1-t)^4t(10,8) + 10(1-t)^3t^2(2,11) + 10(1-t)^2t^3(1,2) + 5(1-t)t^4(9,0) + t^5(12,1), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0011",
+      "name": "flattened arch 1 · α 1/1",
+      "family": "flattened-arch",
+      "fullness": "1/1",
+      "file": "q6-auto-0011.quintic.json",
+      "points": [
+        [
+          40,
+          152.1
+        ],
+        [
+          228.8,
+          576.9
+        ],
+        [
+          417.6,
+          364.5
+        ],
+        [
+          606.4,
+          364.5
+        ],
+        [
+          795.2,
+          576.9
+        ],
+        [
+          984,
+          152.1
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 265.5,
+        "aspect": 3.5555555555555554
+      },
+      "formula": "y = -0.0024x^4 + 0.0574x^3 - 0.5231x^2 + 2.1467x + ()/13, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0012",
+      "name": "tangent rise 1 · α 1/1",
+      "family": "rise",
+      "fullness": "1/1",
+      "file": "q6-auto-0012.quintic.json",
+      "points": [
+        [
+          40,
+          187.5
+        ],
+        [
+          228.8,
+          234.7
+        ],
+        [
+          417.6,
+          281.9
+        ],
+        [
+          606.4,
+          336.967
+        ],
+        [
+          795.2,
+          423.5
+        ],
+        [
+          984,
+          541.5
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 0,
+        "width": 944,
+        "height": 354,
+        "aspect": 2.6666666666666665
+      },
+      "formula": "y = 0x^5 - 0.0014x^4 + 0.0181x^3 - 0.0993x^2 + 0.4709x + 0.0038, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0013",
+      "name": "cyma recta (Roman S-moulding) 1 · α 1/1",
+      "family": "cyma-recta",
+      "fullness": "1/1",
+      "file": "q6-auto-0013.quintic.json",
+      "points": [
+        [
+          40,
+          191.433
+        ],
+        [
+          228.8,
+          191.433
+        ],
+        [
+          417.6,
+          293.7
+        ],
+        [
+          606.4,
+          435.3
+        ],
+        [
+          795.2,
+          537.567
+        ],
+        [
+          984,
+          537.567
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 0,
+        "width": 944,
+        "height": 346.13333333333327,
+        "aspect": 2.727272727272728
+      },
+      "formula": "y = 0x^5 - 0.0002x^4 - 0.0027x^3 + 0.0736x^2 + 0.0195x - 0.0035, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0014",
+      "name": "cyma recta (Roman S-moulding) 1 · α 1/1 · mirrored in x",
+      "family": "cyma-recta (x mirror)",
+      "fullness": "1/1",
+      "file": "q6-auto-0014.quintic.json",
+      "points": [
+        [
+          984,
+          191.433
+        ],
+        [
+          795.2,
+          191.433
+        ],
+        [
+          606.4,
+          293.7
+        ],
+        [
+          417.6,
+          435.3
+        ],
+        [
+          228.8,
+          537.567
+        ],
+        [
+          40,
+          537.567
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 0,
+        "width": 944,
+        "height": 346.13333333333327,
+        "aspect": 2.727272727272728
+      },
+      "formula": "y = -0x^5 + 0.0002x^4 + 0.0027x^3 - 0.0736x^2 - 0.0195x + 4.0035, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0015",
+      "name": "echinus (Roman quarter round) 1 · α 1/1",
+      "family": "echinus",
+      "fullness": "1/1",
+      "file": "q6-auto-0015.quintic.json",
+      "points": [
+        [
+          40,
+          215.033
+        ],
+        [
+          40,
+          309.433
+        ],
+        [
+          158,
+          403.833
+        ],
+        [
+          394,
+          474.633
+        ],
+        [
+          685.067,
+          513.967
+        ],
+        [
+          984,
+          513.967
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 0,
+        "width": 944,
+        "height": 298.9333333333334,
+        "aspect": 3.1578947368421044
+      },
+      "formula": "y = 0.0001x^5 - 0.0041x^4 + 0.0512x^3 - 0.3063x^2 + 1.2154x + 0.2170, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0016",
+      "name": "volute quarter turn (Ionic) 1 · α 1/1",
+      "family": "volute",
+      "fullness": "1/1",
+      "file": "q6-auto-0016.quintic.json",
+      "points": [
+        [
+          504.453,
+          40
+        ],
+        [
+          549.733,
+          70.186
+        ],
+        [
+          579.919,
+          130.558
+        ],
+        [
+          625.198,
+          251.302
+        ],
+        [
+          595.012,
+          447.512
+        ],
+        [
+          398.802,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 1,
+        "yTurns": 0,
+        "width": 185.6353440626704,
+        "height": 649,
+        "aspect": 3.496101473978457
+      },
+      "formula": "B(t) = (1-t)^5(2,0) + 5(1-t)^4t(3,1) + 10(1-t)^3t^2(3,2) + 10(1-t)^2t^3(4,4) + 5(1-t)t^4(4,8) + t^5(0,12), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0017",
+      "name": "ogee arch (pointed) 1 · α 1/1",
+      "family": "ogee-arch",
+      "fullness": "1/1",
+      "file": "q6-auto-0017.quintic.json",
+      "points": [
+        [
+          40,
+          175.7
+        ],
+        [
+          228.8,
+          333.033
+        ],
+        [
+          417.6,
+          553.3
+        ],
+        [
+          606.4,
+          553.3
+        ],
+        [
+          795.2,
+          333.033
+        ],
+        [
+          984,
+          175.7
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 285.16666666666663,
+        "aspect": 3.3103448275862073
+      },
+      "formula": "y = 0.0006x^4 - 0.0147x^3 + 0.0061x^2 + 0.9830x + 0.0058, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0018",
+      "name": "rocaille C-scroll (French) 1 · α 1/1",
+      "family": "rocaille",
+      "fullness": "1/1",
+      "file": "q6-auto-0018.quintic.json",
+      "points": [
+        [
+          40,
+          293.7
+        ],
+        [
+          228.8,
+          380.233
+        ],
+        [
+          417.6,
+          521.833
+        ],
+        [
+          606.4,
+          207.167
+        ],
+        [
+          795.2,
+          348.767
+        ],
+        [
+          984,
+          435.3
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 2,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 141.60000000000002,
+        "aspect": 6.666666666666665
+      },
+      "formula": "y = -0.0001x^5 + 0.0032x^4 - 0.0258x^3 + 0.0029x^2 + 0.5245x + 0.9967, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0019",
+      "name": "rocaille C-scroll (French) 1 · α 1/1 · mirrored in x",
+      "family": "rocaille (x mirror)",
+      "fullness": "1/1",
+      "file": "q6-auto-0019.quintic.json",
+      "points": [
+        [
+          984,
+          293.7
+        ],
+        [
+          795.2,
+          380.233
+        ],
+        [
+          606.4,
+          521.833
+        ],
+        [
+          417.6,
+          207.167
+        ],
+        [
+          228.8,
+          348.767
+        ],
+        [
+          40,
+          435.3
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 141.60000000000002,
+        "aspect": 6.666666666666665
+      },
+      "formula": "y = 0.0001x^5 - 0.0032x^4 + 0.0258x^3 - 0.0029x^2 - 0.5245x + 3.0033, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0020",
+      "name": "acanthus lobe 1 · α 1/1",
+      "family": "acanthus",
+      "fullness": "1/1",
+      "file": "q6-auto-0020.quintic.json",
+      "points": [
+        [
+          40,
+          226.833
+        ],
+        [
+          228.8,
+          423.5
+        ],
+        [
+          417.6,
+          502.167
+        ],
+        [
+          606.4,
+          502.167
+        ],
+        [
+          795.2,
+          423.5
+        ],
+        [
+          984,
+          226.833
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 233.54166666666666,
+        "aspect": 4.042105263157895
+      },
+      "formula": "y = -0.0009x^4 + 0.0225x^3 - 0.2459x^2 + 1.3273x + 0.0382, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0021",
+      "name": "arabesque vine 1 · α 1/1",
+      "family": "arabesque",
+      "fullness": "1/1",
+      "file": "q6-auto-0021.quintic.json",
+      "points": [
+        [
+          40,
+          336.967
+        ],
+        [
+          228.8,
+          274.033
+        ],
+        [
+          417.6,
+          604.433
+        ],
+        [
+          606.4,
+          171.767
+        ],
+        [
+          795.2,
+          124.567
+        ],
+        [
+          984,
+          336.967
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 3,
+        "width": 944,
+        "height": 139.94263071591263,
+        "aspect": 6.745621367632754
+      },
+      "formula": "y = -0.0001x^5 + 0.0049x^4 - 0.0642x^3 + 0.2717x^2 - 0.2882x + (68)/23, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0022",
+      "name": "trefoil lobe 1 · α 1/1",
+      "family": "trefoil",
+      "fullness": "1/1",
+      "file": "q6-auto-0022.quintic.json",
+      "points": [
+        [
+          348.387,
+          367.227
+        ],
+        [
+          413.832,
+          323.597
+        ],
+        [
+          479.277,
+          689
+        ],
+        [
+          544.723,
+          40
+        ],
+        [
+          610.168,
+          405.403
+        ],
+        [
+          675.613,
+          361.773
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 2,
+        "xTurns": 0,
+        "yTurns": 4,
+        "width": 327.2268907563025,
+        "height": 88.44334418661163,
+        "aspect": 3.6998475551293937
+      },
+      "formula": "y = -0.0127x^5 + 0.1904x^4 - 0.9268x^3 + 1.4882x^2 - 0.2090x + 5.9210, 0 <= x <= 6"
+    },
+    {
+      "uid": "q6-auto-0023",
+      "name": "trefoil lobe 1 · α 1/1 · mirrored in x",
+      "family": "trefoil (x mirror)",
+      "fullness": "1/1",
+      "file": "q6-auto-0023.quintic.json",
+      "points": [
+        [
+          675.613,
+          367.227
+        ],
+        [
+          610.168,
+          323.597
+        ],
+        [
+          544.723,
+          689
+        ],
+        [
+          479.277,
+          40
+        ],
+        [
+          413.832,
+          405.403
+        ],
+        [
+          348.387,
+          361.773
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 4,
+        "width": 327.2268907563025,
+        "height": 88.44334418661163,
+        "aspect": 3.6998475551293937
+      },
+      "formula": "y = 0.0127x^5 - 0.1904x^4 + 0.9268x^3 - 1.4882x^2 + 0.2090x + 6.0790, 0 <= x <= 6"
+    },
+    {
+      "uid": "q6-auto-0024",
+      "name": "Vitruvian scroll 1 · α 1/1",
+      "family": "vitruvian-scroll",
+      "fullness": "1/1",
+      "file": "q6-auto-0024.quintic.json",
+      "points": [
+        [
+          40,
+          368.433
+        ],
+        [
+          228.8,
+          675.233
+        ],
+        [
+          417.6,
+          557.233
+        ],
+        [
+          606.4,
+          53.767
+        ],
+        [
+          795.2,
+          368.433
+        ],
+        [
+          984,
+          368.433
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 212.2058277290223,
+        "aspect": 4.448511193601371
+      },
+      "formula": "y = -0x^5 + 0.0007x^4 + 0.0339x^3 - 0.5038x^2 + 1.7576x + 4.0513, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0025",
+      "name": "parabola 1 · α 2/3",
+      "family": "parabola",
+      "fullness": "2/3",
+      "file": "q6-auto-0025.quintic.json",
+      "points": [
+        [
+          40,
+          222.9
+        ],
+        [
+          228.8,
+          411.7
+        ],
+        [
+          417.6,
+          506.1
+        ],
+        [
+          606.4,
+          506.1
+        ],
+        [
+          795.2,
+          411.7
+        ],
+        [
+          984,
+          222.9
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 235.99999999999997,
+        "aspect": 4.000000000000001
+      },
+      "formula": "y = 0.0002x^4 - 0.0048x^3 - 0.0506x^2 + 0.9503x + 0.0123, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0026",
+      "name": "cubic S 1 · α 2/3",
+      "family": "s-curve",
+      "fullness": "2/3",
+      "file": "q6-auto-0026.quintic.json",
+      "points": [
+        [
+          40,
+          222.9
+        ],
+        [
+          228.8,
+          357.158
+        ],
+        [
+          417.6,
+          376.038
+        ],
+        [
+          606.4,
+          352.962
+        ],
+        [
+          795.2,
+          371.842
+        ],
+        [
+          984,
+          506.1
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 0,
+        "width": 944,
+        "height": 283.20000000000005,
+        "aspect": 3.3333333333333326
+      },
+      "formula": "y = 0x^5 - 0.0017x^4 + 0.0244x^3 - 0.1983x^2 + 0.9317x + 0.0116, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0027",
+      "name": "cubic S 1 · α 2/3 · mirrored in x",
+      "family": "s-curve (x mirror)",
+      "fullness": "2/3",
+      "file": "q6-auto-0027.quintic.json",
+      "points": [
+        [
+          984,
+          222.9
+        ],
+        [
+          795.2,
+          357.158
+        ],
+        [
+          606.4,
+          376.038
+        ],
+        [
+          417.6,
+          352.962
+        ],
+        [
+          228.8,
+          371.842
+        ],
+        [
+          40,
+          506.1
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 0,
+        "width": 944,
+        "height": 283.20000000000005,
+        "aspect": 3.3333333333333326
+      },
+      "formula": "y = -0x^5 + 0.0017x^4 - 0.0244x^3 + 0.1983x^2 - 0.9317x + 3.9884, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0028",
+      "name": "C: half a circle 1 · α 2/3",
+      "family": "c-curve",
+      "fullness": "2/3",
+      "file": "q6-auto-0028.quintic.json",
+      "points": [
+        [
+          371.676,
+          40
+        ],
+        [
+          506.153,
+          83.267
+        ],
+        [
+          652.324,
+          231.777
+        ],
+        [
+          652.324,
+          497.223
+        ],
+        [
+          506.153,
+          645.733
+        ],
+        [
+          371.676,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 1,
+        "yTurns": 0,
+        "width": 217.42961711711717,
+        "height": 649,
+        "aspect": 2.984873949579831
+      },
+      "formula": "B(t) = (1-t)^5(0,0) + 5(1-t)^4t(2,1) + 10(1-t)^3t^2(5,4) + 10(1-t)^2t^3(5,8) + 5(1-t)t^4(2,11) + t^5(0,12), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0029",
+      "name": "cusp (semicubical parabola) 1 · α 2/3",
+      "family": "cusp",
+      "fullness": "2/3",
+      "file": "q6-auto-0029.quintic.json",
+      "points": [
+        [
+          771.6,
+          40
+        ],
+        [
+          425.467,
+          342.867
+        ],
+        [
+          252.4,
+          386.133
+        ],
+        [
+          252.4,
+          342.867
+        ],
+        [
+          425.467,
+          386.133
+        ],
+        [
+          771.6,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 1,
+        "yTurns": 0,
+        "width": 432.6666666666667,
+        "height": 649,
+        "aspect": 1.5
+      },
+      "formula": "B(t) = (1-t)^5(10,0) + 5(1-t)^4t(3,6) + 10(1-t)^3t^2(0,6) + 10(1-t)^2t^3(0,6) + 5(1-t)t^4(3,6) + t^5(10,12), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0030",
+      "name": "sine wave 1 · α 2/3",
+      "family": "wave",
+      "fullness": "2/3",
+      "file": "q6-auto-0030.quintic.json",
+      "points": [
+        [
+          40,
+          364.5
+        ],
+        [
+          228.8,
+          285.833
+        ],
+        [
+          417.6,
+          138.989
+        ],
+        [
+          606.4,
+          590.011
+        ],
+        [
+          795.2,
+          443.167
+        ],
+        [
+          984,
+          364.5
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 139.21321497893905,
+        "aspect": 6.78096544313565
+      },
+      "formula": "y = 0.0001x^5 - 0.0043x^4 + 0.0339x^3 + 0.0084x^2 - (9x)/17 + 3.0038, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0031",
+      "name": "sine wave 1 · α 2/3 · mirrored in x",
+      "family": "wave (x mirror)",
+      "fullness": "2/3",
+      "file": "q6-auto-0031.quintic.json",
+      "points": [
+        [
+          984,
+          364.5
+        ],
+        [
+          795.2,
+          285.833
+        ],
+        [
+          606.4,
+          138.989
+        ],
+        [
+          417.6,
+          590.011
+        ],
+        [
+          228.8,
+          443.167
+        ],
+        [
+          40,
+          364.5
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 2,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 139.21321497893905,
+        "aspect": 6.78096544313565
+      },
+      "formula": "y = -0.0001x^5 + 0.0043x^4 - 0.0339x^3 - 0.0084x^2 + (9x)/17 + 2.9962, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0032",
+      "name": "loop 1 · α 2/3",
+      "family": "loop",
+      "fullness": "2/3",
+      "file": "q6-auto-0032.quintic.json",
+      "points": [
+        [
+          40,
+          133.744
+        ],
+        [
+          611.644,
+          516.589
+        ],
+        [
+          244.533,
+          647.7
+        ],
+        [
+          281.244,
+          159.967
+        ],
+        [
+          753.244,
+          81.3
+        ],
+        [
+          984,
+          133.744
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 310.2522535258979,
+        "aspect": 3.0426853931657285
+      },
+      "formula": "B(t) = (1-t)^5(0,1) + 5(1-t)^4t(7,6) + 10(1-t)^3t^2(3,7) + 10(1-t)^2t^3(3,1) + 5(1-t)t^4(9,0) + t^5(12,1), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0033",
+      "name": "flattened arch 1 · α 2/3",
+      "family": "flattened-arch",
+      "fullness": "2/3",
+      "file": "q6-auto-0033.quintic.json",
+      "points": [
+        [
+          40,
+          222.9
+        ],
+        [
+          228.8,
+          506.1
+        ],
+        [
+          417.6,
+          364.5
+        ],
+        [
+          606.4,
+          364.5
+        ],
+        [
+          795.2,
+          506.1
+        ],
+        [
+          984,
+          222.9
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 176.99999999999997,
+        "aspect": 5.333333333333334
+      },
+      "formula": "y = -0.0021x^4 + 0.0499x^3 - 0.4412x^2 + 1.7043x + 0.0642, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0034",
+      "name": "flattened arch 1 · α 2/3 · mirrored in x",
+      "family": "flattened-arch (x mirror)",
+      "fullness": "2/3",
+      "file": "q6-auto-0034.quintic.json",
+      "points": [
+        [
+          984,
+          222.9
+        ],
+        [
+          795.2,
+          506.1
+        ],
+        [
+          606.4,
+          364.5
+        ],
+        [
+          417.6,
+          364.5
+        ],
+        [
+          228.8,
+          506.1
+        ],
+        [
+          40,
+          222.9
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 176.99999999999997,
+        "aspect": 5.333333333333334
+      },
+      "formula": "y = -0.0021x^4 + 0.0499x^3 - 0.4412x^2 + 1.7043x + 0.0642, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0035",
+      "name": "volute quarter turn (Ionic) 1 · α 2/3",
+      "family": "volute",
+      "fullness": "2/3",
+      "file": "q6-auto-0035.quintic.json",
+      "points": [
+        [
+          535.143,
+          40
+        ],
+        [
+          558.285,
+          103.391
+        ],
+        [
+          571.366,
+          186.905
+        ],
+        [
+          594.509,
+          310.668
+        ],
+        [
+          567.341,
+          484.741
+        ],
+        [
+          429.491,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 1,
+        "yTurns": 0,
+        "width": 140.95399559645438,
+        "height": 649,
+        "aspect": 4.604339148058356
+      },
+      "formula": "B(t) = (1-t)^5(2,0) + 5(1-t)^4t(2,1) + 10(1-t)^3t^2(3,3) + 10(1-t)^2t^3(3,5) + 5(1-t)t^4(3,8) + t^5(0,12), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0036",
+      "name": "ogee arch (pointed) 1 · α 2/3",
+      "family": "ogee-arch",
+      "fullness": "2/3",
+      "file": "q6-auto-0036.quintic.json",
+      "points": [
+        [
+          40,
+          238.633
+        ],
+        [
+          228.8,
+          343.522
+        ],
+        [
+          417.6,
+          490.367
+        ],
+        [
+          606.4,
+          490.367
+        ],
+        [
+          795.2,
+          343.522
+        ],
+        [
+          984,
+          238.633
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 190.1111111111111,
+        "aspect": 4.965517241379311
+      },
+      "formula": "y = 0.0005x^4 - 0.0123x^3 + 0.0314x^2 + 0.5079x - 0.0004, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0037",
+      "name": "acanthus lobe 1 · α 2/3",
+      "family": "acanthus",
+      "fullness": "2/3",
+      "file": "q6-auto-0037.quintic.json",
+      "points": [
+        [
+          40,
+          272.722
+        ],
+        [
+          228.8,
+          403.833
+        ],
+        [
+          417.6,
+          456.278
+        ],
+        [
+          606.4,
+          456.278
+        ],
+        [
+          795.2,
+          403.833
+        ],
+        [
+          984,
+          272.722
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 155.6944444444444,
+        "aspect": 6.063157894736844
+      },
+      "formula": "y = -0.0006x^4 + 0.0150x^3 - 0.1639x^2 + 0.8849x + 0.0255, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0038",
+      "name": "arabesque vine 1 · α 2/3",
+      "family": "arabesque",
+      "fullness": "2/3",
+      "file": "q6-auto-0038.quintic.json",
+      "points": [
+        [
+          40,
+          346.144
+        ],
+        [
+          228.8,
+          304.189
+        ],
+        [
+          417.6,
+          524.456
+        ],
+        [
+          606.4,
+          236.011
+        ],
+        [
+          795.2,
+          204.544
+        ],
+        [
+          984,
+          346.144
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 3,
+        "width": 944,
+        "height": 93.29508714394166,
+        "aspect": 10.118432051449142
+      },
+      "formula": "y = -0.0001x^5 + 0.0042x^4 - (x^3)/19 + 0.2293x^2 - 0.3351x + 1.9669, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0039",
+      "name": "trefoil lobe 1 · α 2/3",
+      "family": "trefoil",
+      "fullness": "2/3",
+      "file": "q6-auto-0039.quintic.json",
+      "points": [
+        [
+          266.786,
+          368.587
+        ],
+        [
+          364.872,
+          324.448
+        ],
+        [
+          462.957,
+          689
+        ],
+        [
+          561.043,
+          40
+        ],
+        [
+          659.128,
+          404.552
+        ],
+        [
+          757.214,
+          360.413
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 2,
+        "xTurns": 0,
+        "yTurns": 4,
+        "width": 490.42821158690185,
+        "height": 89.51341694548091,
+        "aspect": 5.478823491740934
+      },
+      "formula": "y = -0.0025x^5 + 0.0569x^4 - 0.4300x^3 + 1.1931x^2 - 0.8248x + 6.0562, 0 <= x <= 9"
+    },
+    {
+      "uid": "q6-auto-0040",
+      "name": "trefoil lobe 1 · α 2/3 · mirrored in x",
+      "family": "trefoil (x mirror)",
+      "fullness": "2/3",
+      "file": "q6-auto-0040.quintic.json",
+      "points": [
+        [
+          757.214,
+          368.587
+        ],
+        [
+          659.128,
+          324.448
+        ],
+        [
+          561.043,
+          689
+        ],
+        [
+          462.957,
+          40
+        ],
+        [
+          364.872,
+          404.552
+        ],
+        [
+          266.786,
+          360.413
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 4,
+        "width": 490.42821158690185,
+        "height": 89.51341694548091,
+        "aspect": 5.478823491740934
+      },
+      "formula": "y = 0.0025x^5 - 0.0569x^4 + 0.4300x^3 - 1.1931x^2 + 0.8248x + 5.9438, 0 <= x <= 9"
+    },
+    {
+      "uid": "q6-auto-0041",
+      "name": "Vitruvian scroll 1 · α 2/3",
+      "family": "vitruvian-scroll",
+      "fullness": "2/3",
+      "file": "q6-auto-0041.quintic.json",
+      "points": [
+        [
+          40,
+          367.122
+        ],
+        [
+          228.8,
+          571.656
+        ],
+        [
+          417.6,
+          492.989
+        ],
+        [
+          606.4,
+          157.344
+        ],
+        [
+          795.2,
+          367.122
+        ],
+        [
+          984,
+          367.122
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 141.4705518193482,
+        "aspect": 6.672766790402057
+      },
+      "formula": "y = -0x^5 + 0.0011x^4 + 0.0124x^3 - 0.2547x^2 + 0.8771x + 3.0267, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0042",
+      "name": "C: half a circle 1 · α 1/2",
+      "family": "c-curve",
+      "fullness": "1/2",
+      "file": "q6-auto-0042.quintic.json",
+      "points": [
+        [
+          406.757,
+          40
+        ],
+        [
+          507.615,
+          104.9
+        ],
+        [
+          617.243,
+          248.732
+        ],
+        [
+          617.243,
+          480.268
+        ],
+        [
+          507.615,
+          624.1
+        ],
+        [
+          406.757,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 1,
+        "yTurns": 0,
+        "width": 163.07221283783792,
+        "height": 649,
+        "aspect": 3.979831932773107
+      },
+      "formula": "B(t) = (1-t)^5(0,0) + 5(1-t)^4t(2,1) + 10(1-t)^3t^2(4,4) + 10(1-t)^2t^3(4,8) + 5(1-t)t^4(2,11) + t^5(0,12), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0043",
+      "name": "cusp (semicubical parabola) 1 · α 1/2",
+      "family": "cusp",
+      "fullness": "1/2",
+      "file": "q6-auto-0043.quintic.json",
+      "points": [
+        [
+          706.7,
+          40
+        ],
+        [
+          447.1,
+          299.6
+        ],
+        [
+          317.3,
+          364.5
+        ],
+        [
+          317.3,
+          364.5
+        ],
+        [
+          447.1,
+          429.4
+        ],
+        [
+          706.7,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 1,
+        "yTurns": 0,
+        "width": 324.4999999999999,
+        "height": 649,
+        "aspect": 2.000000000000001
+      },
+      "formula": "B(t) = (1-t)^5(7,0) + 5(1-t)^4t(2,5) + 10(1-t)^3t^2(0,6) + 10(1-t)^2t^3(0,6) + 5(1-t)t^4(2,7) + t^5(7,12), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0044",
+      "name": "sine wave 1 · α 1/2",
+      "family": "wave",
+      "fullness": "1/2",
+      "file": "q6-auto-0044.quintic.json",
+      "points": [
+        [
+          40,
+          364.5
+        ],
+        [
+          228.8,
+          305.5
+        ],
+        [
+          417.6,
+          195.367
+        ],
+        [
+          606.4,
+          533.633
+        ],
+        [
+          795.2,
+          423.5
+        ],
+        [
+          984,
+          364.5
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 104.40991123420434,
+        "aspect": 9.041287257514195
+      },
+      "formula": "y = 0x^5 - 0.0023x^4 + 0.0149x^3 + 0.0594x^2 - 0.5001x + 1.9992, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0045",
+      "name": "sine wave 1 · α 1/2 · mirrored in x",
+      "family": "wave (x mirror)",
+      "fullness": "1/2",
+      "file": "q6-auto-0045.quintic.json",
+      "points": [
+        [
+          984,
+          364.5
+        ],
+        [
+          795.2,
+          305.5
+        ],
+        [
+          606.4,
+          195.367
+        ],
+        [
+          417.6,
+          533.633
+        ],
+        [
+          228.8,
+          423.5
+        ],
+        [
+          40,
+          364.5
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 2,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 104.40991123420434,
+        "aspect": 9.041287257514195
+      },
+      "formula": "y = -0x^5 + 0.0023x^4 - 0.0149x^3 - 0.0594x^2 + 0.5001x + 2.0008, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0046",
+      "name": "loop 1 · α 1/2",
+      "family": "loop",
+      "fullness": "1/2",
+      "file": "q6-auto-0046.quintic.json",
+      "points": [
+        [
+          40,
+          191.433
+        ],
+        [
+          515.933,
+          478.567
+        ],
+        [
+          287.8,
+          576.9
+        ],
+        [
+          362.533,
+          211.1
+        ],
+        [
+          763.733,
+          152.1
+        ],
+        [
+          984,
+          191.433
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 232.68919014442343,
+        "aspect": 4.056913857554305
+      },
+      "formula": "B(t) = (1-t)^5(0,0) + 5(1-t)^4t(6,4) + 10(1-t)^3t^2(3,5) + 10(1-t)^2t^3(4,1) + 5(1-t)t^4(9,0) + t^5(12,0), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0047",
+      "name": "flattened arch 1 · α 1/2",
+      "family": "flattened-arch",
+      "fullness": "1/2",
+      "file": "q6-auto-0047.quintic.json",
+      "points": [
+        [
+          40,
+          258.3
+        ],
+        [
+          228.8,
+          470.7
+        ],
+        [
+          417.6,
+          364.5
+        ],
+        [
+          606.4,
+          364.5
+        ],
+        [
+          795.2,
+          470.7
+        ],
+        [
+          984,
+          258.3
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 132.74999999999994,
+        "aspect": 7.111111111111114
+      },
+      "formula": "y = -0.0018x^4 + 0.0423x^3 - 0.3592x^2 + 1.2618x + 0.0514, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0048",
+      "name": "flattened arch 1 · α 1/2 · mirrored in x",
+      "family": "flattened-arch (x mirror)",
+      "fullness": "1/2",
+      "file": "q6-auto-0048.quintic.json",
+      "points": [
+        [
+          984,
+          258.3
+        ],
+        [
+          795.2,
+          470.7
+        ],
+        [
+          606.4,
+          364.5
+        ],
+        [
+          417.6,
+          364.5
+        ],
+        [
+          228.8,
+          470.7
+        ],
+        [
+          40,
+          258.3
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 132.74999999999994,
+        "aspect": 7.111111111111114
+      },
+      "formula": "y = -0.0018x^4 + 0.0423x^3 - 0.3592x^2 + 1.2618x + 0.0514, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0049",
+      "name": "volute quarter turn (Ionic) 1 · α 1/2",
+      "family": "volute",
+      "fullness": "1/2",
+      "file": "q6-auto-0049.quintic.json",
+      "points": [
+        [
+          550.487,
+          40
+        ],
+        [
+          562.562,
+          119.993
+        ],
+        [
+          567.09,
+          215.079
+        ],
+        [
+          579.164,
+          340.351
+        ],
+        [
+          553.506,
+          503.356
+        ],
+        [
+          444.836,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 1,
+        "yTurns": 0,
+        "width": 120.28989027859546,
+        "height": 649,
+        "aspect": 5.395299625736577
+      },
+      "formula": "B(t) = (1-t)^5(2,0) + 5(1-t)^4t(2,1) + 10(1-t)^3t^2(2,3) + 10(1-t)^2t^3(2,6) + 5(1-t)t^4(2,9) + t^5(0,12), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0050",
+      "name": "ogee arch (pointed) 1 · α 1/2",
+      "family": "ogee-arch",
+      "fullness": "1/2",
+      "file": "q6-auto-0050.quintic.json",
+      "points": [
+        [
+          40,
+          270.1
+        ],
+        [
+          228.8,
+          348.767
+        ],
+        [
+          417.6,
+          458.9
+        ],
+        [
+          606.4,
+          458.9
+        ],
+        [
+          795.2,
+          348.767
+        ],
+        [
+          984,
+          270.1
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 142.58333333333337,
+        "aspect": 6.620689655172412
+      },
+      "formula": "y = 0x^4 - 0.0024x^3 - 0.0253x^2 + 0.4752x + 0.0062, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0051",
+      "name": "acanthus lobe 1 · α 1/2",
+      "family": "acanthus",
+      "fullness": "1/2",
+      "file": "q6-auto-0051.quintic.json",
+      "points": [
+        [
+          40,
+          295.667
+        ],
+        [
+          228.8,
+          394
+        ],
+        [
+          417.6,
+          433.333
+        ],
+        [
+          606.4,
+          433.333
+        ],
+        [
+          795.2,
+          394
+        ],
+        [
+          984,
+          295.667
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 116.77083333333331,
+        "aspect": 8.084210526315792
+      },
+      "formula": "y = 0x^4 - 0.0024x^3 - 0.0253x^2 + 0.4752x + 0.0062, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0052",
+      "name": "arabesque vine 1 · α 1/2",
+      "family": "arabesque",
+      "fullness": "1/2",
+      "file": "q6-auto-0052.quintic.json",
+      "points": [
+        [
+          40,
+          350.733
+        ],
+        [
+          228.8,
+          319.267
+        ],
+        [
+          417.6,
+          484.467
+        ],
+        [
+          606.4,
+          268.133
+        ],
+        [
+          795.2,
+          244.533
+        ],
+        [
+          984,
+          350.733
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 3,
+        "width": 944,
+        "height": 69.97131535795626,
+        "aspect": 13.49124273526552
+      },
+      "formula": "y = -0x^5 + 0.0027x^4 - 0.0306x^3 + 0.0935x^2 + 0.0763x + 0.9852, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0053",
+      "name": "trefoil lobe 1 · α 1/2",
+      "family": "trefoil",
+      "fullness": "1/2",
+      "file": "q6-auto-0053.quintic.json",
+      "points": [
+        [
+          185.322,
+          369.945
+        ],
+        [
+          315.993,
+          325.299
+        ],
+        [
+          446.664,
+          689
+        ],
+        [
+          577.336,
+          40
+        ],
+        [
+          708.007,
+          403.701
+        ],
+        [
+          838.678,
+          359.055
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 2,
+        "xTurns": 0,
+        "yTurns": 4,
+        "width": 653.3557046979868,
+        "height": 90.58169428025832,
+        "aspect": 7.212888982585318
+      },
+      "formula": "y = -0.0005x^5 + 0.0139x^4 - 0.1371x^3 + 0.4677x^2 - 0.2653x + (161)/27, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0054",
+      "name": "trefoil lobe 1 · α 1/2 · mirrored in x",
+      "family": "trefoil (x mirror)",
+      "fullness": "1/2",
+      "file": "q6-auto-0054.quintic.json",
+      "points": [
+        [
+          838.678,
+          369.945
+        ],
+        [
+          708.007,
+          325.299
+        ],
+        [
+          577.336,
+          689
+        ],
+        [
+          446.664,
+          40
+        ],
+        [
+          315.993,
+          403.701
+        ],
+        [
+          185.322,
+          359.055
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 4,
+        "width": 653.3557046979868,
+        "height": 90.58169428025832,
+        "aspect": 7.212888982585318
+      },
+      "formula": "y = 0.0005x^5 - 0.0139x^4 + 0.1371x^3 - 0.4677x^2 + 0.2653x + (163)/27, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0055",
+      "name": "Vitruvian scroll 1 · α 1/2",
+      "family": "vitruvian-scroll",
+      "fullness": "1/2",
+      "file": "q6-auto-0055.quintic.json",
+      "points": [
+        [
+          40,
+          366.467
+        ],
+        [
+          228.8,
+          519.867
+        ],
+        [
+          417.6,
+          460.867
+        ],
+        [
+          606.4,
+          209.133
+        ],
+        [
+          795.2,
+          366.467
+        ],
+        [
+          984,
+          366.467
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 106.10291386451104,
+        "aspect": 8.897022387202753
+      },
+      "formula": "y = -0x^5 + 0.0003x^4 + 0.0169x^3 - 0.2519x^2 + 0.8788x + 2.0256, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0056",
+      "name": "parabola 1 · α 1/3",
+      "family": "parabola",
+      "fullness": "1/3",
+      "file": "q6-auto-0056.quintic.json",
+      "points": [
+        [
+          40,
+          293.7
+        ],
+        [
+          228.8,
+          388.1
+        ],
+        [
+          417.6,
+          435.3
+        ],
+        [
+          606.4,
+          435.3
+        ],
+        [
+          795.2,
+          388.1
+        ],
+        [
+          984,
+          293.7
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 118.00000000000006,
+        "aspect": 7.9999999999999964
+      },
+      "formula": "y = 0x^4 - 0.0024x^3 - 0.0253x^2 + 0.4752x + 0.0062, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0057",
+      "name": "C: half a circle 1 · α 1/3",
+      "family": "c-curve",
+      "fullness": "1/3",
+      "file": "q6-auto-0057.quintic.json",
+      "points": [
+        [
+          441.838,
+          40
+        ],
+        [
+          509.077,
+          126.533
+        ],
+        [
+          582.162,
+          265.688
+        ],
+        [
+          582.162,
+          463.312
+        ],
+        [
+          509.077,
+          602.467
+        ],
+        [
+          441.838,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 1,
+        "yTurns": 0,
+        "width": 108.71480855855839,
+        "height": 649,
+        "aspect": 5.969747899159673
+      },
+      "formula": "B(t) = (1-t)^5(0,0) + 5(1-t)^4t(1,2) + 10(1-t)^3t^2(3,4) + 10(1-t)^2t^3(3,8) + 5(1-t)t^4(1,10) + t^5(0,12), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0058",
+      "name": "cusp (semicubical parabola) 1 · α 1/3",
+      "family": "cusp",
+      "fullness": "1/3",
+      "file": "q6-auto-0058.quintic.json",
+      "points": [
+        [
+          641.8,
+          40
+        ],
+        [
+          468.733,
+          256.333
+        ],
+        [
+          382.2,
+          342.867
+        ],
+        [
+          382.2,
+          386.133
+        ],
+        [
+          468.733,
+          472.667
+        ],
+        [
+          641.8,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 1,
+        "yTurns": 0,
+        "width": 216.33333333333326,
+        "height": 649,
+        "aspect": 3.000000000000001
+      },
+      "formula": "B(t) = (1-t)^5(5,0) + 5(1-t)^4t(2,4) + 10(1-t)^3t^2(0,6) + 10(1-t)^2t^3(0,6) + 5(1-t)t^4(2,8) + t^5(5,12), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0059",
+      "name": "sine wave 1 · α 1/3",
+      "family": "wave",
+      "fullness": "1/3",
+      "file": "q6-auto-0059.quintic.json",
+      "points": [
+        [
+          40,
+          364.5
+        ],
+        [
+          228.8,
+          325.167
+        ],
+        [
+          417.6,
+          251.744
+        ],
+        [
+          606.4,
+          477.256
+        ],
+        [
+          795.2,
+          403.833
+        ],
+        [
+          984,
+          364.5
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 69.60660748946958,
+        "aspect": 13.56193088627129
+      },
+      "formula": "y = 0x^5 - 0.0023x^4 + 0.0207x^3 - 0.0368x^2 - (x)/23 + 1.0083, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0060",
+      "name": "sine wave 1 · α 1/3 · mirrored in x",
+      "family": "wave (x mirror)",
+      "fullness": "1/3",
+      "file": "q6-auto-0060.quintic.json",
+      "points": [
+        [
+          984,
+          364.5
+        ],
+        [
+          795.2,
+          325.167
+        ],
+        [
+          606.4,
+          251.744
+        ],
+        [
+          417.6,
+          477.256
+        ],
+        [
+          228.8,
+          403.833
+        ],
+        [
+          40,
+          364.5
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 2,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 69.60660748946958,
+        "aspect": 13.56193088627129
+      },
+      "formula": "y = -0x^5 + 0.0020x^4 - 0.0132x^3 - 0.0452x^2 + 0.4860x + 1.0045, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0061",
+      "name": "loop 1 · α 1/3",
+      "family": "loop",
+      "fullness": "1/3",
+      "file": "q6-auto-0061.quintic.json",
+      "points": [
+        [
+          40,
+          249.122
+        ],
+        [
+          420.222,
+          440.544
+        ],
+        [
+          331.067,
+          506.1
+        ],
+        [
+          443.822,
+          262.233
+        ],
+        [
+          774.222,
+          222.9
+        ],
+        [
+          984,
+          249.122
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 155.126126762949,
+        "aspect": 6.085370786331455
+      },
+      "formula": "B(t) = (1-t)^5(0,0) + 5(1-t)^4t(5,3) + 10(1-t)^3t^2(4,4) + 10(1-t)^2t^3(5,1) + 5(1-t)t^4(9,0) + t^5(12,0), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0062",
+      "name": "flattened arch 1 · α 1/3",
+      "family": "flattened-arch",
+      "fullness": "1/3",
+      "file": "q6-auto-0062.quintic.json",
+      "points": [
+        [
+          40,
+          293.7
+        ],
+        [
+          228.8,
+          435.3
+        ],
+        [
+          417.6,
+          364.5
+        ],
+        [
+          606.4,
+          364.5
+        ],
+        [
+          795.2,
+          435.3
+        ],
+        [
+          984,
+          293.7
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 88.50000000000006,
+        "aspect": 10.666666666666659
+      },
+      "formula": "y = -0.0010x^4 + 0.0249x^3 - 0.2206x^2 + 0.8521x + 0.0321, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0063",
+      "name": "flattened arch 1 · α 1/3 · mirrored in x",
+      "family": "flattened-arch (x mirror)",
+      "fullness": "1/3",
+      "file": "q6-auto-0063.quintic.json",
+      "points": [
+        [
+          984,
+          293.7
+        ],
+        [
+          795.2,
+          435.3
+        ],
+        [
+          606.4,
+          364.5
+        ],
+        [
+          417.6,
+          364.5
+        ],
+        [
+          228.8,
+          435.3
+        ],
+        [
+          40,
+          293.7
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 88.50000000000006,
+        "aspect": 10.666666666666659
+      },
+      "formula": "y = -0.0010x^4 + 0.0249x^3 - 0.2206x^2 + 0.8521x + 0.0321, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0064",
+      "name": "volute quarter turn (Ionic) 1 · α 1/3",
+      "family": "volute",
+      "fullness": "1/3",
+      "file": "q6-auto-0064.quintic.json",
+      "points": [
+        [
+          564.322,
+          40
+        ],
+        [
+          565.329,
+          136.595
+        ],
+        [
+          561.304,
+          243.253
+        ],
+        [
+          562.31,
+          370.034
+        ],
+        [
+          538.161,
+          521.971
+        ],
+        [
+          458.671,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 1,
+        "yTurns": 0,
+        "width": 105.79106415270678,
+        "height": 649,
+        "aspect": 6.134733639347692
+      },
+      "formula": "B(t) = (1-t)^5(2,0) + 5(1-t)^4t(2,2) + 10(1-t)^3t^2(2,4) + 10(1-t)^2t^3(2,6) + 5(1-t)t^4(1,9) + t^5(0,12), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0065",
+      "name": "ogee arch (pointed) 1 · α 1/3",
+      "family": "ogee-arch",
+      "fullness": "1/3",
+      "file": "q6-auto-0065.quintic.json",
+      "points": [
+        [
+          40,
+          301.567
+        ],
+        [
+          228.8,
+          354.011
+        ],
+        [
+          417.6,
+          427.433
+        ],
+        [
+          606.4,
+          427.433
+        ],
+        [
+          795.2,
+          354.011
+        ],
+        [
+          984,
+          301.567
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 95.05555555555554,
+        "aspect": 9.931034482758623
+      },
+      "formula": "y = 0x^4 - 0.0024x^3 - 0.0253x^2 + 0.4752x + 0.0062, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0066",
+      "name": "rocaille C-scroll (French) 1 · α 1/3",
+      "family": "rocaille",
+      "fullness": "1/3",
+      "file": "q6-auto-0066.quintic.json",
+      "points": [
+        [
+          40,
+          293.7
+        ],
+        [
+          228.8,
+          341.424
+        ],
+        [
+          417.6,
+          407.504
+        ],
+        [
+          606.4,
+          321.496
+        ],
+        [
+          795.2,
+          387.576
+        ],
+        [
+          984,
+          435.3
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 2,
+        "xTurns": 0,
+        "yTurns": 0,
+        "width": 944,
+        "height": 141.60000000000002,
+        "aspect": 6.666666666666665
+      },
+      "formula": "y = -0x^5 - 0x^4 + 0.0077x^3 - 0.1020x^2 + 0.4642x + 0.0068, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0067",
+      "name": "rocaille C-scroll (French) 1 · α 1/3 · mirrored in x",
+      "family": "rocaille (x mirror)",
+      "fullness": "1/3",
+      "file": "q6-auto-0067.quintic.json",
+      "points": [
+        [
+          984,
+          293.7
+        ],
+        [
+          795.2,
+          341.424
+        ],
+        [
+          606.4,
+          407.504
+        ],
+        [
+          417.6,
+          321.496
+        ],
+        [
+          228.8,
+          387.576
+        ],
+        [
+          40,
+          435.3
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 0,
+        "width": 944,
+        "height": 141.60000000000002,
+        "aspect": 6.666666666666665
+      },
+      "formula": "y = 0x^5 - 0.0004x^4 + 0.0022x^3 + 0.0453x^2 - 0.4969x + 1.9998, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0068",
+      "name": "acanthus lobe 1 · α 1/3",
+      "family": "acanthus",
+      "fullness": "1/3",
+      "file": "q6-auto-0068.quintic.json",
+      "points": [
+        [
+          40,
+          318.611
+        ],
+        [
+          228.8,
+          384.167
+        ],
+        [
+          417.6,
+          410.389
+        ],
+        [
+          606.4,
+          410.389
+        ],
+        [
+          795.2,
+          384.167
+        ],
+        [
+          984,
+          318.611
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 77.84722222222223,
+        "aspect": 12.126315789473683
+      },
+      "formula": "y = -0.0003x^4 + 0.0075x^3 - 0.0820x^2 + 0.4424x + 0.0127, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0069",
+      "name": "arabesque vine 1 · α 1/3",
+      "family": "arabesque",
+      "fullness": "1/3",
+      "file": "q6-auto-0069.quintic.json",
+      "points": [
+        [
+          40,
+          355.322
+        ],
+        [
+          228.8,
+          334.344
+        ],
+        [
+          417.6,
+          444.478
+        ],
+        [
+          606.4,
+          300.256
+        ],
+        [
+          795.2,
+          284.522
+        ],
+        [
+          984,
+          355.322
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 3,
+        "width": 944,
+        "height": 46.6475435719708,
+        "aspect": 20.236864102898295
+      },
+      "formula": "y = -0x^5 + 0.0015x^4 - 0.0162x^3 + 0.0396x^2 + 0.0452x + 0.9907, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0070",
+      "name": "trefoil lobe 1 · α 1/3",
+      "family": "trefoil",
+      "fullness": "1/3",
+      "file": "q6-auto-0070.quintic.json",
+      "points": [
+        [
+          40,
+          372.367
+        ],
+        [
+          228.8,
+          328.313
+        ],
+        [
+          417.6,
+          677.593
+        ],
+        [
+          606.4,
+          51.407
+        ],
+        [
+          795.2,
+          400.687
+        ],
+        [
+          984,
+          356.633
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 2,
+        "xTurns": 0,
+        "yTurns": 4,
+        "width": 944,
+        "height": 89.47822128678388,
+        "aspect": 10.550053257925354
+      },
+      "formula": "y = -0.0003x^5 + 0.0081x^4 - 0.0760x^3 + 0.2042x^2 + 0.1174x + 3.9819, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0071",
+      "name": "trefoil lobe 1 · α 1/3 · mirrored in x",
+      "family": "trefoil (x mirror)",
+      "fullness": "1/3",
+      "file": "q6-auto-0071.quintic.json",
+      "points": [
+        [
+          984,
+          372.367
+        ],
+        [
+          795.2,
+          328.313
+        ],
+        [
+          606.4,
+          677.593
+        ],
+        [
+          417.6,
+          51.407
+        ],
+        [
+          228.8,
+          400.687
+        ],
+        [
+          40,
+          356.633
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 4,
+        "width": 944,
+        "height": 89.47822128678388,
+        "aspect": 10.550053257925354
+      },
+      "formula": "y = 0.0003x^5 - 0.0081x^4 + 0.0760x^3 - 0.2042x^2 - 0.1174x + 4.0181, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0072",
+      "name": "Vitruvian scroll 1 · α 1/3",
+      "family": "vitruvian-scroll",
+      "fullness": "1/3",
+      "file": "q6-auto-0072.quintic.json",
+      "points": [
+        [
+          40,
+          365.811
+        ],
+        [
+          228.8,
+          468.078
+        ],
+        [
+          417.6,
+          428.744
+        ],
+        [
+          606.4,
+          260.922
+        ],
+        [
+          795.2,
+          365.811
+        ],
+        [
+          984,
+          365.811
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 70.73527590967404,
+        "aspect": 13.345533580804124
+      },
+      "formula": "y = -0x^5 - 0.0005x^4 + 0.0215x^3 - 0.2491x^2 + 0.8805x + 1.0246, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0073",
+      "name": "parabola 1 · α 1/6",
+      "family": "parabola",
+      "fullness": "1/6",
+      "file": "q6-auto-0073.quintic.json",
+      "points": [
+        [
+          40,
+          329.1
+        ],
+        [
+          228.8,
+          376.3
+        ],
+        [
+          417.6,
+          399.9
+        ],
+        [
+          606.4,
+          399.9
+        ],
+        [
+          795.2,
+          376.3
+        ],
+        [
+          984,
+          329.1
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 59,
+        "aspect": 16
+      },
+      "formula": "y = -0.0003x^4 + 0.0075x^3 - 0.0820x^2 + 0.4424x + 0.0127, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0074",
+      "name": "C: half a circle 1 · α 1/6",
+      "family": "c-curve",
+      "fullness": "1/6",
+      "file": "q6-auto-0074.quintic.json",
+      "points": [
+        [
+          476.919,
+          40
+        ],
+        [
+          510.538,
+          148.167
+        ],
+        [
+          547.081,
+          282.644
+        ],
+        [
+          547.081,
+          446.356
+        ],
+        [
+          510.538,
+          580.833
+        ],
+        [
+          476.919,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 1,
+        "yTurns": 0,
+        "width": 54.35740427927925,
+        "height": 649,
+        "aspect": 11.939495798319333
+      },
+      "formula": "B(t) = (1-t)^5(0,0) + 5(1-t)^4t(1,2) + 10(1-t)^3t^2(1,4) + 10(1-t)^2t^3(1,8) + 5(1-t)t^4(1,10) + t^5(0,12), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0075",
+      "name": "cusp (semicubical parabola) 1 · α 1/6",
+      "family": "cusp",
+      "fullness": "1/6",
+      "file": "q6-auto-0075.quintic.json",
+      "points": [
+        [
+          576.9,
+          40
+        ],
+        [
+          490.367,
+          213.067
+        ],
+        [
+          447.1,
+          321.233
+        ],
+        [
+          447.1,
+          407.767
+        ],
+        [
+          490.367,
+          515.933
+        ],
+        [
+          576.9,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 1,
+        "yTurns": 0,
+        "width": 108.16666666666663,
+        "height": 649,
+        "aspect": 6.000000000000002
+      },
+      "formula": "B(t) = (1-t)^5(2,0) + 5(1-t)^4t(1,3) + 10(1-t)^3t^2(0,5) + 10(1-t)^2t^3(0,7) + 5(1-t)t^4(1,9) + t^5(2,12), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0076",
+      "name": "sine wave 1 · α 1/6",
+      "family": "wave",
+      "fullness": "1/6",
+      "file": "q6-auto-0076.quintic.json",
+      "points": [
+        [
+          40,
+          364.5
+        ],
+        [
+          228.8,
+          344.833
+        ],
+        [
+          417.6,
+          308.122
+        ],
+        [
+          606.4,
+          420.878
+        ],
+        [
+          795.2,
+          384.167
+        ],
+        [
+          984,
+          364.5
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 34.803303744734876,
+        "aspect": 27.12386177254251
+      },
+      "formula": "y = 0x^5 + 0x^4 - 0.0058x^3 + 0.0962x^2 - 0.4566x + 0.9910, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0077",
+      "name": "sine wave 1 · α 1/6 · mirrored in x",
+      "family": "wave (x mirror)",
+      "fullness": "1/6",
+      "file": "q6-auto-0077.quintic.json",
+      "points": [
+        [
+          984,
+          364.5
+        ],
+        [
+          795.2,
+          344.833
+        ],
+        [
+          606.4,
+          308.122
+        ],
+        [
+          417.6,
+          420.878
+        ],
+        [
+          228.8,
+          384.167
+        ],
+        [
+          40,
+          364.5
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 2,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 34.803303744734876,
+        "aspect": 27.12386177254251
+      },
+      "formula": "y = -0x^5 + 0.0003x^4 - 0.0017x^3 - 0.0142x^2 + 0.0142x + 0.9963, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0078",
+      "name": "loop 1 · α 1/6",
+      "family": "loop",
+      "fullness": "1/6",
+      "file": "q6-auto-0078.quintic.json",
+      "points": [
+        [
+          40,
+          306.811
+        ],
+        [
+          324.511,
+          402.522
+        ],
+        [
+          374.333,
+          435.3
+        ],
+        [
+          525.111,
+          313.367
+        ],
+        [
+          784.711,
+          293.7
+        ],
+        [
+          984,
+          306.811
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 77.56306338147436,
+        "aspect": 12.170741572662932
+      },
+      "formula": "y = -0.0002x^5 + 0.0058x^4 - 0.0590x^3 + 0.1842x^2 + 0.1184x + 0.0156, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0079",
+      "name": "flattened arch 1 · α 1/6",
+      "family": "flattened-arch",
+      "fullness": "1/6",
+      "file": "q6-auto-0079.quintic.json",
+      "points": [
+        [
+          40,
+          329.1
+        ],
+        [
+          228.8,
+          399.9
+        ],
+        [
+          417.6,
+          364.5
+        ],
+        [
+          606.4,
+          364.5
+        ],
+        [
+          795.2,
+          399.9
+        ],
+        [
+          984,
+          329.1
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 44.25,
+        "aspect": 21.333333333333332
+      },
+      "formula": "y = -0.0007x^4 + 0.0174x^3 - 0.1386x^2 + 0.4097x + 0.0193, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0080",
+      "name": "flattened arch 1 · α 1/6 · mirrored in y",
+      "family": "flattened-arch (y mirror)",
+      "fullness": "1/6",
+      "file": "q6-auto-0080.quintic.json",
+      "points": [
+        [
+          40,
+          399.9
+        ],
+        [
+          228.8,
+          329.1
+        ],
+        [
+          417.6,
+          364.5
+        ],
+        [
+          606.4,
+          364.5
+        ],
+        [
+          795.2,
+          329.1
+        ],
+        [
+          984,
+          399.9
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 44.25000000000006,
+        "aspect": 21.333333333333307
+      },
+      "formula": "y = 0.0003x^4 - 0.0075x^3 + 0.0820x^2 - 0.4424x + 0.9873, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0081",
+      "name": "volute quarter turn (Ionic) 1 · α 1/6",
+      "family": "volute",
+      "fullness": "1/6",
+      "file": "q6-auto-0081.quintic.json",
+      "points": [
+        [
+          564.826,
+          40
+        ],
+        [
+          554.764,
+          153.198
+        ],
+        [
+          542.186,
+          271.426
+        ],
+        [
+          532.124,
+          399.717
+        ],
+        [
+          509.484,
+          540.585
+        ],
+        [
+          459.174,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 0,
+        "width": 105.6511627906977,
+        "height": 649,
+        "aspect": 6.1428571428571415
+      },
+      "formula": "y = -3.4525x^5 + 15.6994x^4 - (778x^3)/31 + (488x^2)/31 - 7.1964x + 12.2358, 0 <= x <= 2"
+    },
+    {
+      "uid": "q6-auto-0082",
+      "name": "ogee arch (pointed) 1 · α 1/6",
+      "family": "ogee-arch",
+      "fullness": "1/6",
+      "file": "q6-auto-0082.quintic.json",
+      "points": [
+        [
+          40,
+          333.033
+        ],
+        [
+          228.8,
+          359.256
+        ],
+        [
+          417.6,
+          395.967
+        ],
+        [
+          606.4,
+          395.967
+        ],
+        [
+          795.2,
+          359.256
+        ],
+        [
+          984,
+          333.033
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 47.52777777777777,
+        "aspect": 19.862068965517246
+      },
+      "formula": "y = 0.0004x^4 - 0.0099x^3 + 0.0567x^2 + 0.0327x - 0.0066, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0083",
+      "name": "acanthus lobe 1 · α 1/6",
+      "family": "acanthus",
+      "fullness": "1/6",
+      "file": "q6-auto-0083.quintic.json",
+      "points": [
+        [
+          40,
+          341.556
+        ],
+        [
+          228.8,
+          374.333
+        ],
+        [
+          417.6,
+          387.444
+        ],
+        [
+          606.4,
+          387.444
+        ],
+        [
+          795.2,
+          374.333
+        ],
+        [
+          984,
+          341.556
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 38.92361111111103,
+        "aspect": 24.25263157894742
+      },
+      "formula": "y = 0.0004x^4 - 0.0099x^3 + 0.0567x^2 + 0.0327x - 0.0066, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0084",
+      "name": "arabesque vine 1 · α 1/6",
+      "family": "arabesque",
+      "fullness": "1/6",
+      "file": "q6-auto-0084.quintic.json",
+      "points": [
+        [
+          40,
+          359.911
+        ],
+        [
+          228.8,
+          349.422
+        ],
+        [
+          417.6,
+          404.489
+        ],
+        [
+          606.4,
+          332.378
+        ],
+        [
+          795.2,
+          324.511
+        ],
+        [
+          984,
+          359.911
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 3,
+        "width": 944,
+        "height": 23.3237717859854,
+        "aspect": 40.47372820579659
+      },
+      "formula": "y = -0x^5 + 0.0012x^4 - 0.0144x^3 + 0.0539x^2 + 0.0310x - 0.0056, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0085",
+      "name": "trefoil lobe 1 · α 1/6",
+      "family": "trefoil",
+      "fullness": "1/6",
+      "file": "q6-auto-0085.quintic.json",
+      "points": [
+        [
+          40,
+          372.367
+        ],
+        [
+          228.8,
+          348.767
+        ],
+        [
+          417.6,
+          521.833
+        ],
+        [
+          606.4,
+          207.167
+        ],
+        [
+          795.2,
+          380.233
+        ],
+        [
+          984,
+          356.633
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 2,
+        "xTurns": 0,
+        "yTurns": 4,
+        "width": 944,
+        "height": 48.14562478762667,
+        "aspect": 19.607181424356675
+      },
+      "formula": "y = -0.0001x^5 + 0.0040x^4 - 0.0380x^3 + 0.1021x^2 + 0.0587x + 1.9910, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0086",
+      "name": "trefoil lobe 1 · α 1/6 · mirrored in x",
+      "family": "trefoil (x mirror)",
+      "fullness": "1/6",
+      "file": "q6-auto-0086.quintic.json",
+      "points": [
+        [
+          984,
+          372.367
+        ],
+        [
+          795.2,
+          348.767
+        ],
+        [
+          606.4,
+          521.833
+        ],
+        [
+          417.6,
+          207.167
+        ],
+        [
+          228.8,
+          380.233
+        ],
+        [
+          40,
+          356.633
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 4,
+        "width": 944,
+        "height": 48.14562478762667,
+        "aspect": 19.607181424356675
+      },
+      "formula": "y = 0.0001x^5 - 0.0040x^4 + 0.0380x^3 - 0.1021x^2 - 0.0587x + 2.0090, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0087",
+      "name": "Vitruvian scroll 1 · α 1/6",
+      "family": "vitruvian-scroll",
+      "fullness": "1/6",
+      "file": "q6-auto-0087.quintic.json",
+      "points": [
+        [
+          40,
+          365.156
+        ],
+        [
+          228.8,
+          416.289
+        ],
+        [
+          417.6,
+          396.622
+        ],
+        [
+          606.4,
+          312.711
+        ],
+        [
+          795.2,
+          365.156
+        ],
+        [
+          984,
+          365.156
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 2,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 35.367637954836994,
+        "aspect": 26.69106716160827
+      },
+      "formula": "y = -0x^5 + 0.0008x^4 - 0.0046x^3 - 0.0028x^2 - 0.0017x + 1.0010, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0088",
+      "name": "parabola 1 · α 4/3",
+      "family": "parabola",
+      "fullness": "4/3",
+      "file": "q6-auto-0088.quintic.json",
+      "points": [
+        [
+          40,
+          81.3
+        ],
+        [
+          228.8,
+          458.9
+        ],
+        [
+          417.6,
+          647.7
+        ],
+        [
+          606.4,
+          647.7
+        ],
+        [
+          795.2,
+          458.9
+        ],
+        [
+          984,
+          81.3
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 471.99999999999994,
+        "aspect": 2.0000000000000004
+      },
+      "formula": "y = -0.0007x^4 + 0.0178x^3 - 0.2965x^2 + 2.2776x + 0.0506, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0089",
+      "name": "C: half a circle 1 · α 4/3",
+      "family": "c-curve",
+      "fullness": "4/3",
+      "file": "q6-auto-0089.quintic.json",
+      "points": [
+        [
+          264.369,
+          78.176
+        ],
+        [
+          501.682,
+          40
+        ],
+        [
+          759.631,
+          187.547
+        ],
+        [
+          759.631,
+          541.453
+        ],
+        [
+          501.682,
+          689
+        ],
+        [
+          264.369,
+          650.824
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 1,
+        "yTurns": 2,
+        "width": 383.69932432432415,
+        "height": 582.4242136344453,
+        "aspect": 1.5179182675394751
+      },
+      "formula": "B(t) = (1-t)^5(0,1) + 5(1-t)^4t(4,0) + 10(1-t)^3t^2(9,3) + 10(1-t)^2t^3(9,9) + 5(1-t)t^4(4,12) + t^5(0,11), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0090",
+      "name": "hyperbola 1 · α 4/3",
+      "family": "hyperbola",
+      "fullness": "4/3",
+      "file": "q6-auto-0090.quintic.json",
+      "points": [
+        [
+          40,
+          484.073
+        ],
+        [
+          228.8,
+          244.927
+        ],
+        [
+          417.6,
+          358.207
+        ],
+        [
+          606.4,
+          257.513
+        ],
+        [
+          795.2,
+          307.86
+        ],
+        [
+          984,
+          295.273
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 188.80759350015757,
+        "aspect": 4.999798909037057
+      },
+      "formula": "y = -0x^5 + 0.0032x^4 - 0.0445x^3 + 0.3284x^2 - 1.3355x + 2.9679, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0091",
+      "name": "hyperbola 1 · α 4/3 · mirrored in x",
+      "family": "hyperbola (x mirror)",
+      "fullness": "4/3",
+      "file": "q6-auto-0091.quintic.json",
+      "points": [
+        [
+          984,
+          484.073
+        ],
+        [
+          795.2,
+          244.927
+        ],
+        [
+          606.4,
+          358.207
+        ],
+        [
+          417.6,
+          257.513
+        ],
+        [
+          228.8,
+          307.86
+        ],
+        [
+          40,
+          295.273
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 188.80759350015757,
+        "aspect": 4.999798909037057
+      },
+      "formula": "y = 0x^5 - 0.0023x^4 + 0.0220x^3 - 0.0825x^2 + 0.0082x + 0.9938, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0092",
+      "name": "cusp (semicubical parabola) 1 · α 4/3",
+      "family": "cusp",
+      "fullness": "4/3",
+      "file": "q6-auto-0092.quintic.json",
+      "points": [
+        [
+          984,
+          69.5
+        ],
+        [
+          354.667,
+          502.167
+        ],
+        [
+          40,
+          462.833
+        ],
+        [
+          40,
+          266.167
+        ],
+        [
+          354.667,
+          226.833
+        ],
+        [
+          984,
+          659.5
+        ]
+      ],
+      "gesture": {
+        "crossings": 4,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 1,
+        "yTurns": 2,
+        "width": 786.6666666666666,
+        "height": 590,
+        "aspect": 1.3333333333333333
+      },
+      "formula": "B(t) = (1-t)^5(12,0) + 5(1-t)^4t(4,6) + 10(1-t)^3t^2(0,5) + 10(1-t)^2t^3(0,2) + 5(1-t)t^4(4,2) + t^5(12,8), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0093",
+      "name": "sine wave 1 · α 4/3",
+      "family": "wave",
+      "fullness": "4/3",
+      "file": "q6-auto-0093.quintic.json",
+      "points": [
+        [
+          172.407,
+          364.5
+        ],
+        [
+          308.244,
+          251.302
+        ],
+        [
+          444.081,
+          40
+        ],
+        [
+          579.919,
+          689
+        ],
+        [
+          715.756,
+          477.698
+        ],
+        [
+          851.593,
+          364.5
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 679.1860465116279,
+        "height": 200.32134132143858,
+        "aspect": 3.390482721567823
+      },
+      "formula": "y = 0.0003x^5 - 0.0078x^4 + 0.0633x^3 + 0.0139x^2 - 1.0606x + 6.0085, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0094",
+      "name": "sine wave 1 · α 4/3 · mirrored in x",
+      "family": "wave (x mirror)",
+      "fullness": "4/3",
+      "file": "q6-auto-0094.quintic.json",
+      "points": [
+        [
+          851.593,
+          364.5
+        ],
+        [
+          715.756,
+          251.302
+        ],
+        [
+          579.919,
+          40
+        ],
+        [
+          444.081,
+          689
+        ],
+        [
+          308.244,
+          477.698
+        ],
+        [
+          172.407,
+          364.5
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 3,
+        "negativeInflections": 2,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 679.1860465116279,
+        "height": 200.32134132143858,
+        "aspect": 3.390482721567823
+      },
+      "formula": "y = -0.0003x^5 + 0.0074x^4 - 0.0534x^3 - 0.0706x^2 + 1.0279x + 5.9980, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0095",
+      "name": "loop 1 · α 4/3",
+      "family": "loop",
+      "fullness": "4/3",
+      "file": "q6-auto-0095.quintic.json",
+      "points": [
+        [
+          262.616,
+          100.093
+        ],
+        [
+          809.458,
+          538.769
+        ],
+        [
+          280.644,
+          689
+        ],
+        [
+          214.542,
+          130.139
+        ],
+        [
+          647.208,
+          40
+        ],
+        [
+          803.449,
+          100.093
+        ]
+      ],
+      "gesture": {
+        "crossings": 1,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 2,
+        "yTurns": 2,
+        "width": 540.8333333333334,
+        "height": 355.49737383175807,
+        "aspect": 1.5213426965828643
+      },
+      "formula": "B(t) = (1-t)^5(1,1) + 5(1-t)^4t(11,9) + 10(1-t)^3t^2(1,12) + 10(1-t)^2t^3(0,2) + 5(1-t)t^4(8,0) + t^5(11,1), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0096",
+      "name": "flattened arch 1 · α 4/3",
+      "family": "flattened-arch",
+      "fullness": "4/3",
+      "file": "q6-auto-0096.quintic.json",
+      "points": [
+        [
+          40,
+          81.3
+        ],
+        [
+          228.8,
+          647.7
+        ],
+        [
+          417.6,
+          364.5
+        ],
+        [
+          606.4,
+          364.5
+        ],
+        [
+          795.2,
+          647.7
+        ],
+        [
+          984,
+          81.3
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 1,
+        "width": 944,
+        "height": 353.99999999999994,
+        "aspect": 2.666666666666667
+      },
+      "formula": "y = -0.0034x^4 + 0.0823x^3 - 0.7437x^2 + 2.9988x + 0.1090, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0097",
+      "name": "cyma recta (Roman S-moulding) 1 · α 4/3",
+      "family": "cyma-recta",
+      "fullness": "4/3",
+      "file": "q6-auto-0097.quintic.json",
+      "points": [
+        [
+          40,
+          191.433
+        ],
+        [
+          228.8,
+          168.358
+        ],
+        [
+          417.6,
+          281.638
+        ],
+        [
+          606.4,
+          447.362
+        ],
+        [
+          795.2,
+          560.642
+        ],
+        [
+          984,
+          537.567
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 1,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 351.14870606937336,
+        "aspect": 2.6883197451210377
+      },
+      "formula": "y = 0x^5 - 0.0007x^4 + 0.0014x^3 + 0.0793x^2 + 0.0170x - 0.0033, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0098",
+      "name": "cyma recta (Roman S-moulding) 1 · α 4/3 · mirrored in x",
+      "family": "cyma-recta (x mirror)",
+      "fullness": "4/3",
+      "file": "q6-auto-0098.quintic.json",
+      "points": [
+        [
+          984,
+          191.433
+        ],
+        [
+          795.2,
+          168.358
+        ],
+        [
+          606.4,
+          281.638
+        ],
+        [
+          417.6,
+          447.362
+        ],
+        [
+          228.8,
+          560.642
+        ],
+        [
+          40,
+          537.567
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 1,
+        "negativeInflections": 0,
+        "xTurns": 0,
+        "yTurns": 2,
+        "width": 944,
+        "height": 351.14870606937336,
+        "aspect": 2.6883197451210377
+      },
+      "formula": "y = -0x^5 + 0.0007x^4 - 0.0014x^3 - 0.0793x^2 - 0.0170x + 5.0033, 0 <= x <= 12"
+    },
+    {
+      "uid": "q6-auto-0099",
+      "name": "echinus (Roman quarter round) 1 · α 4/3",
+      "family": "echinus",
+      "fullness": "4/3",
+      "file": "q6-auto-0099.quintic.json",
+      "points": [
+        [
+          99,
+          215.033
+        ],
+        [
+          40,
+          314.35
+        ],
+        [
+          128.5,
+          413.667
+        ],
+        [
+          364.5,
+          483.483
+        ],
+        [
+          669.333,
+          513.967
+        ],
+        [
+          984,
+          495.283
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 1,
+        "yTurns": 1,
+        "width": 899.78835,
+        "height": 284.77553320402797,
+        "aspect": 3.1596406470612943
+      },
+      "formula": "B(t) = (1-t)^5(1,0) + 5(1-t)^4t(0,1) + 10(1-t)^3t^2(1,3) + 10(1-t)^2t^3(4,3) + 5(1-t)t^4(8,4) + t^5(12,4), 0 <= t <= 1"
+    },
+    {
+      "uid": "q6-auto-0100",
+      "name": "volute quarter turn (Ionic) 1 · α 4/3",
+      "family": "volute",
+      "fullness": "4/3",
+      "file": "q6-auto-0100.quintic.json",
+      "points": [
+        [
+          473.941,
+          43.005
+        ],
+        [
+          541.045,
+          40
+        ],
+        [
+          588.117,
+          77.057
+        ],
+        [
+          655.221,
+          194.238
+        ],
+        [
+          622.17,
+          411.573
+        ],
+        [
+          368.779,
+          689
+        ]
+      ],
+      "gesture": {
+        "crossings": 0,
+        "inflections": 0,
+        "negativeInflections": 0,
+        "xTurns": 1,
+        "yTurns": 1,
+        "width": 230.62283763179073,
+        "height": 646.1334488206304,
+        "aspect": 2.801688919690765
+      },
+      "formula": "B(t) = (1-t)^5(2,0) + 5(1-t)^4t(3,0) + 10(1-t)^3t^2(4,1) + 10(1-t)^2t^3(5,3) + 5(1-t)t^4(5,7) + t^5(0,12), 0 <= t <= 1"
+    }
+  ]
+}

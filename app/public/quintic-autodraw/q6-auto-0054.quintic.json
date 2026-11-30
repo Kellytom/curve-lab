@@ -1,0 +1,142 @@
+{
+  "format": "curve-lab.quintic-lab/1",
+  "record": {
+    "format": "curve-lab.quintic/1",
+    "degree": 5,
+    "axes": {
+      "x": "right",
+      "y": "up",
+      "units": "unit = 1/74,649,600 of the pad width (72,900 per px)",
+      "extent": [
+        13509985,
+        61139615,
+        2916000,
+        50228100
+      ]
+    },
+    "count": 1,
+    "curves": [
+      {
+        "uid": "q6-auto-0054",
+        "group": "math",
+        "family": "trefoil (x mirror)",
+        "name": "trefoil lobe 1 · α 1/2 · mirrored in x",
+        "closed": false,
+        "spans": [
+          {
+            "uid": "q6-auto-0054:0",
+            "kind": "quintic",
+            "points": [
+              [
+                61139615,
+                26968964
+              ],
+              [
+                51613689,
+                23714272
+              ],
+              [
+                42087763,
+                50228100
+              ],
+              [
+                32561837,
+                2916000
+              ],
+              [
+                23035911,
+                29429828
+              ],
+              [
+                13509985,
+                26175136
+              ]
+            ],
+            "weights": null,
+            "frame": {
+              "start": {
+                "p": [
+                  61139615,
+                  26968964
+                ],
+                "tangent": [
+                  -9525926,
+                  -3254692
+                ],
+                "kappa": null,
+                "rate": null
+              },
+              "end": {
+                "p": [
+                  13509985,
+                  26175136
+                ],
+                "tangent": [
+                  -9525926,
+                  -3254692
+                ],
+                "kappa": null,
+                "rate": null
+              }
+            }
+          }
+        ],
+        "joins": []
+      }
+    ]
+  },
+  "view": {
+    "width": {
+      "ends": 1,
+      "middle": 14,
+      "peak": 0.5,
+      "peakName": "middle",
+      "power": 1
+    },
+    "fullness": "1/1",
+    "join": "g1",
+    "base": null
+  },
+  "formula": {
+    "of": "distilled",
+    "kind": "polynomial",
+    "degree": 5,
+    "text": "y = 0.0005x^5 - 0.0139x^4 + 0.1371x^3 - 0.4677x^2 + 0.2653x + (163)/27, 0 <= x <= 12",
+    "latex": [
+      "y = 0.0005x^{5} - 0.0139x^{4} + 0.1371x^{3} - 0.4677x^{2} + 0.2653x + \\frac{163}{27},\\quad 0 \\le x \\le 12"
+    ],
+    "points": [
+      [
+        12,
+        6
+      ],
+      [
+        10,
+        5
+      ],
+      [
+        7,
+        12
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        0,
+        6
+      ]
+    ],
+    "frame": {
+      "x0": 185.32214765100667,
+      "y0": 40,
+      "pxPerUnit": 54.44630872483223
+    },
+    "error": 0.03695737008830502,
+    "twelfths": ""
+  }
+}

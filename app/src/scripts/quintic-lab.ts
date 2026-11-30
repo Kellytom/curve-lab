@@ -9,6 +9,7 @@
 import {
   bezierAt,
   blendFullness,
+  catmullRomPath,
   distanceToQuintic,
   exactGrid,
   plainFormula,
@@ -1018,6 +1019,128 @@ els.clear.addEventListener("click", () => {
   schedule();
 });
 
+// -- autodraw: the lab draws its own curves -------------------------------
+//
+// The 100 curves in `app/public/quintic-autodraw/` were written by
+// `scripts/autodraw-quintics.ts`: every base family at several fullnesses, each
+// also mirrored in x and y. `?autodraw=N` draws curve N (← → step through them),
+// `?sheet` draws all of them as a 10 × 10 contact sheet. The manifest carries the
+// points, so the page draws without fetching 100 files.
+
+type AutoCurve = {
+  uid: string;
+  name: string;
+  family: string;
+  fullness: string;
+  file: string;
+  points: [number, number][];
+  gesture: { crossings: number; inflections: number; xTurns: number; yTurns: number; aspect: number };
+  formula: string;
+};
+
+const AUTO_MANIFEST = "/quintic-autodraw/manifest.json";
+
+/** Draw one autodraw curve: its own six points, nothing to reduce. */
+function applyAutoCurve(entry: AutoCurve): void {
+  const points = entry.points as Point[];
+  stroke = Array.from({ length: 129 }, (_, k) => quinticAt(points, k / 128));
+  baseGuide = points;
+  baseControl = points;
+  baseUid = entry.uid;
+  labUid = entry.uid;
+  labName = entry.name;
+  els.spansSlider.value = "1";
+  els.fullnessSlider.value = "12";
+  els.offsetSlider.value = "1";
+  lastMultiplier = 1;
+  syncOutputs();
+  setReductionEnabled(false);
+  fitPending = true;
+  schedule();
+}
+
+/** All of them at once, 10 across, each scaled to its own cell. */
+function drawSheet(curves: AutoCurve[]): void {
+  const cols = 10;
+  const rows = Math.ceil(curves.length / cols);
+  const cellW = WIDTH / cols;
+  const cellH = HEIGHT / rows;
+  const inset = 6;
+  const paths: string[] = [];
+  curves.forEach((curve, index) => {
+    const points = curve.points as Point[];
+    const xs = points.map((p) => p[0]);
+    const ys = points.map((p) => p[1]);
+    const minX = Math.min(...xs);
+    const minY = Math.min(...ys);
+    const w = Math.max(Math.max(...xs) - minX, 1e-9);
+    const h = Math.max(Math.max(...ys) - minY, 1e-9);
+    const s = Math.min((cellW - 2 * inset) / w, (cellH - 2 * inset) / h);
+    const ox = (index % cols) * cellW + (cellW - w * s) / 2;
+    const oy = Math.floor(index / cols) * cellH + (cellH - h * s) / 2;
+    const sampled = Array.from({ length: 41 }, (_, k) => quinticAt(points, k / 40));
+    // within a cell the model's y is flipped once, like the pad: y up, screen down
+    paths.push(catmullRomPath(sampled, (p) => {
+      const x = ox + (p[0] - minX) * s;
+      const y = oy + (h - (p[1] - minY)) * s;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }));
+  });
+  // the pad's own legend and note would sit on the first and last row
+  document.getElementById("ql-legend")?.setAttribute("visibility", "hidden");
+  document.getElementById("ql-pad-note")?.setAttribute("visibility", "hidden");
+  els.spine.setAttribute("d", paths.join(" "));
+  for (const key of ["outline", "chain", "railsLeft", "railsRight", "guide"] as const) {
+    els[key].setAttribute("d", "");
+  }
+  els.points.replaceChildren();
+  // the three side panels belong to one curve; with 100 on the pad they would
+  // otherwise keep showing whichever curve was there before
+  for (const key of ["insetSpine", "insetChain", "reducedSpine"] as const) {
+    els[key].setAttribute("d", "");
+  }
+  els.insetPoints.replaceChildren();
+  els.reducedPoints.replaceChildren();
+  els.reducedText.textContent = "";
+  els.formula.textContent = "";
+  els.formulaPretty.replaceChildren();
+  els.twelfths.textContent = "";
+  const crossing = curves.filter((curve) => curve.gesture.crossings > 0).length;
+  els.readout.textContent =
+    `${curves.length} autodraw curves, ${cols} across · ${crossing} cross themselves · ` +
+    `open ?autodraw=N to step through them`;
+}
+
+/** `?autodraw=N` or `?sheet`. Resolves to true when it took over the page. */
+async function bootAutodraw(): Promise<boolean> {
+  const params = new URLSearchParams(location.search);
+  if (!params.has("sheet") && !params.has("autodraw")) return false;
+  const manifest = await (await fetch(AUTO_MANIFEST)).json() as { curves?: AutoCurve[] };
+  const curves = manifest.curves ?? [];
+  if (curves.length === 0) {
+    els.loadStatus.textContent = "autodraw manifest is empty — run scripts/autodraw-quintics.ts";
+    return true;
+  }
+  if (params.has("sheet")) {
+    drawSheet(curves);
+    return true;
+  }
+  let index = Number(params.get("autodraw") ?? "0");
+  const show = (next: number): void => {
+    index = ((next % curves.length) + curves.length) % curves.length;
+    const entry = curves[index];
+    applyAutoCurve(entry);
+    els.loadStatus.textContent =
+      `autodraw ${index + 1}/${curves.length} — ${entry.name} · ${entry.formula}`;
+  };
+  show(Number.isFinite(index) ? index : 0);
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight") show(index + 1);
+    if (event.key === "ArrowLeft") show(index - 1);
+  });
+  return true;
+}
+
 // Open on the first base curve, so the pad shows a classic quintic at once.
 const firstBase = QUINTIC_BASES[0];
 if (firstBase) {
@@ -1027,3 +1150,6 @@ if (firstBase) {
   stroke = DEMO.map((p) => [...p] as Point);
 }
 schedule();
+
+// the URL decides: ?autodraw=N, ?sheet, or the first base curve above
+void bootAutodraw();

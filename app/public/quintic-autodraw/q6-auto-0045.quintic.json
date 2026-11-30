@@ -1,0 +1,142 @@
+{
+  "format": "curve-lab.quintic-lab/1",
+  "record": {
+    "format": "curve-lab.quintic/1",
+    "degree": 5,
+    "axes": {
+      "x": "right",
+      "y": "up",
+      "units": "unit = 1/74,649,600 of the pad width (72,900 per px)",
+      "extent": [
+        2916000,
+        71733600,
+        14242230,
+        38901870
+      ]
+    },
+    "count": 1,
+    "curves": [
+      {
+        "uid": "q6-auto-0045",
+        "group": "math",
+        "family": "wave (x mirror)",
+        "name": "sine wave 1 · α 1/2 · mirrored in x",
+        "closed": false,
+        "spans": [
+          {
+            "uid": "q6-auto-0045:0",
+            "kind": "quintic",
+            "points": [
+              [
+                71733600,
+                26572050
+              ],
+              [
+                57970080,
+                22270950
+              ],
+              [
+                44206560,
+                14242230
+              ],
+              [
+                30443040,
+                38901870
+              ],
+              [
+                16679520,
+                30873150
+              ],
+              [
+                2916000,
+                26572050
+              ]
+            ],
+            "weights": null,
+            "frame": {
+              "start": {
+                "p": [
+                  71733600,
+                  26572050
+                ],
+                "tangent": [
+                  -13763520,
+                  -4301100
+                ],
+                "kappa": null,
+                "rate": null
+              },
+              "end": {
+                "p": [
+                  2916000,
+                  26572050
+                ],
+                "tangent": [
+                  -13763520,
+                  -4301100
+                ],
+                "kappa": null,
+                "rate": null
+              }
+            }
+          }
+        ],
+        "joins": []
+      }
+    ]
+  },
+  "view": {
+    "width": {
+      "ends": 1,
+      "middle": 14,
+      "peak": 0.5,
+      "peakName": "middle",
+      "power": 1
+    },
+    "fullness": "1/1",
+    "join": "g1",
+    "base": null
+  },
+  "formula": {
+    "of": "distilled",
+    "kind": "polynomial",
+    "degree": 5,
+    "text": "y = -0x^5 + 0.0023x^4 - 0.0149x^3 - 0.0594x^2 + 0.5001x + 2.0008, 0 <= x <= 12",
+    "latex": [
+      "y = -0x^{5} + 0.0023x^{4} - 0.0149x^{3} - 0.0594x^{2} + 0.5001x + 2.0008,\\quad 0 \\le x \\le 12"
+    ],
+    "points": [
+      [
+        12,
+        2
+      ],
+      [
+        10,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "frame": {
+      "x0": 40,
+      "y0": 195.36666666666667,
+      "pxPerUnit": 78.66666666666666
+    },
+    "error": 0.0009371933604758187,
+    "twelfths": ""
+  }
+}

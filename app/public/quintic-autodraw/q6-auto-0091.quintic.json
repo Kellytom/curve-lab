@@ -1,0 +1,142 @@
+{
+  "format": "curve-lab.quintic-lab/1",
+  "record": {
+    "format": "curve-lab.quintic/1",
+    "degree": 5,
+    "axes": {
+      "x": "right",
+      "y": "up",
+      "units": "unit = 1/74,649,600 of the pad width (72,900 per px)",
+      "extent": [
+        2916000,
+        71733600,
+        17855154,
+        35288946
+      ]
+    },
+    "count": 1,
+    "curves": [
+      {
+        "uid": "q6-auto-0091",
+        "group": "math",
+        "family": "hyperbola (x mirror)",
+        "name": "hyperbola 1 · α 4/3 · mirrored in x",
+        "closed": false,
+        "spans": [
+          {
+            "uid": "q6-auto-0091:0",
+            "kind": "quintic",
+            "points": [
+              [
+                71733600,
+                35288946
+              ],
+              [
+                57970080,
+                17855154
+              ],
+              [
+                44206560,
+                26113266
+              ],
+              [
+                30443040,
+                18772722
+              ],
+              [
+                16679520,
+                22442994
+              ],
+              [
+                2916000,
+                21525426
+              ]
+            ],
+            "weights": null,
+            "frame": {
+              "start": {
+                "p": [
+                  71733600,
+                  35288946
+                ],
+                "tangent": [
+                  -13763520,
+                  -17433792
+                ],
+                "kappa": null,
+                "rate": null
+              },
+              "end": {
+                "p": [
+                  2916000,
+                  21525426
+                ],
+                "tangent": [
+                  -13763520,
+                  -917568
+                ],
+                "kappa": null,
+                "rate": null
+              }
+            }
+          }
+        ],
+        "joins": []
+      }
+    ]
+  },
+  "view": {
+    "width": {
+      "ends": 1,
+      "middle": 14,
+      "peak": 0.5,
+      "peakName": "middle",
+      "power": 1
+    },
+    "fullness": "1/1",
+    "join": "g1",
+    "base": null
+  },
+  "formula": {
+    "of": "distilled",
+    "kind": "polynomial",
+    "degree": 5,
+    "text": "y = 0x^5 - 0.0023x^4 + 0.0220x^3 - 0.0825x^2 + 0.0082x + 0.9938, 0 <= x <= 12",
+    "latex": [
+      "y = 0x^{5} - 0.0023x^{4} + 0.0220x^{3} - 0.0825x^{2} + 0.0082x + 0.9938,\\quad 0 \\le x \\le 12"
+    ],
+    "points": [
+      [
+        12,
+        3
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "frame": {
+      "x0": 40,
+      "y0": 244.92666666666668,
+      "pxPerUnit": 78.66666666666666
+    },
+    "error": 0.03207895137311345,
+    "twelfths": ""
+  }
+}

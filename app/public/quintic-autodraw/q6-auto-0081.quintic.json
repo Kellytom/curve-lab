@@ -1,0 +1,142 @@
+{
+  "format": "curve-lab.quintic-lab/1",
+  "record": {
+    "format": "curve-lab.quintic/1",
+    "degree": 5,
+    "axes": {
+      "x": "right",
+      "y": "up",
+      "units": "unit = 1/74,649,600 of the pad width (72,900 per px)",
+      "extent": [
+        33473815,
+        41175785,
+        2916000,
+        50228100
+      ]
+    },
+    "count": 1,
+    "curves": [
+      {
+        "uid": "q6-auto-0081",
+        "group": "math",
+        "family": "volute",
+        "name": "volute quarter turn (Ionic) 1 · α 1/6",
+        "closed": false,
+        "spans": [
+          {
+            "uid": "q6-auto-0081:0",
+            "kind": "quintic",
+            "points": [
+              [
+                41175785,
+                2916000
+              ],
+              [
+                40442264,
+                11168110
+              ],
+              [
+                39525363,
+                19786981
+              ],
+              [
+                38791842,
+                29139373
+              ],
+              [
+                37141420,
+                39408666
+              ],
+              [
+                33473815,
+                50228100
+              ]
+            ],
+            "weights": null,
+            "frame": {
+              "start": {
+                "p": [
+                  41175785,
+                  2916000
+                ],
+                "tangent": [
+                  -733521,
+                  8252110
+                ],
+                "kappa": null,
+                "rate": null
+              },
+              "end": {
+                "p": [
+                  33473815,
+                  50228100
+                ],
+                "tangent": [
+                  -3667605,
+                  10819434
+                ],
+                "kappa": null,
+                "rate": null
+              }
+            }
+          }
+        ],
+        "joins": []
+      }
+    ]
+  },
+  "view": {
+    "width": {
+      "ends": 1,
+      "middle": 14,
+      "peak": 0.5,
+      "peakName": "middle",
+      "power": 1
+    },
+    "fullness": "1/1",
+    "join": "g1",
+    "base": null
+  },
+  "formula": {
+    "of": "distilled",
+    "kind": "polynomial",
+    "degree": 5,
+    "text": "y = -3.4525x^5 + 15.6994x^4 - (778x^3)/31 + (488x^2)/31 - 7.1964x + 12.2358, 0 <= x <= 2",
+    "latex": [
+      "y = -3.4525x^{5} + 15.6994x^{4} - \\frac{778x^{3}}{31} + \\frac{488x^{2}}{31} - 7.1964x + 12.2358,\\quad 0 \\le x \\le 2"
+    ],
+    "points": [
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        1,
+        9
+      ],
+      [
+        0,
+        12
+      ]
+    ],
+    "frame": {
+      "x0": 459.1744186046512,
+      "y0": 40,
+      "pxPerUnit": 54.08333333333333
+    },
+    "error": 0.7475458471893237,
+    "twelfths": ""
+  }
+}

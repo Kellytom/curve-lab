@@ -30,6 +30,11 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       How it was built, and why two kinds of formula exist:{" "}
       <a href="/quintic-explained.html">the explainer</a>.
     </p>
+    <p class="ql-note">
+      Autodraw: <a href="?sheet">all 100 curves on one pad</a> ·
+      <a href="?autodraw=0">step through them one at a time</a> (← →). Every family at
+      several fullnesses, each also mirrored in x and y; the files load with Load.
+    </p>
 
     <div class="ql-one">
       <div class="ql-figure">
@@ -59,13 +64,13 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
           <path id="ql-chain" fill="none" stroke="#0f6b6b" stroke-width="1.3" d=""/>
           <g id="ql-points"></g>
           </g>
-          <text x="16" y="26" font-family="Helvetica, Arial, sans-serif" font-size="14">
+          <text id="ql-legend" x="16" y="26" font-family="Helvetica, Arial, sans-serif" font-size="14">
             <tspan fill="#111">solid black: the quintic spine · </tspan>
             <tspan fill="#0f6b6b">teal: the cubic chain · </tspan>
             <tspan fill="#c0392b">dashed red: the stroke · </tspan>
             <tspan fill="#7d8a9b">dotted grey: rails</tspan>
           </text>
-          <text x="16" y="717" font-family="Helvetica, Arial, sans-serif"
+          <text id="ql-pad-note" x="16" y="717" font-family="Helvetica, Arial, sans-serif"
                 font-size="12" fill="#777">x right, y up (the page flips y once, at drawing).
             Wheel zooms, shift-drag pans, Fit resets. Move the pointer to draw.</text>
         </svg>
