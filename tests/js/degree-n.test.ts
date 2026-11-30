@@ -6,6 +6,8 @@ import {
   bernsteinDerivative,
   bernsteinFromPower,
   centredPower,
+  expandCentred,
+  splitBezier,
   degreeOf,
   isSymmetric,
   paritySplit,
@@ -124,4 +126,34 @@ test("a mirrored control polygon is its own reflection", () => {
   const broken = septic.map((p): Point => [p[0], p[1]]);
   broken[3] = [broken[3][0] + 1, broken[3][1]];
   assert.ok(!isSymmetric(broken, "y"));
+});
+
+test("centredPower and expandCentred are inverses", () => {
+  const terms = [2, -3, 5, 1, -7, 4, 6, -2];
+  const back = expandCentred(centredPower(terms));
+  terms.forEach((value, k) => assert.ok(Math.abs(value - back[k]) < 1e-9, `coefficient ${k}`));
+});
+
+test("splitBezier keeps the curve: both halves trace the original", () => {
+  const control: Point[] = [
+    [0, 0],
+    [40, -12],
+    [130, 40],
+    [260, -30],
+    [380, 60],
+    [500, -20],
+    [570, 30],
+    [625, 625],
+  ];
+  const [left, right] = splitBezier(control, 0.5);
+  assert.equal(left.length, 8);
+  for (let i = 0; i <= 20; i += 1) {
+    const u = i / 20;
+    const whole = bernsteinAt(control, u / 2);
+    const half = bernsteinAt(left, u);
+    assert.ok(Math.abs(whole[0] - half[0]) < 1e-9 && Math.abs(whole[1] - half[1]) < 1e-9, `u=${u}`);
+    const wholeR = bernsteinAt(control, 0.5 + u / 2);
+    const halfR = bernsteinAt(right, u);
+    assert.ok(Math.abs(wholeR[0] - halfR[0]) < 1e-9 && Math.abs(wholeR[1] - halfR[1]) < 1e-9, `right u=${u}`);
+  }
 });

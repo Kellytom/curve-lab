@@ -85,6 +85,29 @@ export function bernsteinSecond(points: Point[], t: number, degree = points.leng
 }
 
 /**
+ * de Casteljau split at t: [the piece on [0,t], the piece on [t,1]], both exact,
+ * both still degree n. `splitQuintic` is this at degree 5.
+ */
+export function splitBezier(points: Point[], t: number, degree = points.length - 1): [Point[], Point[]] {
+  const left: Point[] = [points[0]];
+  const right: Point[] = [points[degree]];
+  let row: Point[] = points.slice();
+  for (let depth = 0; depth < degree; depth += 1) {
+    const next: Point[] = [];
+    for (let i = 0; i < row.length - 1; i += 1) {
+      next.push([
+        row[i][0] + (row[i + 1][0] - row[i][0]) * t,
+        row[i][1] + (row[i + 1][1] - row[i][1]) * t,
+      ]);
+    }
+    row = next;
+    left.push(row[0]);
+    right.unshift(row[row.length - 1]);
+  }
+  return [left, right];
+}
+
+/**
  * Same curve, power basis: `coeffs[k]` multiplies t^k, k = 0..degree.
  * This is the shape the stored septic rows already use.
  */
@@ -165,6 +188,20 @@ export function centredPower(terms: number[]): number[] {
     const scale = terms[k] / 2 ** k;
     const row = pascalRow(k);
     for (let j = 0; j <= k; j += 1) out[j] += scale * row[j];
+  }
+  return out;
+}
+
+/** The inverse of `centredPower`: powers of s back to powers of t. */
+export function expandCentred(terms: number[]): number[] {
+  const degree = terms.length - 1;
+  const out: number[] = Array.from({ length: degree + 1 }, () => 0);
+  for (let j = 0; j <= degree; j += 1) {
+    const row = pascalRow(j);
+    for (let k = 0; k <= j; k += 1) {
+      // s^j = sum_k C(j,k) (2t)^k (-1)^(j-k)
+      out[k] += terms[j] * row[k] * 2 ** k * ((j - k) % 2 === 0 ? 1 : -1);
+    }
   }
   return out;
 }
