@@ -296,7 +296,8 @@ for (const [album, list] of [...byAlbum.entries()].sort((a, b) => b[1].length - 
   for (let part = 0; part < parts; part += 1) {
     const slice = list.slice(part * PER_PAGE, (part + 1) * PER_PAGE);
     const page = albumPage(album, slice, part, parts);
-    page.weight = slice.reduce((n, i) => n + i.bytes, 0);
+    // `page.weight` stays what `albumPage` summed — the tiles the grid fetches. Summing
+    // the full copies here reported an album of 240 tiles as 73.60 MB (register row 79).
     pages.push(page);
   }
   index.push({
@@ -368,4 +369,4 @@ const heaviest = pages
 console.log(`${items.length} files, ${byAlbum.size} albums`);
 console.log(`${thumbsOnly ? "thumbnails only" : "pages written"} to ${SITE}`);
 console.log(`thumbnails made this run: ${thumbMade}`);
-if (heaviest) console.log(`heaviest album page images: ${mb(heaviest.weight)} MB (${heaviest.file})`);
+if (heaviest) console.log(`heaviest album page of thumbnails: ${mb(heaviest.weight)} MB (${heaviest.file})`);

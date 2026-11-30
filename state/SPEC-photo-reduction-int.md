@@ -426,6 +426,11 @@ when a picture is clicked. Without thumbnails the same page would be 5.4 MB.
 **Measured on 290 files / 4 albums** (the first slice of the public tier): site HTML 84 KB total,
 thumbnails 2.6 MB, heaviest album page 1.38 MB of thumbnails for 217 files.
 
+**Measured 2026-11-29, the whole tier:** 137,375 files in 669 albums; **141,460 tiles, 1.2 GB**, about
+13.7 KB a tile at 240 px JPEG q60 (sharp); the heaviest album page is **3.30 MB of thumbnails** over
+240 pictures, and its HTML is 72 KB. The weight report now sums the tiles, not the full copies — it
+said 73.60 MB for the same page while summing full files (register row 79).
+
 Rebuild after the derivative run finishes; both are read-only over `photo-public` and safe to re-run.
 
 **Thumbnails are filled by their own mode** (2026-11-29): `node scripts/photo-site.ts --thumbs-only`
