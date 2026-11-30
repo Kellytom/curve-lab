@@ -77,7 +77,7 @@ or archetypal curves by using higher order rational parametric polynomials".
 | `workbench/ph_math.js`, `workbench/ph_nth_panels.js` | the shared page JavaScript, written once by `scripts/build-pages.py`; the pages load these, they do not inline them |
 | `workbench/plate_math.js` | the plate maths in JS: character rails, the closing caps, cross/leaf/arch/frame |
 | `workbench/real-curves.json` | the 28 saved curves; the lab inlines it and a test compares the copy with the file |
-| `scripts/plates_export.mjs` | the book plates in JS: SVG, 300 dpi PNG, gallery |
+| `scripts/old_plates_export.mjs` | the book plates in JS: SVG, 300 dpi PNG, gallery |
 | `workbench/operator-list.json` | every stored curve as a button, written by `scripts/operator_list.py`; a browser with no list is seeded from it |
 | `scripts/` | the generators, the doc builders, and the checkers |
 | `scripts/build-pages.py` | rebuilds all eight pages that load the shared JavaScript, then the hub |
@@ -123,7 +123,7 @@ script; never the HTML.
 | `workbench/ornament-board.html` | `scripts/board/build-board.mjs` |
 | `workbench/side-tests.html` | `scripts/side_kinds.mjs` |
 | `workbench/workbench.html` (the hub) | `scripts/hub.py` + `workbench/manifest.json` |
-| `app/src/content/docs/docs/ph-integer.md` + `.html` | `scripts/ph_doc.py` |
+| `app/src/content/docs/docs/ph-integer.md` + `.html` | hand-written prose; its figures come from `scripts/generators.py`. The old `scripts/ph_doc.py` named here no longer exists |
 
 Two pairings have mismatched names (`piece-model`, `fleur-study-01`); they are
 listed here rather than renamed, because the scripts are referenced elsewhere.

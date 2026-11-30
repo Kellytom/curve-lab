@@ -12,6 +12,7 @@ Format:
 ## Open
 
 - 2026-11-30 14:37 · what · "the Z and S mirror" · missing: what S does (S1 the half turn joined at the far end, S2 the diagonal reflection y = −x) · home: `state/DESIGN-int.md` §2026-11-30 14:37
+- 2026-11-30 14:46 · how · "how is ph-integer.md generated" · missing: no script writes the page any more (`scripts/ph_doc.py` is gone) and no check proves its figures still match `scripts/generators.py`; the map row now says so, the guard does not exist · home: `scripts/recheck.py` → `state/ACHIEVEMENTS-int.md`
 
 ## Filled
 
