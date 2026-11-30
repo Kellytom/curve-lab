@@ -93,3 +93,17 @@ touched: `inkscape/quintic_*.py`, `inkscape/*.inx`, `scripts/quintic_report.py`,
 - `quintic_math.py` had been duplicated end to end (an insert plus an append); the second half shadowed the first and broke the inflection finder. Rebuilt as one copy, 53 functions. Worth knowing if a function seems to ignore an edit.
 
 touched: `inkscape/quintic_*.py`, `inkscape/*.inx`, `scripts/check_quintic_contract.py`, `scripts/check_blender_quintic.py`, `scripts/blender_read_quintic.py`, `scripts/quintic_report.py`, `docs/QUINTIC-GUIDE.md`, `state/QUINTIC-CONTRACT-int.md`, `state/PROBLEMS-quintic-guide-int.md`, `tests/test_quintic_math.py` · ran: `python -m unittest tests.test_quintic_math` → 48 pass; `node --test tests/js/quintic-data.test.ts` → 8 pass; `python scripts/check_blender_quintic.py` → 0.000051 px
+
+---
+
+**2026-11-29 (sidechat, DeepSeek2)** — `gesture()` landed; two of the four `Proves:` claims do not reproduce:
+
+- **The row is done:** `gesture(control)` in `app/src/lib/quintic-lab.ts` returns crossings, inflections, negative inflections, x/y turning counts, width, height and aspect; `tests/js/gesture.test.ts` has 6 tests, all green, and covers the 20 bases.
+- **"the trefoil has one crossing" does not reproduce.** `q6-trefoil-01` crosses itself **0** times at 240 and 600 samples (shared `selfCrossings`); it is three separate lobes with 4 y-turns and 3 inflections, not a knot. If a trefoil *knot* was meant, that is a different curve and a design question.
+- **"the parabola none and one inflection" does not reproduce.** `q6-parabola-01` is a quadratic in disguise (y = 180t − 180t², x = 120t), so y'' is constant and it has **0** inflections, not 1. Measured: 0 crossings, 0 inflections, 1 y-turn, 120 × 45.
+- **"the loop one crossing with x turning back" does reproduce:** 1 crossing, x turns twice (t = 0.241 back at 44.63, t = 0.456 at 39.91), y turns twice.
+- **The analyzer had two real bugs, both fixed:** its inflection test skipped a root that landed exactly on a sample (`value !== 0`), so the trefoil's central inflection at t = 0.5 was dropped (2 reported instead of 3); and its crossing finder used a 0.05 distance threshold, so it printed "no self-crossing" for the loop that does cross.
+- **One definition now:** `scripts/analyze-quintic.ts` imports `quinticShape`, `powerBasis`, `polynomialAt` and `selfCrossings` from `quintic-lab.ts`, so the CLI and the picker cannot drift; the test spawns the CLI on three curves and compares counts.
+- **Counts on the 20 bases** (crossings / inflections / xTurns / yTurns): 19 have 0 crossings, the loop 1; 8 have 0 inflections; the wave, rocaille and trefoil have 3; aspect runs 1.00 (cusp) to 6.75 (arabesque).
+
+touched: `app/src/lib/quintic-lab.ts`, `scripts/analyze-quintic.ts`, `tests/js/gesture.test.ts` · ran: `node --test tests/js/gesture.test.ts` → 6 pass; `node --test tests/js/quintic-lab.test.ts tests/js/quintic-lattice.test.ts` → 34 pass

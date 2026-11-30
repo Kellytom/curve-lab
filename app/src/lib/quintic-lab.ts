@@ -17,11 +17,12 @@
  * point of drawing (`toPage`).
  */
 
-import { quinticAt, cubicChain, chainError, type Point } from "./quintic-geometry.ts";
+import { quinticAt, selfCrossings, cubicChain, chainError, type Point } from "./quintic-geometry.ts";
 
 export type { Point };
 export {
   quinticAt,
+  selfCrossings,
   cubicChain,
   chainError,
   chainErrorOf,
@@ -895,4 +896,206 @@ export function invertHalfToQuintic(
   const p1 = add(scale(half[1], 2), scale(p0, -1));
   const p2 = add(add(scale(half[2], 4), scale(p0, -1)), scale(p1, -2));
   return [p0, p1, p2, reflect(p2), reflect(p1), reflect(p0)];
+}
+
+// ---------------------------------------------------------------------------
+// the gesture: what shape is this curve
+// ---------------------------------------------------------------------------
+
+/** A root closer than this to another root is the same root. */
+const ROOT_EPS = 1e-6;
+
+/** Coefficients of the power basis a0 + a1 t + ... + a5 t^5 for one coordinate. */
+export function powerBasis(values: number[]): number[] {
+  const n = values.length - 1;
+  const choose = (a: number, b: number): number => {
+    if (b < 0 || b > a) return 0;
+    let c = 1;
+    for (let i = 0; i < b; i += 1) c = (c * (a - i)) / (i + 1);
+    return Math.round(c);
+  };
+  const out = new Array<number>(n + 1).fill(0);
+  for (let i = 0; i <= n; i += 1) {
+    for (let k = 0; k <= n - i; k += 1) {
+      // (1-t)^(n-i) t^i = sum_k C(n-i,k) (-1)^k t^(k+i)
+      out[i + k] += values[i] * choose(n, i) * choose(n - i, k) * (k % 2 === 0 ? 1 : -1);
+    }
+  }
+  return out;
+}
+
+/** A polynomial value, by Horner. */
+export function polynomialAt(c: number[], t: number): number {
+  let sum = 0;
+  for (let i = c.length - 1; i >= 0; i -= 1) sum = sum * t + c[i];
+  return sum;
+}
+
+/** The derivative of a power-basis polynomial. */
+function polynomialDerivative(c: number[]): number[] {
+  return c.slice(1).map((v, i) => v * (i + 1));
+}
+
+function polynomialMultiply(a: number[], b: number[]): number[] {
+  const out = new Array<number>(a.length + b.length - 1).fill(0);
+  for (let i = 0; i < a.length; i += 1) {
+    for (let j = 0; j < b.length; j += 1) out[i + j] += a[i] * b[j];
+  }
+  return out;
+}
+
+function polynomialSubtract(a: number[], b: number[]): number[] {
+  const n = Math.max(a.length, b.length);
+  const out = new Array<number>(n).fill(0);
+  for (let i = 0; i < n; i += 1) out[i] = (a[i] ?? 0) - (b[i] ?? 0);
+  return out;
+}
+
+/**
+ * The real roots in [0, 1], by sampling and bisection: a sign change between
+ * two samples, then 70 halvings. A root that only touches zero (no sign
+ * change, an even multiplicity) is not found — that is a limit of the method,
+ * and the docstring says so rather than claiming a proof.
+ */
+export function polynomialRoots(c: number[], samples = 2000): number[] {
+  const found: number[] = [];
+  let previousT = 0;
+  let previous = polynomialAt(c, 0);
+  for (let k = 1; k <= samples; k += 1) {
+    const t = k / samples;
+    const value = polynomialAt(c, t);
+    if (previous !== 0 && Number.isFinite(value) && Math.sign(previous) !== Math.sign(value)) {
+      const side = Math.sign(previous);
+      let lo = previousT;
+      let hi = t;
+      for (let j = 0; j < 70; j += 1) {
+        const mid = (lo + hi) / 2;
+        if (Math.sign(polynomialAt(c, mid)) === side) lo = mid;
+        else hi = mid;
+      }
+      found.push((lo + hi) / 2);
+    }
+    previousT = t;
+    previous = value;
+  }
+  const distinct: number[] = [];
+  for (const t of found) {
+    if (distinct.length === 0 || t - distinct[distinct.length - 1] > ROOT_EPS) distinct.push(t);
+  }
+  return distinct;
+}
+
+/**
+ * The shape signature a family picker ranks on: what the curve does, not where
+ * its handles are.
+ *
+ *   crossings             self-crossings (crossing pairs, by the shared counter)
+ *   inflections           every point where the curvature changes sign
+ *   negativeInflections   only the ones that turn the curvature positive → negative
+ *   xTurns, yTurns        turning points of x(t) and y(t) inside the span
+ *   width, height         the bounding box of the drawn curve
+ *   aspect                long side ÷ short side, at least 1
+ *
+ * Counts are measured on the drawn curve: roots by sampling and bisection at
+ * 1/2000, the bounding box at 1/400. A "0" is a measurement at that resolution.
+ */
+export type Gesture = {
+  crossings: number;
+  inflections: number;
+  negativeInflections: number;
+  xTurns: number;
+  yTurns: number;
+  width: number;
+  height: number;
+  aspect: number;
+};
+
+/** Interior roots only: the ends are not turning points. */
+function interiorRoots(c: number[]): number[] {
+  return polynomialRoots(c).filter((t) => t > ROOT_EPS && t < 1 - ROOT_EPS);
+}
+
+/** Where x and y turn and where the curvature changes sign, as t values. */
+export type QuinticShape = {
+  xTurns: number[];
+  yTurns: number[];
+  inflections: number[];
+};
+
+/**
+ * The turning points and inflections of a quintic, as the t values where they
+ * happen. One implementation: `gesture` counts these, `scripts/analyze-quintic.ts`
+ * prints them, so the two cannot drift apart.
+ */
+export function quinticShape(control: Point[]): QuinticShape {
+  const { dpx, dpy, numerator } = curvatureNumerator(control);
+  return {
+    xTurns: interiorRoots(dpx),
+    yTurns: interiorRoots(dpy),
+    inflections: interiorRoots(numerator),
+  };
+}
+
+/**
+ * The two coordinate derivatives and the signed curvature's numerator,
+ * x'y'' − y'x''. Its zeros are the inflections and its sign is the turn
+ * direction, so both the shape and the direction read this one polynomial.
+ */
+function curvatureNumerator(control: Point[]): { dpx: number[]; dpy: number[]; numerator: number[] } {
+  if (control.length !== COUNT) {
+    throw new Error(`a quintic needs six control points, got ${control.length}`);
+  }
+  const px = powerBasis(control.map((p) => p[0]));
+  const py = powerBasis(control.map((p) => p[1]));
+  const dpx = polynomialDerivative(px);
+  const dpy = polynomialDerivative(py);
+  const numerator = polynomialSubtract(
+    polynomialMultiply(dpx, polynomialDerivative(dpy)),
+    polynomialMultiply(dpy, polynomialDerivative(dpx)),
+  );
+  return { dpx, dpy, numerator };
+}
+
+/** The curvature numerator's sign on each interval between its zeros. */
+function curvatureSigns(numerator: number[]): number[] {
+  const cuts = [0, ...interiorRoots(numerator), 1];
+  const signs: number[] = [];
+  for (let i = 0; i < cuts.length - 1; i += 1) {
+    signs.push(Math.sign(polynomialAt(numerator, (cuts[i] + cuts[i + 1]) / 2)));
+  }
+  return signs;
+}
+
+export function gesture(control: Point[]): Gesture {
+  const shape = quinticShape(control);
+  const { numerator } = curvatureNumerator(control);
+  let negativeInflections = 0;
+  const signs = curvatureSigns(numerator);
+  for (let i = 1; i < signs.length; i += 1) {
+    if (signs[i] < 0 && signs[i - 1] > 0) negativeInflections += 1;
+  }
+
+  const samples = 400;
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (let k = 0; k <= samples; k += 1) {
+    const [x, y] = quinticAt(control, k / samples);
+    xs.push(x);
+    ys.push(y);
+  }
+  const width = Math.max(...xs) - Math.min(...xs);
+  const height = Math.max(...ys) - Math.min(...ys);
+  const long = Math.max(width, height);
+  const short = Math.min(width, height);
+
+  return {
+    crossings: selfCrossings(control),
+    inflections: shape.inflections.length,
+    negativeInflections,
+    xTurns: shape.xTurns.length,
+    yTurns: shape.yTurns.length,
+    width,
+    height,
+    aspect: short > 0 ? long / short : Infinity,
+  };
 }

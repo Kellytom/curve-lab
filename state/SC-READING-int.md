@@ -29,6 +29,8 @@ file not on this list, add the row rather than inventing an order.
 
 | file | when |
 |---|---|
+| `state/QUINTIC-MODEL-int.md`, `state/QUINTIC-TODO-int.md` | any job on the quintic lab, its model, or the family picker | ~4 min |
+| `app/src/lib/quintic-lab.ts`, `scripts/lib/quintic-geometry.ts` | a job that changes the quintic's maths: the zeros (`quinticShape`), the crossing counter, the fullness blend | as needed |
 | `state/EXPLORATION-int.md` | a job about future ideas (mobiles, A+iB, tweaks as rows) |
 | `state/SC-GLM-SESSION-int.md` | running a task on GLM, or any "switch model / fresh session" question |
 | `state/DATA-int.md` + `data/README.md` | anything that touches the database or the visible record |

@@ -5,12 +5,23 @@
  *
  * Prints the two polynomials, where x and y stop increasing, where the
  * curvature changes sign, whether the curve crosses itself or has a cusp,
- * and the speed at the slowest and fastest points. All roots are found by
- * sampling and bisection in [0,1]; a report of "none" is a measurement at the
- * resolution stated, not a proof.
+ * and the speed at the slowest and fastest points.
+ *
+ * The turning points, the inflections and the crossing count are not computed
+ * here: they come from `app/src/lib/quintic-lab.ts` (`quinticShape`,
+ * `selfCrossings`), the same functions `gesture()` counts, so this report and
+ * the family picker cannot disagree. Roots are found by sampling and bisection
+ * in [0,1]; a report of "none" is a measurement at the resolution stated, not a
+ * proof.
  */
-import { quinticAt } from "../scripts/lib/quintic-geometry.ts";
-import type { Point } from "../scripts/lib/quintic-geometry.ts";
+import {
+  polynomialAt,
+  powerBasis,
+  quinticAt,
+  quinticShape,
+  selfCrossings,
+  type Point,
+} from "../app/src/lib/quintic-lab.ts";
 
 const raw = process.argv.slice(2).join(" ").trim();
 const points: Point[] = raw.split(/\s+/).filter(Boolean).map((pair) => {
@@ -26,116 +37,38 @@ if (points.length !== 6) {
   process.exit(1);
 }
 
-const binomial = [1, 5, 10, 10, 5, 1];
-
-/** Coefficients of the power basis for a coordinate, a0 + a1 t + ... + a5 t^5. */
-function powerBasis(values: number[]): number[] {
-  const n = values.length - 1;
-  const out = new Array<number>(n + 1).fill(0);
-  const choose = (a: number, b: number): number => {
-    let c = 1;
-    for (let i = 0; i < b; i += 1) c = (c * (a - i)) / (i + 1);
-    return Math.round(c);
-  };
-  for (let i = 0; i <= n; i += 1) {
-    for (let k = 0; k <= n - i; k += 1) {
-      // (1-t)^(n-i) t^i = sum_k C(n-i,k)(-1)^k t^(k+i)
-      out[i + k] += values[i] * choose(n, i) * choose(n - i, k) * (k % 2 === 0 ? 1 : -1);
-    }
-  }
-  return out;
-}
-
-const xs = points.map((p) => p[0]);
-const ys = points.map((p) => p[1]);
-const px = powerBasis(xs);
-const py = powerBasis(ys);
-
-function poly(c: number[], t: number): number {
-  let sum = 0;
-  for (let i = c.length - 1; i >= 0; i -= 1) sum = sum * t + c[i];
-  return sum;
-}
-const derivative = (c: number[]): number[] => c.slice(1).map((v, i) => v * (i + 1));
-const dpx = derivative(px);
-const dpy = derivative(py);
-const ddpx = derivative(dpx);
-const ddpy = derivative(dpy);
+const px = powerBasis(points.map((p) => p[0]));
+const py = powerBasis(points.map((p) => p[1]));
+const dpx = px.slice(1).map((v, i) => v * (i + 1));
+const dpy = py.slice(1).map((v, i) => v * (i + 1));
 
 const fmt = (v: number): string => (Math.abs(v) < 1e-9 ? "0" : v.toFixed(3));
 
-function roots(c: number[]): number[] {
-  const out: number[] = [];
-  const n = 2000;
-  let prevT = 0;
-  let prev = poly(c, 0);
-  for (let k = 1; k <= n; k += 1) {
-    const t = k / n;
-    const value = poly(c, t);
-    if (prev === 0) out.push(prevT);
-    else if (Math.sign(prev) !== Math.sign(value)) {
-      let lo = prevT;
-      let hi = t;
-      for (let j = 0; j < 60; j += 1) {
-        const mid = (lo + hi) / 2;
-        if (Math.sign(poly(c, lo)) === Math.sign(poly(c, mid))) lo = mid;
-        else hi = mid;
-      }
-      out.push((lo + hi) / 2);
-    }
-    prevT = t;
-    prev = value;
-  }
-  return [...new Set(out.map((t) => Number(t.toFixed(6))))];
-}
+const speed = (t: number): number => Math.hypot(polynomialAt(dpx, t), polynomialAt(dpy, t));
 
-const speed = (t: number): number => Math.hypot(poly(dpx, t), poly(dpy, t));
-const curvatureNumerator = (t: number): number =>
-  poly(dpx, t) * poly(ddpy, t) - poly(dpy, t) * poly(ddpx, t);
-
-function extrema(c: number[], label: string): void {
-  const found = roots(c);
-  if (found.length === 0) {
+function extrema(roots: number[], label: string): void {
+  if (roots.length === 0) {
     console.log(`${label} is monotone on [0,1] (no turning point)`);
     return;
   }
-  for (const t of found) {
+  for (const t of roots) {
     const p = quinticAt(points, t);
     console.log(`${label} turns at t=${t.toFixed(3)} → (${p[0].toFixed(2)}, ${p[1].toFixed(2)})`);
   }
 }
+
+const shape = quinticShape(points);
 
 console.log("curve:", points.map((p) => `(${p[0]},${p[1]})`).join(" "));
 console.log(`x(t) = ${px.map((v, i) => (i ? `${fmt(v)}t^${i}` : fmt(v))).join(" + ")}`);
 console.log(`y(t) = ${py.map((v, i) => (i ? `${fmt(v)}t^${i}` : fmt(v))).join(" + ")}`);
 console.log("");
 
-extrema(dpx, "x");
-extrema(dpy, "y");
+extrema(shape.xTurns, "x");
+extrema(shape.yTurns, "y");
 console.log("");
 
-const flex: number[] = [];
-{
-  const n = 2000;
-  let prevT = 0;
-  let prev = curvatureNumerator(0);
-  for (let k = 1; k <= n; k += 1) {
-    const t = k / n;
-    const value = curvatureNumerator(t);
-    if (Math.sign(prev) !== Math.sign(value) && value !== 0 && prev !== 0) {
-      let lo = prevT;
-      let hi = t;
-      for (let j = 0; j < 60; j += 1) {
-        const mid = (lo + hi) / 2;
-        if (Math.sign(curvatureNumerator(lo)) === Math.sign(curvatureNumerator(mid))) lo = mid;
-        else hi = mid;
-      }
-      flex.push((lo + hi) / 2);
-    }
-    prevT = t;
-    prev = value;
-  }
-}
+const flex = shape.inflections;
 console.log(flex.length
   ? `inflections at t = ${flex.map((t) => t.toFixed(3)).join(", ")}`
   : "no inflection: the curvature keeps one sign");
@@ -146,24 +79,22 @@ const fast = speedAt.reduce((a, b) => (b.s > a.s ? b : a));
 console.log(`speed: slowest ${slow.s.toFixed(3)} at t=${slow.t.toFixed(3)}, ` +
   `fastest ${fast.s.toFixed(3)} at t=${fast.t.toFixed(3)}`);
 
-// self-intersections: pairs of samples that are close but far apart in t
+// The count comes from the shared intersection counter; the location is found
+// here so the line can say where, at 1/400 resolution.
+const crossings = selfCrossings(points);
 const samples = Array.from({ length: 401 }, (_, k) => ({ t: k / 400, p: quinticAt(points, k / 400) }));
-let crossings = 0;
-const crossingPoints: string[] = [];
-for (let i = 0; i < samples.length; i += 1) {
-  for (let j = i + 30; j < samples.length; j += 1) {
+const places: string[] = [];
+for (let i = 0; i < samples.length && places.length < 4; i += 1) {
+  for (let j = i + 30; j < samples.length && places.length < 4; j += 1) {
     const a = samples[i].p;
     const b = samples[j].p;
     if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.05) {
-      crossings += 1;
-      if (crossingPoints.length < 4) {
-        crossingPoints.push(`(${a[0].toFixed(2)},${a[1].toFixed(2)}) at t ${samples[i].t.toFixed(2)} and ${samples[j].t.toFixed(2)}`);
-      }
+      places.push(`(${a[0].toFixed(2)},${a[1].toFixed(2)}) at t ${samples[i].t.toFixed(2)} and ${samples[j].t.toFixed(2)}`);
     }
   }
 }
 console.log(crossings
-  ? `self-crossing near ${crossingPoints.join("; ")}`
+  ? `self-crossing ${places.length ? `near ${places.join("; ")}` : `× ${crossings}`}`
   : "no self-crossing found at 1/400 resolution");
 
 const xsAll = Array.from({ length: 401 }, (_, k) => quinticAt(points, k / 400)[0]);
