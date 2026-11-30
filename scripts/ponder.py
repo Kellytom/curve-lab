@@ -41,6 +41,42 @@ def now() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M")
 
 
+STOP_WORDS = {
+    "a", "an", "the", "is", "are", "was", "what", "who", "how", "why", "should", "we",
+    "i", "you", "in", "of", "to", "and", "for", "do", "does", "it", "be", "one",
+}
+
+
+def slug(question: str) -> str:
+    """A few meaningful words from the question, so the id can be read aloud."""
+    words = re.findall(r"[a-z0-9]+", question.lower())
+    keep = [word for word in words if word not in STOP_WORDS][:5] or words[:5]
+    return "-".join(keep)[:48].strip("-") or "question"
+
+
+def make_id(question: str) -> str:
+    """P-YYYYMMDD-slug, with -2, -3 when the same question is pondered again."""
+    base = f"P-{datetime.now():%Y%m%d}-{slug(question)}"
+    seen = read() + (ARCHIVE.read_text(encoding="utf-8") if ARCHIVE.exists() else "")
+    ident, tail = base, 2
+    while f"**Id:** {ident}" in seen:
+        ident, tail = f"{base}-{tail}", tail + 1
+    return ident
+
+
+def ids() -> list[tuple[str, str, str]]:
+    """Every ponder id on record: (id, status, question), current first."""
+    out = []
+    for source in (read(), ARCHIVE.read_text(encoding="utf-8") if ARCHIVE.exists() else ""):
+        for block in re.split(r"\n---\n|^# PONDER-int", source, flags=re.M):
+            ident = re.search(r"^\*\*Id:\*\* (\S+)", block, re.M)
+            ask = re.search(r"^\*\*Question:\*\* (.+)$", block, re.M)
+            phase = re.search(r"^\*\*Status:\*\* (\S+)", block, re.M)
+            if ident and ask:
+                out.append((ident.group(1), phase.group(1) if phase else "?", ask.group(1)))
+    return out
+
+
 def read() -> str:
     return STATE.read_text(encoding="utf-8") if STATE.exists() else ""
 
@@ -75,6 +111,7 @@ def start(question: str) -> int:
         print(f"parked question kept in {rel(ARCHIVE)}")
     STATE.write_text(
         "# PONDER-int — one question, reasoned to a clear solution\n\n"
+        f"**Id:** {make_id(question)}\n"
         f"**Question:** {question}\n"
         f"**Asked:** {now()}\n"
         "**Round:** 0\n"
@@ -84,7 +121,7 @@ def start(question: str) -> int:
         "## Evidence\n",
         encoding="utf-8",
     )
-    print(f"ponder: open · {question}")
+    print(f"ponder: open · {field('Id')} · {question}")
     print("round 1 asks: what does the memory already say, and where is it silent?")
     return 0
 
@@ -197,7 +234,7 @@ def status() -> int:
     if not STATE.exists():
         print("ponder: no question yet")
         return 0
-    print(f"ponder · {field('Status')} · round {field('Round') or 0}")
+    print(f"ponder · {field('Id') or 'no id'} · {field('Status')} · round {field('Round') or 0}")
     print(f"question: {field('Question')}")
     if field("Status") == "clear":
         print(f"solution: {field('Solution')}")
@@ -216,6 +253,8 @@ def check() -> int:
         problems.append("status must be open, clear or parked")
     if not field("Question"):
         problems.append("the question is missing")
+    if not re.fullmatch(r"P-\d{8}-[a-z0-9-]+(-\d+)?", field("Id") or ""):
+        problems.append(f"the id is missing or malformed: {field('Id')!r}")
     if int(field("Round") or 0) > MAX_ROUNDS:
         problems.append(f"more than {MAX_ROUNDS} rounds")
     for path_text in re.findall(r"^- refined `([^`]+)`", text, re.M):
@@ -236,6 +275,16 @@ def check() -> int:
     return 0
 
 
+def cmd_list() -> int:
+    rows = ids()
+    if not rows:
+        print("ponder: no ids on record")
+        return 0
+    for ident, phase, ask in rows:
+        print(f"{ident} · {phase} · {ask[:70]}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(add_help=True)
     sub = parser.add_subparsers(dest="job", required=True)
@@ -252,6 +301,7 @@ def main() -> int:
     c.add_argument("solution", nargs="+")
     c.add_argument("--falsifier", required=True)
     sub.add_parser("status")
+    sub.add_parser("list")
     sub.add_parser("check")
     args = parser.parse_args()
 
@@ -265,6 +315,8 @@ def main() -> int:
         return park(" ".join(args.note))
     if args.job == "close":
         return close(" ".join(args.solution), args.falsifier)
+    if args.job == "list":
+        return cmd_list()
     if args.job == "status":
         return status()
     return check()

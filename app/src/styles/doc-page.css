@@ -1,0 +1,190 @@
+/* The document page: one column of prose, the same type as the generated HTML twins
+   (`mem-refl-think/*.html`, `/think` outputs). The page margin is not here — the Astro
+   shell owns the half-inch rule on `main`; this file only sets the reading column. */
+
+.doc {
+  max-width: 65ch;
+  margin: 0 auto;
+  font:
+    17px/1.6 "Iowan Old Style",
+    "Palatino Linotype",
+    Palatino,
+    Georgia,
+    serif;
+  color: #17150f;
+}
+
+.doc h1,
+.doc h2,
+.doc h3 {
+  font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.25;
+  margin: 2.2rem 0 0.6rem;
+}
+.doc h1 {
+  font-size: 2rem;
+  margin-top: 0;
+}
+.doc h2 {
+  font-size: 1.35rem;
+  border-top: 1px solid #e3ddcc;
+  padding-top: 1.4rem;
+}
+.doc h3 {
+  font-size: 1.08rem;
+}
+
+.doc p,
+.doc li {
+  max-width: 65ch;
+}
+
+.doc code,
+.doc pre {
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.86em;
+}
+.doc code {
+  background: #f2eddf;
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+}
+.doc pre {
+  background: #f7f2e6;
+  border: 1px solid #e3ddcc;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  border-radius: 4px;
+}
+.doc pre code {
+  background: none;
+  padding: 0;
+}
+
+.doc table {
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.92em;
+  font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  display: block;
+  overflow-x: auto;
+}
+.doc th,
+.doc td {
+  border-bottom: 1px solid #e3ddcc;
+  padding: 0.4rem 0.7rem;
+  text-align: left;
+}
+.doc th {
+  background: #f7f2e6;
+  font-weight: 600;
+}
+
+.doc a {
+  color: #7a3b00;
+}
+.doc hr {
+  border: 0;
+  border-top: 1px solid #e3ddcc;
+  margin: 2.5rem 0;
+}
+
+.doc .lead {
+  font-size: 1.15rem;
+  color: #3d3628;
+}
+
+.doc .facts {
+  margin: 1rem 0 1.6rem;
+  font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+}
+.doc .facts div {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+.doc .facts dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8a7450;
+}
+.doc .facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.doc .badge {
+  padding: 1px 9px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.85em;
+}
+.doc .badge.open {
+  background: #fdf3dc;
+  border-color: #d9b25a;
+  color: #6b4a00;
+}
+.doc .badge.clear {
+  background: #eaf4e6;
+  border-color: #8cb37a;
+  color: #33551f;
+}
+.doc .badge.parked {
+  background: #eee;
+  border-color: #bbb;
+  color: #444;
+}
+
+.doc .answer {
+  background: #f7f2e6;
+  border: 1px solid #e3ddcc;
+  border-left: 4px solid #d9b25a;
+  padding: 0.9rem 1rem;
+  margin: 0 0 1.4rem;
+}
+.doc .answer p {
+  margin: 0 0 0.5rem;
+}
+.doc .answer p:last-child {
+  margin-bottom: 0;
+}
+.doc .falsifier {
+  color: #5b4a2a;
+  font-size: 0.95em;
+}
+
+.doc .rounds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.doc .rounds > li {
+  border-top: 1px solid #e3ddcc;
+  padding: 0.8rem 0 0.2rem;
+}
+.doc .rounds header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font:
+    11px/1.5 "SF Mono",
+    Menlo,
+    monospace;
+  color: #8a7450;
+  margin-bottom: 0.4rem;
+}
+.doc .rounds .number {
+  color: #6b4a00;
+}
+.doc .rounds ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.doc .note {
+  color: #6b5a3a;
+}
+.doc .note code {
+  white-space: nowrap;
+}

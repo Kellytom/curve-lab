@@ -150,7 +150,23 @@ agent, writes into them when it learns something new — not only at a handoff.
   Fault, 2026-11-30: a freshness line read `2026-11-30` when the cited files were
   `2026-11-18 07:36`.
 
-### Each reply carries the question
+### Before you send — the basics, in order
+
+Operator, 2026-11-30: "i feel like u need more context becaus you are forgetting to do
+basic things". More context is not the fix; these five checks are. Run them on every
+reply that ships work:
+
+1. **Is there a URL to click?** `http://127.0.0.1:4321/...` for a page, never a file
+   path dressed up as a link. The Astro server is the app.
+2. **Did the edit happen before the sentence claiming it?** A patch's "done" is not
+   evidence; read the file or curl the page.
+3. **Does a new record have an id?** Any question, run or row that will be referred to
+   later gets one that can be read aloud (`P-20261130-best-way-find-interesting-curves`).
+4. **Did this change run the suite once, or three times?** Once per change.
+5. **Does it look like the pages beside it?** Reuse the stylesheet that already exists
+   (`app/src/styles/doc-page.css`) instead of inventing a second look.
+
+## Each reply carries the question
 
 Operator, 2026-11-30: "since i usually copy your repsonsese and put theim in
 sublime if i think they are importaant, both you and deep1 should include the
