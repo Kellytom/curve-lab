@@ -25,18 +25,30 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
+import sharp from "sharp";
 
-const ROOT = path.join(homedir(), "Pictures", "photo-public");
+// `PHOTO_PUBLIC` and `PHOTO_ARCHIVE` let a test build a throwaway tree; the defaults
+// are the two folders this Mac uses.
+const ROOT = process.env.PHOTO_PUBLIC ?? path.join(homedir(), "Pictures", "photo-public");
 const MANIFEST = path.join(ROOT, "manifest.jsonl");
 const SITE = path.join(ROOT, "_site");
 const THUMBS = path.join(ROOT, "_thumbs");
-const TAGS = path.join(homedir(), "Pictures", "photo-reduced", "tags.jsonl");
+const TAGS = path.join(
+  process.env.PHOTO_ARCHIVE ?? path.join(homedir(), "Pictures", "photo-reduced"),
+  "tags.jsonl",
+);
 const THUMB_PX = 240;
 const perPageArg = process.argv.indexOf("--per-page");
 const PER_PAGE = perPageArg >= 0 ? Number(process.argv[perPageArg + 1]) || 240 : 240;
 
 const argv = process.argv.slice(2);
 const THUMBS_ONLY = argv.includes("--thumbs-only");
+
+/** `--shard 0/4` fills a quarter of the thumbnail cache; used by parallel background runs. */
+const shardAt = argv.indexOf("--shard");
+const [SHARD_INDEX, SHARD_COUNT] = shardAt >= 0 ? argv[shardAt + 1].split("/").map(Number) : [0, 1];
+const SHARDED = SHARD_COUNT > 1 && Number.isFinite(SHARD_INDEX);
+const thumbsOnly = THUMBS_ONLY || SHARDED;
 
 type Item = { src: string; out: string; bytes: number; colour: boolean };
 
@@ -55,7 +67,8 @@ const items: Item[] = readFileSync(MANIFEST, "utf8")
       return [];
     }
   })
-  .filter((it) => existsSync(path.join(ROOT, it.out)));
+  .filter((it) => existsSync(path.join(ROOT, it.out)))
+  .filter((_, i) => (SHARDED ? i % SHARD_COUNT === SHARD_INDEX : true));
 
 const tagOf = new Map<string, string[]>();
 if (existsSync(TAGS)) {
@@ -77,27 +90,64 @@ mkdirSync(THUMBS, { recursive: true });
 /* ---------- thumbnails ---------- */
 
 let thumbMade = 0;
+const thumbPath = (item: Item) =>
+  path.join(THUMBS, `${createHash("sha1").update(item.out).digest("hex").slice(0, 16)}.jpg`);
+
+/** The grid's own link: the cached thumbnail when it is fresh, else nothing (a grey tile). */
 function thumbOf(item: Item): string {
-  const key = createHash("sha1").update(item.out).digest("hex").slice(0, 16);
-  const out = path.join(THUMBS, `${key}.jpg`);
+  const out = thumbPath(item);
   const full = path.join(ROOT, item.out);
-  if (existsSync(out) && statSync(out).mtimeMs >= statSync(full).mtimeMs) return `../_thumbs/${key}.jpg`;
-  // Page builds never wait on a thumbnail: `--thumbs-only` fills the cache in its
-  // own background run, and until a thumb exists the grid points at the full file.
-  if (!THUMBS_ONLY) return "";
-  try {
-    // one sips call, no second pass: 240 px JPEG q60 is about the same bytes as the
-    // palette PNG and roughly three times faster to make.
-    execFileSync(
-      "sips",
-      ["-Z", String(THUMB_PX), "-s", "format", "jpeg", "-s", "formatOptions", "60", full, "--out", out],
-      { stdio: "ignore" },
-    );
-    thumbMade += 1;
-    return `../_thumbs/${key}.jpg`;
-  } catch {
-    return `../${item.out}`;
+  if (existsSync(out) && existsSync(full) && statSync(out).mtimeMs >= statSync(full).mtimeMs) {
+    return `../_thumbs/${path.basename(out)}`;
   }
+  return "";
+}
+
+/**
+ * Write one thumbnail. `sharp` is in-process (about 20 ms a file); `sips` forks a
+ * process for the same picture (about 500 ms), so it is the fallback for a format
+ * sharp cannot read, and a second failure is a grey tile, never the full file —
+ * one page once linked 3.3 GB of images while the cache caught up (SPEC §14).
+ */
+async function makeThumb(item: Item): Promise<boolean> {
+  const out = thumbPath(item);
+  const full = path.join(ROOT, item.out);
+  if (existsSync(out) && statSync(out).mtimeMs >= statSync(full).mtimeMs) return false;
+  try {
+    await sharp(full)
+      .rotate()
+      .resize(THUMB_PX, THUMB_PX, { fit: "inside" })
+      .jpeg({ quality: 60 })
+      .toFile(out);
+    thumbMade += 1;
+    return true;
+  } catch {
+    try {
+      execFileSync(
+        "sips",
+        ["-Z", String(THUMB_PX), "-s", "format", "jpeg", "-s", "formatOptions", "60", full, "--out", out],
+        { stdio: "ignore" },
+      );
+      thumbMade += 1;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+if (thumbsOnly) {
+  let done = 0;
+  let skipped = 0;
+  for (const item of items) {
+    if (await makeThumb(item)) done += 1;
+    else skipped += 1;
+    if ((done + skipped) % 2000 === 0) console.log(`  ${done + skipped}/${items.length} · ${done} written`);
+  }
+  console.log(
+    `${items.length} pictures in this shard, ${thumbMade} thumbnails made, ${skipped} already had one or failed`,
+  );
+  process.exit(0);
 }
 
 /* ---------- group ---------- */
@@ -159,9 +209,12 @@ function albumPage(
       const t = thumbOf(item);
       const name = item.out.split("/").slice(1).join("/");
       const tags = tagOf.get(item.src) ?? [];
-      weight += existsSync(path.join(ROOT, t.replace("../", "")))
-        ? statSync(path.join(ROOT, t.replace("../", ""))).size
-        : 0;
+      // Only a real thumbnail counts: an empty path resolves to the folder itself, and
+      // statSync on that reported an album at 73.6 MB when it was 240 grey tiles.
+      weight +=
+        t && existsSync(path.join(ROOT, t.replace("../", "")))
+          ? statSync(path.join(ROOT, t.replace("../", ""))).size
+          : 0;
       const picture = t
         ? `<img loading="lazy" src="${encodeURI(t)}" alt="${esc(name)}">`
         : `<span style="display:block;height:160px;background:#eee"></span>`;
@@ -255,12 +308,15 @@ for (const [album, list] of [...byAlbum.entries()].sort((a, b) => b[1].length - 
   });
 }
 
-writeFileSync(
-  path.join(SITE, "index.json"),
-  `${JSON.stringify({ albums: index, files: items.length }, null, 1)}\n`,
-);
+// A shard run must not write the index: it holds a quarter of the files.
+if (!SHARDED) {
+  writeFileSync(
+    path.join(SITE, "index.json"),
+    `${JSON.stringify({ albums: index, files: items.length }, null, 1)}\n`,
+  );
+}
 
-if (!THUMBS_ONLY) {
+if (!thumbsOnly) {
   for (const page of pages) writeFileSync(path.join(SITE, page.file), page.html);
 
   const cardOf = (row: (typeof index)[number]) => {
@@ -310,6 +366,6 @@ const heaviest = pages
   .map((p) => ({ file: p.file, weight: p.weight }))
   .sort((a, b) => b.weight - a.weight)[0];
 console.log(`${items.length} files, ${byAlbum.size} albums`);
-console.log(`${THUMBS_ONLY ? "thumbnails only" : "pages written"} to ${SITE}`);
+console.log(`${thumbsOnly ? "thumbnails only" : "pages written"} to ${SITE}`);
 console.log(`thumbnails made this run: ${thumbMade}`);
 if (heaviest) console.log(`heaviest album page images: ${mb(heaviest.weight)} MB (${heaviest.file})`);

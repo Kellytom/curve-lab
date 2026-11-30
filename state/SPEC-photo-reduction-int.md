@@ -428,6 +428,12 @@ thumbnails 2.6 MB, heaviest album page 1.38 MB of thumbnails for 217 files.
 
 Rebuild after the derivative run finishes; both are read-only over `photo-public` and safe to re-run.
 
+**Thumbnails are filled by their own mode** (2026-11-29): `node scripts/photo-site.ts --thumbs-only`
+writes the 240 px tiles, and `--shard i/n` splits that across parallel background runs. The decoder is
+`sharp` in-process (about 0.4 s a file on this Mac), with `sips` as the fallback; a tile that cannot be
+made is a grey box, never a link to the full file. A page build never makes a tile — it only links one
+that exists, so a build stays quick while the cache fills.
+
 ## 14. Tags that travel with the picture — 2026-11-28
 
 `scripts/photo-tag.ts` writes a **sidecar beside the file** — `IMG_1234.jpg.tags.json` — so the tag
