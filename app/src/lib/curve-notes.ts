@@ -24,6 +24,8 @@ const Note = z.object({
   // "move to notes": the curve leaves the naming desk and joins the pool on
   // /finder-candidates. Reversible with false.
   candidate: z.boolean().optional(),
+  // the operator's ** mark on /plates: the pick, not the like (false takes it off)
+  chosen: z.boolean().optional(),
 });
 
 const Payload = z.object({ curves: z.array(Note) });
@@ -43,6 +45,7 @@ export function toNote(row: any): any {
     plus: row.plus || undefined,
     minus: row.minus || undefined,
     profile: row.profile || undefined,
+    ...(row.chosen ? { chosen: true } : {}),
     updated: row.updatedAt?.toISOString?.() || undefined,
   };
 }
@@ -84,6 +87,7 @@ export async function saveNotes(payload: any): Promise<{ saved: number }> {
         plus: note.plus ?? 0,
         minus: note.minus ?? 0,
         profile: note.profile ?? null,
+        chosen: note.chosen ?? false,
       },
       update: {
         ...(note.name !== undefined ? { name: note.name } : {}),
@@ -98,6 +102,7 @@ export async function saveNotes(payload: any): Promise<{ saved: number }> {
         ...(note.plus !== undefined ? { plus: note.plus } : {}),
         ...(note.minus !== undefined ? { minus: note.minus } : {}),
         ...(note.profile !== undefined ? { profile: note.profile } : {}),
+        ...(note.chosen !== undefined ? { chosen: note.chosen } : {}),
       },
     })),
     ...moves.map((note) => prisma.curve.update({

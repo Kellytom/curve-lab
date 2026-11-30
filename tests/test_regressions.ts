@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-import { readChosen, toggleChosen, chosenFile } from "../app/src/lib/chosen.ts";
+import { validateNotes, toNote } from "../app/src/lib/curve-notes.ts";
 
 const PANELS = "scripts/ph_nth_panels.js";
 const TEMPLATE = "scripts/ph_nth_sandbox.py";
@@ -773,29 +773,21 @@ describe("SidechatWindowTest", () => {
 });
 
 describe("ChosenMarkTest", () => {
-  test("test_the_chosen_mark_is_one_click_and_one_file", () => {
-    // The operator, 2026-11-30: "add a 'chosen' button with a special ascii mark and we
-    // will mark them." One click writes one line to workbench/chosen.json, a second click
-    // takes the mark off, and a uid that is not a curve is refused before anything is
-    // written — a page that says "saved" must have saved.
-    const root = mkdtempSync(path.join(tmpdir(), "chosen-"));
-    try {
-      assert.deepEqual(readChosen(root), [], "no file is an empty list, not an error");
+  test("test_a_chosen_mark_is_a_note_flag_not_a_side_file", () => {
+    // The operator, 2026-11-30: "i go to the plated page, click to choose the curve, the
+    // button highlights, and nothing fills in the choice." The highlight was a hover and
+    // the mark lived in a side file. It is now the `chosen` flag on the curve's own Note
+    // row — the same row as its name and importance — so a click either saves on the
+    // record or says it did not.
+    const accepted = validateNotes({ curves: [{ uid: "c-0091", chosen: true }] });
+    assert.equal(accepted[0].chosen, true);
+    const cleared = validateNotes({ curves: [{ uid: "c-0091", chosen: false }] });
+    assert.equal(cleared[0].chosen, false);
+    assert.throws(() => validateNotes({ curves: [{ uid: "../../etc/passwd", chosen: true }] }),
+      /uid must look like/, "a uid that is not a curve is refused before any write");
 
-      const on = toggleChosen(root, "c-0091", "loop-t1of2-3of4");
-      assert.equal(on.added, true);
-      assert.equal(on.curves.length, 1);
-      assert.equal(readChosen(root)[0].name, "loop-t1of2-3of4");
-      assert.match(chosenFile(root), /workbench\/chosen\.json$/);
-
-      const off = toggleChosen(root, "c-0091");
-      assert.equal(off.added, false);
-      assert.deepEqual(readChosen(root), [], "a second click takes the mark off");
-
-      assert.throws(() => toggleChosen(root, "../../etc/passwd"), /not a curve uid/);
-      assert.deepEqual(readChosen(root), [], "a refused click writes nothing");
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
+    // a chosen row reads back with the flag, and an unchosen row does not claim it
+    assert.equal(toNote({ uid: "c-0091", chosen: true }).chosen, true);
+    assert.equal(toNote({ uid: "c-0091", chosen: false }).chosen, undefined);
   });
 });

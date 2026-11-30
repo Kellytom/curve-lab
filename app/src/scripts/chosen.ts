@@ -1,41 +1,59 @@
-// The "chosen" mark on the plates page: one POST per click, and the button
-// carries the state it just set. No rules live in the .astro file.
+// The "chosen" mark on the plates page: one click sets the flag on the curve's
+// own Note row, through the same save path as a name or an importance.
 //
-// The mark is ASCII `**`: a star is a like, `**` is the pick.
+// The mark is ASCII: `[ ]` empty, `[**]` chosen. A failed save says so on the
+// page — a highlight is not a save.
 
-type Answer = { curves?: { uid: string }[]; error?: string };
+type Answer = { saved?: number; error?: string };
 
-const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("button.chosen"));
+const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("button.chosen-mark"));
 const counter = document.getElementById("chosen-count");
+const status = document.getElementById("chosen-status");
 
-function show(button: HTMLButtonElement, chosen: boolean, total: number): void {
+const say = (text: string, failed = false): void => {
+  if (!status) return;
+  status.textContent = text;
+  status.closest(".plates-count")?.classList.toggle("failed", failed);
+};
+
+function show(button: HTMLButtonElement, chosen: boolean, total?: number): void {
   button.setAttribute("aria-pressed", String(chosen));
   button.textContent = chosen ? "[**]" : "[ ]";
-  button.title = chosen ? "[**] chosen - click to take the mark off" : "click to mark this curve [**] chosen";
+  button.title = chosen
+    ? "[**] chosen - click to take the mark off"
+    : "click to mark this curve [**] chosen";
   button.closest("article")?.classList.toggle("chosen", chosen);
-  if (counter) counter.textContent = String(total);
+  if (counter && typeof total === "number") counter.textContent = String(total);
+}
+
+async function save(button: HTMLButtonElement, chosen: boolean): Promise<void> {
+  const uid = button.dataset.uid || "";
+  const response = await fetch("/api/curve-notes", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ curves: [{ uid, chosen }] }),
+  });
+  const answer = (await response.json().catch(() => ({}))) as Answer;
+  if (!response.ok || answer.error) {
+    throw new Error(answer.error || `save failed: ${response.status}`);
+  }
 }
 
 async function toggle(button: HTMLButtonElement): Promise<void> {
   const uid = button.dataset.uid || "";
+  const wasChosen = button.getAttribute("aria-pressed") === "true";
+  const wanted = !wasChosen;
   button.disabled = true;
+  // the button shows the intent at once; the counter waits for the record
+  show(button, wanted);
   try {
-    const response = await fetch("/api/chosen", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ uid, name: button.dataset.name || "" }),
-    });
-    const answer = (await response.json()) as Answer;
-    if (!response.ok || answer.error) {
-      throw new Error(answer.error || `http ${response.status}`);
-    }
-    const curves = answer.curves || [];
-    show(button, curves.some((one) => one.uid === uid), curves.length);
+    await save(button, wanted);
+    const count = document.querySelectorAll<HTMLButtonElement>('button.chosen-mark[aria-pressed="true"]').length;
+    show(button, wanted, count);
+    say(`${uid} ${wanted ? "marked [**] chosen" : "mark taken off"} — saved on its row`);
   } catch (error) {
-    // A click that did not save must say so on the button, not only in the console.
-    button.title = `not saved: ${error instanceof Error ? error.message : String(error)}`;
-    const status = document.getElementById("chosen-status");
-    if (status) status.textContent = `not saved: ${button.title}`;
+    show(button, wasChosen); // put it back: an unsaved mark is not a mark
+    say(`not saved: ${error instanceof Error ? error.message : String(error)}`, true);
   } finally {
     button.disabled = false;
   }

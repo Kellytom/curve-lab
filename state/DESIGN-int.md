@@ -1693,3 +1693,25 @@ because `☆` is already the star and a like is not a pick. One click writes one
 `workbench/chosen.json` (`uid`, `name`, clock) through `/api/chosen`; a second click takes it
 off; a uid that is not `c-NNNN` is refused before anything is written. The file is the record,
 so a reload, a restart or a script sees the same picks.
+
+## 2026-11-30 · the mark is a Note flag, and a click either saves or says it did not
+
+Operator, 2026-11-30: "i go to the plated page, click to choose the curve, the button
+highlights, and nothing fills in the choice." Two faults, both mine.
+
+**The button highlighted on hover, not on save.** The mark lived in a side file
+(`workbench/chosen.json`) with its own API route, so it was outside the save path every
+other desk uses: a `Note` row, validated by zod, upserted in a transaction, mirrored to
+`workbench/curve-notes.json`, backed up and synced every five minutes. Now the mark is
+`Note.chosen` — beside the name and the importance it belongs with — saved through
+`/api/curve-notes`, and `/plates` reads it from the database on every request.
+
+**A failed save was invisible.** The old script set a `title` and nothing else, so a click
+that never reached the server looked exactly like one that did. Now the button shows the
+intent at once, the save runs, and on failure the button goes back to its old state and the
+page prints "not saved: …" in red. The counter only moves once the server has answered.
+
+Two things this cost, recorded so they are not repeated: the database had the column before
+the Prisma client did (`prisma generate` must run, and the dev server restarted, or every
+query fails with `Unknown argument`), and the page was down for a few minutes while the
+machine sat at load 24 from a leftover enumeration job.

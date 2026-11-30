@@ -8,7 +8,7 @@ import { loadRegistry } from "../lib/registry.ts";
 import { repoRoot } from "../lib/gallery.js";
 import { isKept, provenanceFor } from "../lib/provenance.js";
 import { orderPlates } from "../lib/plate-order.js";
-import { readChosen } from "../lib/chosen.ts";
+import { prisma } from "../lib/db.js";
 
 const registry = await loadRegistry();
 const print = path.join(repoRoot(), "book", "print");
@@ -30,8 +30,12 @@ const rows = orderPlates(registry.curves.filter((curve) => isKept(curve, byUid))
     } catch { return 0; } })(),
   }));
 const done = rows.filter((row) => row.exported).length;
-// the operator's own mark, read from workbench/chosen.json on every request
-const chosen = new Set(readChosen(repoRoot()).map((one) => one.uid));
+// the operator's own mark: the `chosen` flag on the Note row, the same row that
+// holds the name and the importance. Read on every request, so a click shows.
+const chosenRows = await prisma.note.findMany({
+  where: { chosen: true }, select: { uid: true, name: true }, orderBy: { uid: "asc" },
+});
+const chosen = new Map(chosenRows.map((row) => [row.uid, row.name || ""]));
 const isChosen = (uid) => chosen.has(uid);
 ---
 
@@ -55,8 +59,13 @@ const isChosen = (uid) => chosen.has(uid);
     set</a> · generator <code>scripts/print_plates.mjs</code></p>
 
   <p class="plates-count">Click <b>[ ]</b> beside a plate to mark it <b>[**]</b> chosen — the pick, not the like.
-    <span id="chosen-count">{chosen.size}</span> marked, kept in
-    <code>workbench/chosen.json</code>. <span id="chosen-status" aria-live="polite"></span></p>
+    <span id="chosen-count">{chosen.size}</span> marked, saved on the curve's own row with its
+    name and importance. <span id="chosen-status" aria-live="polite"></span></p>
+
+  <p class="plates-count" id="chosen-list">{chosen.size
+    ? <><b>Your picks:</b> {[...chosen.entries()].map(([uid, name]) =>
+        <span class="pick"><code>{uid}</code> {name}</span>)}</>
+    : <span class="note">No curve marked yet.</span>}</p>
 
   <div class="plates-grid">
     {rows.map((row) => (
@@ -106,4 +115,7 @@ const isChosen = (uid) => chosen.has(uid);
   .chosen-mark[aria-pressed="true"] { color: #7a3b00; border-color: #7a3b00; background: #f7ecd8; font-weight: 700; }
   .plate-card.chosen { border-color: #7a3b00; background: #fffaf0; }
   .plate-card.chosen .plate-name code { color: #7a3b00; }
+  .pick { display: inline-block; margin: 0 10px 0 0; }
+  .note { color: #8a7450; }
+  .plates-count.failed { color: #8f2f1d; }
 </style>
