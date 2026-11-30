@@ -1420,3 +1420,26 @@ archetypes returns the wrong file.
 
 `/memory` carries all four in its expansion table so a question phrased in either
 vocabulary finds the same home.
+
+## 2026-11-30 · search finds the file; the sentence answers
+
+> "be careful not to rely too much on search, but look at the meaning of the
+> conversation or file"
+
+Two failures in this session, both the same mechanism, both from trusting a match:
+
+- `reflect` matched "it **reflects** committed docs" — an agent describing its own
+  build, counted as a hit about symmetry.
+- `base` matched "the **base** files" (the shared memory) and "a **base** curve"
+  (the starting shape) in the same sweep. Two meanings, one word; ranking files by
+  the count answers neither question.
+
+The memory is prose written by agents, and agents reuse ordinary words. A match
+count ranks files by vocabulary, not by what they say. So the rule is the same in
+three places: `grep` finds the file, the sentence decides whether it is evidence,
+and an ambiguous word is named in both senses before it is used.
+
+- `/memory` §3: a hit whose word is incidental is thrown away, and a word with two
+  meanings is disambiguated aloud.
+- `/think` §2: only the paragraph around a quoted line counts as evidence.
+- `AGENTS.md` §Reading discipline: the same sentence, so every command inherits it.

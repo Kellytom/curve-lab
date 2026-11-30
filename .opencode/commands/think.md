@@ -56,6 +56,13 @@ cat next-fhandoff-int.md
 `TODO.md` is 1,084 lines: grep it, never read it whole. `state/HANDOFF-int.md` is
 not opened at all in this command; the pointer carries what is current.
 
+**Grep finds the line; the sentence decides whether it is evidence.** Operator,
+2026-11-30: "be careful not to rely too much on search, but look at the meaning of
+the conversation or file". A hit whose word is incidental is not evidence, and a
+word with two meanings (`base files` against `base curve`) proves nothing until
+you say which one you mean. Read the paragraph around every line you intend to
+quote.
+
 A problem is worth thinking about when it is **open**, **on the point**, and
 **cheap to disprove**. Rank by those three and take at most three.
 

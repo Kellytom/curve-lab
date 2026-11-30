@@ -580,7 +580,11 @@ tall, shorten or widen the opening, and say what the change cost or bought.
 
 ## Reading discipline
 
-- Probe once with a single shell call; grep before reading; do not re-read a
+- Probe once with a single shell call; grep to find the file, then read the
+  sentence that matched. A match is not an answer: the same word often carries two
+  meanings (`base files` is not `base curve`), and a hit whose word is incidental
+  proves nothing. Operator, 2026-11-30: "be careful not to rely too much on
+  search, but look at the meaning of the conversation or file". Do not re-read a
   file already in context.
 - Prefer `git diff --stat` and targeted `sed` over whole-file reads.
 - If a file is over ~200 lines, read the section the action names, not the file.

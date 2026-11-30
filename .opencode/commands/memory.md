@@ -80,6 +80,19 @@ grep -rn -i -E '<term1>|<term2>|<term3>' \
 If fewer than two files match, or none is on point, search again with the
 expanded words and then read the commit log.
 
+**A match is a doorway, not an answer.** Operator, 2026-11-30: "be careful not to
+rely too much on search, but look at the meaning of the conversation or file".
+Grep finds the file; the sentence decides. Read the line the word sits in, and
+throw the hit away when the word is incidental:
+
+- `reflect` matched "it reflects committed docs" — an agent describing its own
+  work, not the thing asked about.
+- `base` matched both "the base files" (memory) and "a base curve" (the starting
+  shape). Two meanings, one word; a search that counts both answers neither.
+
+When the word is ambiguous, say which meaning you used. When the only hits are
+incidental, that is the gap: the memory does not carry the fact.
+
 ### 4. Read three slices at most
 
 Each slice is at most 80 lines, taken around the best matches. Never read

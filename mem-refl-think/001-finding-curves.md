@@ -133,3 +133,18 @@ One more thing the same search turned up: the target has four names. *classic*,
 *archetypal* and *base* are the same set ("all the base or classic quintics",
 2026-11-28), and *original* is not — it means the curve before a cut, an offset or
 a mirror. All four are now in the `/memory` expansion table.
+
+**Correction, same day.** Question 2 above says the project cannot tell whether it
+has seen a curve before. That conclusion came from counting hits for *canonical*,
+*signature*, *identify* and *same shape* — four lines — and it is too strong. Read
+for meaning instead of counting words, and the files already hold:
+
+- a **dedupe** by parameter pair, which replaced an earlier distance dedupe
+  (`state/DESIGN-int.md:364`);
+- a **reduction solver** that finds the closest simpler curve and proves the answer
+  exactly (`state/SAID-DEEP2-CHECKLIST-int.md`, 2026-11-23);
+- a **unique name** across registry names, aliases and uids
+  (`state/DESIGN-int.md:867`).
+
+So the missing part is much narrower: a word for the archetype two curves share.
+Which is exactly the operator's correction — a match is a doorway, not an answer.
