@@ -110,6 +110,17 @@ const check = (ok, what) => {
   check((back ?? "").startsWith(`autodraw 1/${count}`), `after Previous: ${back}`);
   const spine = (await page.locator("#ql-spine").getAttribute("d")) ?? "";
   check(spine.length > 100, "the single curve drew nothing");
+  // territory is off by default and one button turns it on
+  check(((await page.locator("#ql-enclosed").getAttribute("d")) ?? "") === "",
+    "the territory fill is visible before the button is pressed");
+  await page.click("#ql-territory");
+  await page.waitForTimeout(200);
+  check(((await page.locator("#ql-enclosed").getAttribute("d")) ?? "").length > 100,
+    "the territory button drew no fill");
+  await page.click("#ql-territory");
+  await page.waitForTimeout(200);
+  check(((await page.locator("#ql-enclosed").getAttribute("d")) ?? "") === "",
+    "the territory button does not hide the fill again");
   await page.close();
 }
 

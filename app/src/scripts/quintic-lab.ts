@@ -456,6 +456,10 @@ function tracePath(points: Point[]): string {
 
 /** While the 100-curve sheet is up, the single-curve render must not overwrite it. */
 let sheetMode = false;
+/** The enclosed space is off by default; the territory button turns the fill on. */
+let showTerritory = false;
+/** The last territory ring drawn, so the toggle can show it without a redraw. */
+let lastRing: string = "";
 
 function render(): void {
   if (sheetMode) return;
@@ -632,10 +636,8 @@ function render(): void {
   const ring = spans.length
     ? Array.from({ length: 161 }, (_, k) => quinticAt(spans[0].control, k / 160))
     : [];
-  els.enclosed.setAttribute(
-    "d",
-    ring.length ? ring.map((p, i) => `${i === 0 ? "M" : "L"}${plot(p)}`).join(" ") + " Z" : "",
-  );
+  lastRing = ring.length ? ring.map((p, i) => `${i === 0 ? "M" : "L"}${plot(p)}`).join(" ") + " Z" : "";
+  els.enclosed.setAttribute("d", showTerritory ? lastRing : "");
   const territory = spans.length ? enclosedArea(spans[0].control, 128, 400) : { area: 0, boxes: 0, fraction: 0 };
   els.chain.setAttribute("d", chainPaths.join(" "));
   els.railsLeft.setAttribute("d", els.showRails.checked ? railLeft.join(" ") : "");
@@ -1138,6 +1140,7 @@ async function showAutoCurve(next: number): Promise<void> {
 /** All of them at once, 10 across, each scaled to its own cell. */
 function drawSheet(curves: AutoCurve[]): void {
   sheetMode = true;
+  lastRing = "";
   const cols = 10;
   const rows = Math.ceil(curves.length / cols);
   const cellW = WIDTH / cols;
@@ -1221,6 +1224,12 @@ document.getElementById("ql-prev")?.addEventListener("click", () => {
 });
 document.getElementById("ql-next")?.addEventListener("click", () => {
   void showAutoCurve(autodrawIndex + 1);
+});
+document.getElementById("ql-territory")?.addEventListener("click", (event) => {
+  showTerritory = !showTerritory;
+  const button = event.currentTarget as HTMLButtonElement;
+  button.setAttribute("aria-pressed", String(showTerritory));
+  els.enclosed.setAttribute("d", showTerritory && !sheetMode ? lastRing : "");
 });
 window.addEventListener("keydown", (event) => {
   if (!autodrawOn) return;
