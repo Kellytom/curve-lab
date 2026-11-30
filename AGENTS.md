@@ -275,6 +275,11 @@ lands. The operator does not sit and watch a test run.
   as the work, not "later".
 - **A loop runs once per change.** Never run the same check twice to "confirm".
   A second run needs a code change and a reason. Re-running is waste, not care.
+- **A fault found off the action goes in `TODO.md`, not into this reply.** Operator,
+  2026-11-30: "it is ok to put in a todo file for later remember". Fix it if the
+  current action needs it; otherwise write one line under a dated `## Deferred`
+  heading and keep moving. Chasing every loose end is how a one-line answer takes
+  twenty minutes.
 
 ## Data: the database is the record
 
