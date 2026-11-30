@@ -81,7 +81,9 @@ mid-loop loses nothing.
   falsifier, then queues the first action. Operator, 2026-11-30: "until the solution
   is clear.... then we can act." `/dev` builds what is decided and never invents the
   question; if the queue holds no clear action, it says so and points back to
-  `/ponder`. Five rounds, one open question, no falsifier no close.
+  `/ponder`. Five rounds, one open question, no falsifier no close. A question the
+  operator redirects is **parked**, not dropped: `ponder.py park "<why>"` keeps it in
+  `state/PONDER-ARCHIVE-int.md` when the next one starts.
 - **A ponder may refine markdown.** Operator, 2026-11-30: "pondering touches md files
   before an action, so yes a paragraph can be refined". `ponder.py refine <path>
   "<what changed>"` accepts markdown inside the repo and refuses code, which is

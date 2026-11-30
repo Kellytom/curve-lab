@@ -20,6 +20,26 @@ Rules:
 
 ---
 
+## 2026-11-30 16:52 · parked is a third state, and status() was broken — this commit
+
+Operator asked a lookup — "what is the project in one paragraph plain english" — while a
+ponder on "the best way to find interesting curves" was open. One open question is the
+rule, so the old one was **parked**: `ponder.py park "<why>"` writes a third status,
+`check` accepts it, and starting the next question copies the parked text to
+`state/PONDER-ARCHIVE-int.md` first. Nothing is dropped and nothing is closed without a
+solution.
+
+Two script faults found by doing it for real:
+
+- `status()` crashed on any question, because the refine validation patch had landed in
+  `status` instead of `check`, so `text` and `problems` were undefined. The tests never
+  called `status`; they do now.
+- `start()` used `ARCHIVE.relative_to(ROOT)`, which raises outside the repo. It uses the
+  same `rel()` helper as `dev.py`.
+
+The lookup closed in one round with `project.md` §draft A as its solution and "a later
+decision contradicts draft A" as its falsifier. 43 tests pass.
+
 ## 2026-11-30 16:50 · a ponder refines the markdown that holds the answer — this commit
 
 Operator: "pondering touches md files before an action, so yes a paragraph can be

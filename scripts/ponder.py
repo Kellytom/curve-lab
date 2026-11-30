@@ -26,7 +26,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / "state" / "PONDER-int.md"
 QUEUE = ROOT / "state" / "DEV-QUEUE-int.md"
+ARCHIVE = ROOT / "state" / "PONDER-ARCHIVE-int.md"
 MAX_ROUNDS = 5
+
+
+def rel(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
 
 
 def now() -> str:
@@ -55,6 +63,16 @@ def start(question: str) -> int:
         print(f"ponder: already open — {field('Question')}")
         print("close it first, or take another round on it")
         return 1
+    if STATE.exists():
+        keep = read().rstrip("\n")
+        head = (
+            ""
+            if ARCHIVE.exists()
+            else "# PONDER-ARCHIVE-int — questions set aside or answered before\n"
+        )
+        with ARCHIVE.open("a", encoding="utf-8") as out:
+            out.write(head + "\n---\n\n" + keep + "\n")
+        print(f"parked question kept in {rel(ARCHIVE)}")
     STATE.write_text(
         "# PONDER-int — one question, reasoned to a clear solution\n\n"
         f"**Question:** {question}\n"
@@ -116,10 +134,29 @@ def refine(path_text: str, what: str) -> int:
         return 1
     what = " ".join(what.split()) or "refined"
     text = read()
-    line = f"- refined `{target.relative_to(ROOT)}`: {what} — {now()}\n"
+    line = f"- refined `{rel(target)}`: {what} — {now()}\n"
     text = text.replace("## Evidence", "## Evidence\n\n" + line.rstrip("\n") + "\n", 1)
     STATE.write_text(text, encoding="utf-8")
-    print(f"ponder: refined {target.relative_to(ROOT)} · {what}")
+    print(f"ponder: refined {rel(target)} · {what}")
+    return 0
+
+
+def park(note: str) -> int:
+    """Set an open question aside without pretending it was answered.
+
+    Operator changes direction mid-question. Closing it would be a lie (no solution)
+    and leaving it open would block the next one, so the honest third state is parked:
+    still on record, still resumable, not blocking.
+    """
+    if not is_open():
+        print("ponder: no open question to park")
+        return 1
+    note = " ".join(note.split()) or "set aside"
+    text = read().replace("**Status:** open", "**Status:** parked", 1)
+    text = text.rstrip("\n") + f"\n\n## Parked — {now()}\n\n- {note}\n"
+    STATE.write_text(text, encoding="utf-8")
+    print(f"ponder: parked · {field('Question')}")
+    print(f"note: {note}")
     return 0
 
 
@@ -162,13 +199,10 @@ def status() -> int:
         return 0
     print(f"ponder · {field('Status')} · round {field('Round') or 0}")
     print(f"question: {field('Question')}")
-    for path_text in re.findall(r"^- refined `([^`]+)`", text, re.M):
-        if Path(path_text).suffix != ".md":
-            problems.append(f"refined {path_text}, which is not markdown")
-        if not (ROOT / path_text).exists():
-            problems.append(f"refined {path_text}, which does not exist")
     if field("Status") == "clear":
         print(f"solution: {field('Solution')}")
+    elif field("Status") == "parked":
+        print('state: parked; resume with `ponder.py start "<the same question>"`')
     return 0
 
 
@@ -178,8 +212,8 @@ def check() -> int:
         return 0
     text = read()
     problems = []
-    if field("Status") not in {"open", "clear"}:
-        problems.append("status must be open or clear")
+    if field("Status") not in {"open", "clear", "parked"}:
+        problems.append("status must be open, clear or parked")
     if not field("Question"):
         problems.append("the question is missing")
     if int(field("Round") or 0) > MAX_ROUNDS:
@@ -212,6 +246,8 @@ def main() -> int:
     f = sub.add_parser("refine")
     f.add_argument("path")
     f.add_argument("what", nargs="+")
+    pk = sub.add_parser("park")
+    pk.add_argument("note", nargs="+")
     c = sub.add_parser("close")
     c.add_argument("solution", nargs="+")
     c.add_argument("--falsifier", required=True)
@@ -225,6 +261,8 @@ def main() -> int:
         return add_round(" ".join(args.finding))
     if args.job == "refine":
         return refine(args.path, " ".join(args.what))
+    if args.job == "park":
+        return park(" ".join(args.note))
     if args.job == "close":
         return close(" ".join(args.solution), args.falsifier)
     if args.job == "status":

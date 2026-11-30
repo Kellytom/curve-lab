@@ -47,6 +47,19 @@ ponder, not a story:
 The memory file the fact belongs to is written by `/reflect`, not here. Ponder
 records the reasoning; reflect records the decision once it is clear.
 
+## A question can be parked, never quietly dropped
+
+If the operator changes direction while a question is open, close it honestly or set it
+aside — do not leave it open (it blocks the next one) and do not close it (there is no
+solution to write).
+
+```sh
+.venv/bin/python scripts/ponder.py park "<why it is being set aside>"
+```
+
+Parked is a third state in `check`. Starting the next question copies the parked text to
+`state/PONDER-ARCHIVE-int.md` first, so a redirect costs the operator nothing.
+
 ## Refining the paragraph is part of pondering
 
 Operator, 2026-11-30: "pondering touches md files before an action, so yes a paragraph

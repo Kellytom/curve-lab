@@ -451,13 +451,27 @@ ponder.STATE.write_text(
     encoding="utf-8",
 )
 assert ponder.check() == 1, "a refinement of a missing file fails the check"
+assert ponder.status() == 0, "status prints a clear question without a crash"
+
+# a question can be set aside without pretending it was answered
+ponder.STATE = Path(tempfile.mkdtemp()) / "PONDER-int.md"
+assert ponder.start("the best way to find interesting curves") == 0
+assert ponder.add_round("memory: the ranking measures cusps and discards them") == 0
+assert ponder.park("the operator turned to a lookup") == 0
+assert ponder.check() == 0, "parked is a legal state, not a failure"
+assert ponder.start("what is the project in one paragraph") == 0
+assert "the best way" in ponder.ARCHIVE.read_text(), "parked text is kept, not lost"
+assert ponder.start("a second question") == 1, "one open question at a time"
 
 # the gate: nothing is acted on while a question is open
 import dev
 
+ponder.STATE = Path(tempfile.mkdtemp()) / "PONDER-int.md"
+assert ponder.start("a question the gate watches") == 0
 dev.PONDER = ponder.STATE
-assert not dev.ponder_gate()[0], "a refinement line still leaves the question open"
-assert ponder.close("quote project.md draft A", "a later decision contradicts it") == 0
+assert not dev.ponder_gate()[0], "an open ponder blocks an action"
+assert ponder.add_round("memory: enough to close") == 0
+assert ponder.close("quote the recorded paragraph", "a later decision contradicts it") == 0
 assert dev.ponder_gate()[0], "a clear ponder opens the gate"
 dev.PONDER = Path(tempfile.mkdtemp()) / "absent.md"
 assert not dev.ponder_gate()[0], "no ponder blocks an action"

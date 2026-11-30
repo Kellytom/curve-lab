@@ -51,6 +51,23 @@ that it existed and what it did.</p>
   trusted to show what was wrong.</li>
 </ul>
 <hr>
+<h2 id="2026-11-30-1652-parked-is-a-third-state-and-status-was-broken-this-commit">2026-11-30 16:52 · parked is a third state, and status() was broken — this commit</h2>
+<p>Operator asked a lookup — "what is the project in one paragraph plain english" — while a
+ponder on "the best way to find interesting curves" was open. One open question is the
+rule, so the old one was <strong>parked</strong>: <code>ponder.py park "&lt;why&gt;"</code> writes a third status,
+<code>check</code> accepts it, and starting the next question copies the parked text to
+<code>state/PONDER-ARCHIVE-int.md</code> first. Nothing is dropped and nothing is closed without a
+solution.</p>
+<p>Two script faults found by doing it for real:</p>
+<ul>
+<li><code>status()</code> crashed on any question, because the refine validation patch had landed in
+  <code>status</code> instead of <code>check</code>, so <code>text</code> and <code>problems</code> were undefined. The tests never
+  called <code>status</code>; they do now.</li>
+<li><code>start()</code> used <code>ARCHIVE.relative_to(ROOT)</code>, which raises outside the repo. It uses the
+  same <code>rel()</code> helper as <code>dev.py</code>.</li>
+</ul>
+<p>The lookup closed in one round with <code>project.md</code> §draft A as its solution and "a later
+decision contradicts draft A" as its falsifier. 43 tests pass.</p>
 <h2 id="2026-11-30-1650-a-ponder-refines-the-markdown-that-holds-the-answer-this-commit">2026-11-30 16:50 · a ponder refines the markdown that holds the answer — this commit</h2>
 <p>Operator: "pondering touches md files before an action, so yes a paragraph can be
 refined". Ponder is no longer read-only against prose. <code>ponder.py refine &lt;path&gt;
