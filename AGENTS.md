@@ -76,6 +76,12 @@ Dev." Dev is the loop, not a fourth purpose: **memory → think → choose → w
 reflect → tick**. Each arrow is a file in `state/`, so a session that ends
 mid-loop loses nothing.
 
+- **A run is the unit.** Operator, 2026-11-30: "one run, then sharpened then
+  another run is the usual loop". A run is five actions, written in
+  `state/DEV-RUN-int.md`; it ends by budget, by an empty queue, or when you
+  sharpen. `dev.py next` refuses to choose while a run is done and prints three
+  sharpen candidates read from the files. Sharpening closes the run and starts
+  the next with that area first; it never duplicates an open area.
 - **`/dev` runs one turn.** It reads `state/DEV-NEXT-int.md`, does that one
   action, stops at its `Proves:` line, ticks the row and reflects. If nothing is
   open, it runs `/think` and adds at most three queue rows.

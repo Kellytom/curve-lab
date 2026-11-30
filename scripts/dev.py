@@ -31,14 +31,23 @@ STATE = ROOT / "state"
 QUEUE = STATE / "DEV-QUEUE-int.md"
 SHARPEN = STATE / "DEV-SHARPEN-int.md"
 NEXT = STATE / "DEV-NEXT-int.md"
+RUN = STATE / "DEV-RUN-int.md"
 LOG = STATE / "DEV-LOG-int.md"
 ASKS = STATE / "ASKS-int.md"
 GAPS = STATE / "MEMORY-GAPS-int.md"
+BUDGET = 5
 COMMANDS = ROOT / "dev" / "commands"
 DOORWAYS = Path.home() / ".config" / "opencode" / "commands"
 
 JOBS = ("memory", "reflect", "ltreflect", "think", "dev", "sharpen", "md")
 SHA = re.compile(r"\b[0-9a-f]{7,40}\b")
+
+
+def rel(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
 
 
 def now() -> str:
@@ -201,9 +210,92 @@ def next_id(path: Path, prefix: str) -> str:
     return f"{prefix}-{max(numbers, default=0) + 1:02d}"
 
 
+
+def run_state() -> dict[str, object] | None:
+    if not RUN.exists():
+        return None
+    text = RUN.read_text(encoding="utf-8")
+
+    def grab(key: str) -> str:
+        match = re.search(rf"^\*\*{key}:\*\* (.+)$", text, re.M)
+        return match.group(1).strip() if match else ""
+
+    ticked = grab("Ticked").split("\n")[0] or "0"
+    budget = grab("Budget").split()[0] if grab("Budget") else str(BUDGET)
+    return {"run": int(re.sub(r"\D", "", grab("Run")) or 0), "ticked": int(re.sub(r"\D", "", ticked) or 0),
+            "budget": int(re.sub(r"\D", "", budget) or BUDGET), "status": grab("Status")}
+
+
+def start_run(number: int) -> None:
+    RUN.write_text(
+        "# DEV-RUN-int — the current run\n\n"
+        f"**Run:** {number}\n"
+        f"**Started:** {now()}\n"
+        f"**Budget:** {BUDGET} actions\n"
+        "**Ticked:** 0\n"
+        "**Status:** open\n\n"
+        "## What this run did\n\n"
+        "## Sharpen candidates for the next run\n",
+        encoding="utf-8",
+    )
+
+
+def add_to_run(section: str, line: str) -> None:
+    if not RUN.exists():
+        return
+    text = RUN.read_text(encoding="utf-8")
+    head = f"## {section}"
+    if head not in text:
+        return
+    before, after = text.split(head, 1)
+    text = f"{before}{head}\n{line}{after}"
+    RUN.write_text(text, encoding="utf-8")
+
+
+def set_run(key: str, value: str) -> None:
+    if not RUN.exists():
+        return
+    text = RUN.read_text(encoding="utf-8")
+    text = re.sub(rf"^\*\*{key}:\*\* .+$", f"**{key}:** {value}", text, count=1, flags=re.M)
+    RUN.write_text(text, encoding="utf-8")
+
+
+def sharpen_candidates() -> list[str]:
+    """Three areas the last run suggests, taken from the files, never invented."""
+    out = []
+    for cells in open_rows(SHARPEN, 6):
+        if "not yet measured" in cells[2]:
+            out.append(f"sharpen:{cells[1]} — the measure is not written yet ({cells[0]})")
+    for line in open_gaps():
+        quoted = re.search(r'"([^"]+)"', line)
+        if quoted:
+            out.append(f'sharpen:{quoted.group(1)} — an open gap asks it')
+    for cells in open_rows(QUEUE, 5):
+        if len(out) >= 3:
+            break
+        out.append(f"sharpen:{cells[1][:60]} — queued from {cells[3]}")
+    return out[:3]
+
+
+def finish_run() -> None:
+    state = run_state()
+    if not state or state["status"] == "done":
+        return
+    set_run("Status", "done")
+    for line in sharpen_candidates():
+        add_to_run("Sharpen candidates for the next run", f"- {line}\n")
+    append_log(f"run {state['run']}", "ended",
+               f"{state['ticked']} of {state['budget']} actions", "-")
+
+
 def cmd_status() -> int:
     chosen = candidates()
     print(f"Dev status · {now()}")
+    state = run_state()
+    if state:
+        print(f'run {state["run"]} · {state["status"]} · {state["ticked"]} of {state["budget"]} actions')
+    else:
+        print("run · none yet; the first `next` starts run 1")
     if NEXT.exists():
         text = NEXT.read_text(encoding="utf-8")
         action = re.search(r"^\*\*Action:\*\* (.+)$", text, re.M)
@@ -229,20 +321,33 @@ def cmd_status() -> int:
 
 
 def cmd_next(brief: bool) -> int:
+    state = run_state()
+    if state and state["status"] == "done":
+        print(f'run {state["run"]} is done. Sharpen one of these, then run again:')
+        for line in sharpen_candidates():
+            print(f"  {line}")
+        return 0
+    if state is None:
+        start_run(1)
+        print("run 1 started")
     chosen = candidates()
     pick = chosen[0] if chosen else None
     write_next(pick)
     if pick is None:
-        print("dev: nothing is open; run /think or ask for a sharpen area")
+        finish_run()
+        print("dev: nothing is open; the run is done. Sharpen an area, then run again:")
+        for line in sharpen_candidates():
+            print(f"  {line}")
         return 0
     append_log(pick["id"], "chose", pick["action"], pick["source"])
+    add_to_run("What this run did", f'- chose {pick["id"]}: {pick["action"][:100]}\n')
     if brief:
         print(f"{pick['id']} · {pick['action']} — proves: {pick['proof']}")
     else:
         print(f"chosen {pick['id']} from {pick['source']}")
         print(f"action: {pick['action']}")
         print(f"proves: {pick['proof']}")
-        print(f"wrote: {NEXT.relative_to(ROOT)}")
+        print(f"wrote: {rel(NEXT)}")
     return 0
 
 
@@ -251,6 +356,14 @@ def cmd_sharpen(area: str) -> int:
     if not area:
         print('dev: a sharpen row needs an area, for example sharpen "septic math"')
         return 1
+    for cells in open_rows(SHARPEN, 6):
+        if cells[1].strip().lower() == area.lower():
+            state = run_state()
+            number = (int(state["run"]) + 1) if state else 1
+            finish_run()
+            start_run(number)
+            print(f"{cells[0]} · {area} is already open; run {number} starts with it")
+            return 0
     ident = next_id(SHARPEN, "SH")
     if not SHARPEN.exists():
         SHARPEN.write_text(
@@ -261,10 +374,14 @@ def cmd_sharpen(area: str) -> int:
     text = SHARPEN.read_text(encoding="utf-8").rstrip("\n")
     row = (
         f"| {ident} | {area} | not yet measured | find the measure, then the first step | "
-        f"`{SHARPEN.relative_to(ROOT)}` | open |"
+        f"`{rel(SHARPEN)}` | open |"
     )
     SHARPEN.write_text(text + "\n" + row + "\n", encoding="utf-8")
-    print(f"{ident} · {area} · open; the next /dev runs it first")
+    state = run_state()
+    number = (int(state["run"]) + 1) if state else 1
+    finish_run()
+    start_run(number)
+    print(f"{ident} · {area} · open; run {number} starts with it")
     return 0
 
 
@@ -280,7 +397,7 @@ def cmd_queue(action: str, proof: str, source: str) -> int:
 def cmd_tick(ident: str, proof: str) -> int:
     width, path = (6, SHARPEN) if ident.startswith("SH-") else (5, QUEUE)
     if not path.exists() or not set_status(path, ident, "done", width):
-        print(f"dev: no open row {ident} in {path.relative_to(ROOT)}")
+        print(f"dev: no open row {ident} in {rel(path)}")
         return 1
     if not proof_ok(proof):
         set_status(path, ident, "open", width)
@@ -288,7 +405,34 @@ def cmd_tick(ident: str, proof: str) -> int:
         print("the row is still open")
         return 1
     append_log(ident, "done", f"closed {ident}", proof)
-    print(f"{ident} closed with {proof}")
+    state = run_state()
+    if state:
+        ticked = int(state["ticked"]) + 1
+        set_run("Ticked", str(ticked))
+        add_to_run("What this run did", f"- closed {ident} with {proof}\n")
+        print(f"{ident} closed with {proof} · run {state['run']} {ticked} of {state['budget']}")
+        if ticked >= int(state["budget"]):
+            finish_run()
+            print("run complete. Read the report, sharpen, and run again:")
+            for line in sharpen_candidates():
+                print(f"  {line}")
+    else:
+        print(f"{ident} closed with {proof}")
+    return 0
+
+
+def cmd_end() -> int:
+    state = run_state()
+    if not state:
+        print("dev: no run to end")
+        return 0
+    if state["status"] == "done":
+        print(f'run {state["run"]} is already done')
+        return 0
+    finish_run()
+    print(f'run {state["run"]} ended after {state["ticked"]} of {state["budget"]} actions')
+    for line in sharpen_candidates():
+        print(f"  {line}")
     return 0
 
 
@@ -351,6 +495,7 @@ def main() -> int:
     t.add_argument("proof")
     s = sub.add_parser("spec")
     s.add_argument("name", choices=list(JOBS))
+    sub.add_parser("end")
     sub.add_parser("check")
     args = parser.parse_args()
 
@@ -364,6 +509,8 @@ def main() -> int:
         return cmd_queue(args.action, args.proof, args.source)
     if args.job == "tick":
         return cmd_tick(args.id, args.proof)
+    if args.job == "end":
+        return cmd_end()
     if args.job == "spec":
         return cmd_spec(args.name)
     return cmd_check()

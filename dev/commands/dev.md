@@ -15,6 +15,16 @@ can say whether the chosen action is the right one, and the last word is the
 operator's: if the action is wrong, say so and change the queue row, do not
 silently pick another.
 
+## 0. Know which run you are in
+
+```sh
+.venv/bin/python scripts/dev.py status
+```
+
+A run is five actions. If the line says `run 3 · done`, the loop stops here: read
+the report in `state/DEV-RUN-int.md`, sharpen one area, and the next run starts
+with it. Starting a run is not a decision you make; `dev.py next` makes it.
+
 ## 1. Recall — what the memory already knows
 
 ```sh
@@ -68,7 +78,18 @@ Then run `/reflect` for the session's facts, in this order: tick first (so the
 row is closed with its proof), reflect second (so the facts find their home).
 Both commits may be one commit.
 
-## 5. Report
+## 5. End the run, or keep it
+
+A run ends by its budget (five ticks), by an empty queue, or when the operator
+sharpens. If the action left work undone, run `dev.py end` rather than leaving the
+run open with no next step; the report is what the operator reads before
+sharpening.
+
+```sh
+.venv/bin/python scripts/dev.py end
+```
+
+## 6. Report
 
 Six lines at most: what was chosen and from where, what was done, the proof, what
 is next in the queue, and what would change your mind about the choice.

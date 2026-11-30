@@ -20,6 +20,21 @@ Rules:
 
 ---
 
+## 2026-11-30 16:29 · the unit is a run: run, sharpen, run again — this commit
+
+Operator: "one run, then sharpened then another run is the usual loop". Dev gained a
+run: five actions, written to `state/DEV-RUN-int.md`, ended by budget, by an empty
+queue, or by `dev.py end`. While a run is done, `dev.py next` refuses to choose and
+prints three sharpen candidates read from the files (a missing measure, an open gap's
+question, the next queue row). `sharpen:<area>` closes the run and starts the next
+with that area first, and does not duplicate an area that is already open.
+
+`dev/DEV.md` now carries the cadence and a table of what slash-by-slash, a supervised
+run and an unsupervised run each cost and protect. The recommendation stays the
+middle one with a safe lane: a run may proceed alone through checks, docs, data and
+register upkeep, and stops at anything that changes a rule, a command, a bound or a
+curve's look.
+
 ## 2026-11-30 16:22 · Dev is built — one home per command, a loop, a sharpen register — this commit
 
 Operator: "you should be able to combine /memory / reflect and / think to figure out

@@ -73,3 +73,37 @@ measure. `dev.py sharpen "septic math"` writes it; `/sharpen` is the command for
 The loop is four small commands and three small files. `dev.py status` is one
 screen; `dev.py next --brief` is one line. Nothing here needs a build, a server
 or a test run to decide the next action.
+
+## The run, then the sharpen — the usual loop
+
+The operator, 2026-11-30: "one run, then sharpened then another run is the usual
+loop". So the unit is a **run**, not a session:
+
+1. **A run starts** when `dev.py next` finds no run, or when a sharpen starts one.
+2. **The run is bounded**: five actions, or nothing left to choose, or
+   `dev.py end`. Every action is a `tick` with a proof.
+3. **The run ends** by budget, by an empty queue, or by the operator sharpening
+   mid-run. It writes `state/DEV-RUN-int.md`: what it did, and three sharpen
+   candidates taken from the files — an area whose measure is still missing, an
+   open gap's question, the next queue row.
+4. **Sharpening is the steering wheel.** `sharpen:<area>` (or `/sharpen`) closes
+   the run and starts the next one with that area first. Sharpening an area
+   already open does not duplicate it; it restarts the run with that row on top.
+5. **The next run begins** from the new state. Nothing else changes mode.
+
+While a run is done, `dev.py next` refuses to choose and prints the candidates.
+That is deliberate: the sharpen between runs is where the operator steers, and a
+loop that skips it is guessing.
+
+## What each way of running buys and costs
+
+| way | how it starts | what it costs | what it protects |
+| --- | --- | --- | --- |
+| slash by slash | you type one job | your attention on every step | nothing runs unseen |
+| supervised run | `/dev`, you read the report and sharpen | one review per five actions | taste stays yours |
+| unsupervised run | a clock calls `/dev` | the loop's errors compound; git fills with unread commits | speed, and nothing else |
+
+The recommendation is the middle one, with the safe lane from the section above:
+let a run proceed alone through checks, docs, data and register upkeep; stop at
+anything that changes a rule, a command, a bound, or a curve's look. A sharpen is
+the natural checkpoint, because it is already the moment the operator speaks.
