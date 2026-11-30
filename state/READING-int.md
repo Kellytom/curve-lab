@@ -32,11 +32,11 @@ A session that reads only the files named in the message has skipped Tier 0.
 | 4 | `next-fhandoff-int.md` | 7 | the default next action, when the operator has not set one |
 | 5 | `state/PLAN-int.md` | 369 | the next few sessions, one action each, with what is parked and why |
 | 6 | `state/HANDOFF-int.md` | 4,502 | current truth — **read the tail (~80 lines), not the whole file** |
-| 7 | `TODO.md` | 1084 | the real checklist: grades, workstreams, open decisions. `workbench/todo.html` is its generated twin; load one, never both |
+| 7 | `TODO.md` | 1101 | the real checklist: grades, workstreams, open decisions. `workbench/todo.html` is its generated twin; load one, never both |
 | 8 | `goals.md` | 266 | the long arc and the offset tiers (also Tier 1) |
 | 9 | `state/ACHIEVEMENTS-int.md` | 118 | what is proved, with the command that re-derives it; stops rework |
 | 10 | `state/DESIGN-int.md` | 1553 | decisions already taken on controls, pages and naming, and why; stops the same argument twice |
-| 11 | `state/REGRESSIONS-int.md` | 166 | fixed faults and the test that guards each; read before changing a control, run before a handoff |
+| 11 | `state/REGRESSIONS-int.md` | 167 | fixed faults and the test that guards each; read before changing a control, run before a handoff |
 
 If an action names a file, that file joins the load. Nothing else joins it.
 
