@@ -27,7 +27,18 @@ main handoff; this one reads OUR files, so a reset lands in the right list.
    node scripts/sc_memory_check.mjs
    ```
 
-   The second command is the memory guard: it fails when the pointer is older
+   Then, if the background service answers, read the bill:
+
+   ```sh
+   node scripts/session_usage.mjs
+   ```
+
+   It prints the cache-hit share, the context size of the last turn, and an
+   estimate at list prices. A `WARN` line is a fact to say, not to fix here. If
+   the share is under 90%, `node scripts/prefix_watch.mjs` names the file whose
+   edit threw the cache away.
+
+   The memory guard: it fails when the pointer is older
    than the handoff, when a file the pointer names changed after the handoff's
    `Verified:` date, or when a named commit does not exist. Restate any `FAIL`
    line before the next action — a stale pointer is the fault it exists to catch.

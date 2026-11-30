@@ -1,0 +1,81 @@
+{
+  "recorded": "2026-11-30T18:39:48.249Z",
+  "files": {
+    "/Users/thomaskelly/developer/curve-lab/AGENTS.md": {
+      "hash": "4ac4189a00dc2521",
+      "bytes": 33627
+    },
+    "/Users/thomaskelly/AGENTS.md": {
+      "hash": "c8c9395232a7a28b",
+      "bytes": 3015
+    },
+    "/Users/thomaskelly/.config/opencode/opencode.jsonc": {
+      "hash": "35fd3febc73f340d",
+      "bytes": 4674
+    },
+    "/Users/thomaskelly/developer/curve-lab/.opencode/commands/fhandoff.md": {
+      "hash": "34e6cfe3c6f4ccf7",
+      "bytes": 7867
+    },
+    "/Users/thomaskelly/developer/curve-lab/.opencode/commands/fhandon.md": {
+      "hash": "8862a26bf5f00b44",
+      "bytes": 7007
+    },
+    "/Users/thomaskelly/developer/curve-lab/.opencode/commands/focus.md": {
+      "hash": "d99a553514dc8785",
+      "bytes": 2395
+    },
+    "/Users/thomaskelly/developer/curve-lab/.opencode/commands/fstart.md": {
+      "hash": "49ab73efc1538075",
+      "bytes": 4115
+    },
+    "/Users/thomaskelly/developer/curve-lab/.opencode/commands/mail.md": {
+      "hash": "1e88ca27853f32f9",
+      "bytes": 1186
+    },
+    "/Users/thomaskelly/developer/curve-lab/.opencode/commands/morsel.md": {
+      "hash": "43cc4cf0d00cf4d2",
+      "bytes": 956
+    },
+    "/Users/thomaskelly/developer/curve-lab/.opencode/commands/precompact.md": {
+      "hash": "7ae827ad15f17267",
+      "bytes": 1223
+    },
+    "/Users/thomaskelly/developer/curve-lab/.opencode/commands/quick.md": {
+      "hash": "d403e46372918595",
+      "bytes": 369
+    },
+    "/Users/thomaskelly/developer/curve-lab/.opencode/commands/sfocus.md": {
+      "hash": "aabbcada30f87f78",
+      "bytes": 3121
+    },
+    "/Users/thomaskelly/developer/curve-lab/.opencode/commands/shandoff.md": {
+      "hash": "2d7f5d575f6a3a4c",
+      "bytes": 1786
+    },
+    "/Users/thomaskelly/developer/curve-lab/.opencode/commands/shandon.md": {
+      "hash": "f203ad59556a5dff",
+      "bytes": 6208
+    },
+    "/Users/thomaskelly/.config/opencode/commands/chrome.md": {
+      "hash": "b8d0886bb4dc91e2",
+      "bytes": 701
+    },
+    "/Users/thomaskelly/.config/opencode/commands/focus.md": {
+      "hash": "b20ae68ef7ea11cc",
+      "bytes": 1898
+    },
+    "/Users/thomaskelly/.config/opencode/agents/glm-scan.md": {
+      "hash": "ccb2473cabc04912",
+      "bytes": 3307
+    },
+    "/Users/thomaskelly/.config/opencode/agents/sidechat.md": {
+      "hash": "0c0a202520ba27b6",
+      "bytes": 4950
+    },
+    "/Users/thomaskelly/.config/opencode/instructions/toolchain.md": {
+      "hash": "243a19d89d90937f",
+      "bytes": 2256
+    }
+  }
+}

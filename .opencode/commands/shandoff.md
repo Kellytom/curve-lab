@@ -7,6 +7,12 @@ Write (or overwrite) `state/SC-HANDOFF-int.md` — the sidechat's own handoff,
 for the session that starts after a context reset or a model switch. Keep it
 under 120 lines. The sections, in this order:
 
+0. Before writing, run `node scripts/session_usage.mjs` and `node
+   scripts/prefix_watch.mjs`. The first gives the context size and the cache
+   share; the second lists any prefix file edited during the session. Put the
+   two numbers in section 3 (they are environment facts, not narrative), and
+   accept a prefix change with `--write` only after recording it.
+
 1. **Where the work stands** — one numbered line per workstream, each naming
    the file or command that proves it. Only committed, pushed things count as
    standing; mark anything else "uncommitted".

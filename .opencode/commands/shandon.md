@@ -49,6 +49,10 @@ one row and stop. Direction is DeepSeek1's; the operator is the top authority.
    here is a defect to name in one line before carrying on; do not edit
    DeepSeek1's files to make it green.
 
+   Then run `node scripts/session_usage.mjs`: the context size and the cache
+   share are the cost facts of the session. Pass a `WARN` line to the operator
+   in one sentence; do not stop the action for it.
+
    Then run `node scripts/sc_memory_check.mjs`. It must print `ok`; a `FAIL`
    line means the pointer is stale, and the row below it may already be done.
    Fix the pointer and handoff in the same commit as the action, and say the
