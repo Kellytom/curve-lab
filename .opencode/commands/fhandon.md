@@ -1,4 +1,5 @@
 ---
+agent: build
 description: Focused handon — read next-fhandoff-int.md and carry out its one action
 ---
 > **THE FIRST RULE — half-inch margins on every HTML page, on every side, at every type size.**

@@ -1,4 +1,5 @@
 ---
+agent: sidechat
 description: Write the sidechat's handoff before a reset — what exists, what is next
 ---
 

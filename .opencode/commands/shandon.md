@@ -1,4 +1,5 @@
 ---
+agent: sidechat
 description: Sidechat handon — read next-shandoff-int.md and carry out its one action
 ---
 

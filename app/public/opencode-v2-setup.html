@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCode V2 — setup and cost — Curve Lab</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fffdf7; color: #17150f;
+    font: 17px/1.6 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  main { max-width: 46rem; margin-inline: auto; padding: max(12px, 3.125vw); }
+  h1, h2, h3 { font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.25; margin: 2.2rem 0 0.6rem; }
+  h1 { font-size: 2rem; margin-top: 0; }
+  h2 { font-size: 1.35rem; border-top: 1px solid #e3ddcc; padding-top: 1.4rem; }
+  h3 { font-size: 1.05rem; }
+  p, li { max-width: 65ch; }
+  code, pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.86em; }
+  code { background: #f2eddf; padding: 0.1em 0.3em; border-radius: 3px; }
+  pre { background: #f7f2e6; border: 1px solid #e3ddcc; padding: 0.9rem 1rem;
+    overflow-x: auto; border-radius: 4px; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; font-size: 0.88em;
+    font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+    width: 100%; table-layout: fixed; }
+  th, td { border-bottom: 1px solid #e3ddcc; padding: 0.4rem 0.6rem;
+    text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  th:nth-child(1), td:nth-child(1) { width: 34%; }
+  th:nth-child(2), td:nth-child(2) { width: 38%; }
+  th { background: #f7f2e6; font-weight: 600; }
+  blockquote { margin: 1rem 0; padding: 0.2rem 1rem; border-left: 3px solid #c9b98a;
+    color: #4a4335; }
+  a { color: #7a3b00; }
+  hr { border: 0; border-top: 1px solid #e3ddcc; margin: 2.5rem 0; }
+</style>
+<main>
+<h1>OpenCode V2 — what was wrong, what changed, and what it costs</h1>
+<p>Written 2026-11-30, after the V1 → V2 upgrade on this machine (V2.4.3).
+Every number here was printed by a command named beside it. Nothing is recalled.</p>
+<h2>The fault the operator saw</h2>
+<p>"I opened <code>opencode</code> and it shows sidechat, and sidechat opened DeepSeek1."</p>
+<p>Two windows, the wrong way round. The cause was one V1 habit that V2 changed.</p>
+<p><strong>V1 ignored <code>default_agent</code>.</strong> Register row 77 records that: the shared service
+stamped <code>build</code> on every new session and the value in <code>sidechat.json</code> was never
+read.</p>
+<p><strong>V2 reads it — and it reads every <code>.json</code> in <code>~/.config/opencode/</code> as a config
+document</strong>, not only <code>opencode.jsonc</code>. So <code>sidechat.json</code>, sitting in that
+folder, set <code>default_agent: "sidechat"</code> for <em>every</em> client, including a plain
+<code>opencode</code>. Proof, with no environment variables set:</p>
+<pre><code class="language-sh">opencode debug config | grep default_agent
+# 468:      &quot;default_agent&quot;: &quot;build&quot;,     ← opencode.jsonc
+# 523:      &quot;default_agent&quot;: &quot;sidechat&quot;,  ← sidechat.json, auto-loaded
+</code></pre>
+<p>Two smaller faults came with it:</p>
+<ul>
+<li><code>sidechat.json</code> used the V1 key <code>"agent": { "sidechat": { "variant": "high" } }</code>.
+  V2 reads that as <code>agents.sidechat = {}</code>, so the <strong>high variant was silently
+  dropped</strong>: the resolved sidechat agent reported <code>variant: None</code> while build
+  reported <code>high</code>.</li>
+<li><code>OPENCODE_CONFIG</code> is ignored by V2. A config file named through it never
+  appears in <code>debug config</code> (checked with a throwaway file). Both launchers
+  exported it, so the launchers looked right while the setting came from the
+  stray file in the shared folder.</li>
+</ul>
+<h2>What changed</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>~/.config/opencode/profiles/sidechat.json</code></td>
+<td>the old <code>sidechat.json</code> moved here (folder not scanned)</td>
+<td>a profile in the config root set the default agent for every client</td>
+</tr>
+<tr>
+<td><code>~/.config/opencode/agents/sidechat.md</code></td>
+<td><code>model: opencode-go/deepseek-v4.1-flash#high</code></td>
+<td>the V1 <code>variant</code> key was dropped; the variant belongs in the model string</td>
+</tr>
+<tr>
+<td><code>~/bin/sidechat</code></td>
+<td><code>OPENCODE_CONFIG</code> export removed</td>
+<td>V2 ignores it; it only hid the real source</td>
+</tr>
+<tr>
+<td><code>Side Chat.app/Contents/MacOS/run</code></td>
+<td>same export removed, comments corrected</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>Side Chat.app</code></td>
+<td>re-signed ad hoc (<code>codesign --force --deep --sign -</code>)</td>
+<td>editing a file inside the bundle breaks the signature</td>
+</tr>
+<tr>
+<td><code>~/.config/opencode/opencode.jsonc</code></td>
+<td><code>small_model</code> → <code>agents.title.model: opencode/big-pickle</code></td>
+<td><code>small_model</code> is deprecated in the V2 schema</td>
+</tr>
+<tr>
+<td><code>~/.config/opencode/opencode.jsonc</code></td>
+<td><code>compaction</code> block and <code>agents.compaction.model</code> added</td>
+<td>those settings lived in the sidechat profile, which both sessions used; the move would have lost them</td>
+</tr>
+<tr>
+<td><code>.opencode/commands/f*.md</code></td>
+<td><code>agent: build</code> in the frontmatter</td>
+<td>the command names the agent it runs as, whichever window types it</td>
+</tr>
+<tr>
+<td><code>.opencode/commands/s*.md</code></td>
+<td><code>agent: sidechat</code></td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>~/.config/opencode/{package.json,package-lock.json,node_modules}</code></td>
+<td>deleted</td>
+<td>pinned <code>@opencode-ai/plugin@1.18.31</code>, the V1 plugin API, which V2 does not run; nothing loaded it</td>
+</tr>
+</tbody>
+</table>
+<p>Backups of every file edited outside the repository are in
+<code>~/.config/opencode/backups/2026-11-30-agent-fix/</code>.</p>
+<h2>How to check it</h2>
+<pre><code class="language-sh">opencode debug config | grep -c default_agent   # 1, and it is build
+opencode debug agents                            # sidechat … high; title … big-pickle
+node --test tests/test_regressions.ts            # 38 pass, 0 fail
+codesign --verify --verbose=1 &quot;$HOME/Applications/Side Chat.app&quot;
+</code></pre>
+<p>A new plain <code>opencode</code> now creates a <code>build</code> session. The Side Chat icon and
+<code>~/bin/sidechat</code> create a <code>sidechat</code> session by naming the agent when the
+session is made. Do not pass <code>--continue</code> to resume the old window: it resumes
+a session stored as sidechat.</p>
+<h2>What the upgrade means for speed and cost</h2>
+<p>The settings that matter were already in place; the upgrade changed one thing
+that does — the stray profile no longer leaks into both sessions.</p>
+<ul>
+<li><strong>The 200k input cap is the main brake.</strong> <code>deepseek-v4.1-flash</code> has a 1M
+  window and the config caps input at 200,000 tokens, so compaction starts
+  early. The main session before the upgrade had spent <strong>1,672,323 input
+  tokens</strong> with <strong>58,428,544 cache-read tokens</strong> (<code>opencode api get
+  /api/session</code>, 2026-11-30).</li>
+<li><strong>Every <code>opencode run</code> pays about 17,000 input tokens before the message.</strong>
+  A throwaway run of <code>ok</code> billed 16,992 input tokens (<code>step_finish</code> in
+  <code>--format json</code>). Batch questions; use a script for repeats.</li>
+<li><strong><code>tool_output</code></strong> is already tight: 800 lines, 24,576 bytes per tool result.</li>
+<li><strong>The title agent</strong> is <code>opencode/big-pickle</code> — the cheap model, doing the
+  small work.</li>
+<li><strong>Compaction</strong> keeps the last 24,000 tokens and starts at 20 % of the cap,
+  with <code>deepseek-v4-pro</code> doing the summary.</li>
+<li><strong>Unverified:</strong> running the sidechat at plain effort instead of <code>#high</code> would
+  cut reasoning tokens, but the size of the saving on real work has not been
+  measured. It is not claimed here.</li>
+</ul>
+<h2>What is still V1 in writing, not in behaviour</h2>
+<ul>
+<li><code>state/HANDOFF-int.md</code> near line 4330 says the sidechat <code>default_agent</code> "is
+  not the lever". In V2 it is the lever. DeepSeek1's file; the correction is in
+  <code>archive/notes/side-to-deep.md</code>.</li>
+<li><code>state/REGRESSIONS-int.md</code> row 77 and <code>state/ASKS-int.md</code> row 17 now carry a
+  dated amendment at the foot saying the same.</li>
+<li><code>state/SCmemory-int.md</code> line 50 said <code>opencode run</code> ignores an agent's model
+  line. V2 added <code>--agent</code>; the printed line names agent and model
+  (<code>&gt; sidechat · deepseek-v4.1-flash</code>, 2026-11-30). Whether the agent file's own
+  <code>model:</code> is honoured is still unverified.</li>
+</ul>
+<h2>A rule for the next session</h2>
+<p><strong>Do not put a second config file in <code>~/.config/opencode/</code>.</strong> V2 loads every
+<code>.json</code> there for every client. A profile lives in <code>profiles/</code>, and the agent is
+named on the session when it is created.</p>
+</main>

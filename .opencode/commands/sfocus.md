@@ -1,4 +1,5 @@
 ---
+agent: sidechat
 description: Focus the sidechat on curve-lab, and surface its own work state
 ---
 > **THE FIRST RULE — half-inch margins on every HTML page, on every side, at every type size.**

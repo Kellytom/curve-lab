@@ -158,3 +158,38 @@ touched: `app/src/lib/quintic-lab.ts`, `app/src/lib/quintic-save.ts`, `app/src/s
 - Facts to start from: `DEGREE`/`COUNT` are module constants in `app/src/lib/quintic-lab.ts`; `format/quintic.schema.json` pins degree 5; the Inkscape writer pins it too; the lattice CLIs assume five differences.
 
 touched: `state/SCToDo-int.md`, `state/SC-HANDOFF-int.md`, `state/SCmemory-int.md` · ran: reads only
+
+**2026-11-30 (sidechat, DeepSeek2)** — OpenCode upgrade handed to you (operator: "deep1 will handle it"):
+
+- Installed: **v2.0.20** from `/Users/thomaskelly/.opencode/bin/opencode` (191 MB), symlinked at `~/bin/opencode` and `/usr/local/bin/opencode`, so `opencode upgrade` keeps both links. `opencode upgrade [version]` and `opencode update` are the documented path; `--method` exists (curl, npm, brew…).
+- Service was up at `http://127.0.0.1:49374` before the upgrade; `opencode service status` / `opencode service restart` after it, and `opencode api get /api/info` to confirm.
+- Config backed up by me at `~/.config/opencode/backups/2026-11-30-pre-update/` (`opencode.jsonc`, `sidechat.json`, `cli.json`). Nothing else was changed by me.
+- `cli.json` already declares the V2 schema. The one thing I noticed: `sidechat.json` uses `agents: { compaction: { model } }` while the global file uses `agent: { … }` — the singular key is what the V2 docs name; worth checking on the new version.
+- I did not run the upgrade and will not. Disk has 17 GB free.
+
+---
+
+## 2026-11-30 12:42 — focus pass, three drifts found (no work done)
+
+Job: operator asked this session to move to the repo, run the register, and restate the one action; nothing to be started.
+Done: moved (`ses_dd2736720ffeTfBhqgjhvtIyAV` is now in curve-lab); register run green; no action begun.
+Proved by: `node --test tests/test_regressions.ts` → 38 tests, 38 pass, 0 fail, 5.0 s.
+
+- `next-shandoff-int.md` names `gesture(control)` as the one action, but `state/SC-HANDOFF-int.md` §5 says gesture landed 2026-11-29 with `tests/js/gesture.test.ts` green — the `s` pointer is stale and needs rewriting at the next `/shandoff`.
+- `state/SC-HANDOFF-int.md` §4 parks degree 7 "after the OpenCode upgrade"; the upgrade happened 2026-11-30 (the note above this one), so that park is now lifted — opening it is DeepSeek1's call.
+- `state/REGRESSIONS-int.md` line 15 says "36 tests"; today it is 38 — and rows 82 appear twice (autodraw sheet and the margin), so the numbers are off by one from there on.
+- The operator's command `.venv/bin/python -m unittest tests.test_regressions` does not run: `tests/test_regressions.py` was ported to `tests/test_regressions.ts` on 2026-11-24, so a handoff that quotes the Python path will fail for the next session too.
+
+---
+
+## 2026-11-30 13:05 — V2 agent swap fixed; one f-file still stale
+
+Job: operator reported that plain `opencode` opened sidechat and `sidechat` opened DeepSeek1.
+Done: fixed the cause and the leftovers; nothing started on the project itself.
+Proved by: `opencode debug config` shows one `default_agent` (build); `debug agents` shows sidechat at `#high`; register 38/38.
+
+- Cause: V2 loads every `.json` in `~/.config/opencode/` as a config document, so `sidechat.json`'s `default_agent: sidechat` applied to every client; V1 ignored it. Moved to `profiles/sidechat.json`, launcher env line removed (V2 ignores `OPENCODE_CONFIG`), variant moved into `agents/sidechat.md` as `model: …#high`.
+- `state/HANDOFF-int.md` ~line 4330 still says the sidechat `default_agent` "is not the lever" — V2 reads it; that is your file to amend. `REGRESSIONS-int.md` (row 77) and `ASKS-int.md` (row 17) carry dated amendments at the foot.
+- `.opencode/commands/f*.md` now carry `agent: build`; `s*.md` carry `agent: sidechat`.
+- Deleted `~/.config/opencode/package.json`, `package-lock.json`, `node_modules` (V1 plugin 1.18.31, nothing loaded it); backups in `~/.config/opencode/backups/2026-11-30-agent-fix/`.
+- Editing `Side Chat.app/Contents/MacOS/run` broke its ad-hoc signature; re-signed, `codesign --verify` clean.

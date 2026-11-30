@@ -1,4 +1,5 @@
 ---
+agent: build
 description: Focused handoff — square the record fast, then write next-fhandoff-int.md with one action
 ---
 > **THE FIRST RULE — half-inch margins on every HTML page, on every side, at every type size.**
