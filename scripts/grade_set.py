@@ -104,6 +104,7 @@ def main(argv: list[str]) -> int:
     OUT.write_text(
         json.dumps(
             {
+                "format": "curve-lab.grade-set/1",
                 "note": "Ten catalogued curves from workbench/operator-list.json, "
                 "degrees 5, 7 and 9, cusps first within each degree. "
                 "Measured with curve_lab/features.py.",

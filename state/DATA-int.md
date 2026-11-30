@@ -113,6 +113,8 @@ Rows are counted by `data_audit.py` (2026-11-17).
 | `quintic-closed.json` | `curve-lab.quintic/1` | record | `scripts/quintic-closed.ts` | the closed four-span ring; `closed: true` and a winding |
 | `quintic-chain.json` | `curve-lab.chain/1` | record | `scripts/quintic-chain.ts` | four spans placed end to end, with the measured join residuals |
 | `quintic-fullness.json` | `curve-lab.fullness/1` | record | `scripts/quintic-fullness.ts` | the α fixture: five guides at five fullness values |
+| `quintic-connect.json` | `curve-lab.connect/1` | record | `scripts/quintic-connect.ts` | the stations and spans with their measured joins |
+| `grade-set.json` | `curve-lab.grade-set/1` | record | `scripts/grade_set.py` | ten catalogued curves at degrees 5, 7 and 9 for the operator's eye |
 | `real-curves.json` | `real-curves/1` | record | `scripts/real_curves.mjs` | the lab, the book, `plate_math.js` |
 | `root-family.json` | `curve-lab.root-family/1` | cache | `scripts/ph_root_search.py` | `scripts/ph_root_search.py` |
 The desk's decisions left this folder for `data/sandbox-curves.json` (see the
