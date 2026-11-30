@@ -36,8 +36,14 @@ budget, the log — is the same. An instruction that leaves no row leaves no pro
 ## If the question is not settled yet
 
 Stop. `/dev` is not the place to decide what should be built; that is `/ponder`.
-Say which question is open, and either ponder it or ask the operator. A run that
-builds an unsettled idea spends five actions proving nothing.
+Operator, 2026-11-30: "they both should be pondered befor any action". The gate is
+mechanical: `dev.py next` refuses while a ponder is open and refuses with no ponder
+on record, so the first thing to do is run `/ponder` and close it — a one-round
+ponder is enough for a lookup.
+
+The one exception is the operator overruling the gate in words. Then run it with
+`dev.py do "<his words>" "<proof>" --anyway`, and say in the reply that the gate was
+overruled.
 
 ## If you were handed words
 

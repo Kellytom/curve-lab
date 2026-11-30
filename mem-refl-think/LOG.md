@@ -20,6 +20,18 @@ Rules:
 
 ---
 
+## 2026-11-30 16:45 · everything is pondered before it is acted on — this commit
+
+Operator: "they both should be pondered befor any action". This reverses the rule
+from the previous entry: a lookup is not exempt, it is a ponder that closes in one
+round with the memory's citation and a falsifier.
+
+The gate is a script now. `scripts/dev.py next` refuses while `state/PONDER-int.md`
+is open or absent, and says which question blocks it; `dev.py do` is gated the same
+way unless the operator overrules it, in which case `--anyway` is required and the
+log records it. `dev.py status` prints the gate. `PonderLoopTest` asserts that an
+open ponder and a missing ponder both block. 43 tests pass.
+
 ## 2026-11-30 16:45 · a lookup is not a ponder — this commit
 
 Operator: "i assume ponder takes phrases like 'what is the project in one paragraph

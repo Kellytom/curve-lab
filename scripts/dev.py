@@ -32,6 +32,7 @@ QUEUE = STATE / "DEV-QUEUE-int.md"
 SHARPEN = STATE / "DEV-SHARPEN-int.md"
 NEXT = STATE / "DEV-NEXT-int.md"
 RUN = STATE / "DEV-RUN-int.md"
+PONDER = STATE / "PONDER-int.md"
 LOG = STATE / "DEV-LOG-int.md"
 ASKS = STATE / "ASKS-int.md"
 GAPS = STATE / "MEMORY-GAPS-int.md"
@@ -214,6 +215,29 @@ def next_id(path: Path, prefix: str) -> str:
 
 
 
+def ponder_gate() -> tuple[bool, str]:
+    """Nothing is acted on before it is pondered: a clear ponder, or no action.
+
+    Operator, 2026-11-30: "they both should be pondered befor any action". A lookup
+    is allowed to close in one round with the memory's answer; what is not allowed
+    is acting on a question that is still open, or on no question at all.
+    """
+    if not PONDER.exists():
+        return False, "no ponder on record"
+    text = PONDER.read_text(encoding="utf-8")
+
+    def grab(key: str) -> str:
+        match = re.search(rf"^\*\*{key}:\*\* (.+)$", text, re.M)
+        return match.group(1).strip() if match else ""
+
+    question = grab("Question")
+    if grab("Status") != "clear":
+        return False, f'ponder round {grab("Round") or "?"} still open: {question}'
+    if not grab("Solution") or grab("Solution") == "—":
+        return False, f"ponder says clear but holds no solution: {question}"
+    return True, f"ponder clear: {question}"
+
+
 def run_state() -> dict[str, object] | None:
     if not RUN.exists():
         return None
@@ -328,11 +352,18 @@ def cmd_status() -> int:
         body = [c for c in rows(LOG.read_text(encoding="utf-8")) if len(c) == 5]
         if body:
             print(f"last cycle · {body[0][0]} · {body[0][1]} · {body[0][2]}")
+    open_gate, why = ponder_gate()
+    print(f"gate · {'open' if open_gate else 'blocked'} · {why}")
     print(f"candidates · {len(chosen)}")
     return 0
 
 
 def cmd_next(brief: bool) -> int:
+    open_gate, why = ponder_gate()
+    if not open_gate:
+        print(f"dev: blocked — {why}")
+        print("run /ponder first; a lookup may close in one round with the memory's answer")
+        return 1
     state = run_state()
     if state and state["status"] == "done":
         print(f'run {state["run"]} is done. Sharpen one of these, then run again:')
@@ -406,7 +437,7 @@ def cmd_queue(action: str, proof: str, source: str) -> int:
     return 0
 
 
-def cmd_do(words: str, proof: str) -> int:
+def cmd_do(words: str, proof: str, anyway: bool) -> int:
     """The operator said "do that": take his sentence as the row and the choice.
 
     /dev chooses by rank; this chooses by him. Both leave the same row, the same
@@ -414,6 +445,12 @@ def cmd_do(words: str, proof: str) -> int:
     from the queue.
     """
     words = " ".join(words.split())
+    open_gate, why = ponder_gate()
+    if not open_gate and not anyway:
+        print(f"dev: blocked — {why}")
+        print('ponder the sentence first (one round may suffice), then run it again')
+        print("if the operator explicitly overrules the gate, add --anyway")
+        return 1
     if not words:
         print('dev: give the instruction, e.g. dev.py do "add the cusp count to the ranking"')
         return 1
@@ -536,6 +573,7 @@ def main() -> int:
     do = sub.add_parser("do")
     do.add_argument("words", nargs="+")
     do.add_argument("proof", nargs="?", default="the operator's own words in the chat")
+    do.add_argument("--anyway", action="store_true", help="the operator overruled the gate")
     sub.add_parser("end")
     sub.add_parser("check")
     args = parser.parse_args()
@@ -551,7 +589,7 @@ def main() -> int:
     if args.job == "tick":
         return cmd_tick(args.id, args.proof)
     if args.job == "do":
-        return cmd_do(" ".join(args.words), args.proof)
+        return cmd_do(" ".join(args.words), args.proof, args.anyway)
     if args.job == "end":
         return cmd_end()
     if args.job == "spec":

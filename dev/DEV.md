@@ -33,6 +33,12 @@ that ponder produced, or the operator's words, and acts. A run that builds an
 unsettled idea spends five actions proving nothing, so Dev stops and sends the
 question back to ponder.
 
+**Nothing is acted on before it is pondered.** Operator, 2026-11-30: "they both
+should be pondered befor any action". A lookup closes in one round with the memory's
+answer; a hard question takes more. `scripts/dev.py next` refuses while a ponder is
+open or absent, so the gate is a script, not a habit. The operator can overrule it,
+and `dev.py do --anyway` records that he did.
+
 Each arrow is a file, so either loop survives a session ending in the middle.
 
 ## The workflow, in order

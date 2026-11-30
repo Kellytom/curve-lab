@@ -51,6 +51,15 @@ that it existed and what it did.</p>
   trusted to show what was wrong.</li>
 </ul>
 <hr>
+<h2 id="2026-11-30-1645-everything-is-pondered-before-it-is-acted-on-this-commit">2026-11-30 16:45 · everything is pondered before it is acted on — this commit</h2>
+<p>Operator: "they both should be pondered befor any action". This reverses the rule
+from the previous entry: a lookup is not exempt, it is a ponder that closes in one
+round with the memory's citation and a falsifier.</p>
+<p>The gate is a script now. <code>scripts/dev.py next</code> refuses while <code>state/PONDER-int.md</code>
+is open or absent, and says which question blocks it; <code>dev.py do</code> is gated the same
+way unless the operator overrules it, in which case <code>--anyway</code> is required and the
+log records it. <code>dev.py status</code> prints the gate. <code>PonderLoopTest</code> asserts that an
+open ponder and a missing ponder both block. 43 tests pass.</p>
 <h2 id="2026-11-30-1645-a-lookup-is-not-a-ponder-this-commit">2026-11-30 16:45 · a lookup is not a ponder — this commit</h2>
 <p>Operator: "i assume ponder takes phrases like 'what is the project in one paragraph
 plain english' or 'what is the best way to find interesting curves'". Both are

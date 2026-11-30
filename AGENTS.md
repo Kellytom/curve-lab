@@ -82,6 +82,11 @@ mid-loop loses nothing.
   is clear.... then we can act." `/dev` builds what is decided and never invents the
   question; if the queue holds no clear action, it says so and points back to
   `/ponder`. Five rounds, one open question, no falsifier no close.
+- **Nothing is acted on before it is pondered.** Operator, 2026-11-30: "they both
+  should be pondered befor any action". A lookup is a one-round ponder, not an
+  exemption. `scripts/dev.py next` refuses while a ponder is open or missing;
+  `dev.py do --anyway` is the only bypass and it records that the operator overruled
+  the gate.
 - **The workflow is ask → ponder → run → steer → record.** `dev/DEV.md` §The workflow
   has the table: `/memory` and `/think` answer questions, `/dev` runs five actions,
   `/sharpen` steers, `/reflect` records, `/md` copies a reply. A question inside

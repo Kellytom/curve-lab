@@ -47,20 +47,24 @@ ponder, not a story:
 The memory file the fact belongs to is written by `/reflect`, not here. Ponder
 records the reasoning; reflect records the decision once it is clear.
 
-## When the question is already answered
+## Everything is pondered before it is acted on
 
-Not every phrase is a ponder. Two tests tell them apart:
+Operator, 2026-11-30: "they both should be pondered befor any action". So there is
+no exempt question, only short ones:
 
-- **Is the answer already written down?** "What is the project in one paragraph" is
-  `project.md` §draft A, word for word. That is `/memory`, not ponder: asking ponder
-  to re-derive a recorded paragraph burns a round to reach the same file.
-- **Does someone have to weigh something?** "What is the best way to find interesting
-  curves" has three competing findings and no ruling. That is ponder, and it should
-  take more than one round.
+- "What is the project in one paragraph" is a **one-round ponder**. The round reads
+  `project.md` §draft A, the solution is that paragraph with its citation, and the
+  falsifier is that a later decision contradicts the draft. Closed.
+- "The best way to find interesting curves" is a **many-round ponder**, because three
+  findings compete and none rules.
 
-A lookup can still be pondered — it closes in one round with the citation — but say
-so and keep it short. The output of ponder is a solution sentence and a falsifier,
-not an essay: if the operator asked for a paragraph, he wants `/memory`'s quote.
+The difference is how many rounds, not whether. `/dev` enforces it: while a ponder is
+open, or with no ponder on record, `dev.py next` refuses and says why. The only
+exception is the operator explicitly overruling the gate, and then `dev.py do
+"<words>" "<proof>" --anyway` records that he did.
+
+A one-round ponder is honest, not a formality: it puts the question, the source and
+the falsifier on record, so the action that follows has a stated reason.
 
 ## How a round ends
 
