@@ -105,7 +105,7 @@ The shape of the row, and the questions it opens (DeepSeek1's to settle, none mi
   five differences; each needs the degree generalised, and **the Inkscape extension** writes
   `"degree": 5` too and follows the schema decision.
 
-Engine started (`scripts/lib/degree-n.ts`); the page is the next step.
+Engine started; the `z` mirror mode landed on the lab page; **`s` is undefined — ask.**
 
 ## 5. Two `Proves:` claims that did not reproduce, measured
 

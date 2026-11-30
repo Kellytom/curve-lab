@@ -7,6 +7,9 @@
  */
 
 import {
+  mirrorCopy,
+  mirrorIsVertical,
+  type MirrorKind,
   bezierAt,
   blendFullness,
   catmullRomPath,
@@ -119,18 +122,9 @@ function padPoint(event: PointerEvent | WheelEvent): Point {
 
 // -- mirror ---------------------------------------------------------------
 
-type MirrorKind = "none" | "right" | "left" | "top" | "bottom";
-
-function mirrorPoints(points: Point[], axis: Point, kind: MirrorKind): Point[] {
-  if (kind === "right" || kind === "left") {
-    return points.map(([x, y]) => [2 * axis[0] - x, y] as Point);
-  }
-  return points.map(([x, y]) => [x, 2 * axis[1] - y] as Point);
-}
-
 function drawAxis(axis: Point | null): void {
   const kind = els.mirror.value as MirrorKind;
-  if (!axis || kind === "none") {
+  if (!axis || kind === "none" || kind === "z") {
     els.axis.setAttribute("x1", "0");
     els.axis.setAttribute("y1", "0");
     els.axis.setAttribute("x2", "0");
@@ -163,8 +157,8 @@ function compose(): void {
   }
   if (method === "middle") {
     const axis = rawStroke[0];
-    const mirrored = mirrorPoints(rawStroke, axis, kind);
-    if (kind === "right" || kind === "top") {
+    const mirrored = mirrorCopy(rawStroke, axis, kind);
+    if (mirrorIsVertical(kind) || kind === "top" || kind === "z") {
       stroke = [...mirrored.slice().reverse(), ...rawStroke.slice(1)];
     } else {
       stroke = [...rawStroke, ...mirrored.slice(1)];
@@ -175,7 +169,7 @@ function compose(): void {
   }
   // at an end: the last point becomes the middle; the shadow springs from the pen
   const axis = rawStroke[rawStroke.length - 1];
-  const mirrored = mirrorPoints(rawStroke, axis, kind);
+  const mirrored = mirrorCopy(rawStroke, axis, kind);
   stroke = [...rawStroke, ...mirrored.slice(1)];
   els.ghost.setAttribute("d", tracePath(mirrored.slice().reverse()));
   drawAxis(axis);
@@ -496,7 +490,7 @@ function render(): void {
       spans = [{ control: autoControl, cubics: 0, chainMiss: 0, strokeMiss: 0 }];
     } else if (baseControl) {
       spans = [{ control: baseControl, cubics: 0, chainMiss: 0, strokeMiss: 0 }];
-    } else if (els.mirror.value !== "none") {
+    } else if (els.mirror.value !== "none" && els.mirror.value !== "z") {
       // the drawn half is the fit; the other half is its reflection, exactly
       const kind = els.mirror.value as MirrorKind;
       const vertical = kind === "right" || kind === "left";

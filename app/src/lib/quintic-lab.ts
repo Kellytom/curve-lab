@@ -1288,3 +1288,37 @@ export function rateCurve(points: Point[]): Rating {
     why,
   };
 }
+
+/**
+ * How the second half is made. The four edge modes keep one coordinate and
+ * negate the other, about the mirror point. `z` is different in kind: it negates
+ * both, so the copy is a half turn through the mirror point.
+ *
+ *   mode        a point in quadrant 1 goes to
+ *   right/left  quadrant 2   (negate x — the plain vertical mirror)
+ *   top/bottom  quadrant 4   (negate y — the plain horizontal mirror)
+ *   z           quadrant 3   (negate both — the half turn, and a Z's own symmetry)
+ *
+ * The operator's words (2026-11-30): "a typical x axis mirror will put Quadrant
+ * 1 mirrored in Quadrant 2, and Quad 4 mirrored in Quad 3. The Z button would
+ * flip quad 1 to quad 3, and quad 4 to quad 2."
+ */
+export type MirrorKind = "none" | "right" | "left" | "top" | "bottom" | "z";
+
+/** True when the mirror negates x (the copy sits across a vertical line). */
+export function mirrorIsVertical(kind: MirrorKind): boolean {
+  return kind === "right" || kind === "left";
+}
+
+/** The one point rule. `axis` is the mirror point on the stroke, in model units. */
+export function mirrorPoint(p: Point, axis: Point, kind: MirrorKind): Point {
+  if (kind === "z") return [2 * axis[0] - p[0], 2 * axis[1] - p[1]];
+  return mirrorIsVertical(kind)
+    ? [2 * axis[0] - p[0], p[1]]
+    : [p[0], 2 * axis[1] - p[1]];
+}
+
+/** The mirrored copy of a stroke. The caller decides how to join it. */
+export function mirrorCopy(points: Point[], axis: Point, kind: MirrorKind): Point[] {
+  return points.map((p) => mirrorPoint(p, axis, kind));
+}
