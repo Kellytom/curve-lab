@@ -691,6 +691,20 @@ function paintManual(): void {
   if (select) select.value = manualScore === null ? "" : String(manualScore);
 }
 
+/** Recall the rating given to this uid, or show none. */
+function recallRating(uid: string): void {
+  const saved = deskState.ratings[uid];
+  manualScore = Number.isFinite(saved) ? Number(saved) : null;
+  paintManual();
+}
+
+/** Keep the rating given to this uid, so the next session still has it. */
+function rememberRating(uid: string, value: number | null): void {
+  if (value === null) delete deskState.ratings[uid];
+  else deskState.ratings[uid] = value;
+  saveDesk();
+}
+
 /** The save file, live in the box, so it can be copied without a server. */
 function writeJson(controls: Point[][], alpha: number): void {
   const peakNames: Record<string, string> = {
@@ -854,6 +868,7 @@ document.getElementById("ql-rate")?.addEventListener("click", () => {
   const value = select?.value ?? "";
   const number = Number(value);
   manualScore = value !== "" && Number.isFinite(number) ? Math.max(0, Math.min(10, number)) : null;
+  rememberRating(labUid, manualScore);
   paintManual();
   schedule();
 });
@@ -999,11 +1014,17 @@ pad.addEventListener("pointerleave", (event) => {
 for (const element of [els.spansSlider, els.fullnessSlider, els.offsetSlider,
   els.endsSlider, els.middleSlider,
   els.powerSlider, els.toleranceSlider]) {
-  element.addEventListener("input", schedule);
+  element.addEventListener("input", () => {
+    rememberControls();
+    schedule();
+  });
 }
 for (const element of [els.mode, els.peak, els.join, els.showRails, els.showPoints,
   els.mirror, els.mirrorMethod]) {
-  element.addEventListener("change", schedule);
+  element.addEventListener("change", () => {
+    rememberControls();
+    schedule();
+  });
 }
 
 const DEMO: Point[] = Array.from({ length: 80 }, (_, i) => {
@@ -1092,6 +1113,90 @@ els.clear.addEventListener("click", () => {
   drawAxis(null);
   schedule();
 });
+
+// -- the desk's memory: settings and ratings survive a reload ---------------
+//
+// The operator, 2026-11-30: "make sure you are keeping track with desk io
+// standards of all the settings from session to session: the stars keep getting
+// lost on page update". One key, one shape, written on every change and read at
+// boot; the ratings live here too, by uid, so a star given today is still there
+// tomorrow.
+
+const DESK_KEY = "curve-lab.quintic-lab/desk/1";
+
+type DeskState = {
+  ratings: Record<string, number>;
+  index: number;
+  territory: boolean;
+  width: { ends: number; middle: number; peak: string; power: number };
+  join: "g1" | "g3";
+  tolerance: number;
+  spans: number;
+};
+
+const deskState: DeskState = {
+  ratings: {},
+  index: 0,
+  territory: false,
+  width: { ends: 1, middle: 14, peak: "0.5", power: 1 },
+  join: "g1",
+  tolerance: 0.05,
+  spans: 1,
+};
+
+function readDesk(): void {
+  try {
+    const raw = localStorage.getItem(DESK_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw) as Partial<DeskState>;
+    if (saved.ratings && typeof saved.ratings === "object") deskState.ratings = saved.ratings;
+    if (Number.isFinite(saved.index)) deskState.index = Number(saved.index);
+    deskState.territory = Boolean(saved.territory);
+    if (saved.width) Object.assign(deskState.width, saved.width);
+    if (saved.join === "g1" || saved.join === "g3") deskState.join = saved.join;
+    if (Number.isFinite(saved.tolerance)) deskState.tolerance = Number(saved.tolerance);
+    if (Number.isFinite(saved.spans)) deskState.spans = Number(saved.spans);
+  } catch {
+    // a damaged desk file is not a reason to stop: the defaults stand
+  }
+}
+
+function saveDesk(): void {
+  try {
+    localStorage.setItem(DESK_KEY, JSON.stringify(deskState));
+  } catch {
+    // private mode or a full disk: the desk still works for this page
+  }
+}
+
+/** Put the saved controls back on the page, before the first draw. */
+function restoreDesk(): void {
+  els.endsSlider.value = String(deskState.width.ends);
+  els.middleSlider.value = String(deskState.width.middle);
+  els.peak.value = deskState.width.peak;
+  els.powerSlider.value = String(deskState.width.power);
+  els.join.value = deskState.join;
+  els.toleranceSlider.value = String(deskState.tolerance);
+  els.spansSlider.value = String(deskState.spans);
+  showTerritory = deskState.territory;
+  syncOutputs();
+}
+
+/** Remember the controls the operator moved, so a reload does not reset them. */
+function rememberControls(): void {
+  deskState.width = {
+    ends: Number(els.endsSlider.value),
+    middle: Number(els.middleSlider.value),
+    peak: els.peak.value,
+    power: Number(els.powerSlider.value),
+  };
+  deskState.join = els.join.value === "g3" ? "g3" : "g1";
+  deskState.tolerance = Number(els.toleranceSlider.value);
+  deskState.spans = Number(els.spansSlider.value);
+  saveDesk();
+}
+
+readDesk();
 
 // -- autodraw: the lab draws its own curves -------------------------------
 //
@@ -1183,11 +1288,12 @@ async function showAutoCurve(next: number): Promise<void> {
   }
   autodrawOn = true;
   autodrawIndex = ((next % curves.length) + curves.length) % curves.length;
+  deskState.index = autodrawIndex;
+  saveDesk();
   const entry = curves[autodrawIndex];
   applyAutoCurve(entry);
   autodrawBar(true, curves.length, entry.name);
-  manualScore = null;
-  paintManual();
+  recallRating(entry.uid);
   const stars = entry.rating ? ` \u00b7 \u2605${entry.rating.stars}/10` : " \u00b7 no rating (reload: \u2318R)";
   els.loadStatus.textContent =
     `autodraw ${autodrawIndex + 1}/${curves.length} — ${entry.name} · ${entry.formula}${stars}`;
@@ -1283,6 +1389,8 @@ document.getElementById("ql-next")?.addEventListener("click", () => {
 });
 document.getElementById("ql-territory")?.addEventListener("click", (event) => {
   showTerritory = !showTerritory;
+  deskState.territory = showTerritory;
+  saveDesk();
   const button = event.currentTarget as HTMLButtonElement;
   button.setAttribute("aria-pressed", String(showTerritory));
   els.enclosed.setAttribute("d", showTerritory && !sheetMode ? lastRing : "");
@@ -1296,7 +1404,18 @@ window.addEventListener("keydown", (event) => {
 /** `?autodraw=N` or `?sheet`. Resolves to true when it took over the page. */
 async function bootAutodraw(): Promise<boolean> {
   const params = new URLSearchParams(location.search);
-  if (!params.has("sheet") && !params.has("autodraw")) return false;
+  if (!params.has("sheet") && !params.has("autodraw")) {
+    // no URL: reopen the curve the last session was on, if the desk remembers one
+    if (deskState.index > 0) {
+      try {
+        await showAutoCurve(deskState.index);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }
   try {
     if (params.has("sheet")) {
       await showSheet();
@@ -1322,6 +1441,7 @@ if (firstBase) {
 }
 schedule();
 
+restoreDesk();
 paintManual();
 
 // the URL decides: ?autodraw=N, ?sheet, or the first base curve above

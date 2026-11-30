@@ -57,7 +57,26 @@ const check = (ok, what) => {
 }
 
 {
-  // the operator's own path: a plain page, no URL, no tap on the pad — one click
+  // the operator's ratings and settings survive a reload (2026-11-30: "the stars
+// keep getting lost on page update")
+{
+  const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
+  await gotoStable(page, `${BASE}/quintic-lab?autodraw=4`);
+  await page.waitForTimeout(800);
+  await page.selectOption("#ql-manual", "6");
+  await page.click("#ql-rate");
+  await page.click("#ql-territory");
+  await page.waitForTimeout(300);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForTimeout(1200);
+  const mine = (await page.locator("#ql-mine-rating").textContent())?.trim();
+  const fill = ((await page.locator("#ql-enclosed").getAttribute("d")) ?? "").length;
+  check(mine === "mine 6", `the rating did not survive the reload: ${mine}`);
+  check(fill > 0, "the territory setting did not survive the reload");
+  await page.close();
+}
+
+// the operator's own path: a plain page, no URL, no tap on the pad — one click
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
   const errors = [];
   page.on("pageerror", (error) => errors.push(`pageerror: ${error}`));

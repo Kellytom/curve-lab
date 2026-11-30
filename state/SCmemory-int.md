@@ -235,6 +235,13 @@ DeepSeek2's page). What is known:
   click cannot shift them under the pointer.
 - **Margins:** half an inch on every page, at every type size — set once in
   `app/public/vendor/app-shell.css`; do not restate it in a page.
+- **Desk state persists (2026-11-30):** the lab keeps the operator's settings and every rating
+  in `localStorage` under `curve-lab.quintic-lab/desk/1` — widths, join, tolerance, territory,
+  the curve stepped to, and `ratings[uid]`. A rating given today is there tomorrow. Never let a
+  reload lose a star; the guard is `app/scripts/check-autodraw.mjs`.
+- **No contact sheets unless asked (2026-11-30):** "dont make the sheets until i ask for it;
+  most of those wont be on the final sheet." The `all` button and `?sheet` stay, on request
+  only; nothing generates a sheet on its own.
 - **Territory, not signed area (2026-11-29):** `enclosedArea(points)` sweeps the bounding box and counts
   cells with a non-zero winding number, so overlapping loops count once — the way a Go board counts.
   The page fills it pale teal and prints "encloses N% of its box". Rank loops by territory: a tangle
