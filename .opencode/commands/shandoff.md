@@ -23,3 +23,15 @@ the long handoff. Never write `next-fhandoff-int.md`, `state/HANDOFF-int.md`,
 
 Then commit and push the file (and any uncommitted work it describes) before
 the reset — a handoff that exists only in the conversation is not a handoff.
+
+The block is not finished until the guard says so. After the commit, run:
+
+```sh
+node scripts/sc_memory_check.mjs --dirty
+```
+
+It must print `ok`. It fails when the pointer is missing or older than the
+handoff, when a file the pointer names changed after the handoff's `Verified:`
+date, when a named commit does not exist, or when a file under the pointer's
+paths is still uncommitted. If it prints `FAIL`, fix the named file and run it
+again; do not reset with a red guard.

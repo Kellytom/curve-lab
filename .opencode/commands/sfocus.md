@@ -24,7 +24,13 @@ main handoff; this one reads OUR files, so a reset lands in the right list.
 
    ```sh
    node --test tests/test_regressions.ts
+   node scripts/sc_memory_check.mjs
    ```
+
+   The second command is the memory guard: it fails when the pointer is older
+   than the handoff, when a file the pointer names changed after the handoff's
+   `Verified:` date, or when a named commit does not exist. Restate any `FAIL`
+   line before the next action — a stale pointer is the fault it exists to catch.
 
 3. Read, in this order (the sidechat's tier 0):
    - `state/SC-HANDOFF-int.md` — where the work stands and the next action;

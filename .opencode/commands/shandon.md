@@ -48,6 +48,11 @@ one row and stop. Direction is DeepSeek1's; the operator is the top authority.
    It is 36 tests in about 5 s and expected **green** as of 2026-11-26. A red
    here is a defect to name in one line before carrying on; do not edit
    DeepSeek1's files to make it green.
+
+   Then run `node scripts/sc_memory_check.mjs`. It must print `ok`; a `FAIL`
+   line means the pointer is stale, and the row below it may already be done.
+   Fix the pointer and handoff in the same commit as the action, and say the
+   fault in one line rather than working around it.
 5. Check the database against the registry: `node app/scripts/check-db.mjs`. It
    prints `expected` and `database` and says whether they match. A mismatch is a
    defect to name before the action, not a detail to discover later. Never quote
