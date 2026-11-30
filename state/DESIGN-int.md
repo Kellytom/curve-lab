@@ -1570,3 +1570,20 @@ comparison did not say so.
 
 Queued for Dev by ponder `P-20261130-best-way-find-interesting-curves-3`; falsifier in
 `state/PONDER-int.md`.
+
+## 2026-11-30 · the catalogue is the asset, not the finder
+
+Operator, 2026-11-30: "i dont care about the curve finder as it is set. i care about the
+many high rated curve we laboriously catalogued over weeks; those are often 5,7,9 degree."
+
+`workbench/operator-list.json` holds **179 saved curves** — 25 at degree 5, 26 at degree 6,
+51 at degree 5 in the six-coefficient form, 75 at degree 7, one at degree 9, one at degree
+11 (degree here is the degree of the stored speed polynomial). That list, built through
+`/names` over weeks, is the thing worth improving. The finder is not: a run of
+`ph_finder.py --top 6 --degree 2` on 2026-11-30 took **501 s and produced 0 curves**, so its
+gates exclude its whole coefficient range at the degree it claims to search.
+
+The grading set for the operator is therefore ten catalogued curves: four at degree 5,
+five at degree 7, one at degree 9, cusps first within each degree. `scripts/grade_set.py`
+writes `workbench/grade-set.json`; `/grade` renders it. The question put to the operator is
+only "which are interesting" — the one thing the loop cannot decide.

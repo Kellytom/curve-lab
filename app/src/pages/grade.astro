@@ -1,0 +1,64 @@
+---
+// Ten catalogued curves for the operator to grade, five to seven and one to nine degree.
+// Data: workbench/grade-set.json, written by scripts/grade_set.py from the operator list.
+// Type from app/src/styles/doc-page.css; the shell owns the margin.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import "../styles/doc-page.css";
+
+const FILE = fileURLToPath(new URL("../../../workbench/grade-set.json", import.meta.url));
+const { curves } = JSON.parse(readFileSync(FILE, "utf8"));
+
+const grid = (n: number) =>
+  n >= 1e6 ? `1 in ${n.toExponential(1).replace("e+", "e")}` : `1/${n}`;
+---
+
+<BaseLayout title="grade" pageTitle="Grade ten catalogued curves">
+  <article class="doc">
+    <h1>Grade ten catalogued curves</h1>
+
+    <p class="lead">Ten curves you saved over weeks, four at degree 5, five at degree 7, one
+      at degree 9. Measured with <code>curve_lab/features.py</code>; nothing here is from
+      the curve finder.</p>
+
+    <p class="note">Regenerate with
+      <code>.venv/bin/python scripts/grade_set.py</code>. Say which are interesting and
+      which are not — that judgement is the input the loop cannot produce.</p>
+
+    <ol class="bd">
+      {curves.map((curve) => (
+        <li>
+          <figure>
+            <svg viewBox="0 0 100 100" role="img"
+                 aria-label={`${curve.name}, degree ${curve.degree}, ${curve.cusps} cusps`}>
+              <path d={curve.d} fill="none" stroke="#7a3b00" stroke-width="1.2"
+                    stroke-linecap="round" />
+            </svg>
+            <figcaption>
+              <strong>{curve.name}</strong>
+              <span class="nums">
+                degree {curve.degree} · cusps {curve.cusps} · loops {curve.loops} ·
+                inflections {curve.inflections} · grid {grid(curve.grid)}
+                {curve.symmetric ? " · symmetric" : ""}
+                {curve.bend === null ? " · closed" : ` · bend ${curve.bend}`}
+              </span>
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ol>
+  </article>
+</BaseLayout>
+
+<style>
+  .bd { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.2rem; list-style: none; padding: 0; margin: 1.4rem 0 0; counter-reset: bd; }
+  .bd figure { margin: 0; border: 1px solid #e3ddcc; background: #fffdf7; padding: 0.6rem; }
+  .bd svg { display: block; width: 100%; height: auto; border-bottom: 1px solid #e3ddcc;
+    margin-bottom: 0.5rem; }
+  .bd figcaption { font-size: 0.85rem; line-height: 1.45; }
+  .bd strong { display: block; font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+    font-size: 0.95rem; overflow-wrap: anywhere; }
+  .bd .nums { display: block; color: #5b4a2a; margin-top: 0.2rem; }
+</style>

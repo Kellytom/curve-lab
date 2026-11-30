@@ -39,7 +39,9 @@ from ph_crossings import stable_crossings  # noqa: E402
 
 OUT = ROOT / "workbench" / "finder.json"
 COEFFICIENTS = (-2, -1, 0, 1, 2)
-DEGREE = 2          # u and v as a + b t + c t^2
+DEGREE = 2          # u and v as a + b t + c t^2; position degree is 2*DEGREE + 1
+# The position degree is 2*DEGREE+1 (the curve integrates u^2-v^2 and 2uv):
+# 2 gives a quintic, 3 a septic, 4 a nonic. --degree N overrides this for one run.
 RAIL_SHARE = 0.015   # rail distance as a share of the curve's size
 SAMPLES = 240
 
@@ -133,13 +135,13 @@ def name_of(u, v):
     return f"u{text(u)} v{text(v)}"
 
 
-def search(limit=12):
+def search(limit=12, degree=DEGREE):
     found = []
     seen = set()
-    ranges = [COEFFICIENTS] * (2 * (DEGREE + 1))
+    ranges = [COEFFICIENTS] * (2 * (degree + 1))
     for values in itertools.product(*ranges):
-        u = [Fraction(values[i]) for i in range(DEGREE + 1)]
-        v = [Fraction(values[DEGREE + 1 + i]) for i in range(DEGREE + 1)]
+        u = [Fraction(values[i]) for i in range(degree + 1)]
+        v = [Fraction(values[degree + 1 + i]) for i in range(degree + 1)]
         if not any(u) or not any(v):
             continue
         # one representative per pair: drop the sign-flipped copy
@@ -170,7 +172,10 @@ def main(argv):
     top = 12
     if "--top" in argv:
         top = int(argv[argv.index("--top") + 1])
-    best = search(top)
+    degree = DEGREE
+    if "--degree" in argv:
+        degree = int(argv[argv.index("--degree") + 1])
+    best = search(top, degree=degree)
     curves = []
     for item in best:
         left, right = rails_of(item["x"], item["y"])
@@ -179,6 +184,7 @@ def main(argv):
             "u": [str(c) for c in item["u"]],
             "v": [str(c) for c in item["v"]],
             "degree": max(len(item["x"]), len(item["y"])) - 1,
+            "speed_degree": degree,
             "proper": True,
             "path": path_of(item["x"], item["y"]),
             "rails": [left, right],
