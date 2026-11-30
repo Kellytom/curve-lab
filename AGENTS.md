@@ -31,22 +31,27 @@ optional; `/fhandon` is the same opening for a focused `/fstart` session.
 - `/memory` never replaces `/focus`. It answers what `/focus` deliberately does
   not load, and it never answers from a compaction summary.
 
-### DeepSeek2 — keep the base files current
+### The base files are shared — add to them as you go
 
-`/memory` answers only from the base files: the two pointers, the Tier 0 table in
+`/memory` answers only from the base files: both pointers, the Tier 0 table in
 `state/READING-int.md`, `LTMemory-int.md`, `state/DESIGN-int.md`, `docs/`, and
-the git log. A fact in none of those does not exist to `/memory`, and a stale
-line is answered as if it were current. So:
+the git log. Operator, 2026-11-30: "deep2 does not own the base files. you both
+add to them as you go along and find new things." Nobody owns them; every
+session, either agent, writes into them when it learns something new — not only
+at a handoff.
 
-- When a fact changes, update the file `/memory` would read, in the same commit
-  as the change. Stable homes are `state/DESIGN-int.md`, `LTMemory-int.md` and
-  the pointers; `state/HANDOFF-int.md` is reachable but only by its tail.
-- After any file `READING-int.md` names changes size, run
+- A fact learned mid-session goes into the file `/memory` would read, in the same
+  commit as the change. Stable homes: `state/DESIGN-int.md` for a decision and
+  its reason, `LTMemory-int.md` for the map and the invariants, the pointers for
+  the next action. `state/HANDOFF-int.md` is reachable by its tail only, so a
+  fact kept only there is half-visible.
+- After a file `READING-int.md` names changes size, run
   `.venv/bin/python scripts/reading_counts.py` in that same commit. `/memory`
   prints those line counts as current, so a wrong count is a wrong map.
-- Every freshness line carries a clock. Take it from `git log --date=format:'%Y-%m-%d %H:%M'`
-  or `stat -f '%Sm'`, never from memory. Fault, 2026-11-30: a freshness line read
-  `2026-11-30` when the cited files were `2026-11-18 07:36`.
+- Every freshness line carries a clock, taken from
+  `git log --date=format:'%Y-%m-%d %H:%M'` or `stat -f '%Sm'`, never from memory.
+  Fault, 2026-11-30: a freshness line read `2026-11-30` when the cited files were
+  `2026-11-18 07:36`.
 
 ## Plain English, always
 
