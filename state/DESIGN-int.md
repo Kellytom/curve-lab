@@ -1728,3 +1728,31 @@ part of the key and not decoration.
 
 The twin audit (`app/src/lib/duplicates.ts`) still carries the old rule; that is recorded in
 `TODO.md` because it is a separate action, not this one.
+
+## 2026-11-30 · the picks: 58 curves in two forms, and a trimmed plate is its parent
+
+Operator, 2026-11-30: "those are chosen. there are more not on this page but that should
+give you enough to analyse", and "for now just treat the trimmed the same; the numbers are
+there, it is just easier to see the trimmed."
+
+65 plates carry `**`; **58 distinct curves**, because seven marked plates are cut or tuned
+variants of another marked curve (`c-0001a`, `c-0022a`, `c-0028a`, `c-0057a`, `c-0057b`,
+`c-0057c`, `c-0058a`). A trimmed plate is the parent seen at a shorter t-range, so it is
+counted once, as its parent. The cut range is 1/25…24/25 or 200/10001…9801/10001 — 2% off
+each end — so the trims are the parent with the degenerate ends removed, not new shapes.
+
+The 58 split by record, not by taste:
+
+| record | count | how it is stored |
+| --- | ---: | --- |
+| rows | 40 | integer speeds `speedX`, `speedY`; a curve is a scalar times the product of its stations |
+| path | 18 | `x = C(t)^p`, `y = S(t)^q` with cuts and ends; the petal/balloon family |
+
+Degrees among the row curves: 3 at 2, 3 at 3, **20 at 5**, 1 at 6, 13 at 7. Degree 5 is the
+mode. Cusps are rare: only four of the 58 contain one; the picks are the smooth, even,
+mirror-symmetric band (most row curves have `speedX` odd about t = 1/2, so x is symmetric).
+43 of the 58 carry importance 10.
+
+**What this means for the build:** two emitters, not one. `cusp_family.py` covers the 40
+station curves; the 18 path curves need an exponent emitter (`p`, `q`, block, cuts). A
+single "closed form" story that starts from cusps would miss 58 of 58 picks' centre.
