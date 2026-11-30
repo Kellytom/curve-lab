@@ -20,6 +20,16 @@ Rules:
 
 ---
 
+## 2026-11-30 16:45 · a lookup is not a ponder — this commit
+
+Operator: "i assume ponder takes phrases like 'what is the project in one paragraph
+plain english' or 'what is the best way to find interesting curves'". Both are
+accepted as input; only the second is pondered. `dev/commands/ponder.md` now says
+the test: is the answer already written down (then `/memory` quotes it), or does
+someone have to weigh competing findings (then ponder)? A lookup can be pondered and
+closes in one round with its citation, but the output of ponder is a solution sentence
+and a falsifier, not a paragraph.
+
 ## 2026-11-30 16:41 · /ponder finds the solution; /dev builds it — this commit
 
 Operator: "redefine / dev the way i defined it: focused only on finding solutions.

@@ -47,6 +47,21 @@ ponder, not a story:
 The memory file the fact belongs to is written by `/reflect`, not here. Ponder
 records the reasoning; reflect records the decision once it is clear.
 
+## When the question is already answered
+
+Not every phrase is a ponder. Two tests tell them apart:
+
+- **Is the answer already written down?** "What is the project in one paragraph" is
+  `project.md` §draft A, word for word. That is `/memory`, not ponder: asking ponder
+  to re-derive a recorded paragraph burns a round to reach the same file.
+- **Does someone have to weigh something?** "What is the best way to find interesting
+  curves" has three competing findings and no ruling. That is ponder, and it should
+  take more than one round.
+
+A lookup can still be pondered — it closes in one round with the citation — but say
+so and keep it short. The output of ponder is a solution sentence and a falsifier,
+not an essay: if the operator asked for a paragraph, he wants `/memory`'s quote.
+
 ## How a round ends
 
 A round ends when one of these is true, and you say which:
