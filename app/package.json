@@ -29,7 +29,7 @@
     "mdast-util-math": "^3.0.0",
     "micromark-extension-math": "^3.1.0",
     "prisma": "^6.19.3",
-    "zod": "^3.25.76"
+    "zod": "^4.6.6"
   },
   "engines": {
     "node": ">=22.23.4"
@@ -38,5 +38,10 @@
     "@astrojs/check": "^0.9.12",
     "eslint": "^10.15.0",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "effect": "3.22.1",
+    "deepmerge-ts": "8.0.2",
+    "katex": "^0.19.1"
   }
 }

@@ -6,6 +6,8 @@
 // The Astro server must be up on :4321. A page that answers 500, loses its
 // <main> (the 2026-11-19 /lab margin fault) or links to itself is a failure.
 
+/* global getComputedStyle, innerWidth -- used inside page.evaluate */
+
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";

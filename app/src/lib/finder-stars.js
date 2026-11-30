@@ -12,7 +12,7 @@ import { prisma } from "./db.js";
 const Star = z.object({
   name: z.string().min(1),
   note: z.string().optional(),
-  spec: z.record(z.string()).optional(),
+  spec: z.record(z.string(), z.unknown()).optional(),
 }).passthrough();
 
 const Payload = z.object({ curves: z.array(Star) });
