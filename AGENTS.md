@@ -1,9 +1,12 @@
-> **THE FIRST RULE — half-inch margins on every HTML page, on every side.** Operator,
-> 2026-11-28, repeated 2026-11-29: "use 1/2 inch margins ... i just dont see why you insist on
-> wasting the margin space". Set once in `app/public/vendor/app-shell.css`
-> (`main, main.container { max-width: 1180px; margin-inline: auto; padding: 0.5in 0.5in 3.5rem }`).
-> No page adds its own, narrows it, or resets it. If a page feels cramped, the content is too
-> wide — the margin is not the problem.
+> **THE FIRST RULE — half-inch margins on every HTML page, on every side, at every type size.**
+> Operator, 2026-11-28, and twice on 2026-11-29: "use 1/2 inch margins ... i just dont see why you
+> insist on wasting the margin space", and "the margins are changing every time i hit cmd + or -;
+> keep them the same 1/2 inch all the time, but raise or lower the type size". Set once in
+> `app/public/vendor/app-shell.css` as a **viewport fraction** — `padding: max(12px, 3.125vw)` — because
+> a physical unit (`in`, `px`) scales with the browser's zoom and a viewport fraction does not: 3.125vw
+> is 48 px (half an inch at 96 dpi) on a 1536 px window and stays the same screen size at every zoom.
+> A page never declares its own margin, and `node app/scripts/check-pages.mjs` fails when `main`'s
+> padding-left is not 3.125vw of the viewport.
 
 # curve-lab — agent notes
 

@@ -21,8 +21,9 @@ disagree, the file wins and the page is wrong.
 
 ## Inherited invariants (from the prime-mover and plate pages)
 
-1. **Half an inch of margin, every side** — from the shell, never re-declared (the first rule,
-   operator, 2026-11-28/29).
+1. **Half an inch of margin, every side, at every type size** — from the shell, never re-declared
+   (the first rule, operator, 2026-11-28/29). The margin is `max(12px, 3.125vw)`: a viewport fraction,
+   so browser zoom grows the type and leaves the margin where it is.
 2. **A number in a report is measured, not recalled**, and it carries its unit.
 3. **One page, one `<main id="main">`**, one header from the shell, and the page never links to
    itself.
@@ -50,6 +51,7 @@ disagree, the file wins and the page is wrong.
 ## Checks that can fail
 
 - `node app/scripts/check-pages.mjs /photos` — 200, one `main`, one header, no self-link.
-- A browser read of `main`'s computed style: `padding-left` is `0.5in` (48 px), not 0.
+- A browser read of `main`'s computed style: `padding-left` is 3.125% of the viewport (48 px on a
+  1536 px window), at every zoom level, not 0 and not a page's own value.
 - The page's numbers equal the manifest and the site's own build output; a stale number is a fault.
 - `grep` the page for a link to itself (`href="/photos"`) — none.

@@ -18,7 +18,7 @@ const plateWord = (n) => (n === 1 ? "plate" : "plates");
     /* Only layout: the colours and the background come from curve-lab-theme.css,
        the same sheet the hub, the book and everything else in the app load. */
     body{margin:0}
-    main{max-width:1120px;margin:0 auto;padding:30px 22px 60px}
+    /* the page margin is the shell's half inch, and it does not scale with the type */
     h1{font-size:1.7rem;margin:0 0 4px}h2{font-size:1.25rem;margin:34px 0 4px;font-weight:600}
     .lead{color:var(--pico-muted-color);margin:0 0 18px}
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}

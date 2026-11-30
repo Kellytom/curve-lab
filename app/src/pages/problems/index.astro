@@ -51,8 +51,10 @@ const problems = [
     deskName: "git status names them; a one-line answer unblocks the audit",
   },
 ];
+import BaseLayout from "../../layouts/BaseLayout.astro";
 ---
-<div style="background:#fffdf7;max-width:1180px;margin:0 auto;padding:0 1.25rem 3.5rem;font:16px/1.5 Georgia,serif;color:#3b2d1c">
+
+<BaseLayout title="the problems board" pageTitle="The problem gallery: draft A">
 <h1>The problem gallery</h1>
 <p style="color:#5a4a36">Every open problem on the board, one card each, with the desk
 that works it. Solve them one by one; a card's status changes when its desk
@@ -69,4 +71,4 @@ answers.</p>
  )}
 </div>
 ))}
-</div>
+</BaseLayout>

@@ -45,4 +45,10 @@ was actually wrong, the fix, and the guard. A fault goes here, never in the clea
   sat far down `AGENTS.md` where it was easy to miss.
 - **Fix:** the rule is the **first line of `AGENTS.md`, `LTMemory-int.md`, `senior-dev.md` and
   `state/READING-int.md`**, and this page re-declares nothing — it inherits `main`'s 0.5 in.
-- **Guard:** `check-pages.mjs` plus a computed-style read of `main` (padding-left 48 px).
+- **Operator again, 2026-11-29:** "the margins are changing every time i hit cmd + or -; keep them
+  the same 1/2 inch all the time, but raise or lower the type size."
+- **Cause:** the margin was `0.5in`, a physical unit, so browser zoom scaled it with the type.
+- **Fix:** `max(12px, 3.125vw)` — a viewport fraction is the same screen size at every zoom, while the
+  type keeps growing; and every page that declared its own padding (`/lab`, `/finder`,
+  `/illuminations`, `/ph-nth-sandbox`, `/problems`) now declares none.
+- **Guard:** `check-pages.mjs` fails when `main`'s padding-left is not 3.125% of the viewport.

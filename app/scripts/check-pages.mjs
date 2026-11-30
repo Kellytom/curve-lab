@@ -98,6 +98,12 @@ for (const route of ROUTES) {
         menu: document.querySelectorAll(".site-menu a").length,
         draft: document.querySelector(".draft")?.textContent.trim() || "",
         main: Boolean(document.querySelector("main#main")),
+        // the first rule: half an inch on every side, from the shell, never a page's own
+        padLeft: (() => {
+          const main = document.querySelector("main#main");
+          return main ? parseFloat(getComputedStyle(main).paddingLeft) : null;
+        })(),
+        innerWidth,
         selfLinks,
         // the hub's windows: four stills, and the pages themselves are not loaded in them
         windows: document.querySelectorAll(".window").length,
@@ -110,6 +116,15 @@ for (const route of ROUTES) {
     if (!found.title.startsWith("this page is ")) failures.push(`${route}: no page title`);
     if (!found.draft) failures.push(`${route}: no draft mark`);
     if (!found.main) failures.push(`${route}: no <main id="main">`);
+    // Half an inch at 96 dpi on a 1536 px window, and the same screen size at every
+    // zoom: 3.125vw, floored at 12px. The viewport fraction is what keeps it still
+    // while the type size changes (operator, 2026-11-29).
+    if (found.main && found.padLeft !== null) {
+      const expected = Math.max(12, 0.03125 * found.innerWidth);
+      if (Math.abs(found.padLeft - expected) > 0.75) {
+        failures.push(`${route}: main padding-left is ${found.padLeft}px, not ${expected.toFixed(1)}px (half an inch)`);
+      }
+    }
     if (found.selfLinks.length) failures.push(`${route}: links to itself (${found.selfLinks.join(", ")})`);
     if (route === "/") {
       // the hub shows four stills and does not run the pages inside the cards
@@ -130,4 +145,4 @@ if (failures.length) {
   console.error(failures.map((line) => `FAIL ${line}`).join("\n"));
   process.exit(1);
 }
-console.log(`ok — ${ROUTES.length} pages: one header, one main, the draft mark, no self-link`);
+console.log(`ok — ${ROUTES.length} pages: one header, one main, a half-inch margin, the draft mark, no self-link`);

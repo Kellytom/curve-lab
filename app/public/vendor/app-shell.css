@@ -171,10 +171,14 @@ main, main.container {
   width: 100%;
   max-width: 1180px;
   margin-inline: auto;
-  /* half an inch on every side (the operator, 2026-11-28: "1/2 inch margins on
-     all html please unless i say so"); the bottom keeps the 3.5rem breathing
-     room that was already there */
-  padding: 0.5in 0.5in 3.5rem;
+  /* Half an inch on every side, and it does NOT move when the type size does
+     (operator, 2026-11-28, twice on 2026-11-29: "keep them the same 1/2 inch all the
+     time, but raise or lower the type size"). A physical unit scales with the browser's
+     zoom; a viewport fraction does not, because the CSS viewport shrinks as the zoom
+     rises. 3.125vw is 48 px — half an inch at 96 dpi — on a 1536 px window, and stays
+     the same screen size at every zoom level. The floor keeps a narrow phone legible;
+     the bottom keeps the 3.5rem breathing room that was already there. */
+  padding: max(12px, 3.125vw) max(12px, 3.125vw) 3.5rem;
 }
 /* A panel of very large numbers scrolls inside itself; it never widens the page. */
 .pm-panel, .gd-panel, .st-panel, .pm-chart, .gd-plot, .st-plot {
