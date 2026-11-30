@@ -4436,3 +4436,50 @@ into Astro, so the sidecar writer exists once. `ClientRouter` in the page body �
 showcase page; `@view-transition` does the job in CSS. Full-file fallbacks for missing thumbnails — one
 page pointed at 3.3 GB of images. A repo-wide Biome format — 692 errors in code that predates the
 tool; it needs its own commit when DeepSeek2's tree is quiet.
+
+## 2026-11-29 (the naming plan is applied: 39,378 files, one path map)
+
+- **The action:** rename the kept files to the proposals in `naming-plan.csv`, repoint the manifest,
+  alias index and sidecars, rebuild the site. `scripts/photo-rename.ts` (rules in
+  `scripts/lib/photo-rename.ts`) does it in one pass from one old→new map.
+- **Measured:** 39,378 archive files moved (15.18 GB in place), 0 skipped; 42,017 manifest rows,
+  41,828 alias rows, 25,150 hash rows, 210 tag rows and 218 `duplicates.csv` rows repointed; 39,351
+  public copies renamed and 6,025 thumbnails re-keyed rather than rebuilt. 209 sidecars travelled
+  with their files. Manifest row count unchanged at 160,328; 137,530 kept rows, **0 missing**.
+- **The site shows the proposed names:** `hotels-mexico.html` prints `hotels-mexico-IMG_7008.png` and
+  its neighbours; the build is 137,375 files in 669 albums.
+- **The plan is partial, by date.** It was written 2026-11-27 with 39,378 rows; the archive has since
+  grown to 137,526 kept files, so the rest keep their names. Applying the rule to the whole archive is
+  a new proposal that needs the operator's word — it is not a repair of this one.
+- **Guards:** `tests/js/photo-rename.test.ts` (10 pass: collision → `-2`, an unchanged file holds its
+  name, a swap loses nothing, a missing file is skipped and not thrown, a stranger's file is never
+  overwritten); register 38 pass; manifest 160,328 valid, 0 invalid.
+- **Kept:** `manifest.jsonl.pre-rename`, `aliases.jsonl.pre-rename`, `hashes.jsonl.pre-rename`,
+  `tags.jsonl.pre-rename`, `duplicates.csv.pre-rename`, `photo-public/manifest.jsonl.pre-rename`.
+- **Next:** unchanged — publish the public tier needs a bucket choice, and the archive deposit needs
+  the Internet Archive route; both are `TODO.md` "Going public" rows that wait on the operator.
+
+## 2026-11-29 (the proof, the tiles, and two numbers that were wrong)
+
+- **The proof for the naming plan is met:** `node scripts/verify-photos.ts` reads **137,530 kept
+  rows: 0 missing**, 137,420 ok, 0 wrong bytes, 43 unreadable (pre-existing, sharp cannot open them),
+  67 wrong size. Manifest row count unchanged at 160,328; `check-photo-manifest` 160,328 valid.
+- **The 67 were all swaps, and are repaired.** Every one was a portrait HEIC recorded `3000×2250`
+  while the file holds `2250×3000`. `--fix-records` now repairs exactly that class (lib
+  `scripts/lib/photo-verify.ts`, test `tests/js/photo-verify.test.ts`, 3 pass), keeps
+  `manifest.jsonl.pre-fix`, and still refuses to rewrite a byte count. Register row 81.
+- **A second naming proposal exists and renames nothing:** `photo-reduced/naming-plan-2.csv` —
+  137,526 kept files, **81,627 keep their name, 55,899 would be renamed**. Generating it found and
+  fixed a real fault: the rule took the current stem as the original name, so a re-run proposed
+  `bw-bw-copy-of-mass-0002` (134,852 renames, most doubled). The rule is now one function,
+  `scripts/lib/photo-name.ts`, tested (5 pass, register row 80). Applying plan 2 is the operator's
+  word, not a repair.
+- **The site's thumbnail cache had never been filled** (10,120 of 137,375). `--thumbs-only` now writes
+  tiles and `--shard i/n` runs it in parallel; `sharp` replaced `sips` (about 0.4 s a file per core on
+  this Mac). The fill is running in four shards and is resumable; rebuild `photo-site.ts` once it
+  lands. Register row 79, `tests/js/photo-site.test.ts` (4 pass).
+- **At the gate:** register 38 pass; `check_asks` ok; app 200 (node v24.22.3, astro 7.4.13);
+  commits `401719b4`, `870f32b8`, `ad53f555`, `8621ea21`, `768ebfd8`.
+- **Next:** let the thumbnail fill finish, rebuild the site and check one album page; then the two
+  photo rows that need the operator — apply `naming-plan-2.csv`, and pick a bucket for
+  `photo-publish.ts`. The archive deposit is blocked by disk (41 GB archive, 18 GiB free).
