@@ -3,10 +3,14 @@ description: Run one Dev loop — recall, reason, choose the next action, then r
 agent: build
 ---
 
-`/dev` runs one turn of the loop in `dev/DEV.md`, and stops when the action's
-`Proves:` line is satisfied. It is the combination of `/memory`, `/think` and
-`/reflect` with the choosing step between them. Nobody tells it the next action;
-the files do.
+`/dev` **builds what is already decided**. It is development, not discovery:
+`/ponder` finds the solution, `/dev` acts on it. Operator, 2026-11-30: "you can keep
+/dev for later development".
+
+It runs one turn of the loop in `dev/DEV.md` and stops when the action's `Proves:`
+line is satisfied. The next action comes from the queue or from the operator's
+words, never from guesswork. If the queue holds no clear action, the answer is
+`/ponder`, not a wider search.
 
 Work in `/Users/thomaskelly/developer/curve-lab`.
 
@@ -28,6 +32,12 @@ That writes a queue row, makes it the choice, and puts it in the current run. Th
 do it, and tick it with the commit. The difference from `/dev` is who chose: he
 did, now instead of the queue's rank. Everything after that — the proof rule, the
 budget, the log — is the same. An instruction that leaves no row leaves no proof.
+
+## If the question is not settled yet
+
+Stop. `/dev` is not the place to decide what should be built; that is `/ponder`.
+Say which question is open, and either ponder it or ask the operator. A run that
+builds an unsettled idea spends five actions proving nothing.
 
 ## If you were handed words
 

@@ -76,7 +76,13 @@ Dev." Dev is the loop, not a fourth purpose: **memory → think → choose → w
 reflect → tick**. Each arrow is a file in `state/`, so a session that ends
 mid-loop loses nothing.
 
-- **The workflow is ask → run → steer → run → record.** `dev/DEV.md` §The workflow
+- **Ponder finds; dev builds.** `/ponder "<question>"` reasons round by round —
+  memory, think, sharpen, reflect — until the solution is one sentence with a
+  falsifier, then queues the first action. Operator, 2026-11-30: "until the solution
+  is clear.... then we can act." `/dev` builds what is decided and never invents the
+  question; if the queue holds no clear action, it says so and points back to
+  `/ponder`. Five rounds, one open question, no falsifier no close.
+- **The workflow is ask → ponder → run → steer → record.** `dev/DEV.md` §The workflow
   has the table: `/memory` and `/think` answer questions, `/dev` runs five actions,
   `/sharpen` steers, `/reflect` records, `/md` copies a reply. A question inside
   `/dev` is a misuse: `dev/commands/dev.md` routes it to `/memory` or `/think`.

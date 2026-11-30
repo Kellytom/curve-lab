@@ -1530,3 +1530,24 @@ measure becomes the first action.
 
 **`/md`** copies the previous reply as raw markdown to the clipboard and to
 `~/notes/replies/`, because the operator pastes replies into Sublime.
+
+## 2026-11-30 16:41 · /ponder finds the solution; /dev builds it
+
+> "redefine / dev the way i defined it: focused only on finding solutions. dont be
+> confused by the short name. you can keep /dev for later development, what i wanted
+> was something we will call / ponder which iterates through the memory / think /
+> sharpen and / reflect until the solution is clear.... then we can act."
+
+Two loops, two jobs, and the names no longer mislead:
+
+- **Ponder finds.** One question, at most five rounds, each round memory → think →
+  sharpen → reflect. It ends when the solution is one sentence with a falsifier; the
+  falsifier is mandatory, so "it seems right" cannot close it. It writes
+  `state/PONDER-int.md` and then one queue row. No code, no commits to source.
+- **Dev builds.** It takes the queue row ponder produced, or the operator's words,
+  and does the work in a run of at most five proved actions. It does not decide what
+  should be built. If the queue holds no settled action, it stops and says so.
+
+The sharpening sits inside ponder as the re-aim step, and its row still outranks the
+queue in the next Dev run — one register, two readers. `reflect` is the memory's
+write side in both loops; ponder records the reasoning, reflect records the decision.

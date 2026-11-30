@@ -51,6 +51,21 @@ that it existed and what it did.</p>
   trusted to show what was wrong.</li>
 </ul>
 <hr>
+<h2 id="2026-11-30-1641-ponder-finds-the-solution-dev-builds-it-this-commit">2026-11-30 16:41 · /ponder finds the solution; /dev builds it — this commit</h2>
+<p>Operator: "redefine / dev the way i defined it: focused only on finding solutions.
+dont be confused by the short name. you can keep /dev for later development, what i
+wanted was something we will call / ponder which iterates through the memory / think
+/ sharpen and / reflect until the solution is clear.... then we can act."</p>
+<p>So the system now has two loops, not one. <strong>Ponder</strong> is the reasoning loop:
+memory → think → sharpen → reflect, round by round, five rounds at most, one open
+question at a time, and a close needs a falsifier. It writes <code>state/PONDER-int.md</code>
+and then a queue row. <strong>Dev</strong> is the building loop and has been narrowed to that: it
+takes a decided action, acts, ticks with a proof, reports. <code>dev/commands/dev.md</code> now
+says plainly that if the question is unsettled, Dev stops and sends it back to ponder.</p>
+<p><code>scripts/ponder.py</code> (start, round, close, status, check) and
+<code>dev/commands/ponder.md</code> are new; the stub is in both command directories;
+<code>dev.py check</code> now checks eight jobs; <code>PonderLoopTest</code> refuses a close with no
+round, no falsifier, or a sixth round. 43 tests pass.</p>
 <h2 id="2026-11-30-1638-do-that-is-a-row-and-a-proof-must-be-a-real-commit-this-commit">2026-11-30 16:38 · "do that" is a row, and a proof must be a real commit — this commit</h2>
 <p>Operator: "what is the difference between /dev and me just saying 'do that'". The
 honest answer was: little, and that was the gap. The sentence carried his judgement

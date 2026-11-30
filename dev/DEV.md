@@ -8,17 +8,32 @@ Dev is not a fourth command beside the other three. It is the loop the three
 already form, written down with one home each, so the loop can run without the
 operator naming the next step.
 
-## The four jobs, one loop
+## Two loops: ponder finds, dev builds
+
+The operator, 2026-11-30: "what i wanted was something we will call / ponder which
+iterates through the memory / think / sharpen and / reflect until the solution is
+clear.... then we can act." That is the first loop. The second is the doing.
 
 | job | one line | writes |
 | --- | --- | --- |
 | `/memory` | what is recorded, cited, with the stale parts named | nothing (refreshes the said roll only) |
 | `/think` | the open problems, argued, three options at most | nothing |
+| `/sharpen` | the area to aim the next round at | `state/DEV-SHARPEN-int.md` |
 | `/reflect` | what this session learned, placed in one home, committed | the memory files |
-| Dev's next step | the one action, chosen from the three above | `state/DEV-NEXT-int.md` |
+| `/ponder` | one question, memory → think → sharpen → reflect, round by round, until the solution is clear | `state/PONDER-int.md`, then a queue row |
+| `/dev` | builds what is decided: choose, work, tick, report | `state/DEV-NEXT-int.md`, `DEV-RUN`, `DEV-LOG` |
 
-The loop is **memory → think → choose → work → reflect → tick**. Each arrow is a
-file, so the loop survives a session ending in the middle.
+**Ponder is the reasoning loop.** Each round answers three questions: what does the
+memory already say, where is the uncertainty, and is the solution one sentence yet?
+It stops at five rounds, and a close needs a falsifier — the observation that would
+prove it wrong. It writes no code.
+
+**Dev is the building loop.** It never decides what to build; it takes the queue row
+that ponder produced, or the operator's words, and acts. A run that builds an
+unsettled idea spends five actions proving nothing, so Dev stops and sends the
+question back to ponder.
+
+Each arrow is a file, so either loop survives a session ending in the middle.
 
 ## The workflow, in order
 
@@ -28,11 +43,12 @@ What you type, what it answers, and what it leaves behind.
 | --- | --- | --- | --- |
 | 1 | `/focus` then `/handon` | opens the session, reads what is fixed, takes the pointed action | nothing new; the session knows the repo |
 | 2 | `/memory "<question>"` | answers from the committed files, with citations, and says what is stale | the gitignored rolls are refreshed; no memory file is written |
-| 3 | `/think "<question>"` | weighs the open problems touching the question, at most three options, each with a cost, a risk and a first step | nothing; if you like an option, it becomes a queue row |
-| 4 | `/dev` | one run: five actions at most, each chosen from a row and ticked with a proof | `DEV-NEXT`, `DEV-RUN`, `DEV-LOG`, and the work done |
-| 5 | `/sharpen <area>` | closes the run and starts the next with that area first | a row in `DEV-SHARPEN`, a new run |
-| 6 | `/reflect` | folds what the session learned into the base files, one home per fact | the memory files, committed |
-| 7 | `/md` | copies the previous reply as markdown | `~/notes/replies/` and the clipboard |
+| 3 | `/think "<question>"` | weighs the open problems touching the question, at most three options, each with a cost, a risk and a first step | nothing on its own; a good option becomes a queue row |
+| 4 | `/ponder "<question>"` | reasons round by round — memory, think, sharpen, reflect — until the solution is one sentence with a falsifier | `state/PONDER-int.md`, then a queue row |
+| 5 | `/dev` | builds: one run, five actions at most, each chosen from a row and ticked with a proof | `DEV-NEXT`, `DEV-RUN`, `DEV-LOG`, and the work done |
+| 6 | `/sharpen <area>` | aims the next ponder round, and outranks the queue in the next dev run | a row in `DEV-SHARPEN`; a new run if one is open |
+| 7 | `/reflect` | folds what the session learned into the base files, one home per fact | the memory files, committed |
+| 8 | `/md` | copies the previous reply as markdown | `~/notes/replies/` and the clipboard |
 
 `/ltreflect` sits beside step 6 but runs once per tree, every two or three days,
 or when the gaps register holds three open lines: it surveys the whole memory
@@ -66,8 +82,10 @@ One home per thing. Nothing is described twice.
 | what `/reflect` does | `dev/commands/reflect.md` | by hand |
 | what `/ltreflect` does | `dev/commands/ltreflect.md` | by hand |
 | what `/think` does | `dev/commands/think.md` | by hand |
+| what `/ponder` does | `dev/commands/ponder.md` | by hand |
 | what `/dev` does | `dev/commands/dev.md` | by hand |
 | what `/sharpen` does | `dev/commands/sharpen.md` | by hand |
+| the open question and its rounds | `state/PONDER-int.md` | `scripts/ponder.py` |
 | the one action now | `state/DEV-NEXT-int.md` | `scripts/dev.py next` |
 | the ranked candidates | `state/DEV-QUEUE-int.md` | `/dev`, `/think`, `dev.py queue` |
 | the areas to sharpen | `state/DEV-SHARPEN-int.md` | `dev.py sharpen` |

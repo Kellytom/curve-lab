@@ -20,6 +20,25 @@ Rules:
 
 ---
 
+## 2026-11-30 16:41 · /ponder finds the solution; /dev builds it — this commit
+
+Operator: "redefine / dev the way i defined it: focused only on finding solutions.
+dont be confused by the short name. you can keep /dev for later development, what i
+wanted was something we will call / ponder which iterates through the memory / think
+/ sharpen and / reflect until the solution is clear.... then we can act."
+
+So the system now has two loops, not one. **Ponder** is the reasoning loop:
+memory → think → sharpen → reflect, round by round, five rounds at most, one open
+question at a time, and a close needs a falsifier. It writes `state/PONDER-int.md`
+and then a queue row. **Dev** is the building loop and has been narrowed to that: it
+takes a decided action, acts, ticks with a proof, reports. `dev/commands/dev.md` now
+says plainly that if the question is unsettled, Dev stops and sends it back to ponder.
+
+`scripts/ponder.py` (start, round, close, status, check) and
+`dev/commands/ponder.md` are new; the stub is in both command directories;
+`dev.py check` now checks eight jobs; `PonderLoopTest` refuses a close with no
+round, no falsifier, or a sixth round. 43 tests pass.
+
 ## 2026-11-30 16:38 · "do that" is a row, and a proof must be a real commit — this commit
 
 Operator: "what is the difference between /dev and me just saying 'do that'". The

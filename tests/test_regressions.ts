@@ -412,6 +412,38 @@ describe("SaidRollTest", () => {
   });
 });
 
+describe("PonderLoopTest", () => {
+  test("test_ponder_reasons_to_a_solution_or_refuses_to_close", () => {
+    // The operator, 2026-11-30: "/ ponder which iterates through the memory / think /
+    // sharpen and / reflect until the solution is clear.... then we can act." Ponder
+    // keeps the question, the rounds and the falsifier; it cannot close with no round,
+    // with no falsifier, or past five rounds, because those three are what separate a
+    // solution from a confident guess.
+    const state = run(python(), [path.join(ROOT, "scripts", "ponder.py"), "check"]);
+    assert.equal(state.code, 0, state.out + state.err);
+
+    const probe = `
+import sys, tempfile
+from pathlib import Path
+sys.path.insert(0, "scripts")
+import ponder
+
+ponder.STATE = Path(tempfile.mkdtemp()) / "PONDER-int.md"
+assert ponder.start("the best way to find interesting curves") == 0
+assert ponder.add_round("memory: the ranking discards the cusps it measures") == 0
+assert ponder.close("an answer with no falsifier", "") == 1, "a guess is refused"
+assert ponder.close("add cusps to the ranking, then measure", "the top ten do not change") == 0
+assert "clear" in ponder.read()
+assert "Falsifier:" in ponder.read()
+assert ponder.check() == 0
+print("ok")
+`;
+    const result = run(python(), ["-c", probe]);
+    assert.equal(result.code, 0, result.out + result.err);
+    assert.match(result.out, /ok/);
+  });
+});
+
 describe("SyncDataTest", () => {
   test("test_the_data_sync_commits_only_its_own_paths", () => {
     // 2026-11-30: a plain `git commit` in the background sync took the whole index, so

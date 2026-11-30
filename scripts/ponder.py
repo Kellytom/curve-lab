@@ -1,0 +1,190 @@
+"""Ponder — reason one question to a clear solution, then hand it to Dev.
+
+The operator, 2026-11-30: "something we will call /ponder which iterates through
+the memory / think / sharpen and / reflect until the solution is clear.... then we
+can act."
+
+Ponder writes no code and does no work. It keeps the question, the rounds, the
+evidence and the falsifier in `state/PONDER-int.md`, so a session ending mid-thought
+loses nothing.
+
+    .venv/bin/python scripts/ponder.py start "the best way to find interesting curves"
+    .venv/bin/python scripts/ponder.py round "<what this round settled>"
+    .venv/bin/python scripts/ponder.py status
+    .venv/bin/python scripts/ponder.py close "<the solution>" "<what would prove it wrong>"
+    .venv/bin/python scripts/ponder.py check
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+STATE = ROOT / "state" / "PONDER-int.md"
+QUEUE = ROOT / "state" / "DEV-QUEUE-int.md"
+MAX_ROUNDS = 5
+
+
+def now() -> str:
+    return datetime.now().strftime("%Y-%m-%d %H:%M")
+
+
+def read() -> str:
+    return STATE.read_text(encoding="utf-8") if STATE.exists() else ""
+
+
+def field(name: str) -> str:
+    match = re.search(rf"^\*\*{name}:\*\* (.+)$", read(), re.M)
+    return match.group(1).strip() if match else ""
+
+
+def is_open() -> bool:
+    return field("Status") == "open"
+
+
+def start(question: str) -> int:
+    question = " ".join(question.split())
+    if not question:
+        print('ponder: give the question, e.g. start "the best way to find interesting curves"')
+        return 1
+    if is_open():
+        print(f"ponder: already open — {field('Question')}")
+        print("close it first, or take another round on it")
+        return 1
+    STATE.write_text(
+        "# PONDER-int — one question, reasoned to a clear solution\n\n"
+        f"**Question:** {question}\n"
+        f"**Asked:** {now()}\n"
+        "**Round:** 0\n"
+        "**Status:** open\n"
+        "**Solution:** —\n\n"
+        "## Rounds\n\n"
+        "## Evidence\n",
+        encoding="utf-8",
+    )
+    print(f"ponder: open · {question}")
+    print("round 1 asks: what does the memory already say, and where is it silent?")
+    return 0
+
+
+def add_round(finding: str) -> int:
+    if not is_open():
+        print("ponder: no open question; run start first")
+        return 1
+    number = int(field("Round") or 0) + 1
+    if number > MAX_ROUNDS:
+        print(f"ponder: {MAX_ROUNDS} rounds is the bound — close it, or narrow the question")
+        return 1
+    finding = " ".join(finding.split()) or "nothing new"
+    text = read()
+    text = re.sub(r"^\*\*Round:\*\* .+$", f"**Round:** {number}", text, count=1, flags=re.M)
+    block = f"\n### Round {number} — {now()}\n\n- {finding}\n"
+    text = text.replace("## Evidence", block.rstrip("\n") + "\n\n## Evidence", 1)
+    STATE.write_text(text, encoding="utf-8")
+    print(f"ponder: round {number} recorded")
+    print(
+        "next: what is still unclear, who could prove it wrong, and is the solution one sentence yet?"
+    )
+    return 0
+
+
+def close(solution: str, falsifier: str) -> int:
+    if not is_open():
+        print("ponder: no open question")
+        return 1
+    solution, falsifier = " ".join(solution.split()), " ".join(falsifier.split())
+    if not solution or not falsifier:
+        print("ponder: a solution needs a falsifier — the test that would prove it wrong")
+        return 1
+    if int(field("Round") or 0) == 0:
+        print("ponder: no rounds yet; a solution with no reasoning behind it is a guess")
+        return 1
+    text = read()
+    text = text.replace("**Status:** open", "**Status:** clear")
+    text = re.sub(r"^\*\*Solution:\*\* .+$", f"**Solution:** {solution}", text, count=1, flags=re.M)
+    text = (
+        text.rstrip("\n")
+        + f"\n\n## Closed — {now()}\n\n- **Solution:** {solution}\n- **Falsifier:** {falsifier}\n"
+    )
+    STATE.write_text(text, encoding="utf-8")
+    in_queue = QUEUE.exists() and solution[:40] in QUEUE.read_text(encoding="utf-8")
+    print(f"ponder: clear · {solution}")
+    print(f"falsifier: {falsifier}")
+    print(
+        "hand it to Dev: "
+        + (
+            "a queue row already names it"
+            if in_queue
+            else 'scripts/dev.py queue "<the first action>" "<its proof>" ponder'
+        )
+    )
+    return 0
+
+
+def status() -> int:
+    if not STATE.exists():
+        print("ponder: no question yet")
+        return 0
+    print(f"ponder · {field('Status')} · round {field('Round') or 0}")
+    print(f"question: {field('Question')}")
+    if field("Status") == "clear":
+        print(f"solution: {field('Solution')}")
+    return 0
+
+
+def check() -> int:
+    if not STATE.exists():
+        print("ok: no ponder question on record")
+        return 0
+    text = read()
+    problems = []
+    if field("Status") not in {"open", "clear"}:
+        problems.append("status must be open or clear")
+    if not field("Question"):
+        problems.append("the question is missing")
+    if int(field("Round") or 0) > MAX_ROUNDS:
+        problems.append(f"more than {MAX_ROUNDS} rounds")
+    if field("Status") == "clear":
+        if not field("Solution") or field("Solution") == "—":
+            problems.append("clear, but no solution is written")
+        if "Falsifier:" not in text:
+            problems.append("clear, but no falsifier is written")
+    if problems:
+        for one in problems:
+            print(f"ponder: {one}")
+        return 1
+    print(f"ok: ponder {field('Status')} after {field('Round') or 0} rounds")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(add_help=True)
+    sub = parser.add_subparsers(dest="job", required=True)
+    s = sub.add_parser("start")
+    s.add_argument("question", nargs="+")
+    r = sub.add_parser("round")
+    r.add_argument("finding", nargs="+")
+    c = sub.add_parser("close")
+    c.add_argument("solution", nargs="+")
+    c.add_argument("--falsifier", required=True)
+    sub.add_parser("status")
+    sub.add_parser("check")
+    args = parser.parse_args()
+
+    if args.job == "start":
+        return start(" ".join(args.question))
+    if args.job == "round":
+        return add_round(" ".join(args.finding))
+    if args.job == "close":
+        return close(" ".join(args.solution), args.falsifier)
+    if args.job == "status":
+        return status()
+    return check()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

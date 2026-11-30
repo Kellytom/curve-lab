@@ -39,7 +39,7 @@ BUDGET = 5
 COMMANDS = ROOT / "dev" / "commands"
 DOORWAYS = Path.home() / ".config" / "opencode" / "commands"
 
-JOBS = ("memory", "reflect", "ltreflect", "think", "dev", "sharpen", "md")
+JOBS = ("memory", "reflect", "ltreflect", "think", "ponder", "dev", "sharpen", "md")
 SHA = re.compile(r"\b[0-9a-f]{7,40}\b")
 
 
@@ -315,6 +315,15 @@ def cmd_status() -> int:
         + (f" · first {queue[0][0]}: {queue[0][1][:80]}" if queue else "")
     )
     print(f"asks · {len(open_asks())} open · gaps · {len(open_gaps())} open")
+    ponder = STATE / "PONDER-int.md"
+    if ponder.exists():
+        text = ponder.read_text(encoding="utf-8")
+        question = re.search(r"^\*\*Question:\*\* (.+)$", text, re.M)
+        phase = re.search(r"^\*\*Status:\*\* (.+)$", text, re.M)
+        rounds = re.search(r"^\*\*Round:\*\* (.+)$", text, re.M)
+        if question:
+            print(f"ponder · {phase.group(1) if phase else '?'} · round {rounds.group(1) if rounds else '0'}"
+                  f" · {question.group(1)[:70]}")
     if LOG.exists():
         body = [c for c in rows(LOG.read_text(encoding="utf-8")) if len(c) == 5]
         if body:
