@@ -59,6 +59,14 @@ agent, writes into them when it learns something new — not only at a handoff.
   Fault, 2026-11-30: a freshness line read `2026-11-30` when the cited files were
   `2026-11-18 07:36`.
 
+### Each reply carries the question
+
+Operator, 2026-11-30: "since i usually copy your repsonsese and put theim in
+sublime if i think they are importaant, both you and deep1 should include the
+question in the response." So every reply that answers a question quotes it
+first, in the operator's words, then answers. A reply pasted into an editor has
+to say what it is answering without the conversation beside it.
+
 ## Plain English, always
 
 Write in plain English: short sentences, everyday words, one idea per sentence.

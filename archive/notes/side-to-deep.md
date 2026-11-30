@@ -193,3 +193,9 @@ Proved by: `opencode debug config` shows one `default_agent` (build); `debug age
 - `.opencode/commands/f*.md` now carry `agent: build`; `s*.md` carry `agent: sidechat`.
 - Deleted `~/.config/opencode/package.json`, `package-lock.json`, `node_modules` (V1 plugin 1.18.31, nothing loaded it); backups in `~/.config/opencode/backups/2026-11-30-agent-fix/`.
 - Editing `Side Chat.app/Contents/MacOS/run` broke its ad-hoc signature; re-signed, `codesign --verify` clean.
+
+---
+
+2026-11-30 14:2x
+- Operator rule, added to the repo `AGENTS.md` under "How a session begins": every reply that answers a question quotes the question first, in the operator's words, then answers — he pastes replies into Sublime and needs them to stand alone.
+- Applies to both agents; nothing to do on the `f` side except follow it.

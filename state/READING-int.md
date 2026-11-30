@@ -26,17 +26,17 @@ A session that reads only the files named in the message has skipped Tier 0.
 | # | file | lines | why |
 |---|---|---|---|
 | 0 | `state/SPRINT-int.md` | 170 | the sprint plan: found curves → integers → offsets → plates, one session per sprint |
-| 1 | `state/ASKS-int.md` | 41 | the operator's asks in their own words, with status and proof; a repeated ask means the first answer failed |
-| 2 | `senior-dev.md` | 53 | twelve working rules: verify where the operator looks, one number one definition, never write after a failed read, commit then stop |
-| 3 | `LTMemory-int.md` | 335 | the map, the invariants, what is settled and what is open |
+| 1 | `state/ASKS-int.md` | 46 | the operator's asks in their own words, with status and proof; a repeated ask means the first answer failed |
+| 2 | `senior-dev.md` | 63 | twelve working rules: verify where the operator looks, one number one definition, never write after a failed read, commit then stop |
+| 3 | `LTMemory-int.md` | 358 | the map, the invariants, what is settled and what is open |
 | 4 | `next-fhandoff-int.md` | 7 | the default next action, when the operator has not set one |
-| 5 | `state/PLAN-int.md` | 363 | the next few sessions, one action each, with what is parked and why |
-| 6 | `state/HANDOFF-int.md` | 4,438 | current truth — **read the tail (~80 lines), not the whole file** |
-| 7 | `TODO.md` | 1082 | the real checklist: grades, workstreams, open decisions. `workbench/todo.html` is its generated twin; load one, never both |
+| 5 | `state/PLAN-int.md` | 369 | the next few sessions, one action each, with what is parked and why |
+| 6 | `state/HANDOFF-int.md` | 4,502 | current truth — **read the tail (~80 lines), not the whole file** |
+| 7 | `TODO.md` | 1084 | the real checklist: grades, workstreams, open decisions. `workbench/todo.html` is its generated twin; load one, never both |
 | 8 | `goals.md` | 266 | the long arc and the offset tiers (also Tier 1) |
 | 9 | `state/ACHIEVEMENTS-int.md` | 118 | what is proved, with the command that re-derives it; stops rework |
-| 10 | `state/DESIGN-int.md` | 1261 | decisions already taken on controls, pages and naming, and why; stops the same argument twice |
-| 11 | `state/REGRESSIONS-int.md` | 146 | fixed faults and the test that guards each; read before changing a control, run before a handoff |
+| 10 | `state/DESIGN-int.md` | 1288 | decisions already taken on controls, pages and naming, and why; stops the same argument twice |
+| 11 | `state/REGRESSIONS-int.md` | 164 | fixed faults and the test that guards each; read before changing a control, run before a handoff |
 
 If an action names a file, that file joins the load. Nothing else joins it.
 
@@ -53,10 +53,10 @@ to *what is the next step*.
 | file | lines | answers |
 |---|---|---|
 | `SPEC.md` | 149 | what the deliverable is |
-| `app/src/content/docs/docs/project.md` | 175 | scope in and out; what is deliberately not built |
+| `app/src/content/docs/docs/project.md` | 183 | scope in and out; what is deliberately not built |
 | `goals.md` | 266 | the arc: plant-forms → ornament-forms, and the offset tiers |
 | `app/src/content/docs/docs/philosophy.md` | 231 | glyph, full line, sections, joints — the design rules |
-| `state/PORT-int.md` | 117 | the language boundary: browser JS, Node for tests only, Python kept where it is debugged |
+| `state/PORT-int.md` | 137 | the language boundary: browser JS, Node for tests only, Python kept where it is debugged |
 | `founder/LOG.md` | 188 | the founder's current focus, dated entries and priority tags; read the top section |
 
 **Scope in one line**, so it is never absent even when the files are not open:
