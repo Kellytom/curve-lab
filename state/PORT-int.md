@@ -115,3 +115,22 @@ count must say why in one line.
 Whether the rail lab replaces `integer-ph-rail.html` or sits beside it, and
 whether the Python chart survives. Those follow from the lab's first version,
 not from this plan.
+
+## The two ports, closed and registered — 2026-11-29
+
+The 2026-11-26 plan row asked for one thing per port: a line saying **retired**, or **naming its last
+consumer** — the proof that the port is not forgotten rather than an instruction to rewrite Python.
+
+| port | twin (live) | last Python consumer | what would retire it |
+|---|---|---|---|
+| `scripts/root_search.py` | `scripts/root_search.ts` + `app/src/lib/root-search.ts` — writes `workbench/root-candidates.json`, read by `/roots` | `scripts/adder_roots.py` imports `candidate` | moving `adder_roots.py`'s one call to the twin; the script is a generator, so it moves when that page's maths moves live |
+| `scripts/coupler_curves.py` | `scripts/coupler_curves.ts` + `app/src/lib/coupler-curves.ts` — writes `workbench/coupler-curves.json`, read by `/sandbox` | `tests/test_crossing_calibration.py` imports `crossings as coupler` | moving the calibration's coupler pin to the TS counter; the test is Python, so it moves with the register's own port |
+
+Both twins have their own tests and both pass: `tests/js/root-search.test.ts` (6 with the coupler file
+together) pins the mirrored pair, the stack at a half, the second pair and the x row; the coupler test
+rebuilds the committed `coupler-curves.json` from the TS. The Python files stay: they are the record of
+a search that ran, and neither is imported by a page.
+
+Rule for the next session: a port closes when its twin is the one the page or the script calls. A
+Python file left with no consumer is deleted in that same commit; until then, this table is the answer
+to "why is it still here".
