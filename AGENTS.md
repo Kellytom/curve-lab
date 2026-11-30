@@ -105,6 +105,11 @@ Hours go into fixing a fault, and a fault fixed twice is a process failure. So:
 
 ## Iteration: no wait over 5 seconds
 
+**Admin runs in the background too** (operator, 2026-11-30: "make that the norm: background so we can talk").
+A push, a doc rebuild, a test run, a mailbox append, a backup, a screenshot: start it, say in one line
+that it is running, and keep talking. Never make the operator wait for admin before the next question;
+report the result when it lands.
+
 **Nothing runs in the foreground for more than 5 seconds.** A command that will
 take longer goes to the background, and the work continues; report it when it
 lands. The operator does not sit and watch a test run.
