@@ -80,6 +80,19 @@ commits. It refuses to record a fact it cannot point at, and it says `no new fac
 writing a diary. Its rule against two homes for one fact is the same rule §6 gives for state
 files: several small truths that disagree is the failure mode, not the goal.
 
+### The survey: `/ltreflect` (2026-11-30)
+
+`/reflect` covers one session. `/ltreflect` surveys the whole repository: it counts the memory
+places, names the state files that the map never mentions, tests the map's paths and the
+pointers' commits, and probes one question per interrogative. It closes at most three gaps in a
+run and leaves the rest in `state/MEMORY-GAPS-int.md`. A survey that fixes everything is a diff
+nobody reads; the orphan count is the finding.
+
+Both commands run from this project or from `~`, because each has a doorway in
+`~/.config/opencode/commands/` that delegates to the project copy. Project commands load only
+from the session's project directory, which is why `/reflect` was invisible until the doorway
+was added.
+
 ## 4. The fault it caught, 2026-11-30
 
 `next-shandoff-int.md` was committed on 2026-11-29 and still asked for `gesture(control)` to be

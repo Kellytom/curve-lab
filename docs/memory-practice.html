@@ -121,6 +121,16 @@ closes any gap it filled, opens any gap it found, refreshes the line counts and 
 commits. It refuses to record a fact it cannot point at, and it says <code>no new facts</code> rather than
 writing a diary. Its rule against two homes for one fact is the same rule §6 gives for state
 files: several small truths that disagree is the failure mode, not the goal.</p>
+<h3 id="the-survey-ltreflect-2026-11-30">The survey: <code>/ltreflect</code> (2026-11-30)</h3>
+<p><code>/reflect</code> covers one session. <code>/ltreflect</code> surveys the whole repository: it counts the memory
+places, names the state files that the map never mentions, tests the map's paths and the
+pointers' commits, and probes one question per interrogative. It closes at most three gaps in a
+run and leaves the rest in <code>state/MEMORY-GAPS-int.md</code>. A survey that fixes everything is a diff
+nobody reads; the orphan count is the finding.</p>
+<p>Both commands run from this project or from <code>~</code>, because each has a doorway in
+<code>~/.config/opencode/commands/</code> that delegates to the project copy. Project commands load only
+from the session's project directory, which is why <code>/reflect</code> was invisible until the doorway
+was added.</p>
 <h2 id="4-the-fault-it-caught-2026-11-30">4. The fault it caught, 2026-11-30</h2>
 <p><code>next-shandoff-int.md</code> was committed on 2026-11-29 and still asked for <code>gesture(control)</code> to be
 added to <code>app/src/lib/quintic-lab.ts</code>. That function had landed in <code>c36ba7aa</code> on 2026-11-30,

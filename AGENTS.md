@@ -30,6 +30,17 @@ optional; `/fhandon` is the same opening for a focused `/fstart` session.
   memory checker's line — about a tenth of what `/focus` loads.
 - `/memory` never replaces `/focus`. It answers what `/focus` deliberately does
   not load, and it never answers from a compaction summary.
+- `/reflect` is the write side: it records what this session learned, one home
+  per fact, and commits the memory files alone. `/ltreflect` surveys the whole
+  repo's memory instead of one session, and closes at most three gaps. Both are
+  global doorways in `~/.config/opencode/commands/`, because project commands
+  load only from the session's project directory and a session may start from
+  `~` (operator, 2026-11-30: "/ reflect does not show up").
+- **The survey runs once per tree.** `/reflect` is per agent, because a
+  conversation's facts belong to one session. `/ltreflect` reads the shared
+  committed files, so DeepSeek1 and DeepSeek2 running it would find the same
+  gaps, append the same lines and race one commit. The session holding the
+  commit runs it; the other reads the result through `/memory`.
 
 ### The base files are shared — add to them as you go
 

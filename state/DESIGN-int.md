@@ -1287,6 +1287,56 @@ The operator: "apply the naming plan". `scripts/photo-naming.ts` stays read-only
 rows, 25,150 hash rows, 210 tag rows and 218 duplicate rows repointed; 39,351 public copies renamed and
 6,025 thumbnails re-keyed.
 
+## `/reflect` writes the memory; `/ltreflect` surveys it — 2026-11-30
+
+Operator: "make a command / reflect solely for improving the memory of the project", then,
+when the first version reflected only on the session: "/ ltreflect could do that".
+
+- **`/reflect` is session-sized.** It harvests the facts the conversation produced that can be
+  cited, gives each exactly one home, closes the gaps it filled, refreshes the line counts, and
+  commits the memory files alone. No code, no feature, no gate.
+- **`/ltreflect` is project-sized.** It measures drift with the checkers that already exist,
+  counts the memory places, names the state files that neither `READING-int.md` nor the map
+  mentions, tests the map's paths and the pointers' commits, and probes one question per
+  interrogative. It closes at most three gaps: a survey that fixes everything is a diff nobody
+  reads.
+- **Rejected: one command with a `project` argument.** The two jobs have different bounds —
+  eight files against twelve tool calls and five files — and the operator named the split.
+- **Both are global doorways.** Operator: "/ reflect does not show up". Project commands load
+  only from the session's project directory, and the session runs from `~`, so
+  `~/.config/opencode/commands/reflect.md` and `ltreflect.md` each delegate to the project copy
+  and run on `build`. Inside the repo the project copy wins (OpenCode's precedence), and command
+  files reload when saved, so no restart is needed. `/memory` has the same doorway; no other
+  command needs one.
+
+## Memory is looked up by its interrogative — 2026-11-30
+
+Operator: "what i meant by grammar was the lookup by who what where when why how etc...add a
+gaps comment: eg 'memory is missing for...'"
+
+- **Six keys, each with a home and a hole.** Who → `ASKS-int.md`/`DESIGN-int.md`; what →
+  `project.md`, `DESIGN`, `ACHIEVEMENTS`, `REGRESSIONS`; where → the map; when → the commit log;
+  why → `DESIGN`; how → the map, then the source. A hole is named the same way every time.
+- **Every answer ends with one gap line**, `gaps: none` or `gaps: memory is missing for …`. A
+  real gap is appended once to `state/MEMORY-GAPS-int.md`, the command's only write, so a gap
+  outlives the conversation that found it.
+- **Rejected: a list of question shapes.** The earlier table keyed on *why*, *what is proved* and
+  *what broke*, and had no row for a definitional question; "what is the project" had to be
+  routed by hand on its first use.
+- **Freshness carries a clock.** Fault of the same day: a line read `2026-11-30` when the cited
+  files were `2026-11-18 07:36`. The clock now comes from `stat` or `git log`; a date alone
+  cannot say whether a fact moved this morning.
+
+## Dependency alerts: the overrides do the work — 2026-11-30
+
+- `zod` 3.25.76 → 4.6.7; overrides pin `effect` 3.22.1, `deepmerge-ts` 8.0.2 and
+  `katex` ^0.19.1. Gate green (0 errors, 103 + 6 tests pass) and `npm audit` 0.
+- GitHub listed the four alerts as open for a while after the push. The dependency graph
+  recomputes on its own time; `gh api repos/Kellytom/curve-lab/dependabot/alerts?state=open` then
+  returned `none open` at 14:15. **Do not re-pin to chase a stale graph.**
+- No CI run is expected on a push: `native.yml` is `workflow_dispatch` only, by the operator's
+  decision of 2026-11-17, which its header states.
+
 ## 2026-11-30 14:37 · mirrors, degrees, and the septic→quintic reduction
 
 - **A mirror halves the knobs and does not lower the degree.** About the mirror point, with s = 2t − 1,

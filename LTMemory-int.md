@@ -86,6 +86,8 @@ or archetypal curves by using higher order rational parametric polynomials".
 | `scripts/check-saved.mjs`, `scripts/check-rails.mjs` | the headless page checks; run with `scripts/test.py --browser` |
 | `.opencode/commands/memory.md` | `/memory`: answers from these files with `path:line`, or prints the map; read-only, no subagent |
 | `.opencode/commands/reflect.md` | `/reflect`: writes what a session learned into the right base file, closes gaps, commits |
+| `.opencode/commands/ltreflect.md` | `/ltreflect`: surveys the whole repo's memory — orphans, stale paths, probe failures — and closes at most three gaps |
+| `~/.config/opencode/commands/` | the global doorways for `/memory`, `/reflect` and `/ltreflect`; project commands load only inside this repo |
 | `state/MEMORY-GAPS-int.md` | what `/memory` could not answer, one line per gap, appended by the command itself |
 | `app/src/content/docs/docs/` | the prose book, rendered by Starlight at `/docs`; ph-integer.md and hub.md are generated |
 | `goals.md` | the long arc: plant-forms → ornament-forms; endings, lattice marks, branches |

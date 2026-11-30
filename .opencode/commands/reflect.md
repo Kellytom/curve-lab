@@ -1,5 +1,5 @@
 ---
-description: Improve the project's memory — write what this session learned into the base files, close gaps, and commit
+description: Improve the memory from this session — write its facts into the base files, close gaps, commit
 agent: build
 ---
 
@@ -9,6 +9,9 @@ did, and leave that knowledge in the files `/memory` reads.
 
 Work in `/Users/thomaskelly/developer/curve-lab`. `$ARGUMENTS`, when given, is the
 topic to reflect on; otherwise reflect on the whole session.
+
+For a survey of the whole repo's memory rather than one session, use
+`/ltreflect`, which is the long-term counterpart of this command.
 
 ## 1. Harvest — only what can be cited
 
@@ -88,5 +91,6 @@ Then report the gaps closed, the gaps opened, and the commit hash. Nothing else.
   happened, and that a later session cannot use, does not belong.
 - Never pour a whole session into one file. Spread the facts by home, or the map
   becomes a second handoff.
+- Another session's uncommitted work is not a fact about memory. Leave it alone.
 - If nothing new was learned, reply `no new facts` and change nothing. An empty
   reflection is a true answer.
