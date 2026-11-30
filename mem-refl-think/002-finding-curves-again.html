@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second run of `/think` — the same question, after the definition — Curve Lab</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    color: #17150f; background: #fffdf7; }
+  main { padding: max(12px, 3.125vw); }
+  article { max-width: 65ch; margin: 0 auto; }
+  h1, h2, h3 { font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; line-height: 1.25;
+    margin: 2.2rem 0 0.6rem; }
+  h1 { font-size: 2rem; margin-top: 0; }
+  h2 { font-size: 1.35rem; border-top: 1px solid #e3ddcc; padding-top: 1.4rem; }
+  h3 { font-size: 1.08rem; }
+  p, li { max-width: 65ch; }
+  code, pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.86em; }
+  code { background: #f2eddf; padding: 0.1em 0.3em; border-radius: 3px; }
+  pre { background: #f7f2e6; border: 1px solid #e3ddcc; padding: 0.9rem 1rem; overflow-x: auto;
+    border-radius: 4px; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; font-size: 0.92em;
+    font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; display: block;
+    overflow-x: auto; }
+  th, td { border-bottom: 1px solid #e3ddcc; padding: 0.4rem 0.7rem; text-align: left;
+    white-space: nowrap; }
+  th { background: #f7f2e6; font-weight: 600; }
+  a { color: #7a3b00; }
+  hr { border: 0; border-top: 1px solid #e3ddcc; margin: 2.5rem 0; }
+  footer { max-width: 65ch; margin: 3rem auto 0; color: #6b6558; font-size: 0.82em;
+    border-top: 1px solid #e3ddcc; padding-top: 1rem; }
+</style>
+<main><article>
+<h1 id="second-run-of-think-the-same-question-after-the-definition">Second run of <code>/think</code> — the same question, after the definition</h1>
+<p><strong>Date:</strong> 2026-11-30 16:02
+<strong>Command:</strong> <code>/think</code>
+<strong>Asked:</strong> <em>"find questions to answer about the project: for example, can we
+algorithmically find interesting curves by using higher order curves that reflect
+around axes"</em></p>
+<h2 id="why-this-run-exists">Why this run exists</h2>
+<p>Run 001 asked three questions. Three things happened since, and each one changes
+the answer:</p>
+<ul>
+<li><strong>"Interesting" is now defined</strong>, in the operator's words of 2026-11-29 20:31
+  (<code>state/DESIGN-int.md</code>): most loops, most cusps, tight bends beside easy ones.
+  So "what does interesting mean" is no longer a question — it is an input.</li>
+<li><strong>Symmetry is a building tool, not a test.</strong> The one curve the operator called
+  interesting by name (<code>c-0134</code>) has no mirror at 9.97 %.</li>
+<li><strong>The identity claim was wrong.</strong> Run 001 said the project cannot tell two curves
+  apart. It has uids, unique names, a parameter-pair dedupe and a reduction solver
+  (<code>app/src/lib/reduction/reduce.ts</code>). The gap is narrower.</li>
+</ul>
+<p>Reading the code also corrected a claim inside run 001: the finder does count
+loops, through crossing pairs. What it ignores is the rest of its own measurement.</p>
+<h2 id="1-the-ranking-throws-away-half-of-what-the-measurement-produces">1. The ranking throws away half of what the measurement produces</h2>
+<p><strong>Evidence.</strong> <code>curve_lab/features.py</code> returns cusps, inflections and bend on every
+curve. <code>scripts/ph_finder.py:163</code> sorts only by crossing pairs, then symmetry, then
+grid — so cusps, inflections and bend are computed and discarded. The definition
+names loops <em>and cusps</em>; only one of the two reaches the order.</p>
+<p><strong>Options.</strong>
+- <strong>A</strong> add cusps to the sort key before symmetry — cost: one line; risk: cusps may
+  be rare, so it may barely reorder anything.
+- <strong>B</strong> score curves against the definition directly: loops + cusps + a tightness
+  number (which does not exist yet — see question 3) — cost: a weighting nobody
+  chose; risk: it invents the criterion it claims to apply.
+- <strong>C</strong> keep the order, filter out curves with no cusp and fewer than two crossings
+  — cost: one filter; risk: it removes the easy curves the definition wants beside
+  the tight ones.</p>
+<p><strong>Recommend A</strong>, because it is one line and it answers whether the order was ever
+wrong before anything is redesigned.</p>
+<p><strong>First step.</strong> Count cusps for the 55 curves in <code>workbench/finder.json</code> and compare
+the top ten by cusp with the stored order.</p>
+<p><strong>Proves it.</strong> If the top ten change, the ranking has been wrong since it was
+written. <strong>Would change my mind:</strong> all 55 having zero cusps, which would make the
+definition unreachable by the current box.</p>
+<h2 id="2-two-curves-one-archetype-the-missing-word">2. Two curves, one archetype — the missing word</h2>
+<p><strong>Evidence.</strong> Names are unique across registry names, aliases and uids
+(<code>state/DESIGN-int.md:867</code>), a parameter-pair dedupe exists (<code>:364</code>), and the
+reduction solver finds the closest simpler curve. What is missing is a name for the
+thing two curves share — "same archetype" has no test.</p>
+<p><strong>Options.</strong>
+- <strong>A</strong> reduce two curves to their simplest form and compare the coefficients —
+  cost: the solver already exists; risk: it tolerates error, so different curves may
+  collapse.
+- <strong>B</strong> compare the exact tuple features.py already returns (cusps, crossings,
+  symmetry, bend) — cost: one pass, no new maths; risk: too coarse to separate
+  neighbours.
+- <strong>C</strong> wait until question 1 settles what the ranking should be.</p>
+<p><strong>Recommend A, with B as a pre-filter</strong>, because the exact tuple is free and the
+reduction is the only test that names a shape rather than counts its parts.</p>
+<p><strong>First step.</strong> Reduce the 55 and count distinct simplest forms.</p>
+<p><strong>Proves it.</strong> If 55 curves reduce to a dozen forms, the families are real and the
+word is worth having. <strong>Would change my mind:</strong> every curve reducing to its own
+form, which would mean they are all distinct already.</p>
+<h2 id="3-tight-has-no-number">3. "Tight" has no number</h2>
+<p><strong>Evidence.</strong> The definition says "the most tight curves combines with easy curves",
+and nothing in the memory defines tight. <code>features.py</code> reports bend (arc over
+chord) and grid, but neither measures a sharp bend; the smallest radius is what a
+cut and an offset actually need.</p>
+<p><strong>Options.</strong>
+- <strong>A</strong> minimum radius of curvature — cost: one pass, the offset code already walks
+  the curvature; risk: a curve with one sharp point scores as tight everywhere.
+- <strong>B</strong> the grid — cost: already stored; risk: it measures exactness, not sharpness.
+- <strong>C</strong> maximum curvature — cost: the same as A; risk: the same as A, inverted.</p>
+<p><strong>Recommend A</strong>, because it is the number the workshop already uses to decide
+whether a cut or a rail survives.</p>
+<p><strong>First step.</strong> Measure the minimum radius for the five starred curves — if they
+share a floor, that floor is the number.</p>
+<p><strong>Proves it.</strong> The five starred curves clustering below one radius while the rest sit
+above it. <strong>Would change my mind:</strong> the starred curves spread across the range,
+which would mean tightness is not what they share.</p>
+<h2 id="not-proposed">Not proposed</h2>
+<ul>
+<li><strong>Widening the search box</strong> — it multiplies duplicates until question 1 and 2 are
+  answered.</li>
+<li><strong>Symmetry-first search</strong> — demoted from run 001: the operator's one named
+  interesting curve has no mirror.</li>
+<li><strong>Tschirnhausen</strong> (<code>state/SPRINT-int.md:19</code>), <strong><code>S</code> as quadrant 1 → quadrant 4</strong>
+  (<code>state/DESIGN-int.md:1357</code>), <strong>one command with a <code>project</code> argument</strong>
+  (<code>:1303</code>) — recorded as rejected.</li>
+</ul>
+<p>freshness: 2026-11-30 15:45 <code>state/DESIGN-int.md</code> (<code>features.py</code> 2026-11-18 07:36;
+<code>ph_finder.py</code> 2026-11-17 19:35; <code>reduce.ts</code> 2026-11-24 07:46)</p>
+</article></main>
+<footer>Generated by <code>scripts/mem_refl_think.py</code> from
+<code>002-finding-curves-again.md</code>. Edit the markdown, not this page.</footer>

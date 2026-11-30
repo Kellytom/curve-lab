@@ -20,3 +20,4 @@ beside it that is generated, never edited by hand:
 
 A run is a record, not a decision. An idea becomes real only when `/reflect`
 places it in `state/EXPLORATION-int.md`, or a decision in `state/DESIGN-int.md`.
+| 002 | 2026-11-30 16:02 | the same question, after the definition of interesting | `002-finding-curves-again.md` |
