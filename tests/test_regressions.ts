@@ -412,6 +412,48 @@ describe("SaidRollTest", () => {
   });
 });
 
+describe("DevLoopTest", () => {
+  test("test_dev_chooses_from_written_rows_and_refuses_a_proofless_tick", () => {
+    // The operator, 2026-11-30: "you should be able to combine /memory / reflect and
+    // / think to figure out what to do next without me telling you... Call this system
+    // Dev." Dev chooses from rows that already exist (sharpen, queue, an open ask, an
+    // open gap) and writes the choice to state/DEV-NEXT-int.md. A tick without a commit
+    // or a real path is refused, because a closed row with no proof is the fault the
+    // asks register exists to catch.
+    const check = run(python(), [path.join(ROOT, "scripts", "dev.py"), "check"]);
+    assert.equal(check.code, 0, check.out + check.err);
+
+    const probe = `
+import sys
+sys.path.insert(0, "scripts")
+import dev
+assert dev.proof_ok("closed by 9d7b7e60"), "a commit hash is a proof"
+assert dev.proof_ok("see \`state/DESIGN-int.md\`"), "an existing path is a proof"
+assert not dev.proof_ok("a feeling"), "a feeling is not a proof"
+assert not dev.proof_ok("\`state/NOPE-int.md\`"), "a missing path is not a proof"
+rows = dev.candidates()
+assert rows, "nothing is open, so the loop has nothing to choose"
+order = [dev.open_rows(dev.SHARPEN, 6), dev.open_rows(dev.QUEUE, 5), dev.open_asks(), dev.open_gaps()]
+print("ok", len(rows))
+`;
+    const result = run(python(), ["-c", probe]);
+    assert.equal(result.code, 0, result.out + result.err);
+    assert.match(result.out, /^ok \d+/m);
+  });
+});
+
+describe("MemoryStalenessTest", () => {
+  test("test_the_roll_and_the_freshness_lines_are_not_quietly_old", () => {
+    // The operator, 2026-11-30: every fault this week had one shape — the data aged
+    // and nothing failed, so the answer was quietly wrong. The said roll stopped on
+    // 2026-11-23 and looked current; a freshness line read 2026-11-30 when the cited
+    // file was 2026-11-18 07:36. This fails when a roll lags the newest commit by
+    // more than two days, or when a freshness line has a date and no clock.
+    const result = run(python(), [path.join(ROOT, "scripts", "check_memory_staleness.py")]);
+    assert.equal(result.code, 0, result.out + result.err);
+  });
+});
+
 describe("CommandLogTest", () => {
   test("test_every_command_change_is_written_in_the_log", () => {
     // The operator, 2026-11-30: "as you improve think memory and reflect keep a log

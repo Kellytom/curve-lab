@@ -68,6 +68,33 @@ optional; `/fhandon` is the same opening for a focused `/fstart` session.
   the same folder so nothing lost session to session". `scripts/check_command_log.py`
   fails when a command commit has no log line, and `CommandLogTest` runs it.
 
+### Dev — the three commands decide the next action together
+
+The operator, 2026-11-30: "you should be able to combine /memory / reflect and
+/ think to figure out what to do next without me telling you... Call this system
+Dev." Dev is the loop, not a fourth purpose: **memory → think → choose → work →
+reflect → tick**. Each arrow is a file in `state/`, so a session that ends
+mid-loop loses nothing.
+
+- **`/dev` runs one turn.** It reads `state/DEV-NEXT-int.md`, does that one
+  action, stops at its `Proves:` line, ticks the row and reflects. If nothing is
+  open, it runs `/think` and adds at most three queue rows.
+- **`/sharpen <area>`** writes the area the operator names (`sharpen:septic
+  math`) into `state/DEV-SHARPEN-int.md`, with a measure and a proof. An open
+  sharpen row outranks the queue, because it is the operator naming the target.
+- **The choice is checkable.** `scripts/dev.py next` picks from rows that exist,
+  in a fixed order — sharpen, queue, open ask, open gap — and writes the source.
+  `scripts/dev.py tick <id> "<proof>"` refuses a commit-less, file-less proof.
+- **One home per command.** The process text is `dev/commands/<job>.md`;
+  `.opencode/commands/*.md` and the doorways in `~/.config/opencode/commands/`
+  are stubs pointing at it, and `scripts/dev.py spec <job>` prints the same
+  words. Edit the home file and every way of running it changes.
+- **`/md`** copies the previous reply as markdown to the clipboard and
+  `~/notes/replies/`, for pasting into Sublime. Run `~/bin/oc-md` before
+  answering; report the word count and path, never the reply again.
+- **A cycle is only a cycle with a tick.** If the action did not finish, leave the
+  row open and say what blocked it. `/dev` that writes a plan did not run.
+
 ### The base files are shared — add to them as you go
 
 `/memory` searches every markdown file that holds project memory: `state/`
@@ -385,6 +412,10 @@ node --test tests/test_regressions.ts               # the fixed-bug register, ~5
 .venv/bin/python scripts/said_checklist.py --write   # fold new /said/ messages into the roll
 .venv/bin/python scripts/said_checklist.py           # the roll: every message a row, every done proved
 .venv/bin/python scripts/check_command_log.py        # a command change with no line in mem-refl-think/LOG.md
+.venv/bin/python scripts/dev.py status               # what Dev would do next, one screen
+.venv/bin/python scripts/dev.py next                 # choose one action, write state/DEV-NEXT-int.md
+.venv/bin/python scripts/dev.py check                # every command has one home and one stub
+~/bin/oc-md                                          # last reply as markdown: clipboard + ~/notes/replies/
 node scripts/set_png_flag.mjs <uid> keep|ignore   # flip one curve's PNG in git, then apply the flag
 npm --prefix app run check                        # astro check + eslint: the static gate
 npm --prefix app run test:pages                   # the 12 pages, stars and names, in a browser

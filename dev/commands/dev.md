@@ -1,0 +1,82 @@
+---
+description: Run one Dev loop — recall, reason, choose the next action, then record what it taught
+agent: build
+---
+
+`/dev` runs one turn of the loop in `dev/DEV.md`, and stops when the action's
+`Proves:` line is satisfied. It is the combination of `/memory`, `/think` and
+`/reflect` with the choosing step between them. Nobody tells it the next action;
+the files do.
+
+Work in `/Users/thomaskelly/developer/curve-lab`.
+
+**You are the loop, not a script.** The shell blocks hand you the state. Only you
+can say whether the chosen action is the right one, and the last word is the
+operator's: if the action is wrong, say so and change the queue row, do not
+silently pick another.
+
+## 1. Recall — what the memory already knows
+
+```sh
+cd /Users/thomaskelly/developer/curve-lab
+.venv/bin/python scripts/said.py 250 --push >/dev/null 2>&1
+.venv/bin/python scripts/said.py --who deep2 200 --push >/dev/null 2>&1
+.venv/bin/python scripts/dev.py status
+node scripts/sc_memory_check.mjs | tail -1
+```
+
+`dev.py status` prints the last choice, the open sharpen rows, the queue and the
+count of open asks and gaps. Read it; do not paste it.
+
+## 2. Reason — only when the state is thin or the last cycle stalled
+
+If `status` shows an open sharpen row, a queue row, or an open ask with a next
+step, skip to step 3. Reason first only when:
+
+- the queue is empty, or
+- the same row has been chosen twice with no tick, or
+- the operator's message named a new area.
+
+Then run `/think` on that area, and add at most three rows to
+`state/DEV-QUEUE-int.md`, each with an action and a proof.
+
+## 3. Choose — the one action, written down
+
+```sh
+.venv/bin/python scripts/dev.py next
+```
+
+It writes `state/DEV-NEXT-int.md` and appends the choice to
+`state/DEV-LOG-int.md`. The order is fixed: an open sharpen row first, then the
+queue, then an open ask, then an open gap. The output names the source, so the
+choice can be checked.
+
+Say the action in one sentence, then do it. Stop at its `Proves:` line.
+
+## 4. Record — what the action taught
+
+```sh
+cd /Users/thomaskelly/developer/curve-lab
+.venv/bin/python scripts/said_checklist.py --write
+.venv/bin/python scripts/dev.py tick <id> "<commit or file>"
+```
+
+`tick` closes the row only with a real commit hash or a file that exists. If the
+action did not finish, leave the row open and say what blocked it.
+
+Then run `/reflect` for the session's facts, in this order: tick first (so the
+row is closed with its proof), reflect second (so the facts find their home).
+Both commits may be one commit.
+
+## 5. Report
+
+Six lines at most: what was chosen and from where, what was done, the proof, what
+is next in the queue, and what would change your mind about the choice.
+
+## Rules
+
+- One action per run. Dev that does three things finishes none.
+- No new file for a fact that has a home (the table in `dev/DEV.md`).
+- The operator's message outranks the queue. If he names an area, `dev.py sharpen`
+  it first, then choose.
+- A cycle with no tick is not a cycle. Say it plainly instead of writing a plan.

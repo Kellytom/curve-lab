@@ -1,0 +1,373 @@
+"""Dev — the loop that turns /memory, /think and /reflect into a next action.
+
+The operator, 2026-11-30: "you should be able to combine /memory / reflect and
+/ think to figure out what to do next without me telling you... Self-sustaining
+development. Speed iteration success... Call this system Dev."
+
+Read `dev/DEV.md` first. This script is the mechanical half: it reads the small
+state files, chooses one action by a fixed order, and refuses to close a row
+without a proof. The judgement stays with the model.
+
+    .venv/bin/python scripts/dev.py status
+    .venv/bin/python scripts/dev.py next [--brief]
+    .venv/bin/python scripts/dev.py sharpen "septic math"
+    .venv/bin/python scripts/dev.py queue "an action" "its proof" [source]
+    .venv/bin/python scripts/dev.py tick Q-01 "<commit or file>"
+    .venv/bin/python scripts/dev.py spec think      # the same words the slash command reads
+    .venv/bin/python scripts/dev.py check
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+STATE = ROOT / "state"
+QUEUE = STATE / "DEV-QUEUE-int.md"
+SHARPEN = STATE / "DEV-SHARPEN-int.md"
+NEXT = STATE / "DEV-NEXT-int.md"
+LOG = STATE / "DEV-LOG-int.md"
+ASKS = STATE / "ASKS-int.md"
+GAPS = STATE / "MEMORY-GAPS-int.md"
+COMMANDS = ROOT / "dev" / "commands"
+DOORWAYS = Path.home() / ".config" / "opencode" / "commands"
+
+JOBS = ("memory", "reflect", "ltreflect", "think", "dev", "sharpen", "md")
+SHA = re.compile(r"\b[0-9a-f]{7,40}\b")
+
+
+def now() -> str:
+    return datetime.now().strftime("%Y-%m-%d %H:%M")
+
+
+def git(*args: str) -> str:
+    run = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+    return run.stdout.strip()
+
+
+def rows(text: str) -> list[list[str]]:
+    out = []
+    for line in text.splitlines():
+        if not line.startswith("| "):
+            continue
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+        if set(cells[0]) == {"-"} or cells[0] in {"key", "id", "when"}:
+            continue
+        out.append(cells)
+    return out
+
+
+def open_rows(path: Path, width: int) -> list[list[str]]:
+    if not path.exists():
+        return []
+    return [
+        c for c in rows(path.read_text(encoding="utf-8")) if len(c) == width and c[-1] == "open"
+    ]
+
+
+def open_asks() -> list[list[str]]:
+    if not ASKS.exists():
+        return []
+    return [c for c in rows(ASKS.read_text(encoding="utf-8")) if len(c) == 6 and c[3] == "open"]
+
+
+def open_gaps() -> list[str]:
+    if not GAPS.exists():
+        return []
+    text = GAPS.read_text(encoding="utf-8")
+    part = text.split("## Open", 1)
+    if len(part) < 2:
+        return []
+    body = part[1].split("## Filled", 1)[0]
+    return [line[2:].strip() for line in body.splitlines() if line.startswith("- ")]
+
+
+def proof_ok(proof: str) -> bool:
+    if any(SHA.fullmatch(sha) for sha in SHA.findall(proof)):
+        return True
+    for token in re.findall(r"`([^`]+)`", proof):
+        target = token.split()[0]
+        if "/" in target and (ROOT / target).exists():
+            return True
+    return False
+
+
+def candidates() -> list[dict[str, str]]:
+    """The fixed order: sharpen, queue, ask, gap. First open row wins."""
+    found = []
+    for cells in open_rows(SHARPEN, 6):
+        ident, area, _measure, step, proof, _status = cells
+        found.append(
+            {
+                "id": ident,
+                "action": f"sharpen {area}: {step}",
+                "proof": proof,
+                "source": f"sharpen {ident}",
+            }
+        )
+    for cells in open_rows(QUEUE, 5):
+        ident, action, proof, source, _status = cells
+        found.append(
+            {"id": ident, "action": action, "proof": proof, "source": f"queue {ident} ({source})"}
+        )
+    for cells in open_asks():
+        number, _when, ask, _state, proof, _note = cells
+        found.append(
+            {
+                "id": f"ask {number}",
+                "action": ask.strip('"'),
+                "proof": proof
+                if proof not in {"", "—", "-"}
+                else "a commit or file that answers it",
+                "source": f"ASKS-int.md row {number}",
+            }
+        )
+    for line in open_gaps():
+        found.append(
+            {
+                "id": "gap",
+                "action": line,
+                "proof": "the guard the gap names",
+                "source": "MEMORY-GAPS-int.md open",
+            }
+        )
+    return found
+
+
+def write_next(chosen: dict[str, str] | None) -> None:
+    if chosen is None:
+        body = (
+            "# DEV-NEXT-int — the one action\n\n"
+            f"**Chosen:** {now()}, by `scripts/dev.py next`\n\n"
+            "Nothing is open: the sharpen register, the queue, the asks and the gaps\n"
+            "are all closed. That is the moment to run `/think` on a new area, or ask\n"
+            "the operator what to sharpen next.\n"
+        )
+    else:
+        body = (
+            "# DEV-NEXT-int — the one action\n\n"
+            f"**Chosen:** {now()}, by `scripts/dev.py next`\n"
+            f"**From:** {chosen['source']}\n"
+            f"**Id:** {chosen['id']}\n\n"
+            f"**Action:** {chosen['action']}\n\n"
+            f"**Proves:** {chosen['proof']}\n\n"
+            "**Then:** run the action, stop at its proof, `scripts/dev.py tick "
+            f'"{chosen["id"]}" "<commit or file>"`, then `/reflect`.\n'
+        )
+    NEXT.write_text(body, encoding="utf-8")
+
+
+def append_log(ident: str, cycle: str, did: str, proof: str) -> None:
+    text = (
+        LOG.read_text(encoding="utf-8")
+        if LOG.exists()
+        else (
+            "# DEV-LOG-int — every Dev cycle, newest first\n\n"
+            "| when | id | cycle | did | proof |\n|---|---|---|---|---|\n"
+        )
+    )
+    row = f"| {now()} | {ident} | {cycle} | {did.replace('|', chr(92) + '|')} | {proof} |\n"
+    lines = text.rstrip("\n").splitlines()
+    head = lines[:6]
+    rest = lines[6:]
+    LOG.write_text("\n".join(head + [row.rstrip("\n")] + rest) + "\n", encoding="utf-8")
+
+
+def set_status(path: Path, ident: str, status: str, width: int) -> bool:
+    text = path.read_text(encoding="utf-8")
+    out, changed = [], False
+    for line in text.splitlines():
+        if line.startswith("| ") and line.split("|")[1].strip() == ident:
+            cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+            if len(cells) == width:
+                cells[-1] = status
+                line = "| " + " | ".join(cells) + " |"
+                changed = True
+        out.append(line)
+    if changed:
+        path.write_text("\n".join(out) + "\n", encoding="utf-8")
+    return changed
+
+
+def next_id(path: Path, prefix: str) -> str:
+    if not path.exists():
+        return f"{prefix}-01"
+    numbers = [int(m) for m in re.findall(rf"{prefix}-(\d+)", path.read_text(encoding="utf-8"))]
+    return f"{prefix}-{max(numbers, default=0) + 1:02d}"
+
+
+def cmd_status() -> int:
+    chosen = candidates()
+    print(f"Dev status · {now()}")
+    if NEXT.exists():
+        text = NEXT.read_text(encoding="utf-8")
+        action = re.search(r"^\*\*Action:\*\* (.+)$", text, re.M)
+        source = re.search(r"^\*\*From:\*\* (.+)$", text, re.M)
+        if action:
+            print(f"next · {source.group(1) if source else '?'} · {action.group(1)}")
+        else:
+            print("next · nothing chosen (run dev.py next)")
+    for cells in open_rows(SHARPEN, 6):
+        print(f"sharpen · {cells[0]} · {cells[1]} · {cells[3]}")
+    queue = open_rows(QUEUE, 5)
+    print(
+        f"queue · {len(queue)} open"
+        + (f" · first {queue[0][0]}: {queue[0][1][:80]}" if queue else "")
+    )
+    print(f"asks · {len(open_asks())} open · gaps · {len(open_gaps())} open")
+    if LOG.exists():
+        body = [c for c in rows(LOG.read_text(encoding="utf-8")) if len(c) == 5]
+        if body:
+            print(f"last cycle · {body[0][0]} · {body[0][1]} · {body[0][2]}")
+    print(f"candidates · {len(chosen)}")
+    return 0
+
+
+def cmd_next(brief: bool) -> int:
+    chosen = candidates()
+    pick = chosen[0] if chosen else None
+    write_next(pick)
+    if pick is None:
+        print("dev: nothing is open; run /think or ask for a sharpen area")
+        return 0
+    append_log(pick["id"], "chose", pick["action"], pick["source"])
+    if brief:
+        print(f"{pick['id']} · {pick['action']} — proves: {pick['proof']}")
+    else:
+        print(f"chosen {pick['id']} from {pick['source']}")
+        print(f"action: {pick['action']}")
+        print(f"proves: {pick['proof']}")
+        print(f"wrote: {NEXT.relative_to(ROOT)}")
+    return 0
+
+
+def cmd_sharpen(area: str) -> int:
+    area = " ".join(area.split())
+    if not area:
+        print('dev: a sharpen row needs an area, for example sharpen "septic math"')
+        return 1
+    ident = next_id(SHARPEN, "SH")
+    if not SHARPEN.exists():
+        SHARPEN.write_text(
+            "# DEV-SHARPEN-int\n\n| id | area | measure | next step | proof | status |\n"
+            "|---|---|---|---|---|---|\n",
+            encoding="utf-8",
+        )
+    text = SHARPEN.read_text(encoding="utf-8").rstrip("\n")
+    row = (
+        f"| {ident} | {area} | not yet measured | find the measure, then the first step | "
+        f"`{SHARPEN.relative_to(ROOT)}` | open |"
+    )
+    SHARPEN.write_text(text + "\n" + row + "\n", encoding="utf-8")
+    print(f"{ident} · {area} · open; the next /dev runs it first")
+    return 0
+
+
+def cmd_queue(action: str, proof: str, source: str) -> int:
+    ident = next_id(QUEUE, "Q")
+    text = QUEUE.read_text(encoding="utf-8").rstrip("\n")
+    row = f"| {ident} | {action} | {proof} | {source} | open |"
+    QUEUE.write_text(text + "\n" + row + "\n", encoding="utf-8")
+    print(f"{ident} · {action}")
+    return 0
+
+
+def cmd_tick(ident: str, proof: str) -> int:
+    width, path = (6, SHARPEN) if ident.startswith("SH-") else (5, QUEUE)
+    if not path.exists() or not set_status(path, ident, "done", width):
+        print(f"dev: no open row {ident} in {path.relative_to(ROOT)}")
+        return 1
+    if not proof_ok(proof):
+        set_status(path, ident, "open", width)
+        print(f"dev: {ident} needs a commit hash or a path that exists; got {proof!r}")
+        print("the row is still open")
+        return 1
+    append_log(ident, "done", f"closed {ident}", proof)
+    print(f"{ident} closed with {proof}")
+    return 0
+
+
+def cmd_spec(job: str) -> int:
+    path = COMMANDS / f"{job}.md"
+    if not path.exists():
+        print(f"dev: no job {job}; one of {', '.join(JOBS)}")
+        return 1
+    print(path.read_text(encoding="utf-8"))
+    return 0
+
+
+def cmd_check() -> int:
+    problems = []
+    for job in JOBS:
+        home = COMMANDS / f"{job}.md"
+        if not home.exists():
+            problems.append(f"dev/commands/{job}.md is missing")
+        stub = ROOT / ".opencode" / "commands" / f"{job}.md"
+        if not stub.exists():
+            problems.append(f".opencode/commands/{job}.md is missing")
+        elif f"dev/commands/{job}.md" not in stub.read_text(encoding="utf-8"):
+            problems.append(f".opencode/commands/{job}.md does not point at dev/commands/{job}.md")
+        doorway = DOORWAYS / f"{job}.md"
+        if not doorway.exists():
+            print(f"note: doorway {doorway} is absent on this machine")
+        elif f"dev/commands/{job}.md" not in doorway.read_text(encoding="utf-8"):
+            problems.append(f"doorway {doorway} does not point at dev/commands/{job}.md")
+    ids = [c[0] for c in rows(SHARPEN.read_text(encoding="utf-8")) if c] if SHARPEN.exists() else []
+    ids += [c[0] for c in rows(QUEUE.read_text(encoding="utf-8")) if c] if QUEUE.exists() else []
+    if len(ids) != len(set(ids)):
+        problems.append("DEV-SHARPEN-int.md and DEV-QUEUE-int.md share an id")
+    if NEXT.exists():
+        text = NEXT.read_text(encoding="utf-8")
+        chosen = re.search(r"^\*\*Id:\*\* (.+)$", text, re.M)
+        if chosen and chosen.group(1) not in ids:
+            problems.append(f"DEV-NEXT-int.md names {chosen.group(1)}, which is not a row")
+    if problems:
+        for one in problems:
+            print(f"dev: {one}")
+        return 1
+    print(f"ok: {len(JOBS)} jobs, one stub each, ids unique, next names a real row")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(add_help=True)
+    sub = parser.add_subparsers(dest="job", required=True)
+    sub.add_parser("status")
+    nxt = sub.add_parser("next")
+    nxt.add_argument("--brief", action="store_true")
+    sh = sub.add_parser("sharpen")
+    sh.add_argument("area", nargs="+")
+    q = sub.add_parser("queue")
+    q.add_argument("action")
+    q.add_argument("proof")
+    q.add_argument("source", nargs="?", default="dev")
+    t = sub.add_parser("tick")
+    t.add_argument("id")
+    t.add_argument("proof")
+    s = sub.add_parser("spec")
+    s.add_argument("name", choices=list(JOBS))
+    sub.add_parser("check")
+    args = parser.parse_args()
+
+    if args.job == "status":
+        return cmd_status()
+    if args.job == "next":
+        return cmd_next(args.brief)
+    if args.job == "sharpen":
+        return cmd_sharpen(" ".join(args.area))
+    if args.job == "queue":
+        return cmd_queue(args.action, args.proof, args.source)
+    if args.job == "tick":
+        return cmd_tick(args.id, args.proof)
+    if args.job == "spec":
+        return cmd_spec(args.name)
+    return cmd_check()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -51,6 +51,21 @@ that it existed and what it did.</p>
   trusted to show what was wrong.</li>
 </ul>
 <hr>
+<h2 id="2026-11-30-1622-dev-is-built-one-home-per-command-a-loop-a-sharpen-register-this-commit">2026-11-30 16:22 · Dev is built — one home per command, a loop, a sharpen register — this commit</h2>
+<p>Operator: "you should be able to combine /memory / reflect and / think to figure out
+what to do next without me telling you... Call this system Dev... if we modify the
+slash command the system is modified too."</p>
+<p>The four process files moved from <code>.opencode/commands/</code> to <code>dev/commands/</code>, and both
+that directory and <code>~/.config/opencode/commands/</code> now hold five-line stubs that say
+one thing: read the home file. <code>scripts/dev.py spec &lt;job&gt;</code> prints the same words, so
+an agent that cannot run a slash command runs the command's logic anyway.</p>
+<p>New: <code>dev/DEV.md</code> (what Dev is), <code>dev/commands/dev.md</code> (the loop),
+<code>dev/commands/sharpen.md</code> (<code>sharpen:septic math</code>), <code>dev/commands/md.md</code> (copy the last
+reply as markdown), <code>scripts/dev.py</code>, and four state files — <code>DEV-NEXT</code>, <code>DEV-QUEUE</code>,
+<code>DEV-SHARPEN</code>, <code>DEV-LOG</code>. <code>dev.py next</code> chooses in a fixed order (sharpen, queue, open
+ask, open gap) and writes why; <code>dev.py tick</code> refuses a row without a commit or a real
+path. <code>CommandLogTest</code> and <code>MemoryStalenessTest</code> already guard the log and the clocks;
+<code>DevLoopTest</code> guards the choose-and-refuse rule.</p>
 <h2 id="2026-11-30-1611-the-log-is-created-and-a-check-keeps-it-honest-this-commit">2026-11-30 16:11 · the log is created, and a check keeps it honest — this commit</h2>
 <p>Operator: "as you improve think memory and reflect keep a log in the same folder so
 nothing lost session to session". <code>mem-refl-think/LOG.md</code> is backfilled from the real

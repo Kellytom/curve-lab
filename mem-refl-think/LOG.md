@@ -20,6 +20,25 @@ Rules:
 
 ---
 
+## 2026-11-30 16:22 · Dev is built — one home per command, a loop, a sharpen register — this commit
+
+Operator: "you should be able to combine /memory / reflect and / think to figure out
+what to do next without me telling you... Call this system Dev... if we modify the
+slash command the system is modified too."
+
+The four process files moved from `.opencode/commands/` to `dev/commands/`, and both
+that directory and `~/.config/opencode/commands/` now hold five-line stubs that say
+one thing: read the home file. `scripts/dev.py spec <job>` prints the same words, so
+an agent that cannot run a slash command runs the command's logic anyway.
+
+New: `dev/DEV.md` (what Dev is), `dev/commands/dev.md` (the loop),
+`dev/commands/sharpen.md` (`sharpen:septic math`), `dev/commands/md.md` (copy the last
+reply as markdown), `scripts/dev.py`, and four state files — `DEV-NEXT`, `DEV-QUEUE`,
+`DEV-SHARPEN`, `DEV-LOG`. `dev.py next` chooses in a fixed order (sharpen, queue, open
+ask, open gap) and writes why; `dev.py tick` refuses a row without a commit or a real
+path. `CommandLogTest` and `MemoryStalenessTest` already guard the log and the clocks;
+`DevLoopTest` guards the choose-and-refuse rule.
+
 ## 2026-11-30 16:11 · the log is created, and a check keeps it honest — this commit
 
 Operator: "as you improve think memory and reflect keep a log in the same folder so

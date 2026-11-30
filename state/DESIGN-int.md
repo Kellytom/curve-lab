@@ -1458,3 +1458,75 @@ curves are therefore 0 % symmetric. So a symmetry-first search is not a variatio
 of the crossing-first search; it explores the region that search excludes by
 construction. Rank symmetry first, and the finding is a different population, not a
 reordering of the same one.
+
+## 2026-11-30 16:15 · recommendations to weigh before the memory spec
+
+The operator asked whether anything should be added before he writes a simple
+spec for `/memory`, `/reflect` and `/think`. These are **recommendations, not
+decisions**: the spec may overrule any of them, and until it does they are what
+the files already do.
+
+1. **Keep the read/write split.** `/memory` refreshes the data and writes no
+   memory file; `/reflect` folds and records; `/ltreflect` audits; `/think`
+   writes nothing. It is the cleanest line in the system, because a recall
+   command that edits the record it reports from can no longer be trusted.
+2. **Keep a bound on each command.** Today: `/memory` 5 tool calls, `/ltreflect`
+   12 calls / 5 files / 3 gaps, `/think` 10 calls / 3 problems. A bound is what
+   stops each of them becoming a second handoff nobody reads.
+3. **Say who folds the `/said/` roll.** 250 main-chat messages and 146 sidechat
+   rows are folded but still `open`, waiting to be ticked against a commit. That
+   debt is real, and no spec that ignores it will look honest in the register.
+4. **Decide where the commands live.** The project copies are in git; the
+   doorways in `~/.config/opencode/commands/` are not. `mem-refl-think/LOG.md` is
+   the only durable record of the doorways.
+5. **Name the failure the spec fixes.** A feature that is missing, or a wrong
+   answer that was seen? Every correction this week came from a wrong answer the
+   operator caught, so the second is the better material.
+
+**Added now, because it is a fault and not a preference — a staleness tripwire.**
+`scripts/check_memory_staleness.py` (test 40, `MemoryStalenessTest`) fails when:
+
+- a said roll's newest message is more than two days behind the newest commit —
+  the exact shape of the 2026-11-30 fault, when the roll stopped on 2026-11-23
+  and every question asked after that date looked unanswered;
+- a `freshness:` line carries a date but no clock, or cites a path that does not
+  exist — the fault recorded in `AGENTS.md`, a line reading 2026-11-30 when the
+  cited file was 2026-11-18 07:36.
+
+The asked rolls are on this machine only, so the check skips them in a clone and
+still checks the freshness lines.
+
+## 2026-11-30 16:22 · Dev: the three commands become one loop
+
+> "you should be able to combine /memory / reflect and / think to figure out what to
+> do next without me telling you. Try to implement the loops and combinations and
+> markdown files you share between memory reflect and think to reach that goal.
+> Self-sustaining development. Speed iteration success... Call this system Dev."
+
+Dev is the loop those three already form, with the choosing step written down:
+
+    memory → think → choose → work → reflect → tick
+
+Each arrow is a file, so a session ending mid-loop loses nothing:
+`state/DEV-NEXT-int.md` (one action, with its source and its proof),
+`state/DEV-QUEUE-int.md` (ranked candidates), `state/DEV-SHARPEN-int.md` (the areas the
+operator names), `state/DEV-LOG-int.md` (every choice and result).
+
+**One home per command.** The process text lives in `dev/commands/<job>.md`. The slash
+commands in `.opencode/commands/` and the doorways in `~/.config/opencode/commands/`
+are stubs that point at it, and `scripts/dev.py spec <job>` prints the same file. So
+editing the command edits the system, whichever way it is run — his sentence, "if we
+modify the slash command the system is modified too", is a file layout, not a promise.
+
+**The choice is mechanical; the judgement is not.** `dev.py next` only picks a row
+that exists, in a fixed order: an open sharpen row, then the queue, then an open ask,
+then an open gap. `dev.py tick` refuses to close a row without a commit hash or a path
+that exists. The model decides whether the chosen row is right; it cannot invent one.
+
+**Sharpen** is an area plus a measure plus a proof, in his form `sharpen:septic math`.
+A slash command cannot see a colon prefix, so `$ARGUMENTS` is the whole area and
+`/sharpen` writes the row. An area with no measure is allowed and honest: finding the
+measure becomes the first action.
+
+**`/md`** copies the previous reply as raw markdown to the clipboard and to
+`~/notes/replies/`, because the operator pastes replies into Sublime.
