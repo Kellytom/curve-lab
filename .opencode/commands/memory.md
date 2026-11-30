@@ -29,11 +29,14 @@ not summarise the project.
 ## A question — recall, three calls at most
 
 1. One grep, ranked by file, using the project's own words (`rails`, `fold`,
-   `pitch`, `grid`, `handoff`), not synonyms:
+   `pitch`, `grid`, `handoff`), not synonyms. Search every memory place, not a
+   subset: `state/`, `docs/`, the repo root (`TODO.md`, `goals.md`,
+   `senior-dev.md`, `AGENTS.md`, `SPEC.md`) and `app/src/content/docs/docs/`.
 
 ```sh
 cd /Users/thomaskelly/developer/curve-lab
-grep -rn -i -E '<term1>|<term2>|<term3>' state/*.md docs/*.md LTMemory-int.md next-*.md 2>/dev/null \
+grep -rn -i -E '<term1>|<term2>|<term3>' \
+  state/*.md docs/*.md *.md app/src/content/docs/docs/*.md 2>/dev/null \
   | cut -d: -f1 | sort | uniq -c | sort -rn | head -8
 ```
 
