@@ -1551,3 +1551,22 @@ Two loops, two jobs, and the names no longer mislead:
 The sharpening sits inside ponder as the re-aim step, and its row still outranks the
 queue in the next Dev run — one register, two readers. `reflect` is the memory's
 write side in both loops; ponder records the reasoning, reflect records the decision.
+
+## 2026-11-30 · the finder's degree is a formula, and it decides what can be found
+
+Operator, 2026-11-30: "it seems like it is spinning its wheels because there is no mention
+of quintic or septic curves which are the backbone of any improvement."
+
+`scripts/ph_finder.py` builds a curve as the integral of `u²−v²` and `2uv`
+(`speed_to_curve`), so the **position degree is `2·DEGREE + 1`**. The file sets
+`DEGREE = 2` at line 42, which is a **quintic**; `DEGREE = 3` is a **septic**. The finder
+has only ever run at 2, so no septic can come out of it, whatever the ranking does.
+
+That makes "the best way to find interesting curves" a degree question first and a
+ranking question second. A ranking change can reorder quintics; it cannot produce the
+septic backbone. The comparison that means something is a top twelve **per degree**, not
+one mixed list: the 412-curve registry mixes degrees, and the earlier top-twelve
+comparison did not say so.
+
+Queued for Dev by ponder `P-20261130-best-way-find-interesting-curves-3`; falsifier in
+`state/PONDER-int.md`.
