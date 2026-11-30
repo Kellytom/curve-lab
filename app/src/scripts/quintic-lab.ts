@@ -674,11 +674,21 @@ function render(): void {
       : "");
 }
 
-/** The operator's own score, or null; it rides beside the measured one. */
-function manualRating(): number | null {
+/**
+ * The operator's own score, or null. It is set by the `rate` button, never by
+ * the dropdown: the dropdown is a pending choice, and reading it as the rating
+ * made a shown 3 look like a rating nobody had given (operator, 2026-11-30).
+ */
+let manualScore: number | null = null;
+
+/** Show what was actually saved: none, 0, 1 ... 10 — not the dropdown's value. */
+function paintManual(): void {
+  const label = document.getElementById("ql-mine-rating");
+  if (label) label.textContent = `mine ${manualScore === null ? "\u2013" : manualScore}`;
+  // a pending choice belongs to the curve it was made on: on a new curve both
+  // the rating and the dropdown go back to none
   const select = document.getElementById("ql-manual") as HTMLSelectElement | null;
-  const value = Number(select?.value ?? "");
-  return select?.value && Number.isFinite(value) ? Math.max(1, Math.min(10, value)) : null;
+  if (select) select.value = manualScore === null ? "" : String(manualScore);
 }
 
 /** The save file, live in the box, so it can be copied without a server. */
@@ -711,7 +721,7 @@ function writeJson(controls: Point[][], alpha: number): void {
       name: labName,
       formula: savedFormula,
       rating: rating
-        ? { auto: rating.score, stars: rating.stars, manual: manualRating(), parts: rating.parts, why: rating.why }
+        ? { auto: rating.score, stars: rating.stars, manual: manualScore, parts: rating.parts, why: rating.why }
         : null,
     }),
     null,
@@ -829,15 +839,22 @@ els.loadFile.addEventListener("change", async () => {
     fitPending = true;
     schedule();
     const manual = (data.rating as { manual?: number | null } | undefined)?.manual ?? null;
+    manualScore = manual === null || manual === undefined ? null : Number(manual);
     const select = document.getElementById("ql-manual") as HTMLSelectElement | null;
-    if (select) select.value = manual === null ? "" : String(manual);
+    if (select) select.value = manualScore === null ? "" : String(manualScore);
+    paintManual();
     els.loadStatus.textContent = `loaded ${labUid} — ${labName}`;
   } catch (error) {
     els.loadStatus.textContent = `cannot load: ${(error as Error).message}`;
   }
 });
 
-document.getElementById("ql-manual")?.addEventListener("change", () => {
+document.getElementById("ql-rate")?.addEventListener("click", () => {
+  const select = document.getElementById("ql-manual") as HTMLSelectElement | null;
+  const value = select?.value ?? "";
+  const number = Number(value);
+  manualScore = value !== "" && Number.isFinite(number) ? Math.max(0, Math.min(10, number)) : null;
+  paintManual();
   schedule();
 });
 
@@ -1169,6 +1186,8 @@ async function showAutoCurve(next: number): Promise<void> {
   const entry = curves[autodrawIndex];
   applyAutoCurve(entry);
   autodrawBar(true, curves.length, entry.name);
+  manualScore = null;
+  paintManual();
   const stars = entry.rating ? ` \u00b7 \u2605${entry.rating.stars}/10` : " \u00b7 no rating (reload: \u2318R)";
   els.loadStatus.textContent =
     `autodraw ${autodrawIndex + 1}/${curves.length} — ${entry.name} · ${entry.formula}${stars}`;
@@ -1302,6 +1321,8 @@ if (firstBase) {
   stroke = DEMO.map((p) => [...p] as Point);
 }
 schedule();
+
+paintManual();
 
 // the URL decides: ?autodraw=N, ?sheet, or the first base curve above
 void bootAutodraw();
