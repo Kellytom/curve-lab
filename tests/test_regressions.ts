@@ -798,3 +798,21 @@ describe("ChosenMarkTest", () => {
     assert.equal(toNote({ uid: "c-0091", chosen: false }).chosen, undefined);
   });
 });
+
+describe("PicksAnalysisTest", () => {
+  test("test_the_picks_census_cannot_drift_silently", () => {
+    // The operator, 2026-11-30: "for now just treat the trimmed the same" and
+    // "please finish this analysis well". The census is the input the build is
+    // designed from, so a renamed family or a changed fold should fail here
+    // rather than quietly rewire the emitters.
+    const data = JSON.parse(read("workbench/picks-analysis.json"));
+    assert.equal(data.summary.marked, 65, "marks on the plates");
+    assert.equal(data.summary.distinct, 58, "a trimmed plate counts once, as its parent");
+    assert.equal(data.summary.rows, 40, "station curves");
+    assert.equal(data.summary.paths, 18, "exponent curves");
+    assert.equal(data.summary.degrees["5"], 20, "degree 5 is the mode");
+    assert.equal(data.summary.cusped.length, 3, "only three picks have a cusp");
+    assert.equal(data.summary.reducible, 33, "written in v = (2t-1)^2");
+    assert.equal(data.summary.folded["c-0057a"], "c-0057", "a trimmed variant folds to its parent");
+  });
+});

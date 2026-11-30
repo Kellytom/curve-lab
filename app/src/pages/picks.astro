@@ -1,0 +1,233 @@
+---
+// The operator's ** picks, analysed: exact station sets, no estimates.
+// Data: workbench/picks-analysis.json, written by scripts/picks_analysis.py.
+// Type from app/src/styles/doc-page.css; the shell owns the margin.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import "../styles/doc-page.css";
+
+const FILE = fileURLToPath(new URL("../../../workbench/picks-analysis.json", import.meta.url));
+const data = JSON.parse(readFileSync(FILE, "utf8"));
+const { summary, rows, paths } = data;
+
+const bands = rows.filter((one: any) => one.centreMultiplicity > 0);
+const arches = rows.filter((one: any) => one.centreMultiplicity === 0 && one.reducible);
+const imports = rows.filter((one: any) => !one.reducible);
+
+const pairLabel = (one: any) =>
+  [one.outer ? `outer ${one.outer}` : null, one.inner ? `inner ${one.inner}` : null]
+    .filter(Boolean)
+    .join(", ") || "no rational pair";
+
+const centreLabel = (one: any) =>
+  one.centreMultiplicity === 0
+    ? "none"
+    : one.centreMultiplicity === 1
+      ? "1/2"
+      : `1/2 × ${one.centreMultiplicity}`;
+---
+
+<BaseLayout title="the picks, analysed" pageTitle="The picks, analysed">
+  <article class="doc">
+    <h1>The picks, analysed</h1>
+
+    <p class="lead">{summary.marked} plates carry <b>[**]</b>. Seven are cut or tuned versions of
+      another plate, so they count once, as the parent: <b>{summary.distinct} curves</b>.
+      {summary.rows} are station curves (integer speeds, a scalar times the product of the
+      stations) and {summary.paths} are exponent curves (<code>x = C(t)^p</code>,
+      <code>y = S(t)^q</code>). Every number below is exact: rational stations by trial
+      division, irrational stations by a Sturm sequence.</p>
+
+    <dl class="facts">
+      <div><dt>marked plates</dt><dd>{summary.marked}</dd></div>
+      <div><dt>distinct curves</dt><dd>{summary.distinct}</dd></div>
+      <div><dt>station curves</dt><dd>{summary.rows}</dd></div>
+      <div><dt>exponent curves</dt><dd>{summary.paths}</dd></div>
+      <div><dt>degree 5</dt><dd>{summary.degrees["5"] || 0}</dd></div>
+      <div><dt>with a cusp</dt><dd>{summary.cusped.length}</dd></div>
+      <div><dt>vertical mirrors</dt><dd>{summary.speedKinds["x even / y odd"] || 0}</dd></div>
+      <div><dt>written in v = (2t−1)²</dt><dd>{summary.reducible}</dd></div>
+    </dl>
+
+    <h2>The 40 station curves are one construction</h2>
+
+    <p>Read the stations of the speed pair. The x speed is even in
+      <code>u = t − 1/2</code> for 33 of the 40, so <code>x(1−t) = X − x(t)</code>: the x
+      coordinate flips about a midpoint. The y speed is odd in <code>u</code> for 30, so
+      <code>y(1−t) = y(t)</code>: the y coordinate does not move. Together they are a
+      <b>reflection in a vertical line</b> — that is the look of the band. Three curves
+      (<code>m-arch</code>, <code>w-arch</code>, <code>lace-1of10-4</code>) negate both
+      coordinates instead, a half turn about a point.</p>
+
+    <p>The y stations themselves are a small vocabulary: a mirrored <b>outer pair</b>
+      <code>a, 1−a</code>, an optional mirrored <b>inner pair</b> <code>b, 1−b</code>, and the
+      <b>centre</b> <code>1/2</code> with a multiplicity. Every one of the 40 is made of
+      those pieces. The degree is exactly the sum:</p>
+
+    <p><code>degree = the sum of the multiplicities of those stations</code></p>
+
+    <p>So the -1, -3 and -4 in the catalogue names are not decoration: they are the
+      multiplicity at the centre. <code>lace-1of8-3</code> is
+      <code>y′ = B (t−1/8)(t−1/2)³(t−7/8)</code>, degree 1 + 3 + 1 = 5.
+      <code>lace-1of10-1of4-1</code> is <code>y′ = B (t−1/10)(t−1/4)(t−1/2)(t−3/4)(t−9/10)</code>,
+      five simple stations, degree 5. <code>wave-1of12-1of4-3</code> is four simple stations
+      plus the centre ×3, degree 4 + 3 = 7. A <code>2x</code> in the name doubles a pair (a
+      flat at each); <code>lace-1of12-2x1of3-1</code> is 1 + 2 + 1 + 2 + 1 = 7.</p>
+
+    <table>
+      <thead>
+        <tr><th>piece</th><th>how often</th><th>values seen</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>outer pair <code>a, 1−a</code></td>
+          <td>{rows.filter((one: any) => one.outer).length} of {summary.rows}</td>
+          <td>{Object.entries(summary.outer)
+            .filter(([key]) => key !== "null")
+            .sort((a: any, b: any) => b[1] - a[1])
+            .map(([key, count]: any) => `${key} ×${count}`)
+            .join(", ")}</td>
+        </tr>
+        <tr>
+          <td>inner pair <code>b, 1−b</code></td>
+          <td>{rows.filter((one: any) => one.inner).length} of {summary.rows}</td>
+          <td>{Object.entries(summary.inner)
+            .filter(([key]) => key !== "null")
+            .sort((a: any, b: any) => b[1] - a[1])
+            .map(([key, count]: any) => `${key} ×${count}`)
+            .join(", ")}</td>
+        </tr>
+        <tr>
+          <td>centre <code>1/2</code> multiplicity</td>
+          <td>{bands.length} of {summary.rows}</td>
+          <td>{Object.entries(summary.centre)
+            .filter(([key]) => key !== "0")
+            .sort((a: any, b: any) => Number(a[0]) - Number(b[0]))
+            .map(([key, count]: any) => `×${key}: ${count}`)
+            .join(", ")}</td>
+        </tr>
+        <tr>
+          <td>doubled stations (flats)</td>
+          <td>{rows.filter((one: any) => one.doubles.length).length} curves</td>
+          <td>{Object.entries(summary.doubled)
+            .sort((a: any, b: any) => b[1] - a[1])
+            .map(([key, count]: any) => `${key} ×${count}`)
+            .join(", ")}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Degrees</h2>
+
+    <table>
+      <thead>
+        <tr><th>degree</th><th>curves</th><th>what makes it</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>2</td><td>{summary.degrees["2"] || 0}</td><td>outer pair only, no centre (the arches)</td></tr>
+        <tr><td>3</td><td>{summary.degrees["3"] || 0}</td><td>outer pair + centre ×1</td></tr>
+        <tr><td>5</td><td>{summary.degrees["5"] || 0}</td><td>outer pair + centre ×3, or two pairs + centre ×1</td></tr>
+        <tr><td>6</td><td>{summary.degrees["6"] || 0}</td><td>outer pair + centre ×4</td></tr>
+        <tr><td>7</td><td>{summary.degrees["7"] || 0}</td><td>two pairs + centre ×3, or a doubled inner pair + centre ×1</td></tr>
+      </tbody>
+    </table>
+
+    <p class="note">Degree 5 is the mode at {summary.degrees["5"] || 0}, and degree 7 is next
+      at {summary.degrees["7"] || 0}. Nothing is degree 4 or 8: the construction cannot make
+      them. The catalogue's five-and-seven band is not a taste for odd numbers; it is the
+      centre multiplicity stepping 1 → 3.</p>
+
+    <h2>What the picks do not contain</h2>
+
+    <p>Only <b>{summary.cusped.length}</b> of the {summary.rows} contain a cusp at all:
+      {summary.cusped.join(", ")}. The earlier idea of building from cusps would have served
+      three of your forty. The picks are the smooth, even band.</p>
+
+    <p><b>{imports.length}</b> station curves are outside the construction entirely:
+      {imports.map((one: any) => one.name).join(", ")}. Both speeds are irrational and
+      neither is written in <code>v</code>. They are the imported fits (involute, Euler,
+      log-spiral, a knot, an ampere curve) and they belong in a third box, not in the
+      lace family.</p>
+
+    <h2>The 18 exponent curves</h2>
+
+    <p>These are <code>x = C(t)^p</code>, <code>y = S(t)^q</code> with
+      <code>C = (1−t²)/(1+t²)</code>, <code>S = 2t/(1+t²)</code>. The picks are the
+      petal family and its swaps: (1,3) three times, (3,1) twice, (1,5), (5,1), (1,7),
+      (7,1), (3,3), and five (1,1). The swap <code>p ↔ q</code> is the mirror in the line
+      <code>x = y</code>, so a pick and its swap are one shape seen twice.</p>
+
+    <table>
+      <thead>
+        <tr><th>uid</th><th>name</th><th>p</th><th>q</th><th>block</th><th>crossings</th><th>cuts</th></tr>
+      </thead>
+      <tbody>
+        {paths.map((one: any) => (
+          <tr>
+            <td><a href={`/plates/#${one.uid}`}><code>{one.uid}</code></a></td>
+            <td>{one.name}</td>
+            <td>{one.p ?? "—"}</td>
+            <td>{one.q ?? "—"}</td>
+            <td>{one.block || "—"}</td>
+            <td>{one.crossings}</td>
+            <td>{one.cuts}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <p class="note">Four carry two cuts and no crossings: the double-ended curves. Their
+      exponents are the same small set, so the "double" is a cutting choice, not a new
+      shape.</p>
+
+    <h2>All 40 station curves</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>uid</th><th>name</th><th>deg</th><th>pairs (y′)</th><th>centre</th>
+          <th>x′ stations</th><th>cusp</th><th>in v</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((one: any) => (
+          <tr>
+            <td><a href={`/plates/#${one.uid}`}><code>{one.uid}</code></a></td>
+            <td>{one.name}</td>
+            <td>{one.degree}</td>
+            <td>{pairLabel(one)}</td>
+            <td>{centreLabel(one)}</td>
+            <td>{one.stationsX === 0 ? "none (graph)" : one.stationsX}</td>
+            <td>{one.cusps || ""}</td>
+            <td>{one.reducible ? "yes" : "no"}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <h2>What this means for the build</h2>
+
+    <p><b>Two emitters, not one.</b> The station emitter takes an outer radius, an optional
+      inner radius, a centre multiplicity and a scalar, and writes the exact speeds. It
+      covers 33 of the 40; the seven imports need their own records, not a family. The
+      exponent emitter takes <code>p</code>, <code>q</code>, a block and cuts, and covers
+      the 18.</p>
+
+    <p><b>The ladder is already in the data.</b> Every reducible station curve has its speed
+      written in <code>v = (2t−1)²</code> times at most one <code>u</code>. Substituting
+      <code>v</code> halves the degree, which is why degree 7 and degree 5 are the same
+      construction at two multiplicities. A ladder page does not need to invent levels: it
+      reads them from the same station list.</p>
+
+    <p><b>Shape and display are separate axes.</b> All 40 station picks carry
+      <code>widthPct 0</code>, <code>plus 0</code>, <code>minus 0</code> and the default
+      profile. Their identity is the station list; the tuning values are a second,
+      untouched axis. That matters for the pen: position sets the stations, pressure can
+      set the width, and neither must move the other.</p>
+
+    <p class="note">Regenerate with <code>.venv/bin/python scripts/picks_analysis.py</code>.
+      The picks themselves are the <code>chosen</code> flag on each curve's row, read from
+      the database; a trimmed plate is folded into its parent.</p>
+  </article>
+</BaseLayout>

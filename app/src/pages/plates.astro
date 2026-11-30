@@ -62,6 +62,10 @@ const isChosen = (uid) => chosen.has(uid);
     <span id="chosen-count">{chosen.size}</span> marked, saved on the curve's own row with its
     name and importance. <span id="chosen-status" aria-live="polite"></span></p>
 
+  <p class="plates-count" id="picks-link">
+    <a href="/picks/">The picks, analysed</a> — the station sets and the construction behind them.
+  </p>
+
   <p class="plates-count" id="chosen-list">{chosen.size
     ? <><b>Your picks:</b> {[...chosen.entries()].map(([uid, name]) =>
         <span class="pick"><code>{uid}</code> {name}</span>)}</>
