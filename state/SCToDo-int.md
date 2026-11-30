@@ -11,6 +11,12 @@ gate is green; report the hash. Long items go to the background, never waited on
 
 ---
 
+## The next row — parked until after the OpenCode upgrade
+
+| # | row | `Proves:` | state |
+|---|---|---|---|
+| 0 | **Degree 7 (septic).** The operator, 2026-11-30: *"i want to step up to another level with this. 7th degree. save it for the next session after we upgrade opencode"*. Eight control points, degree-7 Bernstein; the lab gains a degree switch; the record's `degree` and the schema; the lattice denominator becomes q^7; the Inkscape extension and the formula machinery follow. | the lab draws a degree-7 span with eight handle points; a saved file round-trips with `"degree": 7`; the lattice CLIs answer for a septic; the exact-numbers guard (`No complex steps`) still passes | PARKED: after the OpenCode upgrade. Questions for DeepSeek1 recorded in `state/SC-HANDOFF-int.md` §4 |
+
 ## The next rows — set 2026-11-24
 
 I am DeepSeek2 (the sidechat, `deep2`); DeepSeek1 is the senior. The session that produced the

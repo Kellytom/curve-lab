@@ -150,3 +150,11 @@ touched: `app/src/lib/quintic-lab.ts`, `app/src/scripts/quintic-lab.ts`, `app/sr
 - Weights are a design choice, not a law: the rule is written beside the function so the senior can retune it in one place.
 
 touched: `app/src/lib/quintic-lab.ts`, `app/src/lib/quintic-save.ts`, `app/src/scripts/quintic-lab.ts`, `app/src/pages/quintic-lab.astro`, `scripts/autodraw-quintics.ts`, `app/public/quintic-autodraw/`, `tests/js/{gesture,autodraw}.test.ts`, `state/SPEC-quintic-save-int.md` · ran: `node --test tests/js/gesture.test.ts tests/js/autodraw.test.ts` → 15 pass; `check-quintic-lab` → ok; `check-autodraw` → ok
+
+**2026-11-30 (sidechat, DeepSeek2)** — degree 7 is the operator's next direction, parked:
+
+- Operator: "i want to step up to another level with this. 7th degree. save it for the next session after wer upgrade opencode". Written into `state/SCToDo-int.md` as row 0 (PARKED) and `state/SC-HANDOFF-int.md` §4 with the questions.
+- Decisions that are yours, not mine: whether a septic is `curve-lab.quintic/2` or the same format with `degree: 7`; whether the store grid still lands exact hits when the modulus is q^7 (measure first); how the cubic chain's error budget changes.
+- Facts to start from: `DEGREE`/`COUNT` are module constants in `app/src/lib/quintic-lab.ts`; `format/quintic.schema.json` pins degree 5; the Inkscape writer pins it too; the lattice CLIs assume five differences.
+
+touched: `state/SCToDo-int.md`, `state/SC-HANDOFF-int.md`, `state/SCmemory-int.md` · ran: reads only

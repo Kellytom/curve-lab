@@ -90,6 +90,31 @@ DeepSeek1 is the other; the `f` files are not mine.
 
 ## 4. The one next action
 
+**Parked by the operator, 2026-11-30: degree 7, after the OpenCode upgrade.**
+"i want to step up to another level with this. 7th degree. save it for the next session
+after wer upgrade opencode". Work it only when the upgrade is done.
+
+The shape of the row, and the questions it opens (DeepSeek1's to settle, none of them mine):
+
+- **Eight points, degree 7.** The lab has one span of six; a septic is eight, and every
+  "six" in the page, the helper names and the save reader has to become a degree, not a
+  constant. `COUNT` and `DEGREE` in `quintic-lab.ts` are the seed of that.
+- **Record and schema.** `format/quintic.schema.json` pins `"degree": 5`; `curve-lab.quintic/1`
+  would carry a septic. Is that a schema bump (`/2`) or the same format with a different
+  degree — the senior's call, as with the wrapper.
+- **The lattice.** A hit at t = p/q is a congruence mod q^d; for d = 7 the denominator is
+  q^7 and the store grid (74,649,600) may no longer hold the integers. Measure before
+  promising exactness.
+- **Fit, fullness and the chain.** The reduction, the least-squares fit and the cubic chain
+  all assume five differences; each needs the degree generalised, and a cubic chain of a
+  septic is a different error budget.
+- **The Inkscape extension** writes `"degree": 5` too; it follows the schema decision.
+
+Nothing in this list is started. The first measurable step is the lab drawing a septic from
+eight points with the fit and the chain, proved by one round-trip file.
+
+## 5. Later: the one next action after that
+
 **`gesture(control)` landed 2026-11-29.** It is in `app/src/lib/quintic-lab.ts` (crossings,
 inflections, negative inflections, x/y turning counts, width, height, aspect), with
 `tests/js/gesture.test.ts` (6 tests, green, all 20 bases). `scripts/analyze-quintic.ts` now

@@ -228,6 +228,9 @@ DeepSeek2's page). What is known:
   follow. **Construct the points for the property, never sample randomly:** a cusp is
   `B'(t0) = 0` solved for D3 and cumsummed, a tight bend is the same solve with a small
   non-zero target, a loop is an alternating-point pattern measured for crossings.
+- **Next level: degree 7 (2026-11-30).** The operator wants a septic (eight control points)
+  after the OpenCode upgrade. Every "six points" assumption — lab, save reader, schema,
+  lattice q^d, Inkscape extension, formula — has to become a degree. Row 0 of SCToDo.
 - **The stepper never moves:** controls sit at the start of the line and never hide, so a
   click cannot shift them under the pointer.
 - **Margins:** half an inch on every page, at every type size — set once in
