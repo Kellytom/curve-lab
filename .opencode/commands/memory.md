@@ -3,14 +3,20 @@ description: Recall what curve-lab remembers — read-only, cited, from files no
 ---
 
 Memory is the committed files, not the conversation. `$ARGUMENTS` is the
-question. If `$ARGUMENTS` is empty, the command prints the map. Run it in this
+question. If `$ARGUMENTS` is empty, the command shows the map. Run it in this
 session, not in a subagent, and keep it to four tool calls.
 
 Work in `/Users/thomaskelly/developer/curve-lab`.
 
+**You are the reader, not the printer.** These shell blocks find material; they do
+not answer anything. Never paste a block's output as the reply. Read it, say what
+it means in sentences, and when two files disagree or none is on point, say that
+plainly. A command that only greps is a command that cannot be wrong, and that is
+the failure mode.
+
 ## No question: the map, in one call
 
-Run this block once and print its output as it arrives.
+Run this block once, then read it and answer in at most six lines.
 
 ```sh
 cd /Users/thomaskelly/developer/curve-lab
@@ -24,8 +30,10 @@ echo "dirty files: $(git status --porcelain | wc -l | tr -d ' ')"
 echo '--- gaps ---'; sed -n '/^## Open/,/^## Filled/p' state/MEMORY-GAPS-int.md
 ```
 
-Then write one sentence: the next action that the pointer names. Do not summarise
-the project.
+Then write the map in at most six lines, in your own words: what the next action
+is, which files the pointer needs and which are stale, what the open gaps mean,
+and what is dirty in the tree. Do not summarise the project and do not repeat the
+block.
 
 ## A question: look it up by its grammar
 

@@ -7,6 +7,12 @@ agent: build
 It does not record, survey or change anything. `/reflect` writes, `/ltreflect`
 audits, and `/think` argues.
 
+**The argument is the work.** The greps below are a librarian: they hand you the
+lines. They cannot tell you what the lines mean, which problem is worth solving,
+or why one option beats another. Every sentence of the answer must be yours. If a
+section of this file is only executed, the run has failed even when the output is
+tidy.
+
 Read only. It never edits, commits, builds or tests. Its output is the value, and
 the operator copies it into Sublime.
 

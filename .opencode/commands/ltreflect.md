@@ -18,6 +18,13 @@ survey the whole repo.
 **The bound:** twelve tool calls, five files edited, one commit, at most three
 gaps closed. If the survey wants more, it writes gap lines instead.
 
+**Judge the numbers, do not report them.** The checks below count rows and list
+paths; they cannot say whether a thin file matters or whether a "missing" path is
+really gone. Every finding in the report must be read and judged — a path that
+does not resolve may have moved, and a file named by neither the reading list nor
+the map may be deliberate. If you only run the block, you are printing, not
+surveying.
+
 **One run per tree, not one per agent.** The survey reads the committed files,
 which DeepSeek1 and DeepSeek2 share, so a second run finds the same orphans and
 the same gaps, appends the same lines and races the first commit. Run it in the

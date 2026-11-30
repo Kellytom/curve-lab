@@ -7,6 +7,12 @@ agent: build
 feature, or run the gate. One job: make the next session know more than this one
 did, and leave that knowledge in the files `/memory` reads.
 
+**The judgement is the work.** The lists below are prompts for you, not a script.
+Only you can say which fact from this session matters, which file owns it, and
+whether two statements are really the same fact. A search can find the words; it
+cannot tell you that the session learned something. If you cannot say why a line
+will help the next session, do not write it.
+
 Work in `/Users/thomaskelly/developer/curve-lab`. `$ARGUMENTS`, when given, is the
 topic to reflect on; otherwise reflect on the whole session.
 

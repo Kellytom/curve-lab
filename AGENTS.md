@@ -48,6 +48,12 @@ optional; `/fhandon` is the same opening for a focused `/fstart` session.
   its cost, its risk and a first measurable step. It writes nothing. An idea is
   kept only when `/reflect` places it in `state/EXPLORATION-int.md`, or a
   decision in `state/DESIGN-int.md`.
+- **A command is a prompt, not a script.** All four commands say it in their first
+  paragraph: the shell blocks find the material, and the model reads it, judges it
+  and answers in sentences. Pasting a block's output is not an answer. Operator,
+  2026-11-30: "make sure memory reflect and think are not crippled slash commands
+  because they dont use ai and just 'search'" — a command that only greps cannot
+  be wrong, which is the failure it exists to prevent.
 
 ### The base files are shared — add to them as you go
 
