@@ -92,6 +92,37 @@ def add_round(finding: str) -> int:
     return 0
 
 
+def refine(path_text: str, what: str) -> int:
+    """Ponder may sharpen the prose that holds the answer; it may not touch code.
+
+    Operator, 2026-11-30: "pondering touches md files before an action, so yes a
+    paragraph can be refined". A refined file is recorded in the ponder's evidence,
+    so the writing is as traceable as the reasoning.
+    """
+    if not is_open():
+        print("ponder: no open question; a refinement belongs to one")
+        return 1
+    target = (ROOT / path_text).resolve()
+    try:
+        target.relative_to(ROOT)
+    except ValueError:
+        print("ponder: the file must be inside the repository")
+        return 1
+    if target.suffix not in {".md"}:
+        print("ponder: only markdown is refined here; code belongs to /dev")
+        return 1
+    if not target.exists():
+        print(f"ponder: no file {path_text}")
+        return 1
+    what = " ".join(what.split()) or "refined"
+    text = read()
+    line = f"- refined `{target.relative_to(ROOT)}`: {what} — {now()}\n"
+    text = text.replace("## Evidence", "## Evidence\n\n" + line.rstrip("\n") + "\n", 1)
+    STATE.write_text(text, encoding="utf-8")
+    print(f"ponder: refined {target.relative_to(ROOT)} · {what}")
+    return 0
+
+
 def close(solution: str, falsifier: str) -> int:
     if not is_open():
         print("ponder: no open question")
@@ -131,6 +162,11 @@ def status() -> int:
         return 0
     print(f"ponder · {field('Status')} · round {field('Round') or 0}")
     print(f"question: {field('Question')}")
+    for path_text in re.findall(r"^- refined `([^`]+)`", text, re.M):
+        if Path(path_text).suffix != ".md":
+            problems.append(f"refined {path_text}, which is not markdown")
+        if not (ROOT / path_text).exists():
+            problems.append(f"refined {path_text}, which does not exist")
     if field("Status") == "clear":
         print(f"solution: {field('Solution')}")
     return 0
@@ -148,6 +184,11 @@ def check() -> int:
         problems.append("the question is missing")
     if int(field("Round") or 0) > MAX_ROUNDS:
         problems.append(f"more than {MAX_ROUNDS} rounds")
+    for path_text in re.findall(r"^- refined `([^`]+)`", text, re.M):
+        if Path(path_text).suffix != ".md":
+            problems.append(f"refined {path_text}, which is not markdown")
+        if not (ROOT / path_text).exists():
+            problems.append(f"refined {path_text}, which does not exist")
     if field("Status") == "clear":
         if not field("Solution") or field("Solution") == "—":
             problems.append("clear, but no solution is written")
@@ -168,6 +209,9 @@ def main() -> int:
     s.add_argument("question", nargs="+")
     r = sub.add_parser("round")
     r.add_argument("finding", nargs="+")
+    f = sub.add_parser("refine")
+    f.add_argument("path")
+    f.add_argument("what", nargs="+")
     c = sub.add_parser("close")
     c.add_argument("solution", nargs="+")
     c.add_argument("--falsifier", required=True)
@@ -179,6 +223,8 @@ def main() -> int:
         return start(" ".join(args.question))
     if args.job == "round":
         return add_round(" ".join(args.finding))
+    if args.job == "refine":
+        return refine(args.path, " ".join(args.what))
     if args.job == "close":
         return close(" ".join(args.solution), args.falsifier)
     if args.job == "status":

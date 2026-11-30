@@ -20,6 +20,22 @@ Rules:
 
 ---
 
+## 2026-11-30 16:50 · a ponder refines the markdown that holds the answer — this commit
+
+Operator: "pondering touches md files before an action, so yes a paragraph can be
+refined". Ponder is no longer read-only against prose. `ponder.py refine <path>
+"<what changed>"` records the refinement in the ponder's Evidence with a clock — the
+edit itself is the editor's, as any edit is; `check` fails if a refined path is not markdown or no longer exists.
+Code is refused on purpose — that is `/dev`'s work — so the boundary between thinking
+and building stays where it was.
+
+**Second correction of the same kind.** The commit before this one said
+`PonderLoopTest` asserts that an open ponder and a missing ponder both block. It did
+not: the patch matched nothing, printed "gate assertions added", and wrote the file
+unchanged. The assertions are in the test now, and they run. Twice today a script
+printed success for an edit that did not happen, which means an edit's own output is
+not evidence — only a check that reads the file is.
+
 ## 2026-11-30 16:45 · everything is pondered before it is acted on — this commit
 
 Operator: "they both should be pondered befor any action". This reverses the rule

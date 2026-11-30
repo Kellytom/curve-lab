@@ -23,6 +23,13 @@ clear.... then we can act." That is the first loop. The second is the doing.
 | `/ponder` | one question, memory → think → sharpen → reflect, round by round, until the solution is clear | `state/PONDER-int.md`, then a queue row |
 | `/dev` | builds what is decided: choose, work, tick, report | `state/DEV-NEXT-int.md`, `DEV-RUN`, `DEV-LOG` |
 
+**Ponder may refine the prose.** Operator, 2026-11-30: "pondering touches md files
+before an action, so yes a paragraph can be refined". A round can sharpen the markdown
+that holds the answer — the project paragraph, a rule, a wrong sentence — through
+`ponder.py refine`, which accepts markdown inside the repo and refuses code. The edit
+is made with the editor; `refine` records it in the ponder's Evidence, so a changed
+paragraph is as traceable as a changed claim.
+
 **Ponder is the reasoning loop.** Each round answers three questions: what does the
 memory already say, where is the uncertainty, and is the solution one sentence yet?
 It stops at five rounds, and a close needs a falsifier — the observation that would

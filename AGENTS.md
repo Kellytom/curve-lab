@@ -82,6 +82,10 @@ mid-loop loses nothing.
   is clear.... then we can act." `/dev` builds what is decided and never invents the
   question; if the queue holds no clear action, it says so and points back to
   `/ponder`. Five rounds, one open question, no falsifier no close.
+- **A ponder may refine markdown.** Operator, 2026-11-30: "pondering touches md files
+  before an action, so yes a paragraph can be refined". `ponder.py refine <path>
+  "<what changed>"` accepts markdown inside the repo and refuses code, which is
+  `/dev`'s work. The refinement is recorded in the ponder's Evidence under a clock.
 - **Nothing is acted on before it is pondered.** Operator, 2026-11-30: "they both
   should be pondered befor any action". A lookup is a one-round ponder, not an
   exemption. `scripts/dev.py next` refuses while a ponder is open or missing;

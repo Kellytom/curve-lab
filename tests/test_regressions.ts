@@ -436,6 +436,31 @@ assert ponder.close("add cusps to the ranking, then measure", "the top ten do no
 assert "clear" in ponder.read()
 assert "Falsifier:" in ponder.read()
 assert ponder.check() == 0
+
+# a ponder may refine markdown, never code (operator, 2026-11-30)
+ponder.STATE = Path(tempfile.mkdtemp()) / "PONDER-int.md"
+assert ponder.start("refine the project paragraph") == 0
+assert ponder.add_round("memory: project.md draft A is the paragraph") == 0
+assert ponder.refine("app/src/content/docs/docs/project.md", "tighten one sentence") == 0
+assert "refined " in ponder.read() and "project.md" in ponder.read()
+assert ponder.refine("scripts/dev.py", "a code file") == 1, "code is dev's work"
+assert ponder.refine("state/nope.md", "a file that does not exist") == 1
+assert ponder.check() == 0
+ponder.STATE.write_text(
+    ponder.read().replace("app/src/content/docs/docs/project.md", "gone.md"),
+    encoding="utf-8",
+)
+assert ponder.check() == 1, "a refinement of a missing file fails the check"
+
+# the gate: nothing is acted on while a question is open
+import dev
+
+dev.PONDER = ponder.STATE
+assert not dev.ponder_gate()[0], "a refinement line still leaves the question open"
+assert ponder.close("quote project.md draft A", "a later decision contradicts it") == 0
+assert dev.ponder_gate()[0], "a clear ponder opens the gate"
+dev.PONDER = Path(tempfile.mkdtemp()) / "absent.md"
+assert not dev.ponder_gate()[0], "no ponder blocks an action"
 print("ok")
 `;
     const result = run(python(), ["-c", probe]);

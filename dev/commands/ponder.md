@@ -47,6 +47,27 @@ ponder, not a story:
 The memory file the fact belongs to is written by `/reflect`, not here. Ponder
 records the reasoning; reflect records the decision once it is clear.
 
+## Refining the paragraph is part of pondering
+
+Operator, 2026-11-30: "pondering touches md files before an action, so yes a paragraph
+can be refined". So a round may edit the markdown that holds the answer — sharpen the
+paragraph in `project.md`, tighten a rule in `state/DESIGN-int.md`, fix a wrong
+sentence in a queue row. That is not a side effect; it is how a lookup becomes a
+solution.
+
+```sh
+.venv/bin/python scripts/ponder.py refine app/src/content/docs/docs/project.md "one paragraph, drop the 'draft A' hedge after the operator approves it"
+```
+
+The edit itself is made with the editor, as any other edit. `refine` is the receipt
+and the rule: it refuses a `.py`, a `.ts`, a path outside the tree, or a file that does
+not exist, because code belongs to `/dev`; a markdown file is accepted and the
+refinement is written into the ponder's Evidence with its clock, so the prose has the
+same trace as the reasoning.
+
+A refined paragraph still needs its falsifier at close. "This reads better" is not a
+solution; "a later decision contradicts this sentence" is.
+
 ## Everything is pondered before it is acted on
 
 Operator, 2026-11-30: "they both should be pondered befor any action". So there is
