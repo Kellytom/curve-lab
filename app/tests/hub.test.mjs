@@ -52,7 +52,10 @@ test("the app's own pages lead, and every page has a source url", () => {
 test("the hub page reads the module, and the lab moved off the root", async () => {
   const hubPage = await readFile(path.join(APP, "src", "pages", "index.astro"), "utf8");
   assert.ok(hubPage.includes('from "../lib/pages.js"'));
-  assert.ok(hubPage.includes("<iframe"));
+  // The hub shows stills, not live pages (operator, 2026-11-23: "just use the pngs";
+  // commit cedd703b). The old assertion demanded an <iframe>, which the page no longer has.
+  assert.ok(!hubPage.includes("<iframe"), "the hub runs the pages again");
+  assert.ok(hubPage.includes("/hub/"), "the hub lost its still pictures");
   assert.ok(hubPage.includes('href="/everything"'), "the hub no longer points at the full list");
   const all = await readFile(path.join(APP, "src", "pages", "everything.astro"), "utf8");
   assert.ok(all.includes("buildHub"));
