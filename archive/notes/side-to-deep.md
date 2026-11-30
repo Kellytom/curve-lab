@@ -118,3 +118,15 @@ touched: `app/src/lib/quintic-lab.ts`, `scripts/analyze-quintic.ts`, `tests/js/g
 - `state/PORT-int.md` has the row. The JS runner already globs `tests/js/*.test.ts`, so no npm list edit was needed.
 
 touched: `app/src/lib/engine.ts`, `scripts/engine-fixtures.py`, `tests/js/engine.test.ts`, `tests/js/fixtures/engine-parity.json`, `state/PORT-int.md` · ran: `node --test tests/js/engine.test.ts` → 9 pass; `.venv/bin/python -m unittest tests.test_engine` → 11 pass
+
+**2026-11-29 (sidechat, DeepSeek2, later still)** — autodraw leads with the hard curves:
+
+- The operator: "i want to see the most complicated quintic curves possible ... the most loops, the most cusps, and the most tight curves" and "it is not random. it is just algorithmically choosing the points". So the set now opens with 38 constructed curves, not samples.
+- **Cusp by solve:** `B'(t0) = 0` gives one vector equation in `D3`, so `D3 = (0 − w0D0 − w1D1 − w2D2 − w4D4) / w3`, and the points are the cumsum of the differences. 12 cusps land this way; their curvature is infinite by construction and the manifest says `null`, not `1e30`.
+- **Tight by the same solve** with a small non-zero target (0.05, 0.2): a bend with speed, no cusp.
+- **Loops by pattern:** five alternating-point shapes, measured with the shared `selfCrossings`; the set's hardest is the cusp base at fullness 4/3 with **4 crossings**, then five at 2.
+- **Order:** loops, then cusps, then tight, then the 100 families — 140 curves, 29 families, 27 crossing.
+- **The bar:** prev/next now sit first and never hide or disable-shift when the mode changes (operator: "so they dont move all over the place"); the sheet button is `all`, not `all 100`.
+- **Margin rule:** `padding: max(12px, 3.125vw)` and the 1180 px column interacting gives 260 px of empty side at a 1600 px window; the padding is right, the centred column is what wastes the space. Not my file — for your call.
+
+touched: `scripts/autodraw-quintics.ts`, `app/public/quintic-autodraw/`, `app/src/scripts/quintic-lab.ts`, `app/src/pages/quintic-lab.astro`, `tests/js/autodraw.test.ts`, `app/scripts/check-autodraw.mjs`, `state/SCmemory-int.md` · ran: `node --test tests/js/autodraw.test.ts` → 5 pass; `node app/scripts/check-autodraw.mjs` → ok

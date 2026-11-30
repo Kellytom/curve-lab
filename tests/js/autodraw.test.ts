@@ -16,6 +16,9 @@ type Entry = {
   file: string;
   points: [number, number][];
   gesture: { crossings: number; inflections: number; xTurns: number; yTurns: number; aspect: number };
+  kind: "interesting" | "representative";
+  minSpeed: number | null;
+  maxCurvature: number | null;
   formula: string;
 };
 
@@ -25,9 +28,9 @@ const manifest = JSON.parse(readFileSync(new URL("manifest.json", DIR), "utf8"))
   curves: Entry[];
 };
 
-test("the autodraw manifest lists 100 curves, each with six points on the pad", () => {
+test("the autodraw manifest lists the set, each curve with six points on the pad", () => {
   assert.equal(manifest.format, "curve-lab.autodraw/1");
-  assert.equal(manifest.curves.length, 100);
+  assert.ok(manifest.curves.length >= 100, `only ${manifest.curves.length} curves`);
   assert.equal(manifest.count, manifest.curves.length);
   for (const curve of manifest.curves) {
     assert.equal(curve.points.length, 6, `${curve.uid}: six points`);
@@ -36,6 +39,24 @@ test("the autodraw manifest lists 100 curves, each with six points on the pad", 
       assert.ok(x >= 0 && x <= 1024 && y >= 0 && y <= 729, `${curve.uid}: (${x},${y}) off the pad`);
     }
   }
+});
+
+test("the hardest curves come first: loops, then cusps, then tight bends", () => {
+  const kinds = manifest.curves.map((curve) => curve.kind);
+  const firstRepresentative = kinds.indexOf("representative");
+  assert.ok(firstRepresentative > 20, `only ${firstRepresentative} interesting curves lead the set`);
+  assert.ok(kinds.slice(0, firstRepresentative).every((kind) => kind === "interesting"));
+  // the operator: "the most loops, the most cusps, and the most tight curves"
+  const leading = manifest.curves.slice(0, firstRepresentative);
+  const mostCrossings = Math.max(...leading.map((curve) => curve.gesture.crossings));
+  assert.ok(mostCrossings >= 2, `the front of the set reaches only ${mostCrossings} crossings`);
+  const cusps = leading.filter((curve) => (curve.minSpeed ?? 1) < 0.01);
+  assert.ok(cusps.length >= 5, `only ${cusps.length} cusps lead the set`);
+  // a cusp has no finite curvature, and the file says null rather than 1e30
+  assert.ok(cusps.every((curve) => curve.maxCurvature === null), "a cusp printed a finite curvature");
+  const curvatures = leading.map((curve) => curve.maxCurvature).filter((k): k is number => typeof k === "number");
+  const median = [...curvatures].sort((a, b) => a - b)[Math.floor(curvatures.length / 2)];
+  assert.ok(Math.max(...curvatures) > median, "no tight bend stands out among the leaders");
 });
 
 test("no two autodraw curves share a gesture: the set is representative, not repeated", () => {

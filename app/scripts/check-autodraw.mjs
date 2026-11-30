@@ -8,11 +8,14 @@
 // taken at the right moment. The checks below fail if the view is not the whole
 // pad, if the sheet has fewer than 100 curves, or if the sheet's ink leaves the pad.
 
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { gotoStable } from "./lib/navigate.mjs";
 
 const EXE = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const BASE = process.env.CURVE_LAB_URL || "http://127.0.0.1:4321";
+const manifest = JSON.parse(readFileSync(new URL("../public/quintic-autodraw/manifest.json", import.meta.url), "utf8"));
+const count = manifest.curves.length;
 
 const browser = await chromium.launch({ executablePath: EXE });
 const failures = [];
@@ -46,9 +49,40 @@ const check = (ok, what) => {
     };
   });
   check(sheet.transform === "translate(0 0) scale(1)", `sheet view is not the whole pad: ${sheet.transform}`);
-  check(sheet.subpaths === 100, `sheet has ${sheet.subpaths} curves, not 100`);
-  check(sheet.readout.includes("100 autodraw curves"), `readout: ${sheet.readout}`);
+  check(sheet.subpaths === count, `sheet has ${sheet.subpaths} curves, not ${count}`);
+  check(sheet.readout.includes(`${count} autodraw curves`), `readout: ${sheet.readout}`);
   check(sheet.inside, `sheet ink leaves the pad: ${JSON.stringify(sheet.spineBox)} vs ${JSON.stringify(sheet.padBox)}`);
+  check(errors.length === 0, errors.join("; "));
+  await page.close();
+}
+
+{
+  // the operator's own path: a plain page, no URL, no tap on the pad — one click
+  const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(`pageerror: ${error}`));
+  await gotoStable(page, `${BASE}/quintic-lab`);
+  await page.waitForTimeout(500);
+  check(await page.locator("#ql-autodraw-start").isVisible(), "the autodraw button is not visible on a plain page");
+  await page.click("#ql-autodraw-start");
+  await page.waitForFunction(
+    () => (document.getElementById("ql-load-status")?.textContent ?? "").startsWith(`autodraw 1/`),
+    { timeout: 15000 },
+  ).catch(() => {});
+  const afterStart = await page.locator("#ql-load-status").textContent();
+  check((afterStart ?? "").startsWith(`autodraw 1/${count}`), `after the autodraw button: ${afterStart}`);
+  check(await page.locator("#ql-next").isVisible(), "the stepper did not appear");
+  const pos = await page.locator("#ql-autodraw-pos").textContent();
+  check((pos ?? "").includes(`1/${count}`), `position readout: ${pos}`);
+  const curve = (await page.locator("#ql-spine").getAttribute("d")) ?? "";
+  check(curve.length > 100, "the button drew nothing");
+  // and the sheet button works from the same page
+  await page.click("#ql-autodraw-sheet");
+  await page.waitForFunction(
+    () => (document.getElementById("ql-readout")?.textContent ?? "").includes("autodraw curves"),
+    { timeout: 10000 },
+  ).catch(() => {});
+  check(await page.evaluate(() => (document.getElementById("ql-view").getAttribute("transform") === "translate(0 0) scale(1)")), "the sheet button left the view zoomed");
   check(errors.length === 0, errors.join("; "));
   await page.close();
 }
@@ -57,11 +91,11 @@ const check = (ok, what) => {
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
   await gotoStable(page, `${BASE}/quintic-lab?autodraw=0`);
   await page.waitForFunction(
-    () => (document.getElementById("ql-load-status")?.textContent ?? "").startsWith("autodraw 1/"),
+    () => (document.getElementById("ql-load-status")?.textContent ?? "").startsWith(`autodraw 1/`),
     { timeout: 15000 },
   ).catch(() => {});
   const first = await page.locator("#ql-load-status").textContent();
-  check((first ?? "").startsWith("autodraw 1/100"), `first status: ${first}`);
+  check((first ?? "").startsWith(`autodraw 1/${count}`), `first status: ${first}`);
   check(await page.locator("#ql-next").isVisible(), "the Next button is hidden");
   await page.click("#ql-next");
   await page.waitForFunction(
@@ -69,11 +103,11 @@ const check = (ok, what) => {
     { timeout: 5000 },
   ).catch(() => {});
   const second = await page.locator("#ql-load-status").textContent();
-  check((second ?? "").startsWith("autodraw 2/100"), `after Next: ${second}`);
+  check((second ?? "").startsWith(`autodraw 2/${count}`), `after Next: ${second}`);
   await page.click("#ql-prev");
   await page.waitForTimeout(300);
   const back = await page.locator("#ql-load-status").textContent();
-  check((back ?? "").startsWith("autodraw 1/100"), `after Previous: ${back}`);
+  check((back ?? "").startsWith(`autodraw 1/${count}`), `after Previous: ${back}`);
   const spine = (await page.locator("#ql-spine").getAttribute("d")) ?? "";
   check(spine.length > 100, "the single curve drew nothing");
   await page.close();
@@ -84,4 +118,4 @@ if (failures.length) {
   for (const failure of failures) console.error(`FAIL ${failure}`);
   process.exit(1);
 }
-console.log("ok   autodraw: sheet at 1:1 with 100 curves, single curve steps with the buttons");
+console.log(`ok   autodraw: sheet at 1:1 with ${count} curves, single curve steps with the buttons`);

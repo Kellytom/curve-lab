@@ -1027,9 +1027,9 @@ els.clear.addEventListener("click", () => {
 //
 // The 100 curves in `app/public/quintic-autodraw/` were written by
 // `scripts/autodraw-quintics.ts`: every base family at several fullnesses, each
-// also mirrored in x and y. `?autodraw=N` draws curve N (← → step through them),
-// `?sheet` draws all of them as a 10 × 10 contact sheet. The manifest carries the
-// points, so the page draws without fetching 100 files.
+// also mirrored in x and y. The controls sit directly above the pad — a button
+// starts the set, prev/next step it, "all 100" shows the contact sheet — and the
+// URL `?autodraw=N` / `?sheet` opens the same two modes.
 
 type AutoCurve = {
   uid: string;
@@ -1043,6 +1043,19 @@ type AutoCurve = {
 };
 
 const AUTO_MANIFEST = "/quintic-autodraw/manifest.json";
+
+let autodrawCurves: AutoCurve[] | null = null;
+let autodrawIndex = 0;
+let autodrawOn = false;
+
+async function loadAutodraw(): Promise<AutoCurve[]> {
+  if (autodrawCurves === null) {
+    const response = await fetch(AUTO_MANIFEST);
+    const data = await response.json() as { curves?: AutoCurve[] };
+    autodrawCurves = data.curves ?? [];
+  }
+  return autodrawCurves;
+}
 
 /** Draw one autodraw curve: its own six points, nothing to reduce. */
 function applyAutoCurve(entry: AutoCurve): void {
@@ -1062,6 +1075,36 @@ function applyAutoCurve(entry: AutoCurve): void {
   setReductionEnabled(false);
   fitPending = true;
   schedule();
+}
+
+/** The bar above the pad: the stepper is visible only while stepping. */
+function autodrawBar(on: boolean, total = 0, label = ""): void {
+  const prev = document.getElementById("ql-prev") as HTMLButtonElement | null;
+  const next = document.getElementById("ql-next") as HTMLButtonElement | null;
+  const pos = document.getElementById("ql-autodraw-pos");
+  const hint = document.getElementById("ql-autodraw-hint");
+  if (hint) hint.hidden = on;
+  // the stepper never hides: a control that appears and disappears moves the
+  // ones beside it, and the operator asked for it to stay put at the line's start
+  if (prev) prev.disabled = !on;
+  if (next) next.disabled = !on;
+  if (pos) pos.textContent = on ? `${autodrawIndex + 1}/${total} — ${label}` : "";
+}
+
+/** Show curve `next`, wrapping at either end. */
+async function showAutoCurve(next: number): Promise<void> {
+  const curves = await loadAutodraw();
+  if (curves.length === 0) {
+    els.loadStatus.textContent = "autodraw manifest is empty — run scripts/autodraw-quintics.ts";
+    return;
+  }
+  autodrawOn = true;
+  autodrawIndex = ((next % curves.length) + curves.length) % curves.length;
+  const entry = curves[autodrawIndex];
+  applyAutoCurve(entry);
+  autodrawBar(true, curves.length, entry.name);
+  els.loadStatus.textContent =
+    `autodraw ${autodrawIndex + 1}/${curves.length} — ${entry.name} · ${entry.formula}`;
 }
 
 /** All of them at once, 10 across, each scaled to its own cell. */
@@ -1122,44 +1165,58 @@ function drawSheet(curves: AutoCurve[]): void {
   const crossing = curves.filter((curve) => curve.gesture.crossings > 0).length;
   els.readout.textContent =
     `${curves.length} autodraw curves, ${cols} across · ${crossing} cross themselves · ` +
-    `open ?autodraw=N to step through them`;
+    `press autodraw to step through them`;
 }
+
+async function showSheet(): Promise<void> {
+  const curves = await loadAutodraw();
+  if (curves.length === 0) {
+    els.loadStatus.textContent = "autodraw manifest is empty — run scripts/autodraw-quintics.ts";
+    return;
+  }
+  autodrawOn = false;
+  autodrawBar(false);
+  drawSheet(curves);
+  els.loadStatus.textContent = `${curves.length} autodraw curves on one pad`;
+}
+
+// The controls are always live: no URL, no pad tap, no focus needed.
+const startButton = document.getElementById("ql-autodraw-start");
+startButton?.addEventListener("click", () => {
+  void showAutoCurve(autodrawOn ? autodrawIndex : 0);
+});
+document.getElementById("ql-autodraw-sheet")?.addEventListener("click", () => {
+  void showSheet();
+});
+document.getElementById("ql-prev")?.addEventListener("click", () => {
+  void showAutoCurve(autodrawIndex - 1);
+});
+document.getElementById("ql-next")?.addEventListener("click", () => {
+  void showAutoCurve(autodrawIndex + 1);
+});
+window.addEventListener("keydown", (event) => {
+  if (!autodrawOn) return;
+  if (event.key === "ArrowRight") void showAutoCurve(autodrawIndex + 1);
+  if (event.key === "ArrowLeft") void showAutoCurve(autodrawIndex - 1);
+});
 
 /** `?autodraw=N` or `?sheet`. Resolves to true when it took over the page. */
 async function bootAutodraw(): Promise<boolean> {
   const params = new URLSearchParams(location.search);
   if (!params.has("sheet") && !params.has("autodraw")) return false;
-  const manifest = await (await fetch(AUTO_MANIFEST)).json() as { curves?: AutoCurve[] };
-  const curves = manifest.curves ?? [];
-  if (curves.length === 0) {
-    els.loadStatus.textContent = "autodraw manifest is empty — run scripts/autodraw-quintics.ts";
+  try {
+    if (params.has("sheet")) {
+      await showSheet();
+      return true;
+    }
+    const start = Number(params.get("autodraw") ?? "0");
+    await showAutoCurve(Number.isFinite(start) ? start : 0);
     return true;
-  }
-  if (params.has("sheet")) {
-    drawSheet(curves);
-    return true;
-  }
-  let index = Number(params.get("autodraw") ?? "0");
-  const show = (next: number): void => {
-    index = ((next % curves.length) + curves.length) % curves.length;
-    const entry = curves[index];
-    applyAutoCurve(entry);
+  } catch {
     els.loadStatus.textContent =
-      `autodraw ${index + 1}/${curves.length} — ${entry.name} · ${entry.formula}`;
-  };
-  show(Number.isFinite(index) ? index : 0);
-
-  // buttons, because the arrow keys need the page to have focus and that is not
-  // something a reader should have to know
-  const nav = document.getElementById("ql-autodraw-nav");
-  if (nav) nav.hidden = false;
-  document.getElementById("ql-prev")?.addEventListener("click", () => show(index - 1));
-  document.getElementById("ql-next")?.addEventListener("click", () => show(index + 1));
-  window.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowRight") show(index + 1);
-    if (event.key === "ArrowLeft") show(index - 1);
-  });
-  return true;
+      "autodraw could not load — is the dev server serving /quintic-autodraw/manifest.json?";
+    return true;
+  }
 }
 
 // Open on the first base curve, so the pad shows a classic quintic at once.

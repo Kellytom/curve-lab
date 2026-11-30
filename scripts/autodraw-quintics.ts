@@ -20,7 +20,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { QUINTIC_BASES } from "../app/src/lib/quintic-bases.ts";
-import { blendFullness, gesture, plainFormula, type Point } from "../app/src/lib/quintic-lab.ts";
+import { blendFullness, curvature, derivative, gesture, plainFormula, selfCrossings, type Point } from "../app/src/lib/quintic-lab.ts";
 import { buildLabFile, type LabFormula } from "../app/src/lib/quintic-save.ts";
 
 const OUT = join(import.meta.dirname, "..", "app", "public", "quintic-autodraw");
@@ -110,7 +110,17 @@ const toLabFormula = (control: Point[]): LabFormula => {
   };
 };
 
-type Candidate = { uid: string; name: string; family: string; fullness: string; points: Point[] };
+type Candidate = {
+  uid: string;
+  name: string;
+  family: string;
+  fullness: string;
+  points: Point[];
+  kind: "interesting" | "representative";
+  /** For a crafted curve: the numbers it was ranked on. */
+  minSpeed?: number;
+  maxCurvature?: number;
+};
 
 // Interleaved on purpose: each fullness, then each family, then its two mirror
 // images. Walking one family at a time to exhaustion would fill all 100 slots
@@ -141,22 +151,230 @@ for (const variant of FULLNESSES) {
   }
 }
 
-const kept: Candidate[] = [];
-const seenGesture = new Set<string>();
-const seenShape = new Set<string>();
-for (const candidate of candidates) {
-  if (kept.length >= LIMIT) break;
-  const shape = shapeKey(candidate.points);
-  const sign = gestureKey(candidate.points);
-  if (seenShape.has(shape) || seenGesture.has(sign)) continue;
-  seenShape.add(shape);
-  seenGesture.add(sign);
-  kept.push(candidate);
+// -- the hardest curves, constructed rather than sampled -------------------
+//
+// The operator, 2026-11-29: "it is not random. it is just algorithmically
+// choosing the points so that they make loops etc." So each family below is
+// solved for its property, not searched for:
+//
+//   cusp   B'(t0) = 0 exactly. B'(t) = 5 sum_i C(4,i) t^i (1-t)^(4-i) D_i, one
+//          vector equation in D3, so D3 = (0 - the other four) / w3. The point
+//          sets are then cumsum(D).
+//   tight  the same equation with a small non-zero target: the speed at t0 is
+//          set to 0.05, 0.2 or 0.5 of the shape's own scale, which is a bend
+//          without a cusp.
+//   loop   the loop family's middle points pushed out by a factor, which is how
+//          a quintic is made to cross itself more than once.
+
+const choose4 = (i: number): number => [1, 4, 6, 4, 1][i];
+
+/** Control points from the five differences. */
+function pointsFromDifferences(D: Point[]): Point[] {
+  const out: Point[] = [[0, 0]];
+  D.forEach((d, i) => out.push([out[i][0] + d[0], out[i][1] + d[1]]));
+  return out;
 }
 
-if (kept.length < LIMIT) {
-  // say so rather than pretend the set is full; the operator asked for ~100
-  console.warn(`only ${kept.length} distinct curves found out of ${candidates.length}`);
+/** Solve B'(t0) = target for D3, with D0, D1, D2 and D4 given. */
+function solveEnds(t0: number, D: Point[], target: Point): Point[] | null {
+  const w = [0, 1, 2, 3, 4].map((i) => choose4(i) * t0 ** i * (1 - t0) ** (4 - i));
+  if (Math.abs(w[3]) < 1e-9) return null;
+  const d3: Point = [0, 0];
+  for (const k of [0, 1] as const) {
+    let sum = target[k] / 5;
+    for (const i of [0, 1, 2, 4]) sum -= w[i] * D[i][k];
+    d3[k] = sum / w[3];
+  }
+  return pointsFromDifferences([D[0], D[1], D[2], d3, D[4]]);
+}
+
+const SHAPES: Point[][] = [
+  [[1, 0.8], [0.6, 0.9], [-0.4, 0.6], [0, 0], [-0.8, -0.7]],
+  [[1, 0.2], [0.4, -0.9], [0.7, 0.4], [0, 0], [-0.9, 0.3]],
+  [[0.8, 0.9], [-0.3, 0.7], [0.9, -0.2], [0, 0], [-0.6, -0.8]],
+  [[1, -0.3], [0.2, 0.8], [-0.6, 0.9], [0, 0], [0.7, -0.6]],
+];
+
+// Alternating points, both coordinates, so the curve is forced back across
+// itself more than once. Each is a fixed shape at a few scales; the crossings
+// are then measured, not assumed.
+const LOOP_PATTERNS: Point[][] = [
+  [[0, 0], [1.3, 0.9], [-0.7, 1.2], [0.8, -1.1], [-1.2, -0.8], [0.2, 0.1]],
+  [[0, 0], [1.5, 0.2], [-0.4, 1.4], [0.3, -1.3], [-1.4, 0.5], [0.1, 0]],
+  [[0, 0], [1.1, 1.3], [-1.0, 0.4], [1.0, -0.9], [-0.8, -1.3], [0.3, 0.2]],
+  [[0, 0], [0.4, 1.6], [1.4, -0.5], [-1.2, -0.7], [0.6, 1.1], [0.1, 0]],
+  [[0, 0], [1.6, -0.4], [-0.2, 1.5], [-0.9, -1.2], [1.2, 0.7], [0.2, 0.1]],
+];
+
+type Crafted = {
+  name: string;
+  family: string;
+  points: Point[];
+  crossings: number;
+  maxCurvature: number;
+  minSpeed: number;
+};
+
+/** The three numbers a crafted curve is judged on, measured on the pad's fit. */
+function statsOf(points: Point[]): { crossings: number; maxCurvature: number; minSpeed: number } {
+  const fitted = fitToPad(points);
+  let maxCurvature = 0;
+  let minSpeed = Number.POSITIVE_INFINITY;
+  let maxSpeed = 0;
+  for (let k = 0; k <= 200; k += 1) {
+    const t = k / 200;
+    maxCurvature = Math.max(maxCurvature, Math.abs(curvature(fitted, t)));
+    const [dx, dy] = derivative(fitted, t);
+    const speed = Math.hypot(dx, dy);
+    minSpeed = Math.min(minSpeed, speed);
+    maxSpeed = Math.max(maxSpeed, speed);
+  }
+  // relative to the curve's own scale, so "a cusp" means the same after the fit
+  const scale = Math.max(maxSpeed, 1e-9);
+  const relative = minSpeed / scale;
+  // a cusp has no finite curvature; say so rather than print 1e30
+  return {
+    crossings: selfCrossings(fitted),
+    maxCurvature: relative < 1e-6 ? Number.POSITIVE_INFINITY : maxCurvature,
+    minSpeed: relative,
+  };
+}
+
+const crafted: Crafted[] = [];
+
+// cusps and tight bends, by solving the derivative
+for (const t0 of [0.3, 0.4, 0.5, 0.6, 0.7]) {
+  for (const shape of SHAPES) {
+    for (const [target, label] of [[[0, 0], "cusp"], [[0.05, 0.05], "tight"], [[0.2, -0.1], "bend"]] as const) {
+      const solved = solveEnds(t0, shape, [target[0], target[1]] as Point);
+      if (!solved) continue;
+      const stats = statsOf(solved);
+      if (!Number.isFinite(stats.maxCurvature) && stats.minSpeed >= 1e-6) continue;
+      crafted.push({
+        name: `${label} at t ${t0} · shape ${SHAPES.indexOf(shape) + 1}`,
+        family: label === "cusp" ? "cusp (solved)" : "tight bend (solved)",
+        points: fitToPad(solved),
+        ...stats,
+      });
+    }
+  }
+}
+
+// loops, by pattern: alternating points, measured for crossings
+for (const pattern of LOOP_PATTERNS) {
+  for (const scale of [1, 1.4, 2]) {
+    const scaled = pattern.map(([x, y]) => [x * scale, y * scale] as Point);
+    const stats = statsOf(scaled);
+    if (stats.crossings >= 1) {
+      crafted.push({
+        name: `loop pattern ${LOOP_PATTERNS.indexOf(pattern) + 1} ×${scale}`,
+        family: "loop (pattern)",
+        points: fitToPad(scaled),
+        ...stats,
+      });
+    }
+  }
+}
+
+// loops, by pushing the loop family's middle points out
+const loopBase = QUINTIC_BASES.find((b) => b.family === "loop")!.control as Point[];
+for (const factor of [1, 1.6, 2.2, 3, 4]) {
+  const centre: Point = [
+    loopBase.reduce((sum, p) => sum + p[0], 0) / loopBase.length,
+    loopBase.reduce((sum, p) => sum + p[1], 0) / loopBase.length,
+  ];
+  const pushed = loopBase.map(([x, y], i) => (
+    i === 0 || i === loopBase.length - 1
+      ? [x, y] as Point
+      : [centre[0] + (x - centre[0]) * factor, centre[1] + (y - centre[1]) * factor] as Point
+  ));
+  const stats = statsOf(pushed);
+  if (stats.crossings > 0) {
+    crafted.push({
+      name: `loop family, pulled out ×${factor}`,
+      family: "loop (pulled out)",
+      points: fitToPad(pushed),
+      ...stats,
+    });
+  }
+}
+
+// -- selection: the hard curves first, then the representative families -----
+//
+// Pass 1 drops duplicates by shape and by gesture, over everything: the crafted
+// curves first, then the families. Pass 2 measures each survivor — the rate is
+// what makes this affordable — and fills three buckets in the operator's order:
+// the most loops (crossings), then cusps (no speed at a point), then the
+// tightest bends (the largest curvature).
+
+const seenShape = new Set<string>();
+const seenGesture = new Set<string>();
+const pool: Candidate[] = [];
+for (const candidate of [...crafted.map((curve) => ({
+  uid: "crafted",
+  name: curve.name,
+  family: curve.family,
+  fullness: "1/1",
+  points: curve.points,
+  kind: "interesting" as const,
+})), ...candidates]) {
+  const shape = shapeKey(candidate.points);
+  if (seenShape.has(shape)) continue;
+  seenShape.add(shape);
+  pool.push(candidate);
+}
+
+const scored: (Candidate & { gesture: ReturnType<typeof gesture>; minSpeed: number; maxCurvature: number })[] = [];
+for (const candidate of pool) {
+  const sign = gestureKey(candidate.points);
+  if (seenGesture.has(sign)) continue;
+  seenGesture.add(sign);
+  const stats = statsOf(candidate.points);
+  scored.push({ ...candidate, gesture: gesture(candidate.points), ...stats });
+}
+
+const used = new Set<string>();
+const pick = (
+  want: (curve: typeof scored[number]) => boolean,
+  order: (a: typeof scored[number], b: typeof scored[number]) => number,
+  limit: number,
+): Candidate[] => scored
+  .filter((curve) => !used.has(curve.uid + curve.name) && want(curve))
+  .sort(order)
+  .slice(0, limit)
+  .map((curve) => {
+    used.add(curve.uid + curve.name);
+    return { ...curve, kind: "interesting" as const };
+  });
+
+const loops = pick(
+  (curve) => curve.gesture.crossings >= 2,
+  (a, b) => b.gesture.crossings - a.gesture.crossings || b.maxCurvature - a.maxCurvature,
+  10,
+);
+const cusps = pick(
+  (curve) => curve.gesture.crossings < 2 && curve.minSpeed < 0.01,
+  (a, b) => b.maxCurvature - a.maxCurvature,
+  12,
+);
+const tight = pick(
+  (curve) => curve.gesture.crossings < 2 && curve.minSpeed >= 0.01,
+  (a, b) => b.maxCurvature - a.maxCurvature,
+  20,
+);
+const kept: Candidate[] = [...loops, ...cusps, ...tight];
+
+// then the representative families, in the interleaved order built above
+for (const curve of scored) {
+  if (used.has(curve.uid + curve.name)) continue;
+  used.add(curve.uid + curve.name);
+  kept.push({ ...curve, kind: "representative" });
+  if (kept.length >= 40 + LIMIT) break;
+}
+
+if (kept.length < 40 + LIMIT) {
+  // say so rather than pretend the set is full; the operator asked for ~100 families
+  console.warn(`only ${kept.length} distinct curves found, wanted ${40 + LIMIT}`);
 }
 
 rmSync(OUT, { recursive: true, force: true });
@@ -174,6 +392,9 @@ const manifest: {
     file: string;
     points: [number, number][];
     gesture: ReturnType<typeof gesture>;
+    kind: "interesting" | "representative";
+    minSpeed: number | null;
+    maxCurvature: number | null;
     formula: string;
   }[];
 } = {
@@ -210,6 +431,9 @@ kept.forEach((candidate, index) => {
     file,
     points: candidate.points.map(([x, y]) => [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000]),
     gesture: gesture(candidate.points),
+    kind: candidate.kind,
+    minSpeed: candidate.minSpeed ?? null,
+    maxCurvature: Number.isFinite(candidate.maxCurvature ?? 0) ? (candidate.maxCurvature ?? null) : null,
     formula: formula.text.split("\n")[0],
   });
 });
@@ -219,5 +443,7 @@ writeFileSync(join(OUT, "manifest.json"), JSON.stringify(manifest, null, 2) + "\
 const families = new Set(manifest.curves.map((c) => c.family));
 const crossing = manifest.curves.filter((c) => c.gesture.crossings > 0).length;
 const inflecting = manifest.curves.filter((c) => c.gesture.inflections > 0).length;
-console.log(`${manifest.curves.length} curves, ${families.size} families, ` +
-  `${crossing} cross themselves, ${inflecting} inflect · ${OUT}`);
+const hard = manifest.curves.filter((c) => c.kind === "interesting");
+const cusped = hard.filter((c) => (c.minSpeed ?? 1) < 0.01).length;
+console.log(`${manifest.curves.length} curves (${hard.length} interesting first), ${families.size} families, ` +
+  `${crossing} cross themselves, ${cusped} are cusps, ${inflecting} inflect · ${OUT}`);

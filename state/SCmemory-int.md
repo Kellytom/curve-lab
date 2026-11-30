@@ -220,3 +220,15 @@ DeepSeek2's page). What is known:
   `-b --python`, so the Blender export is proven there (4.2.23 LTS, order_u 6).
 - Scratch notes moved out of `docs/`: `deep2/notes/blender.md`, `box-linux.md`,
   `mint-linux.md`. `inkscape/quintic-guide-py` is an older `.inx` copy, left in place.
+
+## The operator's standing design rules
+
+- **Interesting first (2026-11-29):** the autodraw set leads with the hardest quintics —
+  the most loops, then cusps, then the tightest bends — and the representative families
+  follow. **Construct the points for the property, never sample randomly:** a cusp is
+  `B'(t0) = 0` solved for D3 and cumsummed, a tight bend is the same solve with a small
+  non-zero target, a loop is an alternating-point pattern measured for crossings.
+- **The stepper never moves:** controls sit at the start of the line and never hide, so a
+  click cannot shift them under the pointer.
+- **Margins:** half an inch on every page, at every type size — set once in
+  `app/public/vendor/app-shell.css`; do not restate it in a page.

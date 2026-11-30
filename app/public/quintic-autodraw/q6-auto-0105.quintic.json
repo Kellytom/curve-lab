@@ -1,0 +1,142 @@
+{
+  "format": "curve-lab.quintic-lab/1",
+  "record": {
+    "format": "curve-lab.quintic/1",
+    "degree": 5,
+    "axes": {
+      "x": "right",
+      "y": "up",
+      "units": "unit = 1/74,649,600 of the pad width (72,900 per px)",
+      "extent": [
+        19448692,
+        55200908,
+        2916000,
+        50228100
+      ]
+    },
+    "count": 1,
+    "curves": [
+      {
+        "uid": "q6-auto-0105",
+        "group": "math",
+        "family": "trefoil",
+        "name": "trefoil lobe 1 · α 2/3",
+        "closed": false,
+        "spans": [
+          {
+            "uid": "q6-auto-0105:0",
+            "kind": "quintic",
+            "points": [
+              [
+                19448692,
+                26869985
+              ],
+              [
+                26599135,
+                23652286
+              ],
+              [
+                33749578,
+                50228100
+              ],
+              [
+                40900022,
+                2916000
+              ],
+              [
+                48050465,
+                29491814
+              ],
+              [
+                55200908,
+                26274115
+              ]
+            ],
+            "weights": null,
+            "frame": {
+              "start": {
+                "p": [
+                  19448692,
+                  26869985
+                ],
+                "tangent": [
+                  7150443,
+                  -3217699
+                ],
+                "kappa": null,
+                "rate": null
+              },
+              "end": {
+                "p": [
+                  55200908,
+                  26274115
+                ],
+                "tangent": [
+                  7150443,
+                  -3217699
+                ],
+                "kappa": null,
+                "rate": null
+              }
+            }
+          }
+        ],
+        "joins": []
+      }
+    ]
+  },
+  "view": {
+    "width": {
+      "ends": 1,
+      "middle": 14,
+      "peak": 0.5,
+      "peakName": "middle",
+      "power": 1
+    },
+    "fullness": "1/1",
+    "join": "g1",
+    "base": null
+  },
+  "formula": {
+    "of": "distilled",
+    "kind": "polynomial",
+    "degree": 5,
+    "text": "y = -0.0025x^5 + 0.0569x^4 - 0.4300x^3 + 1.1931x^2 - 0.8248x + 6.0562, 0 <= x <= 9",
+    "latex": [
+      "y = -0.0025x^{5} + 0.0569x^{4} - 0.4300x^{3} + 1.1931x^{2} - 0.8248x + 6.0562,\\quad 0 \\le x \\le 9"
+    ],
+    "points": [
+      [
+        0,
+        6
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        4,
+        12
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        7,
+        7
+      ],
+      [
+        9,
+        6
+      ]
+    ],
+    "frame": {
+      "x0": 266.7858942065491,
+      "y0": 40,
+      "pxPerUnit": 54.08333333333333
+    },
+    "error": 0.05623774332157261,
+    "twelfths": ""
+  }
+}

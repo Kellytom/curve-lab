@@ -35,6 +35,16 @@ DeepSeek1 is the other; the `f` files are not mine.
    `Quintic` row, `/api/quintic`, a real uid), the dialog driven in the GUI, the GeoGebra paste,
    the fullness law, the wrapper decision. The tree's untracked files are other sessions'.
 
+10. **Autodraw (2026-11-29, operator: "make an autodraw mode for yourself … you put in the
+    points not me … a 100 or so representative different curves"):** `scripts/autodraw-quintics.ts`
+    writes 100 curves — 26 families, every base at eight fullnesses, each also mirrored in x and
+    y, deduped by gesture + shape — to `app/public/quintic-autodraw/` (one `.quintic.json` each,
+    the lab's own save format, plus `manifest.json`). The lab draws them: `?sheet` = contact sheet, `?autodraw=N` = one curve. **Order matters
+    (2026-11-29): 38 constructed curves lead — loops by pattern (the hardest has 4 crossings),
+    cusps by solving B'(t0)=0, tight bends by the same solve with a small target — then the
+    families. Never sample randomly for these; solve or build the points.** *Proved by* `node --test
+    tests/js/autodraw.test.ts` (4 pass) and a screenshot of `?sheet`.
+
 ## 2. The operator's open asks, in order
 
 1. **"the GUI has not been driven in Inkscape yet"** — restart Inkscape, draw a stroke, run
@@ -70,15 +80,33 @@ DeepSeek1 is the other; the `f` files are not mine.
   and the bundled python; reinstall after an edit with `sh scripts/install_inkscape_quintic.sh`.
 - **Git**: I am the one committer; push after green, never force-push; the `s` files are mine,
   the `f` files are not.
+- **Do not run `scripts/prepush.sh` for an engine-only change** (operator, 2026-11-29: "cut
+  these times way down"). Its Python `--full` stage buffers its output and ran over ten
+  minutes with nothing printed; for a change under `app/src/lib/` the real gate is the
+  register, the JS suite and `npm --prefix app run check`. `--full` belongs to a Python or
+  data change.
 - **The senior's multi-span work** (`scripts/quintic-connect.ts`, three spans, G3 joins) is a
   separate construction. Do not fold it into the lab without direction.
 
 ## 4. The one next action
 
-**Add `gesture(control)` — the shape signature the family picker will rank on: self-crossings,
-negative inflections, the x and y turning counts, and the bounding aspect — to
-`app/src/lib/quintic-lab.ts`, with tests on the 20 bases.**
+**`gesture(control)` landed 2026-11-29.** It is in `app/src/lib/quintic-lab.ts` (crossings,
+inflections, negative inflections, x/y turning counts, width, height, aspect), with
+`tests/js/gesture.test.ts` (6 tests, green, all 20 bases). `scripts/analyze-quintic.ts` now
+imports the same zeros and the same crossing counter, so the two cannot drift.
 
-`Proves:` `node --test tests/js/gesture.test.ts` — the trefoil has one crossing; the parabola
-none and one inflection; the loop one crossing with x turning back; and the numbers agree with
-`scripts/analyze-quintic.ts` on the same curves.
+**Two of the four `Proves:` claims did not reproduce, measured, and the test asserts the
+truth instead:**
+
+- `q6-trefoil-01` crosses itself **0** times, not 1: three separate lobes, 4 y-turns, 3
+  inflections. A trefoil *knot* is a different curve.
+- `q6-parabola-01` has **0** inflections, not 1: it is a quadratic in disguise, so the
+  curvature keeps one sign.
+- The loop does cross once with x turning back (0.241 out, 0.456 back) — that one holds.
+
+**Open for the senior:** if a crossing trefoil is wanted, it is a new base curve and a design
+choice, not a test. Nothing else in the row is blocked.
+
+The next action is the senior's to set; the register is green (38 tests) and the mailbox entry
+of 2026-11-29 in `archive/notes/side-to-deep.md` carries the numbers and the two analyzer bugs
+fixed (a root on a sample was skipped; the crossing finder used a 0.05 threshold).

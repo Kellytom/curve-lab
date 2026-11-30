@@ -20,7 +20,6 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
 
 <BaseLayout title="Quintic sandbox — curve lab">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css" />
-  <main>
     <h1>Quintic sandbox</h1>
     <p class="lede">
       Pick a base quintic, or draw your own stroke with a trackball or a pencil. The
@@ -30,14 +29,17 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       How it was built, and why two kinds of formula exist:{" "}
       <a href="/quintic-explained.html">the explainer</a>.
     </p>
-    <p class="ql-note">
-      Autodraw: <a href="?sheet">all 100 curves on one pad</a> ·
-      <a href="?autodraw=0">step through them one at a time</a> (the buttons, or ← →). Every family at
-      several fullnesses, each also mirrored in x and y; the files load with Load.
-    </p>
 
     <div class="ql-one">
       <div class="ql-figure">
+        <p class="ql-autodraw-bar">
+          <button type="button" id="ql-prev" disabled>◀ prev</button>
+          <button type="button" id="ql-next" disabled>next ▶</button>
+          <button type="button" id="ql-autodraw-start">autodraw</button>
+          <button type="button" id="ql-autodraw-sheet">all</button>
+          <span id="ql-autodraw-pos"></span>
+          <span class="ql-autodraw-hint" id="ql-autodraw-hint">hardest first (loops, cusps, tight bends), then the families; ← → also work</span>
+        </p>
         <svg id="ql-pad" viewBox="0 0 1024 729" role="application"
              aria-label="The curve, its stroke, rails and six markers">
           <defs>
@@ -223,10 +225,6 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       </div>
       <textarea id="ql-json" readonly spellcheck="false" rows="14"></textarea>
       <p class="ql-load-status" id="ql-load-status" role="status" aria-live="polite"></p>
-      <p class="ql-autodraw-nav" id="ql-autodraw-nav" hidden>
-        <button type="button" id="ql-prev">◀ Previous</button>
-        <button type="button" id="ql-next">Next ▶</button>
-      </p>
       <p class="ql-save-note">
         The uid is a draft (<code>q6-lab-draft</code>): the database assigns the real one
         when the save lands. The cubic chain is not in the file — it is derived.
@@ -258,7 +256,6 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       the parabola, worse elsewhere — so the chain stays on the curve; a quintic that is
       degree-elevated from a cubic is the one case where the join is exactly G3.
     </p>
-  </main>
 
   <style>
     /* The desk layout every sandbox uses: the figure holds still on the left, the
@@ -348,9 +345,15 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
     }
     .ql-save-note { font-size: 0.82rem; color: #6b6455; max-width: 65ch; }
     .ql-load-status { margin: 2px 0 0; font-size: 0.82rem; color: #7a3b00; }
-    .ql-autodraw-nav { display: flex; gap: 8px; margin: 6px 0 0; }
-    .ql-autodraw-nav button { font: inherit; padding: 4px 12px; cursor: pointer;
-      background: #fff; border: 1px solid #7a3b00; color: #7a3b00; border-radius: 3px; }
+    .ql-autodraw-bar { display: flex; align-items: baseline; flex-wrap: wrap;
+      gap: 10px; margin: 0 0 6px; font-size: 0.82rem; color: #555; }
+    .ql-autodraw-bar button { font: inherit; font-size: 0.82rem; cursor: pointer;
+      background: none; border: 0; padding: 0; color: #7a3b00;
+      text-decoration: underline; text-underline-offset: 2px; }
+    .ql-autodraw-bar button:hover { color: #111; }
+    .ql-autodraw-bar button:disabled { color: #bbb; cursor: default; text-decoration: none; }
+    .ql-autodraw-bar #ql-autodraw-pos { color: #7a3b00; font-variant-numeric: tabular-nums; }
+    .ql-autodraw-bar .ql-autodraw-hint { color: #888; }
     .ql-twelfths {
       margin: 6px 0 0;
       font-family: "SF Mono", Menlo, Consolas, monospace;
