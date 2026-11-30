@@ -105,7 +105,7 @@ def candidates() -> list[dict[str, str]]:
         found.append(
             {
                 "id": ident,
-                "action": f"sharpen {area}: {step}",
+                "action": f"{area}: {step}",
                 "proof": proof,
                 "source": f"sharpen {ident}",
             }

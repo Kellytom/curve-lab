@@ -4,7 +4,7 @@
 **From:** sharpen SH-01
 **Id:** SH-01
 
-**Action:** sharpen septic math: count cusps, crossings and grid for every degree-7 curve in `workbench/curve-registry.json`
+**Action:** septic math: count cusps, crossings and grid for every degree-7 curve in `workbench/curve-registry.json`
 
 **Proves:** a measured count in the measure column, from `curve_lab/features.py`
 
