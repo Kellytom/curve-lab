@@ -107,3 +107,14 @@ touched: `inkscape/quintic_*.py`, `inkscape/*.inx`, `scripts/check_quintic_contr
 - **Counts on the 20 bases** (crossings / inflections / xTurns / yTurns): 19 have 0 crossings, the loop 1; 8 have 0 inflections; the wave, rocaille and trefoil have 3; aspect runs 1.00 (cusp) to 6.75 (arabesque).
 
 touched: `app/src/lib/quintic-lab.ts`, `scripts/analyze-quintic.ts`, `tests/js/gesture.test.ts` · ran: `node --test tests/js/gesture.test.ts` → 6 pass; `node --test tests/js/quintic-lab.test.ts tests/js/quintic-lattice.test.ts` → 34 pass
+
+**2026-11-29 (sidechat, DeepSeek2, later)** — the clothoid engine ported; parity against the compiled library:
+
+- `curve_lab/engine.py` → `app/src/lib/engine.ts`: `Placed`, `Chain`, `build`, `report`, plus its own backend — the clothoid position done as the integral of cos/sin of the tangent angle, adaptive Simpson to about 1e-12.
+- **Parity is measured against the library, not against itself.** `scripts/engine-fixtures.py` writes `tests/js/fixtures/engine-parity.json` from the Python engine with the compiled Clothoids backend: 6 designs, 9 stations each, joins and report. `tests/js/engine.test.ts` rebuilds them: positions to 1e-6, tangent and kappa to 1e-9, `d_kappa` and `corner` exact, report fields equal. 9 tests, all green.
+- **A boundary rule found by the fixtures:** at a join the Python backend answers with the *later* segment (the tangent after a corner). The port now takes `s < segment end` rather than `<=`, and that one comparison was the only disagreement.
+- **Bounds are sampled, not solved** — 0.01 unit, stated in the test rather than hidden. `report()` is otherwise identical.
+- **Not ported:** nothing needed it yet; `junction.ts` was waiting on this row for its spans, which is now unblocked.
+- `state/PORT-int.md` has the row. The JS runner already globs `tests/js/*.test.ts`, so no npm list edit was needed.
+
+touched: `app/src/lib/engine.ts`, `scripts/engine-fixtures.py`, `tests/js/engine.test.ts`, `tests/js/fixtures/engine-parity.json`, `state/PORT-int.md` · ran: `node --test tests/js/engine.test.ts` → 9 pass; `.venv/bin/python -m unittest tests.test_engine` → 11 pass

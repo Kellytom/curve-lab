@@ -56,6 +56,7 @@ for JS modules: no bundler, no import graph to debug.
 | `contact.py` | `app/src/lib/contact.ts` | the licensing laws | declared merges, pair- and order-blind |
 | `fillet.py` | `app/src/lib/fillet.ts` | the ruler numbers | `corner_fillet` + `arc_segment`; `fillet_span` is the next row |
 | `junction.py` | `app/src/lib/junction.ts` | the report numbers | geometry + report; spans need the clothoid engine row |
+| `engine.py` | `app/src/lib/engine.ts` | 6 designs, stations to 1e-6, joins exact, report equal | Placed/Chain/build/report + its own backend: the clothoid integral by adaptive Simpson (~1e-12, measured against Simpson 20k). Bounds are sampled to 0.01 unit, stated in the test. Fixtures: `scripts/engine-fixtures.py` → `tests/js/fixtures/engine-parity.json`. `tests/js/engine.test.ts`, 9 tests |
 
 ## What is deliberately not moving
 
