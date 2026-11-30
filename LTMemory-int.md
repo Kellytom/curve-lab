@@ -24,6 +24,16 @@ minutes, and so the same ground is not dug twice.
 
 Nothing else unless the action names it. `app/src/content/docs/docs/handover.md` is deliberately long.
 
+## The point
+
+Find the classic and archetypal curves — the shapes that recur in ornament,
+lettering, architecture and nature — by searching higher-order rational
+parametric polynomials, which are curves written as a ratio of two polynomials in
+a parameter `t`. Exactness is the means, not the end: with exact arithmetic a
+found curve can be measured, named and recognised again instead of being redrawn
+by eye. Operator, 2026-11-30: "the deeper point of the project; to find classic
+or archetypal curves by using higher order rational parametric polynomials".
+
 ## The rules that cost time
 
 - **Language:** new code is TypeScript (AGENTS, 2026-11-24); legacy `.js` is DeepSeek2's

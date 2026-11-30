@@ -6,7 +6,15 @@ title: "Project overview"
 `curve-lab` is a workshop for curves that can be built exactly, and for the
 ornaments that follow from them. It has two halves.
 
-The first is Euler-curve geometry: a design is a chain of segments whose curvature
+The aim under both is to **find the classic and archetypal curves** — the shapes
+that recur in ornament, lettering, architecture and nature — by searching
+higher-order rational parametric polynomials, which are curves written as a ratio
+of two polynomials in a parameter `t`. Exactness is the means, not the end: with
+exact arithmetic a found curve can be measured, identified and named, so the same
+shape is recognised again instead of being redrawn from eye. The sandboxes that
+climb the degree ladder exist for that search.
+
+The first half is Euler-curve geometry: a design is a chain of segments whose curvature
 rises linearly with arc length, placed in the plane, fitted to cubic Béziers to
 a measured tolerance, offset into rails, and written in millimetres with no
 transform, so Inkscape opens it as ordinary nodes. The loop is meant for a
