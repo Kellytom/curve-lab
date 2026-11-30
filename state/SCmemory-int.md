@@ -249,3 +249,19 @@ DeepSeek2's page). What is known:
 - **Fit the drawn curve, never the handles.** A loop's six control points reach far past the loop;
   fitting them draws the loop small in the middle of the pad. Both `fitToPad` (the generator) and
   `fitView` (the page) sample the curve to build the box. Register 83.
+
+## 2026-11-30 · degrees and mirrors (septic into the quintic lab)
+
+- **`scripts/lib/degree-n.ts` is the degree-parametric core**: `pascalRow`, `bernsteinAt`,
+  both derivatives, power↔Bernstein conversion, `centredPower` (s = 2t−1), `paritySplit`,
+  `reflectControl`. Tested at degree 5 by exact equality with `quinticAt`/`quinticDerivative`.
+- **The lab is locked by three things only**: `DEGREE`, the hard-coded Pascal rows inside
+  `derivative`/`secondDerivative`, and `COUNT`. Splitting, the cubic chain, end frames and
+  self-crossings are already degree-free.
+- **Measured, not argued** (`scripts/septic-mirror-check.ts`): a mirrored septic has 4 free
+  control points not 8 and keeps non-zero t^6/t^7, so it is not a quintic; each coordinate is
+  a cubic in u = s² but one carries the factor s, so the pair is not a cubic curve; two
+  orthogonal mirrors about the same parameter map collapse the curve to a point; four
+  reflected cubic arcs join exactly with no solve — that is where "septic to cubic" is true.
+- **A freeze mid-reply is not a setting**: check `finish = stop` and the output token count in
+  `/api/session/<id>/message` before blaming config. One occurrence is noise.

@@ -9,10 +9,10 @@ lines. The sidechat = `deep2` = DeepSeek2; DeepSeek1 is the other, and the `f` f
 1. **The lab page** (`/quintic-lab`): 1024 × 729 pad with pan, zoom, Fit, Reset; 20 base
    quintics; fullness as twelfths × times; widths, peak, sharpness, tolerance; join G1/G3
    with measured Δκ and the G3 cost; four mirrors, the drawn half being the fit; fitted inset;
-   distilled curve; formula in ASCII and KaTeX; JSON with Copy, Download, Load. *Proved by*
+   distilled curve; formula in ASCII and KaTeX; JSON with Copy, Download, Load. _Proved by_
    `node app/scripts/check-quintic-lab.mjs`, commits `5fb0c7fc`…`92c25fb4`.
 2. **The save format** `curve-lab.quintic-lab/1` (record + view + formula), its load path and
-   multi-span refusal. *Proved by* the browser check and `state/SPEC-quintic-save-int.md`;
+   multi-span refusal. _Proved by_ the browser check and `state/SPEC-quintic-save-int.md`;
    commits `23b28c68`, `89c27b79`.
 3. **The Inkscape importer reads the wrapper**: `load_sheet` accepts it (3 tests) and a real
    lab file passes through it (`tests/test_quintic_roundtrip.py`, 5 tests). Commit `5dc4dc03`.
@@ -33,7 +33,7 @@ lines. The sidechat = `deep2` = DeepSeek2; DeepSeek1 is the other, and the `f` f
    `app/public/quintic-autodraw/` (one `.quintic.json` each, plus `manifest.json`); the lab
    draws them as `?sheet` or `?autodraw=N`. **Order matters:** 38 constructed curves lead
    (loops by pattern; cusps and tight bends by solving B′(t₀)=0), then the families — never
-   sample randomly. *Proved by* `node --test tests/js/autodraw.test.ts` (4 pass) and a shot.
+   sample randomly. _Proved by_ `node --test tests/js/autodraw.test.ts` (4 pass) and a shot.
 10. **`gesture(control)` landed 2026-11-29**: crossings, inflections, negative inflections,
     x/y turning counts, width, height, aspect in `app/src/lib/quintic-lab.ts`; 6 tests, all
     20 bases; `scripts/analyze-quintic.ts` imports the same zeros and counter. `c36ba7aa`.
@@ -48,8 +48,8 @@ lines. The sidechat = `deep2` = DeepSeek2; DeepSeek1 is the other, and the `f` f
 
 ## 2. The operator's open asks, in order
 
-1. **"the GUI has not been driven in Inkscape yet"** — draw a stroke, run *Extensions →
-   Curve Lab → Quintic from Guide*, tick Live preview, drag Fullness, Apply; read
+1. **"the GUI has not been driven in Inkscape yet"** — draw a stroke, run _Extensions →
+   Curve Lab → Quintic from Guide_, tick Live preview, drag Fullness, Apply; read
    `docs/QUINTIC-GUIDE.md` then `inkscape/quintic-guide.inx`.
 2. **"install geogebra … paste"** — GeoGebra 6.0.937 is at `/Applications`; paste one
    `<guide>-geogebra.txt`. Open `inkscape/quintic_guide.py` (the export block).
@@ -61,6 +61,11 @@ lines. The sidechat = `deep2` = DeepSeek2; DeepSeek1 is the other, and the `f` f
    text, LaTeX, 12-frame points, frame and error. Open `state/SPEC-quintic-save-int.md`.
 6. **The senior's decisions**: the fullness law, the wrapper vs a schema bump, the database
    identity. Open `state/QUINTIC-MODEL-int.md` §Awaiting the senior.
+7. **"integrate the septic theory into the quintic lab … without reinventing the wheel"**:
+   engine landed — `scripts/lib/degree-n.ts` (any degree, tested at 5 by equality with
+   `quinticAt`/`quinticDerivative`) and `scripts/septic-mirror-check.ts`, which measures that
+   mirroring halves the knobs and makes joins exact but does **not** lower the degree.
+   **The page-shape call is the senior's.**
 
 ## 3. Environment facts a fresh session must not rediscover
 
@@ -71,18 +76,15 @@ lines. The sidechat = `deep2` = DeepSeek2; DeepSeek1 is the other, and the `f` f
   or a loaded curve, so `check-quintic-lab.mjs` draws before it selects a mirror.
 - **Three coordinate systems**: pad px, store units (72,900 per px, `STORE_PER_PX`), the
   12-frame. Never mix them: the record is in store units, the formula in the 12-frame.
-- **KaTeX needs double backslashes** in the TS template literal: `\\quad`, `\\le`. A single
-  backslash finishes as the letters `quad` and `le`.
+- **KaTeX needs double backslashes** in a TS template literal: `\\quad`, `\\le`.
 - **Fullness is p/12 × m**; the multiplier steps over 0; the extension clamps 0…1.
 - **Inkscape headless**: `PYTHONPATH=/Applications/Inkscape.app/Contents/Resources/share/inkscape/extensions`
   and the bundled python; reinstall after an edit with `sh scripts/install_inkscape_quintic.sh`.
-- **Git**: I am the one committer; push after green, never force-push; `s` files mine, `f` not.
-  **Do not run `scripts/prepush.sh` for an engine-only change** (operator, 2026-11-29: "cut
-  these times way down"): its `--full` stage buffers output and ran over ten minutes printing
-  nothing. For `app/src/lib/` the gate is the register, the JS suite and `npm --prefix app run
-  check`; `--full` belongs to a Python or data change.
-- **The senior's multi-span work** (`scripts/quintic-connect.ts`, three spans, G3 joins) is a
-  separate construction; do not fold it into the lab without direction.
+- **Git**: one committer; push after green, never force-push; `s` files mine, `f` not.
+  **No `scripts/prepush.sh` for an engine-only change** (operator, 2026-11-29: "cut these
+  times way down") — it ran >10 min printing nothing. `app/src/lib/` gate: the register, the
+  JS suite, `npm --prefix app run check`; `--full` is for a Python or data change.
+- **Multi-span work** (`scripts/quintic-connect.ts`, G3 joins) is separate; do not fold it in.
 
 ## 4. The one next action
 
@@ -95,22 +97,20 @@ The shape of the row, and the questions it opens (DeepSeek1's to settle, none mi
 - **Eight points, degree 7.** Every "six" in the page, the helper names and the save reader
   has to become a degree, not a constant. `COUNT` and `DEGREE` in `quintic-lab.ts` are the
   seed.
-- **Record and schema.** `format/quintic.schema.json` pins `"degree": 5`; `curve-lab.quintic/1`
-  would carry a septic. Schema bump (`/2`) or the same format with a different degree is the
-  senior's call, as with the wrapper.
-- **The lattice.** A hit at t = p/q is a congruence mod q^d; for d = 7 the denominator is
-  q^7 and the store grid (74,649,600) may not hold the integers. Measure before promising.
+- **Record and schema.** `format/quintic.schema.json` pins `"degree": 5`; bump (`/2`) or
+  reuse with a different degree is the senior's call, as with the wrapper.
+- **The lattice.** A hit at t = p/q is a congruence mod q^d; at d = 7 that is q^7 against the
+  store grid (74,649,600). Measure before promising.
 - **Fit, fullness and the chain.** The reduction, least-squares fit and cubic chain assume
   five differences; each needs the degree generalised, and **the Inkscape extension** writes
   `"degree": 5` too and follows the schema decision.
 
-Nothing is started. The first measurable step is the lab drawing a septic from eight points
-with the fit and the chain, proved by one round-trip file.
+Engine started (`scripts/lib/degree-n.ts`); the page is the next step.
 
 ## 5. Two `Proves:` claims that did not reproduce, measured
 
 - `q6-trefoil-01` crosses itself **0** times, not 1: three separate lobes, 4 y-turns, 3
-  inflections. A trefoil *knot* is a different curve.
+  inflections. A trefoil _knot_ is a different curve.
 - `q6-parabola-01` has **0** inflections, not 1: it is a quadratic in disguise, so the
   curvature keeps one sign.
 - The loop does cross once with x turning back (0.241 out, 0.456 back) — that holds.
