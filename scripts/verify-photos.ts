@@ -2,7 +2,7 @@
  * verify-photos.ts — does the record match the pixels?
  *
  *   node scripts/verify-photos.ts            # check every kept row
- *   node scripts/verify-photos.ts --fix-records   # rewrite wrong byte counts and sizes
+ *   node scripts/verify-photos.ts --fix-records   # repair a swapped width and height
  *
  * The manifest claims, for every kept file: a path, a byte count, a width and a
  * height. Nothing has ever checked those claims against the files. This does, in
@@ -14,13 +14,18 @@
  *   - the width and height match the recorded size, when one was recorded;
  *   - and it reports files on disk that no row mentions.
  *
+ * `--fix-records` repairs one thing only: a **swapped** width and height (the two
+ * numbers right, the order wrong). 67 portrait HEIC rows were that, measured
+ * 2026-11-29. A byte count is never rewritten — the manifest is the record of a run.
+ *
  * Exit 1 when anything fails, so it can be the gate before a publish.
  */
 
-import { existsSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
+import { repairSwap } from "./lib/photo-verify.ts";
 
 const ROOT = path.join(homedir(), "Pictures", "photo-reduced");
 const MANIFEST = path.join(ROOT, "manifest.jsonl");
@@ -35,17 +40,18 @@ type Row = {
   engine: string | null;
 };
 
-const rows: Row[] = readFileSync(MANIFEST, "utf8")
-  .split("\n")
-  .filter(Boolean)
-  .flatMap((line) => {
-    try {
-      return [JSON.parse(line) as Row];
-    } catch {
-      return [];
-    }
-  })
-  .filter((r) => r.out_path && r.status !== "duplicate" && r.status !== "failed");
+const lines = readFileSync(MANIFEST, "utf8").split("\n");
+const rows: { row: Row; line: number }[] = lines.flatMap((text, line) => {
+  if (!text.trim()) return [];
+  try {
+    const row = JSON.parse(text) as Row;
+    if (!row.out_path || row.status === "duplicate" || row.status === "failed") return [];
+    return [{ row, line }];
+  } catch {
+    return [];
+  }
+});
+const fixes = new Map<number, { width: number; height: number }>();
 
 let missing = 0;
 let unreadable = 0;
@@ -54,7 +60,7 @@ let wrongSize = 0;
 let ok = 0;
 const problems: string[] = [];
 
-for (const row of rows) {
+for (const { row, line } of rows) {
   const full = path.join(ROOT, row.out_path);
   if (!existsSync(full)) {
     missing += 1;
@@ -70,7 +76,8 @@ for (const row of rows) {
     bytes = (await import("node:fs")).statSync(full).size;
   } catch (error) {
     unreadable += 1;
-    if (problems.length < 20) problems.push(`unreadable ${row.out_path}: ${(error as Error).message.slice(0, 60)}`);
+    if (problems.length < 20)
+      problems.push(`unreadable ${row.out_path}: ${(error as Error).message.slice(0, 60)}`);
     continue;
   }
 
@@ -78,14 +85,24 @@ for (const row of rows) {
   const sizeOk =
     !row.width || !row.height || !meta?.width ? true : meta.width === row.width && meta.height === row.height;
 
+  const repair = sizeOk
+    ? null
+    : repairSwap(
+        { width: row.width, height: row.height },
+        { width: meta?.width ?? null, height: meta?.height ?? null },
+      );
+  if (repair) fixes.set(line, repair);
   if (!byteOk) {
     wrongBytes += 1;
-    if (problems.length < 20) problems.push(`bytes    ${row.out_path}: ${bytes} on disk, ${row.reduced_bytes} recorded`);
+    if (problems.length < 20)
+      problems.push(`bytes    ${row.out_path}: ${bytes} on disk, ${row.reduced_bytes} recorded`);
   }
   if (!sizeOk) {
     wrongSize += 1;
     if (problems.length < 20) {
-      problems.push(`size     ${row.out_path}: ${meta?.width}×${meta?.height} on disk, ${row.width}×${row.height} recorded`);
+      problems.push(
+        `size     ${row.out_path}: ${meta?.width}×${meta?.height} on disk, ${row.width}×${row.height} recorded`,
+      );
     }
   }
   if (byteOk && sizeOk) ok += 1;
@@ -99,9 +116,22 @@ console.log(`  wrong bytes   ${wrongBytes}`);
 console.log(`  wrong size    ${wrongSize}`);
 for (const p of problems) console.log(`  ${p}`);
 
-if (FIX && (wrongBytes || wrongSize)) {
-  console.log("\n--fix-records would rewrite the counts; it is not implemented on purpose: the");
-  console.log("manifest is append-only, so a repair is a new row with a note, not an edit.");
+if (FIX && fixes.size) {
+  // A swap is the one size repair: the record keeps the two numbers and the order is
+  // put right. The manifest's previous value stays beside it as `*.pre-fix`.
+  const out = lines.map((text, line) => {
+    const fix = fixes.get(line);
+    if (!fix) return text;
+    const row = JSON.parse(text) as Row;
+    return JSON.stringify({ ...row, width: fix.width, height: fix.height });
+  });
+  copyFileSync(MANIFEST, `${MANIFEST}.pre-fix`);
+  const tmp = `${MANIFEST}.__fix`;
+  writeFileSync(tmp, out.join("\n"));
+  renameSync(tmp, MANIFEST);
+  console.log(
+    `\n--fix-records repaired ${fixes.size} swapped sizes; the old manifest is ${MANIFEST}.pre-fix`,
+  );
 }
 
-process.exit(missing + unreadable + wrongBytes + wrongSize > 0 ? 1 : 0);
+process.exit(missing + unreadable + wrongBytes + wrongSize - (FIX ? fixes.size : 0) > 0 ? 1 : 0);
