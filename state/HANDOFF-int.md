@@ -4483,3 +4483,20 @@ tool; it needs its own commit when DeepSeek2's tree is quiet.
 - **Next:** let the thumbnail fill finish, rebuild the site and check one album page; then the two
   photo rows that need the operator — apply `naming-plan-2.csv`, and pick a bucket for
   `photo-publish.ts`. The archive deposit is blocked by disk (41 GB archive, 18 GiB free).
+
+## 2026-11-29 (the site is whole: every tile exists, and the weight is real)
+
+- **The thumbnail fill finished:** 130,952 tiles written this run, **141,460 on disk (1.2 GB)** for
+  137,375 pictures — about 13.7 KB a tile at 240 px q60, so some 4,000 are orphans of names the
+  rename replaced (harmless; a prune is a later one-liner).
+- **The site was rebuilt and checked:** 137,375 files in 669 albums, 1,546 HTML files, 44 MB of pages;
+  `hotels-mexico.html` prints `hotels-mexico-IMG_7008.png` … and links **31 tiles for 31 figures**, with
+  no link to a full copy. Heaviest album page is **3.30 MB of thumbnails** (240 pictures), HTML 72 KB.
+- **The weight line was wrong twice, and is fixed:** it summed the full copies of every picture, so an
+  album of tiles read 73.60 MB; `page.weight` now stays what the grid fetches (register row 79,
+  `2ad8e09d`).
+- **Photo tests together: 22 pass** (`photo-rename` 10, `photo-site` 4, `photo-name` 5, `photo-verify`
+  3); register 38 pass.
+- **Next — both need the operator:** apply `naming-plan-2.csv` (55,899 renames, nothing renamed yet)
+  and pick a bucket for `photo-publish.ts`. The archive deposit waits on disk (41 GB archive, 17 GiB
+  free).
