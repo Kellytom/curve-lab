@@ -100,11 +100,19 @@ for (const route of ROUTES) {
         menu: document.querySelectorAll(".site-menu a").length,
         draft: document.querySelector(".draft")?.textContent.trim() || "",
         main: Boolean(document.querySelector("main#main")),
-        // the first rule: half an inch on every side, from the shell, never a page's own
+        // the first rule: half an inch on every side, from the shell, never a page's own.
+        // The header's A- / A+ control zooms `main`, so the *rendered* margin is the
+        // declared padding times that zoom; both numbers are read here.
         padLeft: (() => {
           const main = document.querySelector("main#main");
           return main ? parseFloat(getComputedStyle(main).paddingLeft) : null;
         })(),
+        zoom: (() => {
+          const main = document.querySelector("main#main");
+          return main ? parseFloat(getComputedStyle(main).zoom) || 1 : 1;
+        })(),
+        // the type-size control is in the header on every page (operator, 2026-11-30)
+        typeButtons: document.querySelectorAll("[data-type-step], [data-type-reset]").length,
         innerWidth,
         selfLinks,
         // the hub's windows: four stills, and the pages themselves are not loaded in them
@@ -123,9 +131,15 @@ for (const route of ROUTES) {
     // while the type size changes (operator, 2026-11-29).
     if (found.main && found.padLeft !== null) {
       const expected = Math.max(12, 0.03125 * found.innerWidth);
-      if (Math.abs(found.padLeft - expected) > 0.75) {
-        failures.push(`${route}: main padding-left is ${found.padLeft}px, not ${expected.toFixed(1)}px (half an inch)`);
+      const rendered = found.padLeft * found.zoom;
+      if (Math.abs(rendered - expected) > 0.75) {
+        failures.push(
+          `${route}: main margin is ${rendered.toFixed(1)}px (${found.padLeft}px at ${found.zoom}x), not ${expected.toFixed(1)}px (half an inch)`,
+        );
       }
+    }
+    if (found.main && found.typeButtons !== 3) {
+      failures.push(`${route}: ${found.typeButtons} type-size buttons, not 3 (A-, 100%, A+)`);
     }
     if (found.selfLinks.length) failures.push(`${route}: links to itself (${found.selfLinks.join(", ")})`);
     if (route === "/") {

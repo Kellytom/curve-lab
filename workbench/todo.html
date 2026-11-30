@@ -22,7 +22,7 @@ code{font:12px ui-monospace,Menlo,monospace;background:#f2ead8;padding:1px 4px}
 a{color:#8c6a21}
 .progress{background:#fffdf7;border:1px solid #d8ccae;padding:14px 16px;margin:0 0 22px}
 .bar{height:12px;background:#efe7d3;border:1px solid #d8ccae;margin:0 0 8px}
-.fill{height:100%;background:#8c6a21;width:66.3%}
+.fill{height:100%;background:#8c6a21;width:66.8%}
 .count{font:11px ui-monospace,Menlo,monospace;color:#7b6c4e}
 .tablewrap{overflow-x:auto;margin:0 0 18px}
 table{border-collapse:collapse;width:100%;font:11px/1.45 ui-monospace,Menlo,monospace}
@@ -35,7 +35,7 @@ tr:nth-child(even) td{background:#fcf8ee}
 <h1>Todo</h1>
 <div class="progress">
 <div class="bar"><div class="fill"></div></div>
-<div class="count">134 / 202 done · 66% · read-only twin of
+<div class="count">135 / 202 done · 67% · read-only twin of
 <a href="../TODO.md">TODO.md</a> · regenerate with <code>scripts/todo.py</code></div>
 </div>
 <h1>Focused todo</h1>
@@ -137,8 +137,8 @@ tr:nth-child(even) td{background:#fcf8ee}
 <p>The operator&#x27;s plan: publish the code, the ideas and the images. Each line below is a thing that blocks a public repo or a public URL; none of them changes the curves. Do these in order and do not guess the one decision.</p>
 <label class="task"><input type="checkbox" checked disabled><span><strong>Photo reduction — the pipeline is live.</strong> Spec is written:</span></label>
 <p><code>state/SPEC-photo-reduction-int.md</code>. The database route, the reducer, the public tier, the static site, the tag desk and Finder tags are all in place (2026-11-29).</p>
-<label class="task"><input type="checkbox" disabled><span><strong>Apply the naming plan.</strong> <code>photo-reduced/naming-plan.csv</code> holds 39,378 proposals; nothing has</span></label>
-<p>been renamed. Rename the files, rewrite the manifest/aliases/sidecars, rebuild the site.</p>
+<label class="task"><input type="checkbox" checked disabled><span><strong>Apply the naming plan — done 2026-11-29.</strong> <code>scripts/photo-rename.ts</code> renamed the 39,378 files</span></label>
+<p>the plan names (the plan predates the batch, so the other kept files keep their names), and repointed the manifest, aliases, hashes, tag index, <code>duplicates.csv</code> and the public tier from one old→new map. 39,351 public copies renamed, 6,025 thumbnails re-keyed; the site was rebuilt.</p>
 <label class="task"><input type="checkbox" disabled><span><strong>Publish the public tier to a bucket.</strong> <code>scripts/photo-publish.ts</code> is a dry run only; rclone is</span></label>
 <p>installed. Needs the operator to pick R2, B2 or Tigris and create one remote.</p>
 <label class="task"><input type="checkbox" disabled><span><strong>Deposit the archive.</strong> A checksummed tar of <code>photo-reduced</code> plus its manifest to the Internet</span></label>
@@ -568,4 +568,17 @@ tr:nth-child(even) td{background:#fcf8ee}
 <p>it still answers before a gate; <code>gate.py --status</code> shows it, a supervisor could restart it.</p>
 <li><strong>The <code>--changed</code> route map covers the 19 checked routes.</strong> The other agent&#x27;s new</li>
 <p><code>/reduce/</code> pages are not in <code>ALL_ROUTES</code>; add them when they land.</p>
+<h2>Deferred from the ponder work — 2026-11-30</h2>
+<p>Operator: &quot;it is ok to put in a todo file for later remember&quot;. These were found while building <code>/ponder</code> and are <strong>not</strong> done now, on purpose.</p>
+<li><strong>Bind the gate to the action, not to any clear ponder.</strong> <code>dev.py next</code> opens when the</li>
+<p>newest ponder is clear, so a lookup about the project satisfies the gate for an unrelated septic-math action. The fix is a link: the queue row names the ponder id it answers, and <code>next</code> refuses a row whose ponder is not clear.</p>
+<li><strong>Condense <code>project.md</code> §draft A to one paragraph</strong>, if the operator wants it. It is</li>
+<p>four paragraphs today and still marked &quot;a working draft&quot;. A ponder round refines it; nothing else should.</p>
+<li><strong><code>ponder.py status</code> has no test of its printed text</strong>, only that it returns 0. The</li>
+<p>crash it had (undefined <code>text</code>) would be caught earlier by asserting one line.</p>
+<li><strong><code>state/PONDER-ARCHIVE-int.md</code> grows without bound.</strong> One <code>---</code> block per parked or</li>
+<p>closed question; fine for months, needs a roll once it passes a few hundred lines.</p>
+<h2>Deferred from the margin work — 2026-11-30</h2>
+<li><strong>The hub scrolls sideways at 420 px.</strong> The hub&#x27;s <code>.app-grid</code> uses</li>
+<p><code>minmax(26rem, 1fr)</code>, and 26rem = 416 px is wider than a 420 px window minus the margin. It predates the full-width <code>main</code> (the old 20 px padding left even less room), so it is not caused by that change. Fix: <code>minmax(min(26rem, 100%), 1fr)</code>.</p>
 </main></body></html>

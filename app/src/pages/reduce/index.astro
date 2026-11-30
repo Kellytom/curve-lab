@@ -99,8 +99,10 @@ const served = withFit.filter((c: { miss: number | null; size: number | null }) 
 
 <style is:global>
   body { background: #fffdf7; }
+  /* The shared shell owns the half-inch margin (main fills the window); an inner
+     1180 px column here would be a second margin. */
   .gallery {
-    max-width: 1180px; margin: 0 auto; padding: 0 1.25rem 3rem;
+    max-width: none; margin: 0; padding: 0;
     font: 16px/1.55 Georgia, serif; color: #3b2d1c;
   }
   .gallery h1 { font-size: 28px; margin: 18px 0 6px; }

@@ -1,10 +1,12 @@
-/* The document page: one column of prose, the same type as the generated HTML twins
-   (`mem-refl-think/*.html`, `/think` outputs). The page margin is not here — the Astro
-   shell owns the half-inch rule on `main`; this file only sets the reading column. */
+/* The document page: the same type as the generated HTML twins (`mem-refl-think/*.html`,
+   `/think` outputs). The page margin is not here — the Astro shell owns the half-inch rule
+   on `main`, and its type-size control scales this text with everything else.
+
+   No `max-width: 65ch` and no centring: a narrower column inside the half-inch box is a
+   second margin the reader did not ask for (operator, 2026-11-30, with a screenshot:
+   "please fix the silly margins ... wiwiwig what i want is what i get: 1/2 margins"). */
 
 .doc {
-  max-width: 65ch;
-  margin: 0 auto;
   font:
     17px/1.6 "Iowan Old Style",
     "Palatino Linotype",
@@ -32,11 +34,6 @@
 }
 .doc h3 {
   font-size: 1.08rem;
-}
-
-.doc p,
-.doc li {
-  max-width: 65ch;
 }
 
 .doc code,

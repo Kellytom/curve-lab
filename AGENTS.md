@@ -2,11 +2,15 @@
 > Operator, 2026-11-28, and twice on 2026-11-29: "use 1/2 inch margins ... i just dont see why you
 > insist on wasting the margin space", and "the margins are changing every time i hit cmd + or -;
 > keep them the same 1/2 inch all the time, but raise or lower the type size". Set once in
-> `app/public/vendor/app-shell.css` as a **viewport fraction** — `padding: max(12px, 3.125vw)` — because
-> a physical unit (`in`, `px`) scales with the browser's zoom and a viewport fraction does not: 3.125vw
-> is 48 px (half an inch at 96 dpi) on a 1536 px window and stays the same screen size at every zoom.
-> A page never declares its own margin, and `node app/scripts/check-pages.mjs` fails when `main`'s
-> padding-left is not 3.125vw of the viewport.
+> `app/public/vendor/app-shell.css` as a **viewport fraction** — `padding: max(12px, 3.125vw)` on a
+> `main` that fills the window (no width ceiling, no centring) — because a physical unit (`in`, `px`)
+> scales with the browser's zoom and a viewport fraction does not: 3.125vw is 48 px (half an inch at
+> 96 dpi) on a 1536 px window and stays the same screen size at every zoom. The header's
+> `A− / 100% / A+` control zooms `main` (operator, 2026-11-30: "put a +- button in every astro css so
+> wiwiwig what i want is what i get") and divides the width and the padding by the same factor, so the
+> type grows and the margin stays half an inch. A page never declares its own margin, and
+> `node app/scripts/check-pages.mjs` fails when the rendered margin (`padding-left × zoom`) is not
+> 3.125vw of the viewport or a page lacks the three buttons.
 
 # curve-lab — agent notes
 
@@ -636,9 +640,11 @@ gcloud run deploy clothoid-web --source . --region us-central1 \
 
 - **Every page carries the same margin: half an inch on every side** (operator,
   2026-11-28: "1/2 inch margins on all html please unless i say so"), set once in
-  `app/public/vendor/app-shell.css`
-  (`main { max-width: 1180px; margin-inline: auto; padding: 0.5in 0.5in 3.5rem }`). A
-  page does not invent its own.
+  `app/public/vendor/app-shell.css` (`main { max-width: none; margin-inline: 0;
+  padding: calc(max(12px, 3.125vw) / var(--type-scale, 1)) ... }`). The box fills the
+  window — no 1180 px ceiling, no centring — and the header's `A− / 100% / A+` control
+  zooms the type while the width and padding are divided by the same scale, so the margin
+  holds. A page does not invent its own, and a narrow inner column is a second margin.
 - **A panel of large numbers scrolls, it never widens the page.** Raw tables belong at
   the foot of the page: exact numbers are evidence, not the reading order.
 

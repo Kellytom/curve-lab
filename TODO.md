@@ -1099,3 +1099,10 @@ building `/ponder` and are **not** done now, on purpose.
   crash it had (undefined `text`) would be caught earlier by asserting one line.
 - **`state/PONDER-ARCHIVE-int.md` grows without bound.** One `---` block per parked or
   closed question; fine for months, needs a roll once it passes a few hundred lines.
+
+## Deferred from the margin work — 2026-11-30
+
+- **The hub scrolls sideways at 420 px.** The hub's `.app-grid` uses
+  `minmax(26rem, 1fr)`, and 26rem = 416 px is wider than a 420 px window minus the
+  margin. It predates the full-width `main` (the old 20 px padding left even less room),
+  so it is not caused by that change. Fix: `minmax(min(26rem, 100%), 1fr)`.

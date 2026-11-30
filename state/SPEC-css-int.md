@@ -33,7 +33,10 @@ Two rows, one margin:
 1. **the title row** — `curve-lab` (Georgia, 700, 1.12rem/1.15) and the `draft A`
    mark in small caps beside it;
 2. **the options row**, indented `0.9rem` behind a 2px rule — `this page is …`,
-   then the menu, all in the mono face at 0.7rem/1.5.
+   then the menu, all in the mono face at 0.7rem/1.5, and at the far right the type-size
+   group `A− · 100% · A+` (`data-type-step`, `data-type-readout`, `data-type-reset`). It
+   sits on the menu row, not the title row, because on the title row its baseline
+   stretched the header past its height budget.
 
 Rules for it:
 
@@ -48,10 +51,25 @@ Rules for it:
 
 One rule, for every page, in `app-shell.css`:
 
-    main { width: 100%; max-width: 1180px; margin-inline: auto; padding: 0 1.25rem 3.5rem; }
+    main, main.container {
+      --margin: max(12px, 3.125vw);
+      zoom: var(--type-scale, 1);
+      width: 100%;
+      max-width: none;
+      margin-inline: 0;
+      padding: calc(var(--margin) / var(--type-scale, 1)) ... 3.5rem;
+    }
 
-A page does not invent its own. `mainClass=""` is for a page with its own layout, and
-even then it inherits this margin.
+The box fills the window: there is no width ceiling and no centring. The margin is a
+viewport fraction, 3.125vw = 48 px (half an inch at 96 dpi) on a 1536 px window, so it
+keeps the same screen size when the browser is zoomed. The type-size control zooms
+`main`, and the padding is divided by the same factor, so the type grows and the rendered
+margin stays at 3.125vw. The width is not divided: `width: 100%` already resolves against
+the zoomed viewport, and dividing it too makes the document scroll sideways below 100%.
+
+A page does not invent its own margin. `mainClass=""` is for a page with its own layout,
+and even then it inherits this one. A narrow reading column is not allowed either: a
+`max-width: 65ch` inside `main` is a second margin (fault 5).
 
 ## Overflow
 
@@ -77,8 +95,19 @@ What must hold at 150% and at 420 px:
   only at 100% width, where a 220 px ceiling replaces it under zoom;
 - **figures shrink with the page**, never overflow it.
 
-Check: `app/scripts/check-layout.mjs`, run by `npm --prefix app run test:pages`. It
-measures 1280, 853, 683 and 420 px wide.
+**The in-page control.** The header's `A− / 100% / A+` buttons set `--type-scale` on
+the root, from 70% to 200% in steps (`app/src/lib/type-scale.ts`). The choice is stored
+in `localStorage` under `curve-lab:type-scale` and applied before the first paint, so a
+reload never flashes 100%. It is on every page that renders through `BaseLayout`, and
+on the hub (`index.astro`, which renders its own document and header).
+
+Checks:
+
+- `app/scripts/check-pages.mjs` — every route has the three buttons, and the rendered
+  margin (`padding-left × zoom`) is 3.125vw of the window;
+- `app/scripts/check-layout.mjs`, run by `npm --prefix app run test:pages` — measures
+  1280, 853, 683 and 420 px wide;
+- `node --test tests/js/type-scale.test.ts` — the ladder and the stored-value guard.
 
 ## Type
 

@@ -26,6 +26,16 @@ const older = hub.total - app.length;
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
 <link rel="stylesheet" href="/vendor/app-shell.css">
+<script is:inline>
+  // the type size is applied before the first paint, so a reload never flashes 100% first
+  try {
+    // only a number in range: an invalid custom property would break the padding calc
+    const saved = Number(localStorage.getItem("curve-lab:type-scale"));
+    if (Number.isFinite(saved) && saved >= 0.5 && saved <= 2.5 && saved !== 1) {
+      document.documentElement.style.setProperty("--type-scale", String(saved));
+    }
+  } catch (e) {}
+</script>
 <style is:global>
 /* only what Pico cannot know: the window height, the still, and the two-column menu */
 .app-grid{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(26rem,1fr))}
@@ -131,4 +141,8 @@ const older = hub.total - app.length;
     <p><a class="button" href="/everything" role="button">the full page list →</a></p>
   </article>
 </main>
+<script>
+  // the header's A− / A+ buttons, on every page (one module, one behaviour)
+  import "../scripts/type-size.ts";
+</script>
 </body></html>

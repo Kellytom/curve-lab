@@ -34,11 +34,23 @@ const { title, pageTitle, mainClass = "container" } = Astro.props;
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href={`/vendor/curve-lab-theme.css?v=${themeVersion}`}>
 <link rel="stylesheet" href={`/vendor/app-shell.css?v=${shellVersion}`}>
+<script is:inline>
+  // the type size is applied before the first paint, so a reload never flashes 100% first
+  try {
+    // only a number in range: an invalid custom property would break the padding calc
+    const saved = Number(localStorage.getItem("curve-lab:type-scale"));
+    if (Number.isFinite(saved) && saved >= 0.5 && saved <= 2.5 && saved !== 1) {
+      document.documentElement.style.setProperty("--type-scale", String(saved));
+    }
+  } catch (e) {}
+</script>
 <slot name="head" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <style is:global>
+    /* The footer line sits in the same half-inch box as main: no ceiling, no centring, and
+       the same viewport fraction, so it moves with the type control's compensation. */
     .served-at { font: 11px/1.6 ui-monospace, Menlo, monospace; color: #9c8a6a;
-      margin: 2.5rem auto 0; max-width: 1180px; padding: 0 1.25rem 1.5rem; }
+      margin: 2.5rem 0 0; padding: 0 max(12px, 3.125vw) 1.5rem; }
   </style>
 </head><body>
 <AppNav title={title} />
@@ -47,5 +59,9 @@ const { title, pageTitle, mainClass = "container" } = Astro.props;
 </main>
 <p class="served-at">served at <code>{Astro.url.origin}</code> — every link here is relative,
   so it works from whatever address you opened it on.</p>
+<script>
+  // the header's A− / A+ buttons, on every page (one module, one behaviour)
+  import "../scripts/type-size.ts";
+</script>
 <slot name="scripts" />
 </body></html>

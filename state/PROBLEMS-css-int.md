@@ -56,6 +56,28 @@ wrap — and a gate that measures it.
 
 **Guard:** `app/scripts/check-layout.mjs` runs at 1280, 853, 683 and 420 px.
 
+## 5. The margins were silly and the type could not be sized
+
+**Seen:** "please fix the silly margins: put a +- button in every astro css so wiwiwig
+what i want is what i get: 1/2 margins and type that gets bigger or smaller depending on
+my needs. ok? see margins.png in docs" — with `docs/margins.png`, the ponder page at a
+1248 px window with its one column starting a third of the way across.
+
+**Wrong:** three extra margins stacked on top of the half-inch padding. `main` had a
+1180 px ceiling and `margin-inline: auto`, so a 1536 px window put 178 px of empty page
+on each side; `.doc` added `max-width: 65ch; margin: 0 auto`, a second centred column;
+and the margin itself was a physical unit applied at browser zoom. There was no control
+to make the type bigger — `Cmd +` was the only way, and it moved the margin.
+
+**Fix:** `main` fills the window (`max-width: none; margin-inline: 0`) and carries
+`--margin: max(12px, 3.125vw)`; `.doc` no longer narrows or centres. A header group
+`A− / 100% / A+` sets `--type-scale` on the root; `main` is zoomed by it and its width
+and padding are divided by it, so the type changes and the rendered margin stays 3.125vw.
+
+**Guard:** `app/scripts/check-pages.mjs` fails when any route lacks the three buttons or
+when `padding-left × zoom` is not 3.125vw of the window;
+`node --test tests/js/type-scale.test.ts` covers the ladder and the stored value.
+
 ## How a new problem is added
 
 The operator's words first, then the cause in one sentence, the fix, and the command

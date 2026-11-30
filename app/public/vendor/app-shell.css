@@ -54,13 +54,15 @@
   align-items: baseline;
   font: 0.7rem/1.5 ui-monospace, Menlo, monospace;
 }
+/* the type-size group sits at the far end of the menu row, so the header keeps its height */
+.site-header .options > .type-size { margin-left: auto; }
 .site-header .page-title {
   font: inherit;
   color: var(--pico-muted-color);
 }
 .site-header .page-title strong { color: var(--pico-color); font-weight: 600; }
 
-.site-menu { padding: 0; position: relative; display: flex; align-items: baseline; gap: 0.9rem; min-width: 0; flex: 1 1 auto; }
+.site-menu { padding: 0; position: relative; display: flex; align-items: baseline; gap: 0.9rem; min-width: 0; flex: 1 1 0; }
 .site-menu ul.menu-line {
   display: flex;
   flex-wrap: nowrap;
@@ -164,21 +166,77 @@ img { height: auto; }
 }
 
 
+/* 100% until the header's control says otherwise; the script writes this on :root. */
+:root { --type-scale: 1; }
+
 /* One margin for every page, with or without pico's container: a half inch each side
    (the operator, 2026-11-23). The container is named too, because pico's class outranks a
    bare element selector and would otherwise keep its own padding on the hub. */
 main, main.container {
-  width: 100%;
-  max-width: 1180px;
-  margin-inline: auto;
-  /* Half an inch on every side, and it does NOT move when the type size does
-     (operator, 2026-11-28, twice on 2026-11-29: "keep them the same 1/2 inch all the
-     time, but raise or lower the type size"). A physical unit scales with the browser's
-     zoom; a viewport fraction does not, because the CSS viewport shrinks as the zoom
-     rises. 3.125vw is 48 px — half an inch at 96 dpi — on a 1536 px window, and stays
-     the same screen size at every zoom level. The floor keeps a narrow phone legible;
+  /* The type-size control (the header's A− / 100% / A+, operator 2026-11-30: "put a +-
+     button ... so wiwiwig what i want is what i get: 1/2 margins and type that gets
+     bigger or smaller").
+
+     Zooming `main` scales every size on the page, px or rem, which is what makes the
+     control honest on pages that were written in px. The catch is that zoom also scales
+     the padding, so the half-inch margin would grow with the type. Dividing the padding by
+     the same factor cancels it: the box still fills the window (`width: 100%` is resolved
+     against the zoomed viewport) and the margin stays 3.125vw on screen. Do not divide the
+     width as well: below 100% that makes the box wider than the window and the document
+     scrolls sideways (measured on 2026-11-30 at 70%).
+
+     The box fills the window: no 1180 px ceiling and no centring. A ceiling is a second
+     margin the reader did not ask for — on a 1536 px window it put 178 px of empty page
+     on each side of the half-inch padding (operator, 2026-11-30, with a screenshot:
+     "please fix the silly margins").
+
+     The margin itself is a viewport fraction (operator, 2026-11-28, twice on
+     2026-11-29: "keep them the same 1/2 inch all the time, but raise or lower the type
+     size"): 3.125vw is 48 px — half an inch at 96 dpi — on a 1536 px window, and stays
+     the same screen size at every browser zoom. The floor keeps a narrow phone legible;
      the bottom keeps the 3.5rem breathing room that was already there. */
-  padding: max(12px, 3.125vw) max(12px, 3.125vw) 3.5rem;
+  --margin: max(12px, 3.125vw);
+  zoom: var(--type-scale, 1);
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding: calc(var(--margin) / var(--type-scale, 1)) calc(var(--margin) / var(--type-scale, 1))
+    calc(3.5rem / var(--type-scale, 1));
+}
+
+/* The header's type-size control: three small buttons, legible at every page's ink. */
+.type-size {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: auto;
+  align-items: baseline;
+  gap: 0.15rem;
+  margin-left: auto;
+  font: 10px/1 ui-monospace, Menlo, monospace;
+  white-space: nowrap;
+}
+/* Pico gives every button `width: 100%` and a form-control colour of its own; these three
+   are small chips, not form submits, so both are undone here. The ink is the page ink as a
+   literal: a button carries its own --pico-color (the form default, white), so reading the
+   variable back gives white on white. */
+.type-size button {
+  width: auto;
+  flex: 0 0 auto;
+  font: inherit;
+  line-height: 1;
+  padding: 2px 0.35rem;
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--pico-muted-border-color, #cfc8b8);
+  border-radius: 4px;
+  color: #2e2413;
+  cursor: pointer;
+}
+.type-size button:hover { border-color: var(--pico-primary, #123a63); }
+.type-size [data-type-readout] {
+  min-width: 3.2em;
+  text-align: center;
+  border-style: dashed;
 }
 /* A panel of very large numbers scrolls inside itself; it never widens the page. */
 .pm-panel, .gd-panel, .st-panel, .pm-chart, .gd-plot, .st-plot {
