@@ -446,7 +446,11 @@ function tracePath(points: Point[]): string {
     .join(" ");
 }
 
+/** While the 100-curve sheet is up, the single-curve render must not overwrite it. */
+let sheetMode = false;
+
 function render(): void {
+  if (sheetMode) return;
   let alpha = 1;
   if (baseGuide) {
     // a base at fullness 1 is the sheet's curve; any other fullness is a new curve
@@ -1042,6 +1046,7 @@ const AUTO_MANIFEST = "/quintic-autodraw/manifest.json";
 
 /** Draw one autodraw curve: its own six points, nothing to reduce. */
 function applyAutoCurve(entry: AutoCurve): void {
+  sheetMode = false;
   const points = entry.points as Point[];
   stroke = Array.from({ length: 129 }, (_, k) => quinticAt(points, k / 128));
   baseGuide = points;
@@ -1061,6 +1066,7 @@ function applyAutoCurve(entry: AutoCurve): void {
 
 /** All of them at once, 10 across, each scaled to its own cell. */
 function drawSheet(curves: AutoCurve[]): void {
+  sheetMode = true;
   const cols = 10;
   const rows = Math.ceil(curves.length / cols);
   const cellW = WIDTH / cols;
@@ -1086,6 +1092,14 @@ function drawSheet(curves: AutoCurve[]): void {
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     }));
   });
+  // The sheet is drawn in pad units, so the view must be the whole pad. Without
+  // this the base curve's fit (which runs on load, before the manifest arrives)
+  // scales the 100 curves off the edge: a blank pad, on a slower machine.
+  view.s = 1;
+  view.tx = 0;
+  view.ty = 0;
+  fitPending = false;
+  applyView();
   // the pad's own legend and note would sit on the first and last row
   document.getElementById("ql-legend")?.setAttribute("visibility", "hidden");
   document.getElementById("ql-pad-note")?.setAttribute("visibility", "hidden");
@@ -1134,6 +1148,13 @@ async function bootAutodraw(): Promise<boolean> {
       `autodraw ${index + 1}/${curves.length} — ${entry.name} · ${entry.formula}`;
   };
   show(Number.isFinite(index) ? index : 0);
+
+  // buttons, because the arrow keys need the page to have focus and that is not
+  // something a reader should have to know
+  const nav = document.getElementById("ql-autodraw-nav");
+  if (nav) nav.hidden = false;
+  document.getElementById("ql-prev")?.addEventListener("click", () => show(index - 1));
+  document.getElementById("ql-next")?.addEventListener("click", () => show(index + 1));
   window.addEventListener("keydown", (event) => {
     if (event.key === "ArrowRight") show(index + 1);
     if (event.key === "ArrowLeft") show(index - 1);

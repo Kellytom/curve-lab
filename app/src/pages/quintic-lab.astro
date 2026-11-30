@@ -32,7 +32,7 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
     </p>
     <p class="ql-note">
       Autodraw: <a href="?sheet">all 100 curves on one pad</a> ·
-      <a href="?autodraw=0">step through them one at a time</a> (← →). Every family at
+      <a href="?autodraw=0">step through them one at a time</a> (the buttons, or ← →). Every family at
       several fullnesses, each also mirrored in x and y; the files load with Load.
     </p>
 
@@ -223,6 +223,10 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
       </div>
       <textarea id="ql-json" readonly spellcheck="false" rows="14"></textarea>
       <p class="ql-load-status" id="ql-load-status" role="status" aria-live="polite"></p>
+      <p class="ql-autodraw-nav" id="ql-autodraw-nav" hidden>
+        <button type="button" id="ql-prev">◀ Previous</button>
+        <button type="button" id="ql-next">Next ▶</button>
+      </p>
       <p class="ql-save-note">
         The uid is a draft (<code>q6-lab-draft</code>): the database assigns the real one
         when the save lands. The cubic chain is not in the file — it is derived.
@@ -344,6 +348,9 @@ import { QUINTIC_BASES } from "../lib/quintic-bases.ts";
     }
     .ql-save-note { font-size: 0.82rem; color: #6b6455; max-width: 65ch; }
     .ql-load-status { margin: 2px 0 0; font-size: 0.82rem; color: #7a3b00; }
+    .ql-autodraw-nav { display: flex; gap: 8px; margin: 6px 0 0; }
+    .ql-autodraw-nav button { font: inherit; padding: 4px 12px; cursor: pointer;
+      background: #fff; border: 1px solid #7a3b00; color: #7a3b00; border-radius: 3px; }
     .ql-twelfths {
       margin: 6px 0 0;
       font-family: "SF Mono", Menlo, Consolas, monospace;

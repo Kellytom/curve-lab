@@ -18,6 +18,7 @@ const CHECKS = [
   "check-prime-mover-page.mjs",
   "check-layout.mjs",
   "check-review.mjs",
+  "check-autodraw.mjs",
 ];
 const extra = process.argv.slice(2);
 const results = [];
