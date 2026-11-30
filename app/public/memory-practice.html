@@ -97,6 +97,16 @@ node --test tests/js/sc-memory.test.ts      # the fixtures and this repository
 <p>The three s commands call the checker themselves: <code>/sfocus</code> runs it after the register and
 restates a FAIL line, <code>/shandon</code> runs it with the register before touching code, and
 <code>/shandoff</code> runs <code>--dirty</code> after its commit.</p>
+<h3 id="the-read-side-memory-2026-11-30">The read side: <code>/memory</code> (2026-11-30)</h3>
+<p><code>/memory</code> answers a question from the same files, with <code>path:line</code> citations, or prints the
+map when it is called with no question. It searches <code>state/</code>, <code>docs/</code>, the repo root and
+<code>app/src/content/docs/docs/</code>, plus the git log; it does not read code, and says so rather
+than guessing. It runs <strong>in the session</strong>, not in a subagent: the search is 0.23 s measured,
+and a child session was all overhead. The map is one shell call and about 180 lines, against
+the 1,571 that <code>/focus</code> reads.</p>
+<p>Two rules make its answers checkable: every claim carries a line number, and the freshness
+line carries a clock taken from <code>git log</code> or <code>stat</code>. A date without a time is a guess — on
+the day it was added, one read <code>2026-11-30</code> for files that were <code>2026-11-18 07:36</code>.</p>
 <h2 id="4-the-fault-it-caught-2026-11-30">4. The fault it caught, 2026-11-30</h2>
 <p><code>next-shandoff-int.md</code> was committed on 2026-11-29 and still asked for <code>gesture(control)</code> to be
 added to <code>app/src/lib/quintic-lab.ts</code>. That function had landed in <code>c36ba7aa</code> on 2026-11-30,
@@ -110,7 +120,9 @@ limit. The pointer was rewritten and the handoff trimmed in the same commit as t
   summarise. One file, no check.</li>
 <li><strong>Codex CLI:</strong> <code>AGENTS.md</code>, <code>/compact</code>, <code>codex resume</code>. Same shape as OpenCode.</li>
 <li><strong>Gemini CLI:</strong> <code>GEMINI.md</code> with <code>/memory show</code>, <code>/memory add</code>, <code>/memory refresh</code>.</li>
-<li><strong>OpenCode:</strong> <code>AGENTS.md</code> plus <code>instructions</code>, and automatic compaction. No memory command.</li>
+<li><strong>OpenCode:</strong> <code>AGENTS.md</code> plus <code>instructions</code>, and automatic compaction. It had no memory
+  command until 2026-11-30, when <code>/memory</code> was added (§3): read-only, cited, and it may say
+  "not in memory".</li>
 </ul>
 <p>None of them checks that the memory is new, and none of them can fail on a stale pointer.
 That is the gap this guard closes, and it is a small file of git commands.</p>
@@ -152,7 +164,7 @@ That is the gap this guard closes, and it is a small file of git commands.</p>
 </tr>
 <tr>
 <td><code>state/SCmemory-int.md</code></td>
-<td>251</td>
+<td>267</td>
 <td>2026-11-30</td>
 </tr>
 <tr>

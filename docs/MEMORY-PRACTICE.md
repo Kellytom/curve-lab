@@ -50,6 +50,19 @@ The three s commands call the checker themselves: `/sfocus` runs it after the re
 restates a FAIL line, `/shandon` runs it with the register before touching code, and
 `/shandoff` runs `--dirty` after its commit.
 
+### The read side: `/memory` (2026-11-30)
+
+`/memory` answers a question from the same files, with `path:line` citations, or prints the
+map when it is called with no question. It searches `state/`, `docs/`, the repo root and
+`app/src/content/docs/docs/`, plus the git log; it does not read code, and says so rather
+than guessing. It runs **in the session**, not in a subagent: the search is 0.23 s measured,
+and a child session was all overhead. The map is one shell call and about 180 lines, against
+the 1,571 that `/focus` reads.
+
+Two rules make its answers checkable: every claim carries a line number, and the freshness
+line carries a clock taken from `git log` or `stat`. A date without a time is a guess — on
+the day it was added, one read `2026-11-30` for files that were `2026-11-18 07:36`.
+
 ## 4. The fault it caught, 2026-11-30
 
 `next-shandoff-int.md` was committed on 2026-11-29 and still asked for `gesture(control)` to be
@@ -65,7 +78,9 @@ limit. The pointer was rewritten and the handoff trimmed in the same commit as t
   summarise. One file, no check.
 - **Codex CLI:** `AGENTS.md`, `/compact`, `codex resume`. Same shape as OpenCode.
 - **Gemini CLI:** `GEMINI.md` with `/memory show`, `/memory add`, `/memory refresh`.
-- **OpenCode:** `AGENTS.md` plus `instructions`, and automatic compaction. No memory command.
+- **OpenCode:** `AGENTS.md` plus `instructions`, and automatic compaction. It had no memory
+  command until 2026-11-30, when `/memory` was added (§3): read-only, cited, and it may say
+  "not in memory".
 
 None of them checks that the memory is new, and none of them can fail on a stale pointer.
 That is the gap this guard closes, and it is a small file of git commands.
@@ -88,7 +103,7 @@ That is the gap this guard closes, and it is a small file of git commands.
 | `next-shandoff-int.md` | 21 | 2026-11-30 |
 | `state/SC-HANDOFF-int.md` | 120 | 2026-11-30 |
 | `state/SCToDo-int.md` | 234 | 2026-11-30 |
-| `state/SCmemory-int.md` | 251 | 2026-11-30 |
+| `state/SCmemory-int.md` | 267 | 2026-11-30 |
 | `scripts/sc_memory_check.mjs` | 181 | 2026-11-30 |
 | `tests/js/sc-memory.test.ts` | 133 | 2026-11-30 |
 

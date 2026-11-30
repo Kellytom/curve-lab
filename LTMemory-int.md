@@ -74,6 +74,7 @@ Nothing else unless the action names it. `app/src/content/docs/docs/handover.md`
 | `scripts/exact_numbers.py` | audits every stored record's grid and bend against `curve_lab/measure.py` |
 | `scripts/crossing_audit.py` | audits every stored curve's crossing-pair count |
 | `scripts/check-saved.mjs`, `scripts/check-rails.mjs` | the headless page checks; run with `scripts/test.py --browser` |
+| `.opencode/commands/memory.md` | `/memory`: answers from these files with `path:line`, or prints the map; read-only, no subagent |
 | `app/src/content/docs/docs/` | the prose book, rendered by Starlight at `/docs`; ph-integer.md and hub.md are generated |
 | `goals.md` | the long arc: plant-forms → ornament-forms; endings, lattice marks, branches |
 | `state/` | `HANDOFF-int.md`, `ACHIEVEMENTS-int.md`, `BACKLOG-int.md`, `monitor.log` |
