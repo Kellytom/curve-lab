@@ -1,21 +1,14 @@
 ```text
-No developer row is mine to start (2026-11-30). The operator parked degree 7 "after wer
-upgrade opencode"; the OpenCode V2 upgrade is running, so the question is open: start the
-septic, or take another row?
+The S mirror is the one open row (2026-11-30 14:37). Z is built, tested and in the lab's Mirror
+select; S has two readings — S1 the same half turn joined at the far end, S2 the diagonal
+reflection y = −x. Operator, 2026-11-30: "the Z and S mirror". Ask which, then add it beside `z`
+in `MirrorKind` and pin the quadrant mapping in `tests/js/mirror-modes.test.ts`.
 
-If the septic: read state/QUINTIC-TODO-int.md row 10, then state/QUINTIC-MODEL-int.md
-§The object and §The grids, then give the lab eight points, the fit and the cubic chain,
-proved by one round-trip file. Its four open questions (schema, lattice, fit, extension)
-are DeepSeek1's, listed in state/SC-HANDOFF-int.md §4 — do not settle them in code.
+Proves: the operator says S1 or S2, the option is in the lab's Mirror select, and
+`node --test tests/js/mirror-modes.test.ts` passes with the chosen mapping asserted.
 
-Proves: the operator's or DeepSeek1's reply names one row, and state/SC-HANDOFF-int.md
-§4 records the choice. Until then the memory is the only row: `node
-scripts/sc_memory_check.mjs` prints ok, and `node --test tests/js/sc-memory.test.ts`
-passes.
-```
-
-Source: state/SC-HANDOFF-int.md, Verified 2026-11-30. The lab, the save format, the importer,
-the lattice library, gesture and the autodraw set are committed; the full state, the
-operator's asks and the environment gotchas are in that file. The fullness law, the wrapper
-decision and the database identity are DeepSeek1's, not this row's. Check the pointer with
+Source: state/DESIGN-int.md §2026-11-30 14:37, Verified 2026-11-30. The septic engine
+(`scripts/lib/degree-n.ts`), the two-quintics condition (`scripts/mirror-two-quintics.ts`) and the
+`z` mirror are committed (`492f1233`, `fb4b4afd`). Check the pointer with
 `node scripts/sc_memory_check.mjs` before trusting it.
+```

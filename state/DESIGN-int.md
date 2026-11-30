@@ -1286,3 +1286,27 @@ The operator: "apply the naming plan". `scripts/photo-naming.ts` stays read-only
 **Measured at the run:** 39,378 files moved (15.18 GB in place), 42,017 manifest rows, 41,828 alias
 rows, 25,150 hash rows, 210 tag rows and 218 duplicate rows repointed; 39,351 public copies renamed and
 6,025 thumbnails re-keyed.
+
+## 2026-11-30 14:37 · mirrors, degrees, and the septic→quintic reduction
+
+- **A mirror halves the knobs and does not lower the degree.** About the mirror point, with s = 2t − 1,
+  a mirrored degree-n curve is x = s·X(s²) and y = Y(s²). It costs n + 1 numbers for one control half,
+  and reaching degree 5 costs n − 5 conditions, so exactly **6 stay free at every odd n**; to cubics,
+  **4**. Measured by `node scripts/mirror-two-quintics.ts`: general case keeps degree 7 in x and 6 in y;
+  with the top powers zeroed the half is degree 5 to 6.5e−13. Not put in `ACHIEVEMENTS-int.md` because
+  that file is written by `scripts/recheck.py`, and adding a row means adding code.
+- **A mirrored septic is exactly two quintics iff the s⁷ coefficient of x and the s⁶ coefficient of y
+  are zero.** Nothing else is needed: the second half is the reflection, so the whole curve is one
+  quintic plus its mirror. Same rule one degree down gives two cubics (4 free numbers).
+- **The quintic is not exactly two cubics today.** `hermiteChain` is a G1 Hermite chain through the
+  quintic's own stations and tangents, with a measured miss; it is exact only when the curve's own
+  degree is 3.
+- **`z` is the half turn, and it is a mode not a button.** `MirrorKind` gains `z` in
+  `app/src/lib/quintic-lab.ts`; it negates both coordinates about the mirror point, so Q1→Q3 and
+  Q4→Q2. The whole-quintic-from-a-mirrored-half path skips `z`, because that path inverts an edge mirror.
+- **Rejected: S = "quadrant 1 to quadrant 4".** That is the existing `top`/`bottom` mode, not a third
+  one; in the square's symmetry group only the half turn sends Q1→Q3 with Q4→Q2. Written down because
+  the wrong version was proposed once and would have shipped a duplicate control.
+- **Open — S is undefined.** Operator, 2026-11-30: "the Z and S mirror". Z is built; S has two
+  readings — **S1** the same half turn joined at the far end, **S2** the diagonal reflection y = −x.
+  Do not guess; `state/MEMORY-GAPS-int.md` carries it as an open gap.

@@ -304,6 +304,11 @@ no sync. It does **not** restore a session; it opens one local page,
 - **Say where a thing fails.** Three figures on `hearts.html` are recorded as
   broken rather than tuned to look acceptable.
 
+- **A reply that stops mid-sentence is not a setting.** Read `finish` in
+  `/api/session/<id>/message`: `stop` with a small output count is a premature stop, not a cap and not a
+  config change; then grep `~/.local/share/opencode/log/opencode.log` for that minute. Measured
+  2026-11-30: `finish=stop`, 548 output tokens, `input 978`, no log line at all.
+
 ## Already settled — do not redo
 
 - `from_pairs` agrees with `from_hermite`; the half-angle bug is fixed.
@@ -335,6 +340,15 @@ no sync. It does **not** restore a session; it opens one local page,
   **grid 3360 at t = 1/2** (32× the pitch 105); the rails share that grid only
   at **d = 41/1120**. The curve is not symmetric, so its midpoint is a branch
   station, not a mirror line. Cubics are the export step, not the working form.
+
+- **The lab's maths is not locked to degree 5.** `scripts/lib/degree-n.ts` holds the three
+  degree-dependent pieces — the Pascal row, evaluation, both derivatives — for any degree, plus
+  power↔Bernstein conversion and the centred expansion s = 2t − 1; at degree 5 it is proved equal to
+  `quinticAt`/`quinticDerivative` (`tests/js/degree-n.test.ts`). The page and the record still assume 5.
+- **A mirror halves the knobs, not the degree.** About the mirror point a mirrored degree-n curve is
+  x = s·X(s²), y = Y(s²): n + 1 free numbers, and reaching degree 5 costs n − 5 conditions, so exactly
+  **6 stay free at every odd n** (4 to cubics). Exactly two quintics iff the s⁷ coefficient of x and the
+  s⁶ coefficient of y are zero. Script: `node scripts/mirror-two-quintics.ts`.
 
 ## Open
 

@@ -11,7 +11,7 @@ Format:
 
 ## Open
 
-(none)
+- 2026-11-30 14:37 · what · "the Z and S mirror" · missing: what S does (S1 the half turn joined at the far end, S2 the diagonal reflection y = −x) · home: `state/DESIGN-int.md` §2026-11-30 14:37
 
 ## Filled
 

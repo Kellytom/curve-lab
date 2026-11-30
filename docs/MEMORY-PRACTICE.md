@@ -117,7 +117,7 @@ That is the gap this guard closes, and it is a small file of git commands.
 
 | file | lines | last commit |
 |---|---|---|
-| `next-shandoff-int.md` | 21 | 2026-11-30 |
+| `next-shandoff-int.md` | 14 | 2026-11-30 |
 | `state/SC-HANDOFF-int.md` | 120 | 2026-11-30 |
 | `state/SCToDo-int.md` | 234 | 2026-11-30 |
 | `state/SCmemory-int.md` | 267 | 2026-11-30 |
