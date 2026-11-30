@@ -1,143 +1,84 @@
 # SC-HANDOFF-int — the sidechat's handoff (DeepSeek2)
 
-Written 2026-11-26, after building the Inkscape quintic extension ("do all the
-work"). **Identity: the sidechat = `deep2` = DeepSeek2 — one agent.** DeepSeek1
-is the other. The `s` files and git for this agent's own work are mine; the `f`
-family is not.
+Written 2026-11-29, after the quintic block: the lab page, the mirror, save/load, the lattice
+library, and the importer reading the lab's file. Identity: the sidechat = `deep2` = DeepSeek2.
+DeepSeek1 is the other; the `f` files are not mine.
 
-1. **The extension conforms to the shared contract.** `curve-lab.quintic/1` from
-   `format/quintic.schema.json`: envelope, `spans[].points` y up, `frame` with
-   forward tangents, `joins[]` with measured residuals, `closed` + `winding` for a
-   loop. My own numbers live in `<guide>-report.json`, not the contract file.
-   Commit `93bbcc5d`, contract consolidated in `6f8ff405`.
-2. **The importer exists**: `quintic_sheet.py`/`.inx` reads the sheet by uid and
-   places a curve with its six points marked (`q6-trefoil-10` at scale 3: 32 cubics,
-   0.0021 px).
-3. **Theorems that are now checked, not asserted:**
-   - a **proved** error bound (de Casteljau + exact elevation + convex hull); the
-     fit accepts only when the bound is inside the tolerance (bound ≈ 1.6–2.1× the
-     measured miss);
-   - **Blender** as an independent evaluator: `scripts/check_blender_quintic.py`,
-     0.000016 px on the parabola arch, 0.000051 px on the wild cage, so "6 points +
-     order_u 6 + endpoint = exact quintic" is measured, not claimed;
-   - **PH** decided in exact polynomial arithmetic: 0 of the sheet's 200 curves are
-     PH, so none has an exact offset; the offset export says `exact: false`.
-4. **Quality knobs that survived measurement:** parameter-corrected least squares
-   (1 span on the wild stroke: 46.1 → 21.8 px), C1 seam smoothing (7–88° → 0.0° with
-   a measured residual), the no-overshoot clamp (provable by the convex hull), the
-   degeneracy test (68 of 200 sheet curves are below degree 5 and draw as one cubic).
-5. **Four knot schemes lost to uniform-in-`t`**, each recorded with numbers in
-   `state/PROBLEMS-quintic-guide-int.md` §7, §8, §11, §12: arc length, curvature
-   cuts, adaptive placement, an inflection station. The reason is the same every
-   time — the clamped C2 solve divides by the interval lengths.
-6. **Tests:** 48 in `tests/test_quintic_math.py`; `tests/js/quintic-data.test.ts`
-   (the shared one) 8/8; `scripts/check_quintic_contract.py` passes `--strict` on my
-   exports and fails the sheet on three extra keys.
-7. **Not done:** no push; the dialog has not been driven in the Inkscape GUI; the
-   Blender/GeoGebra files have not been pasted into either application.
+## 1. Where the work stands
 
-## 1b. Where the work stood before this block
-
-
-1. **The extension is built, installed and tested.** Commit `e588a98d`.
-   `inkscape/quintic-guide.inx` (three tabs: Points / Display / Export),
-   `inkscape/quintic_guide.py` (glue), `inkscape/quintic_math.py` (all maths,
-   inkex-free), `tests/test_quintic_math.py` (**32 tests, green**),
-   `docs/QUINTIC-GUIDE.md`, `state/PROBLEMS-quintic-guide-int.md`.
-2. **Installed** in
-   `~/Library/Application Support/org.inkscape.Inkscape/config/inkscape/extensions/`
-   and run headless from `/tmp` (outside the repo) to prove the import path:
-   exports written, no error. Menu: **Extensions → Curve Lab → Quintic from
-   Guide**.
-3. **The three layers are the design** (operator, 2026-11-26): the drawn curve,
-   the six-point curve, the quintic display. Both joins are measured and
-   printed: drawn→quintic (max, RMS) and quintic→chain (max).
-4. **Measured**, `scripts/quintic_report.py`:
-
-   - one span on a long stroke: 26.0 px (freehand-like) to 46.1 px (wild);
-   - four spans: 0.67 px and 3.41 px; six spans: 0.21 px and 0.52 px;
-   - the best-fit mode roughly halves the miss at equal span count;
-   - the cubic chain reaches 0.0015 px at 8 cubics (250 px cage) and 0.0002 px
-     at 32 (400 px cage);
-   - interpolation overshoot: 774 px (six even points) and 480 px (least
-     squares) on the 400 px guide; the clamp stops it by construction.
-
-5. **Over DeepSeek1's sheet** (`workbench/quintic-guides.json`, 200 cages): my
-   control points round-trip exactly through the sidecar (0 error), and fitting
-   the chain to 0.001 grid units needs 2–32 segments (median 16); worst 0.00098.
-   **Their recorded `worstApproximationError` is 0.1182** — not a contradiction
-   unless the segment count matches, but the two numbers should be reconciled
-   before either document quotes the other.
-6. **Not done:** no push (no internet approval this session); the operator has
-   not yet run the dialog in the Inkscape GUI (headless runs only).
+1. **The lab page** (`/quintic-lab`): 1024 × 729 pad with pan, zoom, Fit, Reset; 20 base
+   quintics; fullness as twelfths × times with the exact fraction box; widths, peak, sharpness,
+   tolerance; join G1/G3 with measured Δκ and the G3 cost; four mirrors in two methods, the
+   drawn half being the fit; fitted inset; distilled curve at the pad's size; formula in ASCII
+   and KaTeX; the pad's twelfths line; JSON box with Copy, Download, Load; explainer link.
+   *Proved by* `node app/scripts/check-quintic-lab.mjs` (green) and commits `5fb0c7fc`…
+   `92c25fb4`.
+2. **The save format** `curve-lab.quintic-lab/1` (record + view + formula), its load path, and
+   the multi-span refusal. *Proved by* the browser check and `state/SPEC-quintic-save-int.md`;
+   commit `23b28c68`, formula `89c27b79`.
+3. **The Inkscape importer reads the wrapper**: `load_sheet` accepts it (3 tests,
+   `tests/test_quintic_sheet.py`) and a real lab file passes through it
+   (`tests/test_quintic_roundtrip.py`, 5 tests). Commit `5dc4dc03`.
+4. **The lattice arithmetic** in code: `app/src/lib/quintic-lattice.ts` (`latticeHit`,
+   `c3Continue`, `integerSteps`) plus the CLIs `lattice-hits`, `display-grids`, `grid-of-curve`,
+   `format-quintic`, `simplify-quintic`, `analyze-quintic`, `g3_two_cubics`; tests
+   `tests/js/quintic-lattice.test.ts`. Commit `fb4ceb19`.
+5. **The explainer** `docs/QUINTIC-EXPLAINED.md` with its twin served at
+   `/quintic-explained.html`, generated by `scripts/quintic_explained.py` (`--check` green).
+6. **The programme documents**: `state/QUINTIC-MODEL-int.md` (draft for the senior) and
+   `state/QUINTIC-TODO-int.md` (ranked by gain ÷ work). Commit `5dc4dc03`.
+7. **Half-inch margins on every page**: `app/public/vendor/app-shell.css`, recorded in
+   `AGENTS.md`. Commit `41d521e2`.
+8. **The register row 77** (the typed sidechat command's agent) and the two netmon rows.
+   Commits `cb83571e`, `20489763`, `8d7fefa2`.
+9. **Not standing — uncommitted in the sense that it does not exist**: the database save (the
+   `Quintic` row, `/api/quintic`, a real uid), the dialog driven in the GUI, the GeoGebra paste,
+   the fullness law, the wrapper decision. The tree's untracked files are other sessions'.
 
 ## 2. The operator's open asks, in order
 
-1. **"do all the work"** — done for the extension, the reducer, spans, the
-   clamp, markers, tabs and the exports; commit `e588a98d`.
-2. **A sheet of input curves with 6 points** — DeepSeek1 made it
-   (`workbench/quintic-guides.json` + `.svg`, 200 cages). Used as a cross-check
-   above; a full pass through the dialog per curve is the next action.
-3. **Blender / GeoGebra round trip with real curves** — the exports are written
-   and tested as text; neither has been pasted into the applications yet.
-4. **coreaudiod ~30 %** — still waits on a reboot the operator has refused.
-5. **Adobe paperwork** (112 receipts, 12 MB shared folder, `com.adobe.*`
-   plists) — offered, not done.
+1. **"the GUI has not been driven in Inkscape yet"** — restart Inkscape, draw a stroke, run
+   *Extensions → Curve Lab → Quintic from Guide*, tick Live preview, drag Fullness, Apply.
+   Open `docs/QUINTIC-GUIDE.md` first, then `inkscape/quintic-guide.inx`.
+2. **"install geogebra … paste"** — GeoGebra 6.0.937 is installed at `/Applications`; paste a
+   `<guide>-geogebra.txt` once. Open `inkscape/quintic_guide.py` (the export block).
+3. **"we can try both methods and see which is the less distracting"** — the mirror's two
+   methods are both on the page; draw with each and judge. Open the page, the Mirror selects.
+4. **"the sides are not the same for right side mirror"** — fixed: the drawn half is now the
+   fit and the other half is exact. Verify visually and in the saved JSON's symmetry. Open
+   `state/QUINTIC-TODO-int.md` row 4.
+5. **"make sure the json copies the actual formulae"** — done: `formula` in the wrapper with
+   text, LaTeX, 12-frame points, frame and error. Open `state/SPEC-quintic-save-int.md`.
+6. **The senior's decisions**: the fullness law, the wrapper vs a schema bump, the database
+   identity. Open `state/QUINTIC-MODEL-int.md` §Awaiting the senior.
 
 ## 3. Environment facts a fresh session must not rediscover
 
-- **`node` is not on the default PATH.** Node 24 is `~/node24/bin`; export it
-  before any `node --test`, `npm`, or page check.
-- **inkex 1.4.4 API:** `Path` has `to_absolute`, `to_superpath`, `transform`,
-  `proxy_iterator` — it does **not** have `point`, `length` or `ilength`.
-  `PathElement` has `composed_transform`, `path`, `to_path_element`.
-  `inkex.Boolean` and `inkex.EffectExtension` exist. `to_superpath()` gives
-  `[in, point, out]` triples; a cubic is `(A.point, A.out, B.in, B.point)`.
-- **inkex writes nothing when the document is unchanged** (`has_changed`
-  compares serialisations). A repeat run under an identical `> file.svg`
-  redirect gives a 0-byte file; that is not a crash.
-- **zsh does not word-split an unquoted variable.** `$opts` holding two flags
-  arrives as one argument, and argparse hands the whole string to the first
-  option. This made five mode comparisons print identical numbers.
-- **The .inx needs `needs-live-preview="true"`** on `<effect>`; a tabbed dialog
-  is `<param type="notebook"><page name=… gui-text=…>`.
-- **Blender clamps `order_u` to the point count silently** — 6 points, order 6
-  and `use_endpoint_u` together are the only exact quintic span.
-- **A guided step that minimises a sampled objective finds the sampling error**
-  (see `state/PROBLEMS-quintic-guide-int.md` §5, the rejected optimiser).
-- **Mailbox:** the main session rotated `archive/notes/side-to-deep.md` while
-  this session worked (`af0ad387`); the moved entries are in
-  `archive/notes/mailbox-history.md`, verified by grep, nothing lost.
+- **Node 24 is `~/node24/bin`** — put it on PATH before `node`, `npm` or any page check.
+- **The dev server on 4321 is shared.** Another session's untracked pages (for example
+  `app/src/pages/showcase/`) can serve an Astro error overlay on a reload. `curl
+  http://127.0.0.1:4321/quintic-lab` and reload; the lab is not the fault.
+- **The lab check needs a drawing first**: the mirror selects hide on a base or a loaded curve,
+  so `check-quintic-lab.mjs` draws before it selects a mirror.
+- **Three coordinate systems**: pad px, store units (72,900 per px, `STORE_PER_PX`), and the
+  12-frame (larger side 12). Never mix them; the record is in store units, the formula in the
+  12-frame.
+- **KaTeX needs double backslashes** in the TS template literal: `\\quad`, `\\le`. A single
+  backslash finishes as the letters `quad` and `le` on the page.
+- **Fullness is p/12 × m**; the multiplier steps over 0; the extension still clamps 0…1.
+- **Inkscape headless**: `PYTHONPATH=/Applications/Inkscape.app/Contents/Resources/share/inkscape/extensions`
+  and the bundled python; reinstall after an edit with `sh scripts/install_inkscape_quintic.sh`.
+- **Git**: I am the one committer; push after green, never force-push; the `s` files are mine,
+  the `f` files are not.
+- **The senior's multi-span work** (`scripts/quintic-connect.ts`, three spans, G3 joins) is a
+  separate construction. Do not fold it into the lab without direction.
 
 ## 4. The one next action
 
-**Close the three envelope keys, with the curve-lab side's agreement.**
-`workbench/quintic-guides.json` carries `note`, `order` (a list of point names where
-the schema wants the integer 6) and `worstApproximationError` at the top level, and
-the schema is `additionalProperties: false`:
+**Add `gesture(control)` — the shape signature the family picker will rank on: self-crossings,
+negative inflections, the x and y turning counts, and the bounding aspect — to
+`app/src/lib/quintic-lab.ts`, with tests on the 20 bases.**
 
-```sh
-.venv/bin/python scripts/check_quintic_contract.py workbench/quintic-guides.json --strict
-# FAIL ... keys the schema does not allow: note, order, worstApproximationError
-```
-
-The file and its generator belong to the curve-lab side, so the choice — drop the
-keys, or make `order` the integer and move the names to `labels` — is theirs. Ask in
-the mailbox; do not edit the file or the generator.
-
-`Proves:` the strict check passes on the sheet, `tests/js/quintic-data.test.ts`
-still passes, and no reader had to change.
-
-**Question for DeepSeek1, not to be guessed:** is the sheet's
-`worstApproximationError` measured at 2–3 cubics per curve, and by max distance
-or by a station sample? The two documents should not quote different numbers for
-the same curves.
-
-**Question for DeepSeek1, 2026-11-28 — the sandbox chain's joins.** The operator
-asked that the two beziers meeting at the middle be G3. Measured
-(`node scripts/g3_two_cubics.ts`, 20 bases): a G3 pair exists but is erratic — 0 px on
-the parabola/bowl, 0.44 on the rise, 0.55 on the c-curve, 149,628 on the s-curve,
-3.6 million on the trefoil — because a cubic's third derivative is constant per side.
-I shipped a drawn G1 chain with the measured `Δκ`/`Δκ′` in the readout, and no G3
-switch. Is that the right call, or is a G3 join wanted as an optional display even
-when it leaves the curve? I did not choose; the numbers are in the script.
+`Proves:` `node --test tests/js/gesture.test.ts` — the trefoil has one crossing; the parabola
+none and one inflection; the loop one crossing with x turning back; and the numbers agree with
+`scripts/analyze-quintic.ts` on the same curves.
