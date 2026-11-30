@@ -8,20 +8,19 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 const tiers = [
   { label: "the archive", note: "colour, the record", bytes: 43.9e9, text: "43.9 GB" },
   { label: "the public tier", note: "16 colours, 1200 px", bytes: 21.9e9, text: "21.9 GB" },
-  { label: "the site's pages", note: "HTML, 1,546 files", bytes: 44e6, text: "44 MB" },
 ];
-const LOG_MIN = 7; // 10 MB
-const LOG_MAX = 11; // 100 GB
+// Linear, from zero to the top of the axis: a bar's length is its share of 45 GB.
 const BAR_X = 250;
 const BAR_SPAN = 560;
-const barWidth = (bytes) => Math.max(2, ((Math.log10(bytes) - LOG_MIN) / (LOG_MAX - LOG_MIN)) * BAR_SPAN);
-const tick = (exponent) => ((exponent - LOG_MIN) / (LOG_MAX - LOG_MIN)) * BAR_SPAN;
+const MAX_GB = 45;
+const barWidth = (bytes) => Math.max(2, (bytes / (MAX_GB * 1e9)) * BAR_SPAN);
+const tick = (gb) => (gb / MAX_GB) * BAR_SPAN;
 const ticks = [
-  { at: 7, label: "10 MB" },
-  { at: 8, label: "100 MB" },
-  { at: 9, label: "1 GB" },
+  { at: 0, label: "0" },
   { at: 10, label: "10 GB" },
-  { at: 11, label: "100 GB" },
+  { at: 20, label: "20 GB" },
+  { at: 30, label: "30 GB" },
+  { at: 40, label: "40 GB" },
 ];
 ---
 
@@ -121,29 +120,28 @@ const ticks = [
 
   <h2>Fig. P2 · what each tier weighs</h2>
   <figure class="pip">
-    <svg viewBox="0 0 900 250" role="img" aria-label="Three horizontal bars comparing the archive, the public tier and the site pages, on a log scale">
-      <title>Fig. P2 · bytes on disk for each copy, log scale from 10 MB to 100 GB</title>
+    <svg viewBox="0 0 900 200" role="img" aria-label="Two horizontal bars comparing the archive and the public tier, linear scale from zero to 45 GB">
+      <title>Fig. P2 · bytes on disk for each copy, linear scale from 0 to 45 GB</title>
       <g font-family="ui-monospace, Menlo, monospace" font-size="12">
         {ticks.map((t) => (
           <g>
-            <line x1={BAR_X + tick(t.at)} y1="30" x2={BAR_X + tick(t.at)} y2="186" stroke="#e3d9c4" />
-            <text x={BAR_X + tick(t.at)} y="204" text-anchor="middle" font-size="10.5" fill="#6b5b3e">{t.label}</text>
+            <line x1={BAR_X + tick(t.at)} y1="26" x2={BAR_X + tick(t.at)} y2="146" stroke="#e3d9c4" />
+            <text x={BAR_X + tick(t.at)} y="166" text-anchor="middle" font-size="10.5" fill="#6b5b3e">{t.label}</text>
           </g>
         ))}
         {tiers.map((tier, i) => (
           <g>
-            <text x={BAR_X - 12} y={56 + i * 46} text-anchor="end" font-size="12">{tier.label}</text>
-            <text x={BAR_X - 12} y={71 + i * 46} text-anchor="end" font-size="10.5" fill="#6b5b3e">{tier.note}</text>
-            <rect x={BAR_X} y={40 + i * 46} width={barWidth(tier.bytes)} height="20" fill="#c9a86a" stroke="#8a7350" />
-            <text x={BAR_X + barWidth(tier.bytes) + 8} y={55 + i * 46} font-size="11.5">{tier.text}</text>
+            <text x={BAR_X - 12} y={52 + i * 50} text-anchor="end" font-size="12">{tier.label}</text>
+            <text x={BAR_X - 12} y={67 + i * 50} text-anchor="end" font-size="10.5" fill="#6b5b3e">{tier.note}</text>
+            <rect x={BAR_X} y={36 + i * 50} width={barWidth(tier.bytes)} height="22" fill="#c9a86a" stroke="#8a7350" />
+            <text x={BAR_X + barWidth(tier.bytes) + 8} y={52 + i * 50} font-size="11.5">{tier.text}</text>
           </g>
         ))}
-        <line x1={BAR_X} y1="186" x2={BAR_X + BAR_SPAN} y2="186" stroke="#8a7350" />
-        <text x="20" y="230" font-size="11" fill="#6b5b3e">Legend: bar length is log of bytes on disk (axis ticks above); the value is printed at each bar.</text>
-        <text x="20" y="245" font-size="11" fill="#6b5b3e">The 1.2 GB of tiles sits inside the public tier; a linear bar would hide the 44 MB of pages.</text>
+        <line x1={BAR_X} y1="146" x2={BAR_X + BAR_SPAN} y2="146" stroke="#8a7350" />
+        <text x="20" y="190" font-size="11" fill="#6b5b3e">Legend: bar length is bytes on disk on a linear scale from 0 to 45 GB (ticks above); the value is printed at each bar.</text>
       </g>
     </svg>
-    <figcaption>Fig. P2 · the log scale is stated on the axis; the numbers are printed, not estimated.</figcaption>
+    <figcaption>Fig. P2 · linear, so the archive is twice the public tier to scale; the 1.2 GB of tiles sits inside the public tier.</figcaption>
   </figure>
 
   <h2>One picture, one row</h2>

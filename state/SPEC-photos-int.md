@@ -40,7 +40,7 @@ disagree, the file wins and the page is wrong.
 | 1 | what this is | one paragraph: three trees, one manifest, the site is a rendering |
 | 2 | the numbers, now | a table: rows, bytes, files, albums, tiles, pages — each with its source |
 | 3 | Fig. P1 · the pipeline | the six stages from `Photos.sqlite` and the zips to publish, labelled |
-| 4 | Fig. P2 · what each tier weighs | three bars on a stated log scale, values printed |
+| 4 | Fig. P2 · what each tier weighs | two bars, **linear** from 0 to 45 GB, values printed; the site's 44 MB of pages is not a bar (operator, 2026-11-30: "right now the bars are not to scale") |
 | 5 | one file, one row | the manifest row, field by field, and the status counts |
 | 6 | the naming rule | the rule, three worked examples, 39,378 applied and 55,899 waiting |
 | 7 | tags that travel | the sidecar, the Finder tag, the index, the ten-word vocabulary |
