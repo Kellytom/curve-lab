@@ -1151,3 +1151,22 @@ building `/ponder` and are **not** done now, on purpose.
   "newest entry" is the whole first block. Found while running the gate on the
   catalogue build; the file belongs to the other session, so the fix (order the file
   newest first, or make the reader pick by date) is theirs to choose.
+
+## Deferred — the slash commands that go missing, 2026-12-01
+
+The operator: "you lost / fhandon as well yesterday and had to remake it ... track
+down the bug that is doing these bad things." The register and the restore command
+now make a loss cheap to undo (`state/COMMANDS-int.md`,
+`scripts/restore_commands.py`); this row is the cause, which is still unknown.
+
+- **Find what removes a command file from disk.** One loss is explained: commit
+  `b209486b` (`data: sync`) committed a staged rename of four commands into
+  `dev/commands/`, because `scripts/sync-data.sh` ran a plain `git commit` and took
+  the whole index. It now commits with `--only` and named paths. The `/fhandon`
+  loss of 2026-11-29 left no trace in git, so it happened on disk. Look for other
+  writers: `grep -rn "commands/" scripts/ bin/` and the LaunchAgents in
+  `~/Library/LaunchAgents`, and check `~/.local/share/opencode/log/opencode.log`
+  for writes under `.config/opencode/commands` or `.opencode/commands`.
+- **Prove the fix, do not assume it.** A test that a command file survives a sync
+  cycle: run `scripts/sync-data.sh` with a modified command and confirm it is not
+  committed by the sync.

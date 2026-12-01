@@ -96,6 +96,15 @@ optional; `/fhandon` is the same opening for a focused `/fstart` session.
   2026-11-30: "make sure memory reflect and think are not crippled slash commands
   because they dont use ai and just 'search'" — a command that only greps cannot
   be wrong, which is the failure it exists to prevent.
+- **Every custom slash command is in the register.** `state/COMMANDS-int.md`
+  lists all of them with their project file and global doorway; it is written by
+  `scripts/restore_commands.py --write`, never by hand. The project copy in
+  `.opencode/commands/` is the truth because git keeps it; the doorway in
+  `~/.config/opencode/commands/` is a byte copy outside git, and
+  `scripts/restore_commands.py` rewrites every doorway from the project.
+  Operator, 2026-12-01: "keep a log of custome slash commands so if they get lost
+  we can reconstruct them". `tests/test_command_register.py` fails when a command
+  has no closed front matter or is missing from the register.
 - **Every change to the memory commands is logged.** `mem-refl-think/LOG.md`
   records each change to `/memory`, `/reflect`, `/ltreflect` and `/think`, newest
   first, with its commit. The doorways in `~/.config/opencode/commands/` are
@@ -500,6 +509,9 @@ node --test tests/test_regressions.ts               # the fixed-bug register, ~5
 .venv/bin/python scripts/said_checklist.py --write   # merge new /said/ messages into the roll
 .venv/bin/python scripts/said_checklist.py           # the roll: every message a row, every done proved
 .venv/bin/python scripts/check_command_log.py        # a command change with no line in mem-refl-think/LOG.md
+.venv/bin/python scripts/restore_commands.py --check  # every custom slash command has its global doorway
+.venv/bin/python scripts/restore_commands.py        # rewrite the doorways from the project copies
+.venv/bin/python scripts/restore_commands.py --write  # regenerate state/COMMANDS-int.md
 .venv/bin/python scripts/dev.py status               # what Dev would do next, one screen
 .venv/bin/python scripts/dev.py next                 # choose one action, write state/DEV-NEXT-int.md
 .venv/bin/python scripts/dev.py check                # every command has one home and one stub
