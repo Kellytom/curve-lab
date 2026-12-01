@@ -50,8 +50,8 @@ if (svg && lines && chosenLayer && cursor) {
   };
 
   const put = (c: number, r: number) => {
-    const last = chosen[chosen.length - 1];
-    if (last && last[0] === c && last[1] === r) return;
+    // any point may sit on any other: overlaps are part of the design, so a new
+    // point is never refused for being where an old one is
     chosen.push([c, r]);
     while (chosen.length > COUNT) {
       chosen.shift();
@@ -132,7 +132,11 @@ if (svg && lines && chosenLayer && cursor) {
     svg.focus();
     at = snap(event);
     const hit = grabbed(event);
-    if (hit !== null) {
+    if (hit !== null && event.altKey) {
+      // Alt on a dot puts a second point on the same dot
+      put(at[0], at[1]);
+      dragging = null;
+    } else if (hit !== null) {
       selected = hit;
       dragging = hit;
     } else {
