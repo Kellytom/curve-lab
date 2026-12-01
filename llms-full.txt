@@ -545,11 +545,191 @@ MPL-2.0, and the optional wheel is MIT. See `LICENSE` and `ATTRIBUTION.md`.
 
 <!-- source: AGENTS.md -->
 
+> **THE FIRST RULE — half-inch margins on every HTML page, on every side, at every type size.**
+> Operator, 2026-11-28, and twice on 2026-11-29: "use 1/2 inch margins ... i just dont see why you
+> insist on wasting the margin space", and "the margins are changing every time i hit cmd + or -;
+> keep them the same 1/2 inch all the time, but raise or lower the type size". Set once in
+> `app/public/vendor/app-shell.css` as a **viewport fraction** — `padding: max(12px, 3.125vw)` on a
+> `main` that fills the window (no width ceiling, no centring) — because a physical unit (`in`, `px`)
+> scales with the browser's zoom and a viewport fraction does not: 3.125vw is 48 px (half an inch at
+> 96 dpi) on a 1536 px window and stays the same screen size at every zoom. The header's
+> `A− / 100% / A+` control zooms `main` (operator, 2026-11-30: "put a +- button in every astro css so
+> wiwiwig what i want is what i get") and divides the padding by the same factor, so the type
+> grows and the margin stays half an inch. A page never declares its own margin, and
+> `node app/scripts/check-pages.mjs` fails when the rendered margin (`padding-left × zoom`) is not
+> 3.125vw of the viewport or a page lacks the three buttons.
+
 # curve-lab — agent notes
+
+> **Words that are not allowed.** `ladder`, `descent` and `fold` are banned as
+> names, in any file, at any time, without explicit permission (operator,
+> 2026-11-30). Say **steps**, **going down**, or **cut in half**. This binds new
+> writing; older files by other agents still carry them and are swept separately.
+
 
 Instructions accumulate. The operator's latest message is authoritative, and a
 new emphasis adds to the work rather than replacing what came before. Read what
 the work needs, not only what the handoff names.
+
+## How a session begins
+
+Every session opens by hand: `/focus` then `/handon`. The sidechat's pair is
+`/sfocus` then `/shandon`. Operator, 2026-11-30: "every session begins manually
+with /focus and /handon so remember that". The pair is neither automatic nor
+optional; `/fhandon` is the same opening for a focused `/fstart` session.
+
+- `/focus` moves the session to this repo and reads what is already fixed.
+  `/handon` takes the one focused action from `next-fhandoff-int.md` and stops
+  at its `Proves:` line.
+- `/memory` is the read-only recall command. With a question it answers from the
+  committed files, with `path:line` citations. With no question it prints the
+  map: the Tier 0 table from `state/READING-int.md`, both pointers, and the
+  memory checker's line — about a tenth of what `/focus` loads.
+- `/memory` never replaces `/focus`. It answers what `/focus` deliberately does
+  not load, and it never answers from a compaction summary.
+- **`/memory` refreshes the said roll; `/reflect` merges it.** The `/said` data comes
+  from a script, not from the app, so it goes stale without an error. Every
+  `/memory` run re-writes the gitignored rolls and says how many messages are
+  unmerged; merging — judging each message against what answered it — stays with
+  `/reflect`, because a recall command that edits the record it reports from can no
+  longer be trusted.
+- `/reflect` is the write side: it records what this session learned, one home
+  per fact, and commits the memory files alone. `/ltreflect` surveys the whole
+  repo's memory instead of one session, and closes at most three gaps. Both are
+  global doorways in `~/.config/opencode/commands/`, because project commands
+  load only from the session's project directory and a session may start from
+  `~` (operator, 2026-11-30: "/ reflect does not show up").
+- **The survey runs once per tree.** `/reflect` is per agent, because a
+  conversation's facts belong to one session. `/ltreflect` reads the shared
+  committed files, so DeepSeek1 and DeepSeek2 running it would find the same
+  gaps, append the same lines and race one commit. The session holding the
+  commit runs it; the other reads the result through `/memory`. Run it every
+  two to three days as a floor, or sooner when `state/MEMORY-GAPS-int.md` holds
+  three open lines, or after a handoff that moved five or more state files.
+- `/think` reasons over the same files for a third purpose: it collects the open
+  problems that touch the point, and proposes at most three solutions, each with
+  its cost, its risk and a first measurable step. It writes nothing. An idea is
+  kept only when `/reflect` places it in `state/EXPLORATION-int.md`, or a
+  decision in `state/DESIGN-int.md`.
+- **A command is a prompt, not a script.** All four commands say it in their first
+  paragraph: the shell blocks find the material, and the model reads it, judges it
+  and answers in sentences. Pasting a block's output is not an answer. Operator,
+  2026-11-30: "make sure memory reflect and think are not crippled slash commands
+  because they dont use ai and just 'search'" — a command that only greps cannot
+  be wrong, which is the failure it exists to prevent.
+- **Every change to the memory commands is logged.** `mem-refl-think/LOG.md`
+  records each change to `/memory`, `/reflect`, `/ltreflect` and `/think`, newest
+  first, with its commit. The doorways in `~/.config/opencode/commands/` are
+  outside git, so the log is the only durable record that they exist and what they
+  did. Operator, 2026-11-30: "as you improve think memory and reflect keep a log in
+  the same folder so nothing lost session to session". `scripts/check_command_log.py`
+  fails when a command commit has no log line, and `CommandLogTest` runs it.
+
+### Dev — the three commands decide the next action together
+
+The operator, 2026-11-30: "you should be able to combine /memory / reflect and
+/ think to figure out what to do next without me telling you... Call this system
+Dev." Dev is the loop, not a fourth purpose: **memory → think → choose → work →
+reflect → tick**. Each arrow is a file in `state/`, so a session that ends
+mid-loop loses nothing.
+
+- **Ponder finds; dev builds.** `/ponder "<question>"` reasons round by round —
+  memory, think, sharpen, reflect — until the solution is one sentence with a
+  falsifier, then queues the first action. Operator, 2026-11-30: "until the solution
+  is clear.... then we can act." `/dev` builds what is decided and never invents the
+  question; if the queue holds no clear action, it says so and points back to
+  `/ponder`. Five rounds, one open question, no falsifier no close. A question the
+  operator redirects is **parked**, not dropped: `ponder.py park "<why>"` keeps it in
+  `state/PONDER-ARCHIVE-int.md` when the next one starts.
+- **A ponder may refine markdown.** Operator, 2026-11-30: "pondering touches md files
+  before an action, so yes a paragraph can be refined". `ponder.py refine <path>
+  "<what changed>"` accepts markdown inside the repo and refuses code, which is
+  `/dev`'s work. The refinement is recorded in the ponder's Evidence under a clock.
+- **Nothing is acted on before it is pondered.** Operator, 2026-11-30: "they both
+  should be pondered befor any action". A lookup is a one-round ponder, not an
+  exemption. `scripts/dev.py next` refuses while a ponder is open or missing;
+  `dev.py do --anyway` is the only bypass and it records that the operator overruled
+  the gate.
+- **The workflow is ask → ponder → run → steer → record.** `dev/DEV.md` §The workflow
+  has the table: `/memory` and `/think` answer questions, `/dev` runs five actions,
+  `/sharpen` steers, `/reflect` records, `/md` copies a reply. A question inside
+  `/dev` is a misuse: `dev/commands/dev.md` routes it to `/memory` or `/think`.
+- **A run is the unit.** Operator, 2026-11-30: "one run, then sharpened then
+  another run is the usual loop". A run is five actions, written in
+  `state/DEV-RUN-int.md`; it ends by budget, by an empty queue, or when you
+  sharpen. `dev.py next` refuses to choose while a run is done and prints three
+  sharpen candidates read from the files. Sharpening closes the run and starts
+  the next with that area first; it never duplicates an open area.
+- **`/dev` runs one turn.** It reads `state/DEV-NEXT-int.md`, does that one
+  action, stops at its `Proves:` line, ticks the row and reflects. If nothing is
+  open, it runs `/think` and adds at most three queue rows.
+- **`/sharpen <area>`** writes the area the operator names (`sharpen:septic
+  math`) into `state/DEV-SHARPEN-int.md`, with a measure and a proof. An open
+  sharpen row outranks the queue, because it is the operator naming the target.
+- **The choice is checkable.** `scripts/dev.py next` picks from rows that exist,
+  in a fixed order — sharpen, queue, open ask, open gap — and writes the source.
+  `scripts/dev.py tick <id> "<proof>"` refuses a commit-less, file-less proof.
+- **One home per command.** The process text is `dev/commands/<job>.md`;
+  `.opencode/commands/*.md` and the doorways in `~/.config/opencode/commands/`
+  are stubs pointing at it, and `scripts/dev.py spec <job>` prints the same
+  words. Edit the home file and every way of running it changes.
+- **`/md`** copies the previous reply as markdown to the clipboard and
+  `~/notes/replies/`, for pasting into Sublime. Run `~/bin/oc-md` before
+  answering; report the word count and path, never the reply again.
+- **A cycle is only a cycle with a tick.** If the action did not finish, leave the
+  row open and say what blocked it. `/dev` that writes a plan did not run.
+
+### The base files are shared — add to them as you go
+
+`/memory` searches every markdown file that holds project memory: `state/`
+(about 104 files), `docs/`, the repo root (`TODO.md`, `goals.md`,
+`senior-dev.md`, `AGENTS.md`, `SPEC.md`, `README.md`, `CHANGELOG.md`) and
+`app/src/content/docs/docs/` (39 files). It also reads `LTMemory-int.md`, both
+pointers and the git log. **It does not read code** — a "where is this
+implemented" question needs a grep of the source, not `/memory`.
+
+Operator, 2026-11-30: "deep2 does not own the base files. you both add to them
+as you go along and find new things." Nobody owns them; every session, either
+agent, writes into them when it learns something new — not only at a handoff.
+
+- A fact learned mid-session goes into the file `/memory` would read, in the same
+  commit as the change. Stable homes: `state/DESIGN-int.md` for a decision and
+  its reason, `LTMemory-int.md` for the map and the invariants, the pointers for
+  the next action. `state/HANDOFF-int.md` is reachable by its tail only, so a
+  fact kept only there is half-visible.
+- A fact in none of those places does not exist to `/memory`. That is the whole
+  failure mode: it answers confidently from what it can grep.
+- After a file `READING-int.md` names changes size, run
+  `.venv/bin/python scripts/reading_counts.py` in that same commit. `/memory`
+  prints those line counts as current, so a wrong count is a wrong map.
+- Every freshness line carries a clock, taken from
+  `git log --date=format:'%Y-%m-%d %H:%M'` or `stat -f '%Sm'`, never from memory.
+  Fault, 2026-11-30: a freshness line read `2026-11-30` when the cited files were
+  `2026-11-18 07:36`.
+
+### Before you send — the basics, in order
+
+Operator, 2026-11-30: "i feel like u need more context becaus you are forgetting to do
+basic things". More context is not the fix; these five checks are. Run them on every
+reply that ships work:
+
+1. **Is there a URL to click?** `http://127.0.0.1:4321/...` for a page, never a file
+   path dressed up as a link. The Astro server is the app.
+2. **Did the edit happen before the sentence claiming it?** A patch's "done" is not
+   evidence; read the file or curl the page.
+3. **Does a new record have an id?** Any question, run or row that will be referred to
+   later gets one that can be read aloud (`P-20261130-best-way-find-interesting-curves`).
+4. **Did this change run the suite once, or three times?** Once per change.
+5. **Does it look like the pages beside it?** Reuse the stylesheet that already exists
+   (`app/src/styles/doc-page.css`) instead of inventing a second look.
+
+## Each reply carries the question
+
+Operator, 2026-11-30: "since i usually copy your repsonsese and put theim in
+sublime if i think they are importaant, both you and deep1 should include the
+question in the response." So every reply that answers a question quotes it
+first, in the operator's words, then answers. A reply pasted into an editor has
+to say what it is answering without the conversation beside it.
 
 ## Plain English, always
 
@@ -559,6 +739,10 @@ Jargon is allowed only when it is the name of something real in the project
 
 - Say what a number measures and in what unit: "grid 1/27720", "bend 2.259
   (arc over chord)", not "pitch 27720".
+- **Plain English needs more words, not fewer.** The operator, 2026-11-30: "plain
+  english yes. that requires more words not less." Explain the idea, the reason, and
+  what follows, in full sentences; a table follows the prose as evidence, it does not
+  replace it. Never compress an answer to look brief.
 - No filler verbs: use "use", "show", "make", "fix" instead of "utilise",
   "leverage", "facilitate".
 - No sales words: "robust", "seamless", "powerful", "nice" — say what it does.
@@ -588,7 +772,7 @@ each answer fixed something on the server without clicking the button on the pag
 - **When the ask is ambiguous, say so and act on the literal sentence.** Guessing a
   bigger, easier ask is how a two-line save request turned into two sessions of server
   work.
-- **The /said/ roll is checked at every boundary.** `scripts/said_checklist.py --write` folds
+- **The /said/ roll is checked at every boundary.** `scripts/said_checklist.py --write` merges
   new messages into `state/SAID-CHECKLIST-int.md`; the check fails on a missing row, changed
   words, or a `done` row with no real commit or file. It is local, like `data/said.json`,
   because the history is personal. Proof is the place the operator looks.
@@ -642,6 +826,11 @@ Hours go into fixing a fault, and a fault fixed twice is a process failure. So:
 
 ## Iteration: no wait over 5 seconds
 
+**Admin runs in the background too** (operator, 2026-11-30: "make that the norm: background so we can talk").
+A push, a doc rebuild, a test run, a mailbox append, a backup, a screenshot: start it, say in one line
+that it is running, and keep talking. Never make the operator wait for admin before the next question;
+report the result when it lands.
+
 **Nothing runs in the foreground for more than 5 seconds.** A command that will
 take longer goes to the background, and the work continues; report it when it
 lands. The operator does not sit and watch a test run.
@@ -663,6 +852,11 @@ lands. The operator does not sit and watch a test run.
   as the work, not "later".
 - **A loop runs once per change.** Never run the same check twice to "confirm".
   A second run needs a code change and a reason. Re-running is waste, not care.
+- **A fault found off the action goes in `TODO.md`, not into this reply.** Operator,
+  2026-11-30: "it is ok to put in a todo file for later remember". Fix it if the
+  current action needs it; otherwise write one line under a dated `## Deferred`
+  heading and keep moving. Chasing every loose end is how a one-line answer takes
+  twenty minutes.
 
 ## Data: the database is the record
 
@@ -824,8 +1018,13 @@ Start the one server if it is not already up (this is idempotent — it says
 .venv/bin/python -m unittest discover tests
 node --test tests/test_regressions.ts               # the fixed-bug register, ~5 s
 .venv/bin/python scripts/check_asks.py               # the operator's asks are recorded and closed
-.venv/bin/python scripts/said_checklist.py --write   # fold new /said/ messages into the roll
+.venv/bin/python scripts/said_checklist.py --write   # merge new /said/ messages into the roll
 .venv/bin/python scripts/said_checklist.py           # the roll: every message a row, every done proved
+.venv/bin/python scripts/check_command_log.py        # a command change with no line in mem-refl-think/LOG.md
+.venv/bin/python scripts/dev.py status               # what Dev would do next, one screen
+.venv/bin/python scripts/dev.py next                 # choose one action, write state/DEV-NEXT-int.md
+.venv/bin/python scripts/dev.py check                # every command has one home and one stub
+~/bin/oc-md                                          # last reply as markdown: clipboard + ~/notes/replies/
 node scripts/set_png_flag.mjs <uid> keep|ignore   # flip one curve's PNG in git, then apply the flag
 npm --prefix app run check                        # astro check + eslint: the static gate
 npm --prefix app run test:pages                   # the 12 pages, stars and names, in a browser
@@ -996,9 +1195,13 @@ gcloud run deploy clothoid-web --source . --region us-central1 \
 
 ## Layout
 
-- **Every page carries the same margin**, set once in `app/public/vendor/app-shell.css`
-  (`main { max-width: 1180px; margin-inline: auto; padding: 0 1.25rem 3.5rem }`). A
-  page does not invent its own.
+- **Every page carries the same margin: half an inch on every side** (operator,
+  2026-11-28: "1/2 inch margins on all html please unless i say so"), set once in
+  `app/public/vendor/app-shell.css` (`main { max-width: none; margin-inline: 0;
+  padding: calc(max(12px, 3.125vw) / var(--type-scale, 1)) ... }`). The box fills the
+  window — no 1180 px ceiling, no centring — and the header's `A− / 100% / A+` control
+  zooms the type while the width and padding are divided by the same scale, so the margin
+  holds. A page does not invent its own, and a narrow inner column is a second margin.
 - **A panel of large numbers scrolls, it never widens the page.** Raw tables belong at
   the foot of the page: exact numbers are evidence, not the reading order.
 
@@ -1039,7 +1242,11 @@ tall, shorten or widen the opening, and say what the change cost or bought.
 
 ## Reading discipline
 
-- Probe once with a single shell call; grep before reading; do not re-read a
+- Probe once with a single shell call; grep to find the file, then read the
+  sentence that matched. A match is not an answer: the same word often carries two
+  meanings (`base files` is not `base curve`), and a hit whose word is incidental
+  proves nothing. Operator, 2026-11-30: "be careful not to rely too much on
+  search, but look at the meaning of the conversation or file". Do not re-read a
   file already in context.
 - Prefer `git diff --stat` and targeted `sed` over whole-file reads.
 - If a file is over ~200 lines, read the section the action names, not the file.
@@ -1047,6 +1254,16 @@ tall, shorten or widen the opening, and say what the change cost or bought.
 
 
 <!-- source: senior-dev.md -->
+
+> **THE FIRST RULE — half-inch margins on every HTML page, on every side, at every type size.**
+> Operator, 2026-11-28, and twice on 2026-11-29: "use 1/2 inch margins ... i just dont see why you
+> insist on wasting the margin space", and "the margins are changing every time i hit cmd + or -;
+> keep them the same 1/2 inch all the time, but raise or lower the type size". Set once in
+> `app/public/vendor/app-shell.css` as a **viewport fraction** — `padding: max(12px, 3.125vw)` — because
+> a physical unit (`in`, `px`) scales with the browser's zoom and a viewport fraction does not: 3.125vw
+> is 48 px (half an inch at 96 dpi) on a 1536 px window and stays the same screen size at every zoom.
+> A page never declares its own margin, and `node app/scripts/check-pages.mjs` fails when `main`'s
+> padding-left is not 3.125vw of the viewport.
 
 # senior-dev.md — how to work in this repository
 
@@ -1549,7 +1766,15 @@ title: "Project overview"
 `curve-lab` is a workshop for curves that can be built exactly, and for the
 ornaments that follow from them. It has two halves.
 
-The first is Euler-curve geometry: a design is a chain of segments whose curvature
+The aim under both is to **find the classic and archetypal curves** — the shapes
+that recur in ornament, lettering, architecture and nature — by searching
+higher-order rational parametric polynomials, which are curves written as a ratio
+of two polynomials in a parameter `t`. Exactness is the means, not the end: with
+exact arithmetic a found curve can be measured, identified and named, so the same
+shape is recognised again instead of being redrawn from eye. The sandboxes that
+climb the degree ladder exist for that search.
+
+The first half is Euler-curve geometry: a design is a chain of segments whose curvature
 rises linearly with arc length, placed in the plane, fitted to cubic Béziers to
 a measured tolerance, offset into rails, and written in millimetres with no
 transform, so Inkscape opens it as ordinary nodes. The loop is meant for a
@@ -4473,6 +4698,565 @@ GeoGebra, and the exact object is the **six control points `P0…P5`**, not the 
   Inkscape extension is Python by the host's API, and that is the one place the TypeScript rule
   does not apply.
 
+## The quintic lab's grid: twelfths by default (2026-11-29)
+
+The operator: "the reason i chose 1/12 is because that is what we used elsewhere; if
+it makes the formula clean lets default to 1/12". So the lab snaps to **1/12 of 1024**
+— the house lattice — and the formula's coefficients are read from the resulting
+twelfths (`(1/12,1/6)`, `(3/4,5/12)`). The gcd line only *reduces* within that lattice
+(1/12 → 1/6 when every numerator is even); a different denominator (ninths,
+sixteenths) is an explicit choice for a particular curve, never the default. The
+reason is consistency: the Inkscape side, the fullness fractions (p/12 × m) and the
+studio's other pages all speak twelfths, so a curve written in ninths would need a
+translation at every hand-off.
+
+## The exact lattice arithmetic (2026-11-29)
+
+Three facts are now code, not conversation (`app/src/lib/quintic-lattice.ts`, tests
+`tests/js/quintic-lattice.test.ts`):
+
+- **A hit at t = p/q is a congruence.** B(p/q) = (1/q⁵)·Σ C(5,i)p^i(q−p)^(5−i)P_i, so
+  the hit is an integer point iff that sum is 0 mod q⁵ in x and y. The coefficients' gcd
+  is 1, so the control sets that hit form a sublattice of index **q¹⁰**: one curve in
+  q¹⁰ hits at t = 1/2 (1024), one in 59,049 at t = 1/3. The sufficient trick — multiply
+  all six points by q⁵ — is the *large* sublattice, not the exact one.
+- **A C³ join is integer arithmetic.** Q0 = P5, Q1 = 2P5−P4, Q2 = P3−4P4+4P5,
+  Q3 = −P2+6P3−12P4+8P5; the last two points are free. No division, no square root, so
+  integers stay integers (G³ does not: unit normals need a root; PH is the only exact
+  offset route).
+- **Stepping is addition.** Scale the points by N⁵ and the six forward differences step
+  the curve exactly at k/N, with no multiplication after setup.
+
+Also encoded: `scripts/display-grids.ts` — 1024 (729 units/px, whole pixels at halves,
+quarters, eighths, sixteenths), 1152 (648, adds thirds, ninths, twelfths), 1296 (576),
+1536 (486, no ninths).
+
+## The naming plan is applied once, to the archive and the public tier — 2026-11-29
+
+The operator: "apply the naming plan". `scripts/photo-naming.ts` stays read-only (it proposes);
+`scripts/photo-rename.ts` is the half that moves the bytes, with the rules in `scripts/lib/photo-rename.ts`.
+
+- **One path map, one pass.** Every index is rewritten from the same old→new map: the manifest's
+  `out_path`, the aliases' `p`, the hashes' `p`, the tag index's `p`, `duplicates.csv`, and the public
+  manifest's `src` and `out`. A path cannot be moved twice, because the map is built before anything moves.
+- **A name is one file's.** A clash gets `-2`, `-3` in plan order, compared without case because APFS
+  compares without case; a file that keeps its name holds it, so a renamed neighbour cannot take it.
+- **Two phases, so a swap is safe.** Every file goes to a temporary name before its final one
+  (`A→B, B→A` loses neither).
+- **The sidecar travels.** `name.png.tags.json` is renamed with its file; the tag stays beside the
+  picture it describes, and no sidecar is left naming a file that no longer exists.
+- **The public copy follows the stem, not the extension.** `.png` (palette) and `.jpg` (colour) are the
+  derivative's own choice, so the new name keeps it. The thumbnail is **re-keyed, not rebuilt**: the
+  cache key is sha1 of the public path, so a rename is a rename rather than 6,025 `sips` calls.
+- **The manifest is the record.** The pre-rename files stay beside it as `*.pre-rename`; the plan file
+  itself is not rewritten — it is the proposal, and the archive is now the answer.
+- **The plan is what it is.** It was written 2026-11-27 with 39,378 rows; the archive has since grown
+  to 137,526 kept files, so the rest keep their names. Regenerating the plan over the whole archive is
+  a new proposal that needs the operator's word, not a repair.
+
+**Measured at the run:** 39,378 files moved (15.18 GB in place), 42,017 manifest rows, 41,828 alias
+rows, 25,150 hash rows, 210 tag rows and 218 duplicate rows repointed; 39,351 public copies renamed and
+6,025 thumbnails re-keyed.
+
+## `/reflect` writes the memory; `/ltreflect` surveys it — 2026-11-30
+
+Operator: "make a command / reflect solely for improving the memory of the project", then,
+when the first version reflected only on the session: "/ ltreflect could do that".
+
+- **`/reflect` is session-sized.** It harvests the facts the conversation produced that can be
+  cited, gives each exactly one home, closes the gaps it filled, refreshes the line counts, and
+  commits the memory files alone. No code, no feature, no gate.
+- **`/ltreflect` is project-sized.** It measures drift with the checkers that already exist,
+  counts the memory places, names the state files that neither `READING-int.md` nor the map
+  mentions, tests the map's paths and the pointers' commits, and probes one question per
+  interrogative. It closes at most three gaps: a survey that fixes everything is a diff nobody
+  reads.
+- **Rejected: one command with a `project` argument.** The two jobs have different bounds —
+  eight files against twelve tool calls and five files — and the operator named the split.
+- **Both are global doorways.** Operator: "/ reflect does not show up". Project commands load
+  only from the session's project directory, and the session runs from `~`, so
+  `~/.config/opencode/commands/reflect.md` and `ltreflect.md` each delegate to the project copy
+  and run on `build`. Inside the repo the project copy wins (OpenCode's precedence), and command
+  files reload when saved, so no restart is needed. `/memory` has the same doorway; no other
+  command needs one.
+
+## Memory is looked up by its interrogative — 2026-11-30
+
+Operator: "what i meant by grammar was the lookup by who what where when why how etc...add a
+gaps comment: eg 'memory is missing for...'"
+
+- **Six keys, each with a home and a hole.** Who → `ASKS-int.md`/`DESIGN-int.md`; what →
+  `project.md`, `DESIGN`, `ACHIEVEMENTS`, `REGRESSIONS`; where → the map; when → the commit log;
+  why → `DESIGN`; how → the map, then the source. A hole is named the same way every time.
+- **Every answer ends with one gap line**, `gaps: none` or `gaps: memory is missing for …`. A
+  real gap is appended once to `state/MEMORY-GAPS-int.md`, the command's only write, so a gap
+  outlives the conversation that found it.
+- **Rejected: a list of question shapes.** The earlier table keyed on *why*, *what is proved* and
+  *what broke*, and had no row for a definitional question; "what is the project" had to be
+  routed by hand on its first use.
+- **Freshness carries a clock.** Fault of the same day: a line read `2026-11-30` when the cited
+  files were `2026-11-18 07:36`. The clock now comes from `stat` or `git log`; a date alone
+  cannot say whether a fact moved this morning.
+
+## Dependency alerts: the overrides do the work — 2026-11-30
+
+- `zod` 3.25.76 → 4.6.7; overrides pin `effect` 3.22.1, `deepmerge-ts` 8.0.2 and
+  `katex` ^0.19.1. Gate green (0 errors, 103 + 6 tests pass) and `npm audit` 0.
+- GitHub listed the four alerts as open for a while after the push. The dependency graph
+  recomputes on its own time; `gh api repos/Kellytom/curve-lab/dependabot/alerts?state=open` then
+  returned `none open` at 14:15. **Do not re-pin to chase a stale graph.**
+- No CI run is expected on a push: `native.yml` is `workflow_dispatch` only, by the operator's
+  decision of 2026-11-17, which its header states.
+
+## 2026-11-30 14:37 · mirrors, degrees, and the septic→quintic reduction
+
+- **A mirror halves the knobs and does not lower the degree.** About the mirror point, with s = 2t − 1,
+  a mirrored degree-n curve is x = s·X(s²) and y = Y(s²). It costs n + 1 numbers for one control half,
+  and reaching degree 5 costs n − 5 conditions, so exactly **6 stay free at every odd n**; to cubics,
+  **4**. Measured by `node scripts/mirror-two-quintics.ts`: general case keeps degree 7 in x and 6 in y;
+  with the top powers zeroed the half is degree 5 to 6.5e−13. Not put in `ACHIEVEMENTS-int.md` because
+  that file is written by `scripts/recheck.py`, and adding a row means adding code.
+- **A mirrored septic is exactly two quintics iff the s⁷ coefficient of x and the s⁶ coefficient of y
+  are zero.** Nothing else is needed: the second half is the reflection, so the whole curve is one
+  quintic plus its mirror. Same rule one degree down gives two cubics (4 free numbers).
+- **The quintic is not exactly two cubics today.** `hermiteChain` is a G1 Hermite chain through the
+  quintic's own stations and tangents, with a measured miss; it is exact only when the curve's own
+  degree is 3.
+- **`z` is the half turn, and it is a mode not a button.** `MirrorKind` gains `z` in
+  `app/src/lib/quintic-lab.ts`; it negates both coordinates about the mirror point, so Q1→Q3 and
+  Q4→Q2. The whole-quintic-from-a-mirrored-half path skips `z`, because that path inverts an edge mirror.
+- **Rejected: S = "quadrant 1 to quadrant 4".** That is the existing `top`/`bottom` mode, not a third
+  one; in the square's symmetry group only the half turn sends Q1→Q3 with Q4→Q2. Written down because
+  the wrong version was proposed once and would have shipped a duplicate control.
+- **Z and S are the same half turn at opposite pivots; `diagonal` is the other reading, also built.**
+  Operator, 2026-11-30: "implement s1 and s2, use better names". So all three are modes on the one
+  **Mirror** select, and the visible labels say what they do, never "S1"/"S2":
+  `z` = half turn about the end the "Mirror starts" control names; `s` = the same half turn about the
+  other end (that is the whole difference — `mirrorAxis` returns the far end for `s`); `diagonal` =
+  flip across the 45° line `y = −x` through the pivot, which sends Q1→Q3 and leaves Q2, Q4 alone.
+  The second half's place in the polygon is not a per-mode rule: if the pivot is the stroke's first
+  point the copy runs first, otherwise it runs last. Only an edge mirror can build one whole quintic
+  from a half (`mirrorIsEdge`), because that shortcut inverts an edge mirror.
+
+## 2026-11-29 20:31 · what "interesting" means, in the operator's words
+
+`/think` asked what "interesting" meant and the memory could not answer, because the
+said roll stopped on 2026-11-23. The operator had answered it six days later:
+
+> "before i see all these curves which are oK, i want to see the most compicated quintic
+> curves possible. That means the most loops, the most cusps, and the most tight curves
+> combines with easy curves. these are what i would call classic or interesting. keep that
+> in mind for agents your memory everywhere. we hae the basic curves already. we need the
+> interesting ones,."
+
+What it settles:
+
+- **Interesting is a property of the shape, not of the search.** Most loops, most cusps, and
+  tight bends placed beside easy ones. A curve that is merely new, or merely smooth, is
+  "ok", not interesting.
+- **The finder cannot rank it.** `scripts/ph_finder.py` scores crossings, symmetry, flat
+  points and grid coarseness. It counts neither loops nor cusps, so a list ordered by its
+  scores is not ordered by what the operator asked for.
+- **Symmetry is a building tool, not the test.** The only curve the operator has called
+  interesting by name is `c-0134 mobile-exact-helmet-45-5`, which has no mirror (9.97 %,
+  `state/ASKS-int.md` row 7). The one aesthetic complaint on record rejects shapes that
+  look like animals or people: "too anthropomorphic or zoomorphic" (2026-11-23 14:40).
+- **The vocabulary is a canon, not a list of shapes.** "classic designs, roman, greek,
+  french" (2026-11-26 23:45) names where the archetypes come from.
+
+The quote lives in `data/said.json`, message of 2026-11-29 20:31. That file is personal and
+gitignored, so this section is the durable home: the words are repeated here so the fact
+survives the data. Recorded 2026-11-30, after `/think` could not answer it.
+
+### The four words for the same target, and the one that is not
+
+The operator uses **classic**, **archetypal** and **base** for one thing: the
+well-known starting shapes. They are interchangeable in his own sentences, so a
+search for one must search all three.
+
+- "put in a drop down with all the base or classic quintics" — 2026-11-28 11:46.
+- "use classic curves if you have to… i assume a parabola, hyperbola, an s and a c
+  at least" — 2026-11-26 23:35. That is the list: a parabola, a hyperbola, an S, a C.
+- "interesting curves, classic designs, roman, greek, french" — 2026-11-26 23:45,
+  the sources the shapes come from.
+- "find the classic and archetypal curves" — `project.md:9`, the aim itself.
+- "classic or interesting" — 2026-11-29 20:31, so the two words sit in one sentence
+  but are not synonyms: classic is the known shape, interesting is the complicated
+  one.
+
+**Original** is a different word and must not be searched with them. It means the
+curve before an operation — before the cut, the offset or the mirror — as in "the
+original curve" and "the original stem" (photo naming). Searching *original* for
+archetypes returns the wrong file.
+
+`/memory` carries all four in its expansion table so a question phrased in either
+vocabulary finds the same home.
+
+## 2026-11-30 · search finds the file; the sentence answers
+
+> "be careful not to rely too much on search, but look at the meaning of the
+> conversation or file"
+
+Two failures in this session, both the same mechanism, both from trusting a match:
+
+- `reflect` matched "it **reflects** committed docs" — an agent describing its own
+  build, counted as a hit about symmetry.
+- `base` matched "the **base** files" (the shared memory) and "a **base** curve"
+  (the starting shape) in the same sweep. Two meanings, one word; ranking files by
+  the count answers neither question.
+
+The memory is prose written by agents, and agents reuse ordinary words. A match
+count ranks files by vocabulary, not by what they say. So the rule is the same in
+three places: `grep` finds the file, the sentence decides whether it is evidence,
+and an ambiguous word is named in both senses before it is used.
+
+- `/memory` §3: a hit whose word is incidental is thrown away, and a word with two
+  meanings is disambiguated aloud.
+- `/think` §2: only the paragraph around a quoted line counts as evidence.
+- `AGENTS.md` §Reading discipline: the same sentence, so every command inherits it.
+
+## 2026-11-30 · symmetry-first search is a different box, not a variant
+
+Operator, 2026-11-30: "symmetric search is the promising idea for half the curvwes".
+He is right, and the number is 85 %. Of the 412 registry curves, 220 carry a speed
+polynomial; 187 of those are symmetric within 0.5 % of size, and 55 are half-turn
+symmetric. Measured from `curve_lab/features.py:symmetry`, positions integrated from
+`speedX`/`speedY`, on 2026-11-30.
+
+The finder cannot see them. `scripts/ph_finder.py:159` discards every candidate with
+fewer than two self-crossings, and a symmetric arch, S or C has none. Its own 56
+curves are therefore 0 % symmetric. So a symmetry-first search is not a variation
+of the crossing-first search; it explores the region that search excludes by
+construction. Rank symmetry first, and the finding is a different population, not a
+reordering of the same one.
+
+## 2026-11-30 16:15 · recommendations to weigh before the memory spec
+
+The operator asked whether anything should be added before he writes a simple
+spec for `/memory`, `/reflect` and `/think`. These are **recommendations, not
+decisions**: the spec may overrule any of them, and until it does they are what
+the files already do.
+
+1. **Keep the read/write split.** `/memory` refreshes the data and writes no
+   memory file; `/reflect` folds and records; `/ltreflect` audits; `/think`
+   writes nothing. It is the cleanest line in the system, because a recall
+   command that edits the record it reports from can no longer be trusted.
+2. **Keep a bound on each command.** Today: `/memory` 5 tool calls, `/ltreflect`
+   12 calls / 5 files / 3 gaps, `/think` 10 calls / 3 problems. A bound is what
+   stops each of them becoming a second handoff nobody reads.
+3. **Say who folds the `/said/` roll.** 250 main-chat messages and 146 sidechat
+   rows are folded but still `open`, waiting to be ticked against a commit. That
+   debt is real, and no spec that ignores it will look honest in the register.
+4. **Decide where the commands live.** The project copies are in git; the
+   doorways in `~/.config/opencode/commands/` are not. `mem-refl-think/LOG.md` is
+   the only durable record of the doorways.
+5. **Name the failure the spec fixes.** A feature that is missing, or a wrong
+   answer that was seen? Every correction this week came from a wrong answer the
+   operator caught, so the second is the better material.
+
+**Added now, because it is a fault and not a preference — a staleness tripwire.**
+`scripts/check_memory_staleness.py` (test 40, `MemoryStalenessTest`) fails when:
+
+- a said roll's newest message is more than two days behind the newest commit —
+  the exact shape of the 2026-11-30 fault, when the roll stopped on 2026-11-23
+  and every question asked after that date looked unanswered;
+- a `freshness:` line carries a date but no clock, or cites a path that does not
+  exist — the fault recorded in `AGENTS.md`, a line reading 2026-11-30 when the
+  cited file was 2026-11-18 07:36.
+
+The asked rolls are on this machine only, so the check skips them in a clone and
+still checks the freshness lines.
+
+## 2026-11-30 16:22 · Dev: the three commands become one loop
+
+> "you should be able to combine /memory / reflect and / think to figure out what to
+> do next without me telling you. Try to implement the loops and combinations and
+> markdown files you share between memory reflect and think to reach that goal.
+> Self-sustaining development. Speed iteration success... Call this system Dev."
+
+Dev is the loop those three already form, with the choosing step written down:
+
+    memory → think → choose → work → reflect → tick
+
+Each arrow is a file, so a session ending mid-loop loses nothing:
+`state/DEV-NEXT-int.md` (one action, with its source and its proof),
+`state/DEV-QUEUE-int.md` (ranked candidates), `state/DEV-SHARPEN-int.md` (the areas the
+operator names), `state/DEV-LOG-int.md` (every choice and result).
+
+**One home per command.** The process text lives in `dev/commands/<job>.md`. The slash
+commands in `.opencode/commands/` and the doorways in `~/.config/opencode/commands/`
+are stubs that point at it, and `scripts/dev.py spec <job>` prints the same file. So
+editing the command edits the system, whichever way it is run — his sentence, "if we
+modify the slash command the system is modified too", is a file layout, not a promise.
+
+**The choice is mechanical; the judgement is not.** `dev.py next` only picks a row
+that exists, in a fixed order: an open sharpen row, then the queue, then an open ask,
+then an open gap. `dev.py tick` refuses to close a row without a commit hash or a path
+that exists. The model decides whether the chosen row is right; it cannot invent one.
+
+**Sharpen** is an area plus a measure plus a proof, in his form `sharpen:septic math`.
+A slash command cannot see a colon prefix, so `$ARGUMENTS` is the whole area and
+`/sharpen` writes the row. An area with no measure is allowed and honest: finding the
+measure becomes the first action.
+
+**`/md`** copies the previous reply as raw markdown to the clipboard and to
+`~/notes/replies/`, because the operator pastes replies into Sublime.
+
+## 2026-11-30 16:41 · /ponder finds the solution; /dev builds it
+
+> "redefine / dev the way i defined it: focused only on finding solutions. dont be
+> confused by the short name. you can keep /dev for later development, what i wanted
+> was something we will call / ponder which iterates through the memory / think /
+> sharpen and / reflect until the solution is clear.... then we can act."
+
+Two loops, two jobs, and the names no longer mislead:
+
+- **Ponder finds.** One question, at most five rounds, each round memory → think →
+  sharpen → reflect. It ends when the solution is one sentence with a falsifier; the
+  falsifier is mandatory, so "it seems right" cannot close it. It writes
+  `state/PONDER-int.md` and then one queue row. No code, no commits to source.
+- **Dev builds.** It takes the queue row ponder produced, or the operator's words,
+  and does the work in a run of at most five proved actions. It does not decide what
+  should be built. If the queue holds no settled action, it stops and says so.
+
+The sharpening sits inside ponder as the re-aim step, and its row still outranks the
+queue in the next Dev run — one register, two readers. `reflect` is the memory's
+write side in both loops; ponder records the reasoning, reflect records the decision.
+
+## 2026-11-30 · the finder's degree is a formula, and it decides what can be found
+
+Operator, 2026-11-30: "it seems like it is spinning its wheels because there is no mention
+of quintic or septic curves which are the backbone of any improvement."
+
+`scripts/ph_finder.py` builds a curve as the integral of `u²−v²` and `2uv`
+(`speed_to_curve`), so the **position degree is `2·DEGREE + 1`**. The file sets
+`DEGREE = 2` at line 42, which is a **quintic**; `DEGREE = 3` is a **septic**. The finder
+has only ever run at 2, so no septic can come out of it, whatever the ranking does.
+
+That makes "the best way to find interesting curves" a degree question first and a
+ranking question second. A ranking change can reorder quintics; it cannot produce the
+septic backbone. The comparison that means something is a top twelve **per degree**, not
+one mixed list: the 412-curve registry mixes degrees, and the earlier top-twelve
+comparison did not say so.
+
+Queued for Dev by ponder `P-20261130-best-way-find-interesting-curves-3`; falsifier in
+`state/PONDER-int.md`.
+
+## 2026-11-30 · the catalogue is the asset, not the finder
+
+Operator, 2026-11-30: "i dont care about the curve finder as it is set. i care about the
+many high rated curve we laboriously catalogued over weeks; those are often 5,7,9 degree."
+
+`workbench/operator-list.json` holds **179 saved curves** — 25 at degree 5, 26 at degree 6,
+51 at degree 5 in the six-coefficient form, 75 at degree 7, one at degree 9, one at degree
+11 (degree here is the degree of the stored speed polynomial). That list, built through
+`/names` over weeks, is the thing worth improving. The finder is not: a run of
+`ph_finder.py --top 6 --degree 2` on 2026-11-30 took **501 s and produced 0 curves**, so its
+gates exclude its whole coefficient range at the degree it claims to search.
+
+The grading set for the operator is therefore ten catalogued curves: four at degree 5,
+five at degree 7, one at degree 9, cusps first within each degree. `scripts/grade_set.py`
+writes `workbench/grade-set.json`; `/grade` renders it. The question put to the operator is
+only "which are interesting" — the one thing the loop cannot decide.
+
+## 2026-11-30 · the algorithm is in the catalogue: stations first, then the quotient
+
+Operator, 2026-11-30: "there is ALGORITHMIC ONLY solution; the finder can be improved, i
+just dont want to be limited by the previous results. i would rather you think for 1 hour
+and never run anything and find the solution. you can find the solution just by looking at
+the existing high rated curves."
+
+He is right, and the saved curves say it outright. Take the two speeds as polynomials and
+ask where each vanishes:
+
+| curve | degree | `x'` zero at | `y'` zero at |
+| --- | --- | --- | --- |
+| `wave-1of6-1of4-1` | 5 | 1/6, 5/6 | 1/6, 1/4, 1/2, 5/6, 3/4 |
+| `wave-1of6-1of4-3` | 7 | 1/4, 3/4 | 1/6, 1/4, 1/2, 5/6, 3/4 |
+| `lace-1of8-1of4-1` | 5 | 1/2 (double) | 1/8, 1/4, 1/2, 3/4 |
+
+**A cusp is a shared zero; a flat is a zero of one speed.** The stations in the name are
+those zeros, exactly. So the catalogue was not found by enumerating coefficients — it was
+**built by choosing stations and factoring the speeds**:
+
+1. choose the cusp stations `t_i ∈ ℚ` and let `g = ∏(t − t_i)`;
+2. choose small integer quotients `a(t)`, `b(t)`, with `x' = g·a` and `y' = g·b`;
+3. integrate exactly in `Fraction`; every cusp is at a station by construction;
+4. accept on the measured features (loops, grid, bend), not on coefficient luck;
+5. name the curve by the stations it was built from.
+
+The cost is the station choices times a tiny quotient space — for a degree-5 wave,
+`a` is a constant and `b` a cubic, so a few hundred candidates instead of the finder's
+15,625, and **every candidate is cusped**, which the finder's enumeration almost never is.
+Degree then buys cusp count instead of luck: two cusps are built at degree 5 (the catalogue
+has three such curves), three need degree 7, four need degree 9 — the operator's "9th
+degree may be necessary" is the degree at which four cusps can be placed.
+
+Census of the 179 saved curves, by shared zeros in `[0,1]`: degree 4 — 25 curves, none
+cusped; degree 5 — 51 curves, 3 with two cusps; degree 6 — 26, none; degree 7 — 75, 5 with
+two; degree 9 — 1, degree 11 — 1, neither cusped. So the cusped curves are the rare,
+deliberate ones: the construction is the exception the finder never reproduces.
+
+## 2026-11-30 · the closed form: a curve is a product of its stations, nothing searched
+
+Operator, 2026-11-30: "pleasae do not go anywhere near 15,625 candidates to enumerate or
+anything like it for a solution. elegant only."
+
+The quotients are not searched. They are a scalar and a power of `(1 − 2t)`. Checked exactly
+against three saved curves (`Fraction` arithmetic, no search):
+
+```
+wave-1of6-1of4-1   x' =  36 · (t−1/6)(t−5/6)
+                   y' = 1152 · (t−1/6)(t−1/4)(t−1/2)(t−3/4)(t−5/6)
+
+wave-1of6-1of4-3   x' =  16 · (t−1/4)(t−3/4)
+                   y' = 1152 · (1−2t)² · (t−1/6)(t−1/4)(t−1/2)(t−3/4)(t−5/6)
+
+lace-1of8-1of4-1   x' =   4 · (1−2t)²
+                   y' = 2048 · (t−1/8)(t−1/4)(t−1/2)(t−3/4)(t−7/8)
+```
+
+So every speed is **a scalar times a product of linear factors at rational stations, times a
+power of `(1−2t)`**. The stations are symmetric about 1/2. A curve is therefore written down,
+not found:
+
+    x'(t) = A · (1−2t)^(2m) · ∏ (t − c)      for the cusp stations c
+    y'(t) = B · (1−2t)^(2n) · ∏ (t − s)      for the full station set s, c ⊂ s
+
+- a **cusp** is a station in both products;
+- a **flat** is a station in one;
+- a **double factor at 1/2** raises the degree without adding a station — that is how a
+  degree-7 curve keeps five stations and still bends;
+- **degree** = stations + 2·(doubled factors) + 1, which is where 5, 7 and 9 come from.
+
+There is no candidate list: choose the station set and the two powers, integrate in
+`Fraction`, and the curve is exact. The operator's eye chooses the stations; the formula
+does the rest.
+
+**Supersedes the wording above** ("choose small integer quotients"): the quotient is not a
+free polynomial. It is `A·(1−2t)^{2m}`, fixed by two numbers.
+
+## 2026-11-30 · the page fills the window; the type control changes the type, not the margin
+
+Operator, with `docs/margins.png`: "please fix the silly margins: put a +- button in every
+astro css so wiwiwig what i want is what i get: 1/2 margins and type that gets bigger or
+smaller depending on my needs."
+
+**Settled.** `main` fills the window: no `max-width` ceiling, no `margin-inline: auto`.
+The half-inch margin is `max(12px, 3.125vw)` of padding, and a narrow inner column
+(`max-width: 65ch`) inside it is a second margin, so it is gone too. The header carries
+`A− / 100% / A+`, which sets `--type-scale` (70% to 200%); `main` is zoomed by it and its
+padding is divided by it, so the type grows and the rendered margin stays 3.125vw. The
+width is **not** divided: `width: 100%` already resolves against the zoomed viewport, and
+dividing it makes the document scroll sideways below 100% (measured at 70%).
+
+Reason: a ceiling and a centred column are margins the reader did not ask for, and a
+physical margin that moves with browser zoom is the fault the 3.125vw rule already fixed.
+The control gives the reader the size without touching the margin.
+
+**The same rule covers the generated document twins.** The operator pointed at
+`/mem-refl-think/001-finding-curves.html` as the example (2026-11-30): it had the 3.125vw
+padding but a `max-width: 65ch` column inside it and no control. `scripts/mem_refl_think.py`
+now writes the full-width box, the same three buttons and the same stored key, so the
+`/think` pages behave like every other page.
+
+## 2026-11-30 · a star is a like; `**` chosen is the pick
+
+Operator, 2026-11-30: "add a 'chosen' button with a special ascii mark and we will mark them."
+
+The plates page already used the word "chosen" for the book's set (2 stars or more), so that
+sentence now says "the book's set". The operator's mark is **chosen**, written `**` — ASCII,
+because `☆` is already the star and a like is not a pick. One click writes one line to
+`workbench/chosen.json` (`uid`, `name`, clock) through `/api/chosen`; a second click takes it
+off; a uid that is not `c-NNNN` is refused before anything is written. The file is the record,
+so a reload, a restart or a script sees the same picks.
+
+## 2026-11-30 · the mark is a Note flag, and a click either saves or says it did not
+
+Operator, 2026-11-30: "i go to the plated page, click to choose the curve, the button
+highlights, and nothing fills in the choice." Two faults, both mine.
+
+**The button highlighted on hover, not on save.** The mark lived in a side file
+(`workbench/chosen.json`) with its own API route, so it was outside the save path every
+other desk uses: a `Note` row, validated by zod, upserted in a transaction, mirrored to
+`workbench/curve-notes.json`, backed up and synced every five minutes. Now the mark is
+`Note.chosen` — beside the name and the importance it belongs with — saved through
+`/api/curve-notes`, and `/plates` reads it from the database on every request.
+
+**A failed save was invisible.** The old script set a `title` and nothing else, so a click
+that never reached the server looked exactly like one that did. Now the button shows the
+intent at once, the save runs, and on failure the button goes back to its old state and the
+page prints "not saved: …" in red. The counter only moves once the server has answered.
+
+Two things this cost, recorded so they are not repeated: the database had the column before
+the Prisma client did (`prisma generate` must run, and the dev server restarted, or every
+query fails with `Unknown argument`), and the page was down for a few minutes while the
+machine sat at load 24 from a leftover enumeration job.
+
+## 2026-11-30 · a variant uid is a curve: c-0022a, not c-0022 plus noise
+
+Operator, 2026-11-30: "i cannot click c-0022a wave3-balance-trimmed."
+
+The save path's uid rule was `^c-\d{4}$`, written when every curve was c-0001. The
+catalogue holds ten variants — seven `a`, two `b`, one `c` — so a name, an importance or a
+mark on any of them was refused by validation before it could be saved. The rule is now
+`^c-\d{4}[a-z]?$`, in the same one place (`app/src/lib/curve-notes.ts`), so the letter is
+part of the key and not decoration.
+
+The twin audit (`app/src/lib/duplicates.ts`) still carries the old rule; that is recorded in
+`TODO.md` because it is a separate action, not this one.
+
+## 2026-11-30 · the picks: 58 curves in two forms, and a trimmed plate is its parent
+
+Operator, 2026-11-30: "those are chosen. there are more not on this page but that should
+give you enough to analyse", and "for now just treat the trimmed the same; the numbers are
+there, it is just easier to see the trimmed."
+
+65 plates carry `**`; **58 distinct curves**, because seven marked plates are cut or tuned
+variants of another marked curve (`c-0001a`, `c-0022a`, `c-0028a`, `c-0057a`, `c-0057b`,
+`c-0057c`, `c-0058a`). A trimmed plate is the parent seen at a shorter t-range, so it is
+counted once, as its parent. The cut range is 1/25…24/25 or 200/10001…9801/10001 — 2% off
+each end — so the trims are the parent with the degenerate ends removed, not new shapes.
+
+The 58 split by record, not by taste:
+
+| record | count | how it is stored |
+| --- | ---: | --- |
+| rows | 40 | integer speeds `speedX`, `speedY`; a curve is a scalar times the product of its stations |
+| path | 18 | `x = C(t)^p`, `y = S(t)^q` with cuts and ends; the petal/balloon family |
+
+Degrees among the row curves: 3 at 2, 3 at 3, **20 at 5**, 1 at 6, 13 at 7. Degree 5 is the
+mode. Cusps are rare: only four of the 58 contain one; the picks are the smooth, even,
+mirror-symmetric band (most row curves have `speedX` odd about t = 1/2, so x is symmetric).
+43 of the 58 carry importance 10.
+
+**What this means for the build:** two emitters, not one. `cusp_family.py` covers the 40
+station curves; the 18 path curves need an exponent emitter (`p`, `q`, block, cuts). A
+single "closed form" story that starts from cusps would miss 58 of 58 picks' centre.
+
+## 2026-11-30 · the catalogue record carries the quintic chain, all four go in the report
+
+Built `scripts/catalogue_quintic.py` and `workbench/quintic-from-catalogue.json`. Two
+decisions are worth keeping, because the next session would otherwise argue them again.
+
+1. **The record is the quintic chain, and that is not a shortcut.** The shared contract
+   `curve-lab.quintic/1` pins `degree: 5` and allows exactly six points per span, so a
+   septic (eight points) or nonic (ten points) span cannot be written in it at all. The
+   file therefore carries the quintic chain for every converted curve, and the cubic,
+   septic and nonic chains go to `workbench/quintic-from-catalogue-report.json` with
+   their nodes, their exactness and their measured miss. "The four chains" is a property
+   of the construction, not of one file.
+2. **A curve with decimal speeds is fitted, not exact.** Seven picks are imported fits
+   whose `speedX`/`speedY` hold decimals (`involute-fit`, `euler-fit`, `logspiral-fit`,
+   and the four others). There is no rational-root theorem to apply and no exact rung,
+   so their cuts come from `numpy.roots` and every rung reports `exact: false` with a
+   measured miss. 37 of the 40 have whole-number speeds and are exact from the rung at or
+   above their position degree; 6 are exact already at the quintic rung.
+
+The 18 exponent curves stay out of the record: a rational curve is not a polynomial, and
+the contract forbids the `weights` a rational span would need. They are named in the
+report rather than approximated silently.
+
 
 <!-- source: state/REGRESSIONS-int.md -->
 
@@ -4620,6 +5404,30 @@ spine, the fit is under tolerance, and the cap name is not double-prefixed.
 | 68 | 2026-11-23 | found while finishing the book set: 22 curves had no 3000 px plate (c-0398..c-0419, the Tschirnhausen family and the other additions) — every `print_plates --only` run writes the plate for the curves it names, and nothing checked the whole set | `tests/test_regressions.py` (`BookPlateTest`, running `scripts/check_book_plates.mjs`: every registry curve has a plate, long side 3000 px, pHYs 300 dpi, read from the PNG header) | the book set is checked as a whole, not per render; 403/403 pass |
 | 69 | 2026-11-23 | found in the build: `maxCurvature` read **0.0 on all 403 curves** — a documented placeholder ("0 when not yet computed") that looked like a measurement; `curvature_max` existed but was never called, and the field was in the analysis summary where a reader would trust it | `tests/test_regressions.py` (`MaxCurvatureTest`: most curves carry a reading and the values are not one constant — 400 numeric, 3 null at cusps, 389 distinct) | a field in the analysis is computed or it is null and said so; the sharpest bend is curvature × size, null past 1e6 where a cusp's polyline number would be the sampling |
 | 76 | 2026-11-26 | "looks wrong ... before any trimming" — c-0022's figure drew one half-curve, not the old diamond, because a rows record has no stored path and the figure's `branchesOf` returned an empty list | `tests/js/figure-rows.test.ts` (c-0022 is not the error fallback; two central paths; the figure index has no failed record) | a rows record's central design falls back to its own speed rows, so the curve keeps its mirror half |
+| 77 | 2026-11-27 | "when i clickk the sidechat icon, it comes up as 'side chat' in the top name but 'build - deepseek' in this box" — the window was the Side Chat, but the agent line was Build, because the shared service stamps `build` (from `opencode.jsonc`) on every new session and `default_agent` in `sidechat.json` is never read. **Still open after the first fix**: the fix went into the icon's launcher, and the operator enters by typing `OPENCODE_CONFIG=... opencode --session ses-sidechat-$(date +%s)` — "we still have the problem", 2026-11-27 — so the typed path kept creating Build sessions (`ses-sidechat-20261127-1333` and `ses-sidechat-1795834242` both stored `agent: "build"`) | `tests/test_regressions.ts` (`SidechatWindowTest`: the launcher creates the session with the sidechat agent and switches a resumed id; the typed command test runs `~/bin/sidechat` against a stub opencode and checks the create body carries `"agent":"sidechat"` and the opened id is the one created) | a new sidechat session is created with the sidechat agent on both paths — the icon and the typed command — never by the service default |
+| 78 | 2026-11-28 | the 24 h monitor report misread its own speed log: five `networkQuality` runs that gave up with `NSURLErrorDomain/-1009` and no rate were counted as `0.0 Mbit/s`, so the median was 0.0 and the page said "the link lost capacity"; the first fix then called 12 of 12 drops "kept 20+ Mbit/s" when six of them had no reading within 30 min at all | `tests/js/netmon.test.ts` ("a run with no rate is not a capacity reading", "a failed run beside a drop does not become its speed", "a drop with no reading beside it is blind, not kept") | a run with no rate is *no reading*, never 0.0; a drop with no nearby reading is *blind*, never kept; the report prints the three counts and a verdict only from them |
+| 79 | 2026-11-29 | found in the build after the naming pass: every album page was a grid of grey tiles — `--thumbs-only` skipped page building and only the page builder called the thumbnail writer, so the cache had not been filled since that refactor (**10,120 of 137,375** files had a tile); a thumbnail that failed linked the **full** file; a `--shard` run rewrote `index.json` with a quarter of the files; and the weight report counted the empty tile path as the folder itself, and then summed the **full copies** instead of the tiles, so an album of 240 tiles printed **73.60 MB** | `tests/js/photo-site.test.ts` (a thumbs-only run writes the tile the grid names; a built page links the thumbnail and never the full file; a missing tile is a grey box; a shard run leaves `index.json` alone) | the cache is filled by its own mode (`--thumbs-only`, or `--shard i/n` in parallel), a page never serves a full file in place of a tile, a parallel fill cannot shrink the index, and a page weight is the sum of real tiles |
+| 80 | 2026-11-29 | the second naming proposal, run over the whole archive after the first pass, proposed the album slug **twice** for every file the first pass had named — `bw-copy-of-mass-0002` → `bw-bw-copy-of-mass-0002`, `345-grid-345-grid-0028` → `345-grid-345-grid-0028` — because the rule took the *current* stem as the original name; applied as written it would have renamed 134,852 files and doubled most of them | `tests/js/photo-name.test.ts` (a file already named by the rule keeps its name; a doubled slug is reduced to one however often it repeats; a word that merely starts the same — `bwd-0001` — is untouched) over `scripts/lib/photo-name.ts`, the one rule the proposal uses | the proposal is idempotent: a second pass changes 55,899 names, not 134,852, and never repeats a slug |
+| 81 | 2026-11-29 | the verify pass found **67 rows whose width and height were swapped** — a portrait HEIC recorded `3000×2250` while the file holds `2250×3000` (`Heart/heart-IMG_6200.heic`, and 66 more); a viewer trusting the record would draw every one of them on its side a quarter turn | `tests/js/photo-verify.test.ts` (`scripts/lib/photo-verify.ts`: a swapped pair is repaired to what the file holds; a plain disagreement is reported, never repaired; a square and a missing size are left alone), and `verify-photos.ts --fix-records` repairs only that class, keeping `manifest.jsonl.pre-fix` | a dimension is repaired only when it is a swap; anything else stays a reported number, and the pre-fix manifest is kept |
+| 82 | 2026-11-29 | "no arrows working, blank sheet" — the autodraw sheet drew **nothing legible**: the page fits its view to the base parabola on load, and that fit ran before (or after) the manifest arrived, scaling the 100 curves at ~7.8× off the pad; the arrow keys also needed the document to have focus, which a reader should not have to know | `app/scripts/check-autodraw.mjs` (the sheet's view is `translate(0 0) scale(1)`, exactly 100 curves, the ink inside the pad; the Prev/Next buttons step 1→2→1) | a mode that takes over the pad resets the view to the whole pad and stops the single-curve render (`sheetMode`), and stepping has visible buttons — the keyboard is a shortcut, never the only way |
+| 82 | 2026-11-29 | "the margins are changing every time i hit cmd + or -; keep them the same 1/2 inch all the time, but raise or lower the type size" — the page margin was a physical unit (`0.5in`), so browser zoom scaled it along with the type, and five pages (`/lab` 22 px, `/finder` 22 px, `/illuminations` 22 px, `/ph-nth-sandbox` 0 px, `/problems` its own wrapper) declared their own padding instead of inheriting the shell's | `app/scripts/check-pages.mjs` reads `main`'s computed `padding-left` on every route and fails unless it is 3.125 % of the viewport (48 px on a 1536 px window), which is the same screen size at every zoom | the margin is a viewport fraction, so the type grows and the margin stays put; a page cannot re-declare it |
+| 83 | 2026-11-29 | "those curves are technically correct, but they dont have much character because the loops are too small or overlapping" — the autodraw set and the page both fitted the **control-point hull**, and a loop's six handles reach far past the loop, so a 600-unit loop was drawn 141 units in the middle of the pad; nothing measured enclosed space, so a tangle of small overlapping loops ranked beside one big loop | `tests/js/autodraw.test.ts` (the drawn curve, sampled, lies on the pad even when the handles leave it; the leading loops enclose ≥ 30% of their box) and `tests/js/gesture.test.ts` (the arch encloses 0.667 of its box, the loop 0.202, the retraced cusp 0, a line 0) over `enclosedArea` in `app/src/lib/quintic-lab.ts` | fit the drawn curve, not the handles (`fitToPad` and `fitView` both sample); territory is a winding-number sweep, so overlapping loops count once; loops are ranked by territory, not by crossing count |
+
+| 84 | 2026-11-30 | the sidechat's pointer sat at 2026-11-29 asking for `gesture(control)` after it had landed in `c36ba7aa`; nothing failed, so the next session would have rebuilt it | `tests/js/sc-memory.test.ts` (each rule fails on a fixture: a pointer older than the handoff, a named file changed after the handoff's `Verified:` date, a commit that does not exist, an over-long handoff, uncommitted work; and this repository's pointer passes) over `scripts/sc_memory_check.mjs`, run by `/sfocus`, `/shandon` and `/shandoff` | a pointer is memory only if a command fails when it goes stale |
+
+## 2026-11-30 — row 77 amended for V2
+
+V2 reads `default_agent`, and it loads every `.json` in `~/.config/opencode/` as a
+config document, so `sidechat.json` set `default_agent: sidechat` for **every**
+client — plain `opencode` opened as sidechat. The profile moved to
+`profiles/sidechat.json` (not scanned), the launcher sets the agent on the session
+(it always did), `OPENCODE_CONFIG` is ignored by V2 and removed, and the sidechat's
+`#high` variant now lives in `agents/sidechat.md`. The row's sentence "`default_agent`
+in `sidechat.json` is never read" is V1: in V2 it is read, which is what caused this.
+| 85 | 2026-11-30 | "implement s1 and s2, use better names" — picking a different **Mirror** after drawing changed nothing on the pad: the mirror select only scheduled a re-fit of the stroke it had already composed, so a new mode appeared dead until the reader drew again | `app/scripts/check-quintic-lab.mjs` (selects `z`, `s` and `diagonal` on a stroke already drawn and requires the guide to change: `z` reaches left of the first point, `s` right of the last, `diagonal` is a 45° line) and `tests/js/mirror-modes.test.ts` (quadrant mapping per mode, `mirrorAxis` at both ends, the diagonal flip is its own inverse and keeps lengths) | the mirror controls call `compose()` before scheduling, because the mirror rebuilds the stroke rather than only re-fitting it |
+| 86 | 2026-11-30 | a background `scripts/sync-data.sh` ran a plain `git commit`, which commits the whole index: four staged renames landed in a commit called `data: sync` and were pushed. No one saw the staged work leave. | `git commit --only` with its own five paths, and a path-limited `git diff --cached --quiet` guard | staged work is no longer swept into a data commit; `SyncDataTest` reads the script |
+| 87 | 2026-11-30 | "please fix finder so it does not come up in photo reduced with no side panel so i cant actually look for a folder", then "finder is broken" — macOS Finder opened every window with no side panel: `defaults read com.apple.finder ShowSidebar` was **0**, and on top of that `~/Pictures/photo-reduced/.DS_Store` had saved a small frame for that one folder, so the window he needed opened reduced | `scripts/finder_check.py` (exits 1 unless `ShowSidebar`, `ShowPathbar` and `ShowStatusBar` are all 1 and the photo folder carries no saved frame; `--fix` sets them, moves the old `.DS_Store` aside and relaunches Finder) | the sidebar, path bar and status bar are on for every window; a saved frame is moved beside the folder, never deleted; Finder is relaunched because a running Finder keeps the old flags in memory |
+| 88 | 2026-11-30 | "please fix the silly margins: put a +- button in every astro css so wiwiwig what i want is what i get: 1/2 margins and type that gets bigger or smaller depending on my needs. ok? see margins.png in docs" — the seen margin on `/ponder` was a third of the window, not half an inch: `main` carried a 1180 px ceiling with `margin-inline: auto` (178 px of empty page each side at 1536), `.doc` added `max-width: 65ch; margin: 0 auto` (a second centred column), and there was no in-page type control at all | `app/scripts/check-pages.mjs` (every route has the three buttons; rendered margin `padding-left × zoom` is 3.125vw), `tests/js/type-scale.test.ts` (the 70-200% steps and the stored-value guard), `state/SPEC-css-int.md` §The page margin | `main` fills the window (`max-width: none; margin-inline: 0`) with `--margin: max(12px, 3.125vw)`; the header's `A− / 100% / A+` sets `--type-scale` and `main` divides its padding by it, so the type grows and the margin stays; `.doc` no longer narrows or centres |
 
 
 <!-- source: state/DATA-int.md -->
@@ -4731,6 +5539,7 @@ Rows are counted by `data_audit.py` (2026-11-17).
 | `pm-reform.json` | `curve-lab.pm-reform/1` | cache | `scripts/pm_reform_probe.py` | the `/prime-mover` page |
 | `root-candidates.json` | `curve-lab.rootcandidates/1` | cache | `scripts/root_search.ts` | the root search report |
 | `operator-list.json` | `curve-lab.operator-list/1` | record | `scripts/operator_list.py` | the lab's seed list, `tests/test_operator_list.py` |
+| `picks-analysis.json` | `picks-analysis/1` | record | `scripts/picks_analysis.py` | the `/picks` page: the operator's ** marks measured exactly |
 | `ph-11th-fitted-curves.json` | `curve-lab.ph-fitted/1` | cache | `scripts/ph_11th_sandbox2.py` | part 2 of the sandbox |
 | `ph-fitted-curves.json` | `curve-lab.ph-fitted/1` | cache | `scripts/ph_fit_showcase.py` | `scripts/ph_nth_sandbox2.py` |
 | `ph-quintic-presets.json` | `curve-lab.ph-quintic-presets/1` | cache | `scripts/ph_quintic_gallery.py` | the quintic gallery |
@@ -4739,6 +5548,10 @@ Rows are counted by `data_audit.py` (2026-11-17).
 | `quintic-closed.json` | `curve-lab.quintic/1` | record | `scripts/quintic-closed.ts` | the closed four-span ring; `closed: true` and a winding |
 | `quintic-chain.json` | `curve-lab.chain/1` | record | `scripts/quintic-chain.ts` | four spans placed end to end, with the measured join residuals |
 | `quintic-fullness.json` | `curve-lab.fullness/1` | record | `scripts/quintic-fullness.ts` | the α fixture: five guides at five fullness values |
+| `quintic-connect.json` | `curve-lab.connect/1` | record | `scripts/quintic-connect.ts` | the stations and spans with their measured joins |
+| `quintic-from-catalogue.json` | `curve-lab.quintic/1` | record | `scripts/catalogue_quintic.py` | the 40 chosen station curves as quintic spans, exact at their own degree |
+| `quintic-from-catalogue-report.json` | `curve-lab.catalogue-chains/1` | record | `scripts/catalogue_quintic.py` | the same curves at all four rungs: cuts, nodes, exactness and miss |
+| `grade-set.json` | `curve-lab.grade-set/1` | record | `scripts/grade_set.py` | ten catalogued curves at degrees 5, 7 and 9 for the operator's eye |
 | `real-curves.json` | `real-curves/1` | record | `scripts/real_curves.mjs` | the lab, the book, `plate_math.js` |
 | `root-family.json` | `curve-lab.root-family/1` | cache | `scripts/ph_root_search.py` | `scripts/ph_root_search.py` |
 The desk's decisions left this folder for `data/sandbox-curves.json` (see the
@@ -4847,6 +5660,7 @@ for JS modules: no bundler, no import graph to debug.
 | `contact.py` | `app/src/lib/contact.ts` | the licensing laws | declared merges, pair- and order-blind |
 | `fillet.py` | `app/src/lib/fillet.ts` | the ruler numbers | `corner_fillet` + `arc_segment`; `fillet_span` is the next row |
 | `junction.py` | `app/src/lib/junction.ts` | the report numbers | geometry + report; spans need the clothoid engine row |
+| `engine.py` | `app/src/lib/engine.ts` | 6 designs, stations to 1e-6, joins exact, report equal | Placed/Chain/build/report + its own backend: the clothoid integral by adaptive Simpson (~1e-12, measured against Simpson 20k). Bounds are sampled to 0.01 unit, stated in the test. Fixtures: `scripts/engine-fixtures.py` → `tests/js/fixtures/engine-parity.json`. `tests/js/engine.test.ts`, 9 tests |
 
 ## What is deliberately not moving
 
@@ -4906,6 +5720,25 @@ count must say why in one line.
 Whether the rail lab replaces `integer-ph-rail.html` or sits beside it, and
 whether the Python chart survives. Those follow from the lab's first version,
 not from this plan.
+
+## The two ports, closed and registered — 2026-11-29
+
+The 2026-11-26 plan row asked for one thing per port: a line saying **retired**, or **naming its last
+consumer** — the proof that the port is not forgotten rather than an instruction to rewrite Python.
+
+| port | twin (live) | last Python consumer | what would retire it |
+|---|---|---|---|
+| `scripts/root_search.py` | `scripts/root_search.ts` + `app/src/lib/root-search.ts` — writes `workbench/root-candidates.json`, read by `/roots` | `scripts/adder_roots.py` imports `candidate` | moving `adder_roots.py`'s one call to the twin; the script is a generator, so it moves when that page's maths moves live |
+| `scripts/coupler_curves.py` | `scripts/coupler_curves.ts` + `app/src/lib/coupler-curves.ts` — writes `workbench/coupler-curves.json`, read by `/sandbox` | `tests/test_crossing_calibration.py` imports `crossings as coupler` | moving the calibration's coupler pin to the TS counter; the test is Python, so it moves with the register's own port |
+
+Both twins have their own tests and both pass: `tests/js/root-search.test.ts` (6 with the coupler file
+together) pins the mirrored pair, the stack at a half, the second pair and the x row; the coupler test
+rebuilds the committed `coupler-curves.json` from the TS. The Python files stay: they are the record of
+a search that ran, and neither is imported by a page.
+
+Rule for the next session: a port closes when its twin is the one the page or the script calls. A
+Python file left with no consumer is deleted in that same commit; until then, this table is the answer
+to "why is it still here".
 
 
 <!-- source: app/README.md -->

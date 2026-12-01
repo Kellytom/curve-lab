@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="67f3ef3ad4a5037b">
+<meta name="spec-source-hash" content="de7d9bed0e22d1b5">
 <title>PROBLEMS — the stylesheets</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -62,6 +62,23 @@ layout width to 853 px at 150%, which is a different layout and was never measur
 <p><strong>Fix:</strong> a written rule — no sideways scrolling, the brand on one line, the menu free to
 wrap — and a gate that measures it.</p>
 <p><strong>Guard:</strong> <code>app/scripts/check-layout.mjs</code> runs at 1280, 853, 683 and 420 px.</p>
+<h2 id="5-the-margins-were-silly-and-the-type-could-not-be-sized">5. The margins were silly and the type could not be sized</h2>
+<p><strong>Seen:</strong> "please fix the silly margins: put a +- button in every astro css so wiwiwig
+what i want is what i get: 1/2 margins and type that gets bigger or smaller depending on
+my needs. ok? see margins.png in docs" — with <code>docs/margins.png</code>, the ponder page at a
+1248 px window with its one column starting a third of the way across.</p>
+<p><strong>Wrong:</strong> three extra margins stacked on top of the half-inch padding. <code>main</code> had a
+1180 px ceiling and <code>margin-inline: auto</code>, so a 1536 px window put 178 px of empty page
+on each side; <code>.doc</code> added <code>max-width: 65ch; margin: 0 auto</code>, a second centred column;
+and the margin itself was a physical unit applied at browser zoom. There was no control
+to make the type bigger — <code>Cmd +</code> was the only way, and it moved the margin.</p>
+<p><strong>Fix:</strong> <code>main</code> fills the window (<code>max-width: none; margin-inline: 0</code>) and carries
+<code>--margin: max(12px, 3.125vw)</code>; <code>.doc</code> no longer narrows or centres. A header group
+<code>A− / 100% / A+</code> sets <code>--type-scale</code> on the root; <code>main</code> is zoomed by it and its width
+and padding are divided by it, so the type changes and the rendered margin stays 3.125vw.</p>
+<p><strong>Guard:</strong> <code>app/scripts/check-pages.mjs</code> fails when any route lacks the three buttons or
+when <code>padding-left × zoom</code> is not 3.125vw of the window;
+<code>node --test tests/js/type-scale.test.ts</code> covers the steps and the stored value.</p>
 <h2 id="how-a-new-problem-is-added">How a new problem is added</h2>
 <p>The operator's words first, then the cause in one sentence, the fix, and the command
 or measurement that fails if it returns.</p>

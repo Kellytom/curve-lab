@@ -65,6 +65,8 @@ FORMATS = {
     "quintic-closed.json": "curve-lab.quintic/1",
     "quintic-chain.json": "curve-lab.chain/1",
     "quintic-fullness.json": "curve-lab.fullness/1",
+    "quintic-from-catalogue.json": "curve-lab.quintic/1",
+    "quintic-from-catalogue-report.json": "curve-lab.catalogue-chains/1",
     "quintic-connect.json": "curve-lab.connect/1",
     "grade-set.json": "curve-lab.grade-set/1",
     "real-curves.json": "real-curves/1",

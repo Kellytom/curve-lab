@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="9b4601f2a93b93aa">
+<meta name="spec-source-hash" content="ea7ffeed92e8d2e3">
 <title>SPEC — the stylesheets</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -73,7 +73,10 @@ station's dot), because those are data, not chrome.</p>
 <li><strong>the title row</strong> — <code>curve-lab</code> (Georgia, 700, 1.12rem/1.15) and the <code>draft A</code>
    mark in small caps beside it;</li>
 <li><strong>the options row</strong>, indented <code>0.9rem</code> behind a 2px rule — <code>this page is …</code>,
-   then the menu, all in the mono face at 0.7rem/1.5.</li>
+   then the menu, all in the mono face at 0.7rem/1.5, and at the far right the type-size
+   group <code>A− · 100% · A+</code> (<code>data-type-step</code>, <code>data-type-readout</code>, <code>data-type-reset</code>). It
+   sits on the menu row, not the title row, because on the title row its baseline
+   stretched the header past its height budget.</li>
 </ol>
 <p>Rules for it:</p>
 <ul>
@@ -86,10 +89,24 @@ station's dot), because those are data, not chrome.</p>
 </ul>
 <h2 id="the-page-margin">The page margin</h2>
 <p>One rule, for every page, in <code>app-shell.css</code>:</p>
-<pre><code>main { width: 100%; max-width: 1180px; margin-inline: auto; padding: 0 1.25rem 3.5rem; }
+<pre><code>main, main.container {
+  --margin: max(12px, 3.125vw);
+  zoom: var(--type-scale, 1);
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding: calc(var(--margin) / var(--type-scale, 1)) ... 3.5rem;
+}
 </code></pre>
-<p>A page does not invent its own. <code>mainClass=""</code> is for a page with its own layout, and
-even then it inherits this margin.</p>
+<p>The box fills the window: there is no width ceiling and no centring. The margin is a
+viewport fraction, 3.125vw = 48 px (half an inch at 96 dpi) on a 1536 px window, so it
+keeps the same screen size when the browser is zoomed. The type-size control zooms
+<code>main</code>, and the padding is divided by the same factor, so the type grows and the rendered
+margin stays at 3.125vw. The width is not divided: <code>width: 100%</code> already resolves against
+the zoomed viewport, and dividing it too makes the document scroll sideways below 100%.</p>
+<p>A page does not invent its own margin. <code>mainClass=""</code> is for a page with its own layout,
+and even then it inherits this one. A narrow reading column is not allowed either: a
+<code>max-width: 65ch</code> inside <code>main</code> is a second margin (fault 5).</p>
 <h2 id="overflow">Overflow</h2>
 <ul>
 <li><strong>A panel of large numbers scrolls inside itself</strong> (<code>overflow-x: auto</code>); it never
@@ -112,8 +129,27 @@ person's keystrokes.</p>
   only at 100% width, where a 220 px ceiling replaces it under zoom;</li>
 <li><strong>figures shrink with the page</strong>, never overflow it.</li>
 </ul>
-<p>Check: <code>app/scripts/check-layout.mjs</code>, run by <code>npm --prefix app run test:pages</code>. It
-measures 1280, 853, 683 and 420 px wide.</p>
+<p><strong>The in-page control.</strong> The header's <code>A− / 100% / A+</code> buttons set <code>--type-scale</code> on
+the root, from 70% to 200% in steps (<code>app/src/lib/type-scale.ts</code>). The choice is stored
+in <code>localStorage</code> under <code>curve-lab:type-scale</code> and applied before the first paint, so a
+reload never flashes 100%. It is on every page that renders through <code>BaseLayout</code>, and
+on the hub (<code>index.astro</code>, which renders its own document and header).</p>
+<p><strong>The generated document twins.</strong> <code>mem-refl-think/*.html</code> (the <code>/think</code> runs, served
+by the Python server on :8003) are not Astro pages, but they obey the same rule: <code>main</code>
+fills the window, its padding is <code>max(12px, 3.125vw)</code> divided by the type scale, no
+inner 65ch column, and the same <code>A− / 100% / A+</code> group. The template is
+<code>scripts/mem_refl_think.py</code>; <code>tests/test_doc_twins.py</code> checks every twin and that the
+HTML is current.</p>
+<p>Checks:</p>
+<ul>
+<li><code>app/scripts/check-pages.mjs</code> — every route has the three buttons, and the rendered
+  margin (<code>padding-left × zoom</code>) is 3.125vw of the window;</li>
+<li><code>tests/test_doc_twins.py</code> — the <code>/think</code> twins carry the margin and the three buttons,
+  and the generator's <code>--check</code> says they are current;</li>
+<li><code>app/scripts/check-layout.mjs</code>, run by <code>npm --prefix app run test:pages</code> — measures
+  1280, 853, 683 and 420 px wide;</li>
+<li><code>node --test tests/js/type-scale.test.ts</code> — the steps and the stored-value guard.</li>
+</ul>
 <h2 id="type">Type</h2>
 <ul>
 <li>Two faces only: Georgia for headings and the brand, the monospace stack for
