@@ -1,7 +1,12 @@
 ```text
-Read state/HANDOFF-int.md. Read app/src/content/docs/docs/handover.md only for durable detail.
-You are building `scripts/catalogue_quintic.py`: the exact conversion from the station form, the four chains by the Hermite rule in `state/SPEC-CATALOGUE-QUINTIC-int.md` section 3, and the record `workbench/quintic-from-catalogue.json` in the `curve-lab.quintic/1` shape.
-Proves: `c-0022` matches its own degree to 1e-12; `c-0028` and `c-0072` emit every rung with shared nodes; `scripts/check_quintic_contract.py workbench/quintic-from-catalogue.json --strict` exits 0; the symmetry check passes at 1e-9; the register stays green and the suite is run once.
+Read state/HANDOFF-int.md (tail). Work in /Users/thomaskelly/developer/curve-lab.
+You are making the small isometric hub on /nonic-lab/ a view of the CENTRE 12 by 12
+of the 72 by 72 design grid, so a drag in the hub and a drag on the big grid move
+the same ten control points.
+Proves: loading c-0022 and dragging one dot in the hub moves the matching point on
+the big grid and the curve on the pad (the record's control point changes by the
+same amount); the hub's cells map to big-grid cells 30..42; `npm --prefix app run
+check` is 0 errors; tests/js/nonic-lab.test.ts still passes.
 ```
 
-Source: state/HANDOFF-int.md, 2026-11-30, commit 46358ba4.
+Source: state/HANDOFF-int.md, 2026-12-01, commit f8901bd9.

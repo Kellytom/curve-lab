@@ -4592,3 +4592,38 @@ a single quintic over a whole octic — measured at 0.0025 grid units before the
 is the fault the cut list exists to avoid; reading the fitted curves' speed as `Fraction`
 — that turns `1888.7415990730012` into a 2^52-denominator fraction and the Sturm sequence
 took minutes per curve, so fitted curves take the numeric path and say so.
+
+## 2026-12-01 — the nonic lab, the 72 grid, and the formula recorded
+
+The operator's day: "WE DEAL IN ALGORITHMS AND FORMULA NOT POINTS AND SPEEDS AND DATA",
+then "only logic, no number crunching", then the nonic lab "just like the quintic lab".
+
+**What stands, all committed, all checked.**
+
+- **The even–odd split** (`curve_lab/split.py`, `tests/test_split.py`): `p(t) = E(u) + w·O(u)`
+  with `w = 2t − 1`, `u = w²`; the split halves the degree, and 9 → 7 → 5 → 3 are the
+  linear conditions "the top split coefficient is zero". `redo.md` is the plan, with its log.
+- **Both formulae recorded** (`scripts/record_formulae.py`, `tests/test_formulae_record.py`):
+  every picks curve carries the printed formula, the centred one and the offset; `Note`
+  gained `originX/Y`, `midX/Y`, and `Note.formula` holds `plain`, `centred`, `offset`.
+- **/picks/** leads with one pick broken down by formula, then all 40 by formula, the four
+  degrees (P0d), the divide-and-conquer tree (P0e) and 16 numbered cubic spans (P0f). The
+  report exposed a real fault: the stored `speedX/speedY` rows do not integrate to the
+  printed formula for **all 40** (redo.md R7, TODO).
+- **The nonic lab** (`/nonic-lab/`): draw a ten-point nonic (best-fit default), a point HUD
+  (13×13 isometric, hue cycle, overlaps, drag/double-click, keys), a 72×72 design grid with
+  one cell of margin and the same colours, the 41 chosen ** curves loadable, and a save file
+  that carries the exact formula (degree 9, fractions) and eight six-point spans for Inkscape.
+  The quintic bases were removed from it.
+- **Commands**: `/said` and `/dsaid` restored, `state/COMMANDS-int.md` is the register, and
+  `scripts/restore_commands.py` rewrites every global doorway.
+
+**What is open, in order.** The hub is still an independent input, not the centre of the 72
+grid (the next action). The export chain does not record its own error; the LaTeX is plain
+slashes; `kappa` is null at both end frames. The old banned names still sit in
+`state/DESIGN-int.md` and `LTMemory-int.md` (TODO, its own sweep). R7 — rows against the
+printed formula — decides what every downstream drawing is a picture of.
+
+**Checks at close:** `astro check` 0 errors; 21 JS tests (nonic geometry, nonic lab, picks
+formula); `tests/test_split.py` and `tests/test_formulae_record.py` OK.
+

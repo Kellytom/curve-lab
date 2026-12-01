@@ -1216,3 +1216,17 @@ every one of the 40 uids, so the page contradicts itself.
 - Until then the page says so in one line under the first figure, so a reader is not told a
   drawing is the formula's curve when it is not.
 
+## Deferred from the nonic lab — 2026-12-01
+
+- **The hub is not the centre of the 72 grid yet.** It is an independent point input; the
+  operator asked for it to focus the centre 12×12 of the big grid, so a drag in either place
+  moves the same control point. Cells 30..42 of the 72 grid are the hub's range.
+- **The export chain does not record its error.** Eight six-point spans are written for
+  Inkscape with a note saying how they were placed, not how far they are from the nonic.
+- **The LaTeX is plain text with slashes**, so KaTeX shows `1786/3` rather than a stacked
+  fraction; it needs `\frac` and `^{}` if it is to be typeset rather than read.
+- **`kappa` is null** on both end frames of a saved nonic; a reader that wants curvature at
+  the ends gets nothing.
+- **The 72 grid snaps** a loaded chosen curve to whole cells; the rounding cost is not shown.
+  If a design needs the curve exactly, that is the R7 question, not a grid setting.
+
