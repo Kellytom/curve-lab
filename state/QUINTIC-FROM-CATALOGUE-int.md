@@ -72,7 +72,7 @@ station curve has been picked. A nonic is one exact step away.
 **Each move is exact and produces a different shape.** Removing a pair or lowering
 the centre is not a simplification of the curve; it is a neighbour in the family.
 
-## 3. Symmetry: what the fold gives, and what it does not
+## 3. Symmetry: the half cut, and the quarter
 
 Of the 40 station picks, 30 are a **reflection in a vertical line**:
 
@@ -83,8 +83,8 @@ x(1−t) = X − x(t)      y(1−t) = y(t)
 Three are half-turns (`m-arch`, `w-arch`, `lace-1of10-4`); seven have no symmetry
 (the imported fits).
 
-For the 30 mirrored curves the fold is exact and it is the first step of every
-conversion:
+For the 30 mirrored curves **cutting in half is exact** and it is the first step of
+every conversion:
 
 - **one half determines the other**, so the control points of the right half,
   mirrored, are the left half — exactly, no deviation;
@@ -102,8 +102,20 @@ where `u = ±√v`. `S` is a polynomial in `v` and is short. But `x` carries the
 square root of `v`, and no Bézier holds a square root. That is the exact reason a
 fold cannot turn a 9-degree curve into a 5-degree curve.
 
-A second cut is not a symmetry cut — these curves have one fold, not two. A
-quarter is simply a shorter span: useful for deviation, not exact.
+### The quarter
+
+A second exact cut needs a second line of symmetry. The test is exact: after the
+half cut, write the half in `v = (t − 1/2)²` and ask whether its formula is
+unchanged under `v → 1/4 − v` (the mirror of the half's own span).
+
+Checked on all 40 station picks: **none of the band curves passes it.** The one
+rational near-hit is `euler-fit`, an imported curve whose axis sits at the
+endpoint 0, and it has irrational stationary points, so the test cannot decide
+it — and it is not a band curve.
+
+So a quarter is **not a symmetry cut here**. It is a span cut: two halvings, which
+divide the deviation by `2^(2d)` (4096 on a degree-6 curve). It is useful and it is
+not exact. The half is exact; the quarter is only shorter.
 
 ## 4. The quintic
 
@@ -169,7 +181,8 @@ bowl), which the sheet already detects.
 For converting a catalogue curve to something Inkscape can hold, the order is
 fixed:
 
-1. **Fold.** Take the right half; mirror the control points for the left. Exact.
+1. **Cut in half (the fold).** Take the right half; mirror the control points for
+the left. Exact. The quarter is a span cut, not a fold.
 2. **Quintic per span.** Elevate if position degree ≤ 5. Otherwise split the half
    into `n` spans and fit each span with six points; the deviation is bounded by
    the floor in §4 and reported.
