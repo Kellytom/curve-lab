@@ -41,7 +41,6 @@ import {
   type Point,
   type WidthProfile,
 } from "../lib/nonic-lab.ts";
-import { NONIC_BASES } from "../lib/nonic-bases.ts";
 import { buildLabFile, splitFullness, STORE_PER_PX, type LabFormula, type LabView } from "../lib/nonic-save.ts";
 import katex from "katex";
 
@@ -81,7 +80,6 @@ const els = {
   fit: document.getElementById("ql-fit") as HTMLButtonElement,
   points: document.getElementById("ql-points") as unknown as SVGGElement,
   readout: document.getElementById("ql-readout") as HTMLElement,
-  base: document.getElementById("ql-base") as HTMLSelectElement,
   mirror: document.getElementById("ql-mirror") as HTMLSelectElement,
   mirrorMethod: document.getElementById("ql-mirror-method") as HTMLSelectElement,
   mode: document.getElementById("ql-mode") as HTMLSelectElement,
@@ -226,7 +224,11 @@ let stroke: Point[] = [];
 let rawStroke: Point[] = [];
 let drawing = false;
 /** When a base curve is chosen, its six points are the starting shape. */
+const BASE_SAMPLES = 160;
 let baseGuide: Point[] | null = null;
+/** The ten control points of the curve on the pad, for direct editing. */
+let currentControl: Point[] | null = null;
+let draggingPoint: number | null = null;
 /** An autodraw curve's own six points: drawn exactly, never blended again. */
 let autoControl: Point[] | null = null;
 let baseControl: Point[] | null = null;
@@ -622,6 +624,10 @@ function render(): void {
     }
   }
 
+  currentControl = spans.length
+    ? spans[0].control.map(([x, y]) => [x, y] as Point)
+    : null;
+
   els.outline.setAttribute("d", d.join(" "));
   els.spine.setAttribute("d", spine.join(" "));
 
@@ -823,7 +829,7 @@ function applyLoaded(data: Record<string, unknown>): void {
   baseUid = curve?.uid ?? "";
   labUid = curve?.uid ?? "q9-lab-draft";
   labName = curve?.name ?? "loaded";
-  els.base.value = "";
+
 
   if (view) {
     els.endsSlider.value = String(view.width.ends);
@@ -921,6 +927,24 @@ function schedule(): void {
   });
 }
 
+// -- editing the ten points ------------------------------------------------
+
+/** The control point under the pointer, if one is within a finger's width. */
+function controlAt(p: Point): number | null {
+  if (!currentControl) return null;
+  const reach = 14 / (view.s || 1);
+  let best: number | null = null;
+  let near = reach;
+  currentControl.forEach(([x, y], index) => {
+    const d = Math.hypot(x - p[0], y - p[1]);
+    if (d < near) {
+      near = d;
+      best = index;
+    }
+  });
+  return best;
+}
+
 // -- drawing --------------------------------------------------------------
 
 let panStart: Point | null = null;
@@ -932,6 +956,12 @@ pad.addEventListener("pointerdown", (event) => {
   pad.setPointerCapture(event.pointerId);
   if (event.shiftKey || event.button === 1) {
     panStart = padPoint(event);
+    return;
+  }
+  const grabbed = controlAt(pointerPoint(event));
+  if (grabbed !== null) {
+    leaveBase();
+    draggingPoint = grabbed;
     return;
   }
   drawing = true;
@@ -948,6 +978,12 @@ pad.addEventListener("pointermove", (event) => {
     view.ty += now[1] - panStart[1];
     panStart = now;
     applyView();
+    return;
+  }
+  if (draggingPoint !== null && currentControl) {
+    currentControl[draggingPoint] = pointerPoint(event);
+    autoControl = currentControl.map(([x, y]) => [x, y] as Point);
+    schedule();
     return;
   }
   if (!drawing) return;
@@ -1056,68 +1092,17 @@ const DEMO: Point[] = Array.from({ length: 80 }, (_, i) => {
   return [x, y] as Point;
 });
 
-// -- base quintics --------------------------------------------------------
-
-const BASE_SAMPLES = 160;
-
-/** A base quintic from the sheet, fitted to the pad, sampled as a stroke. */
-function baseStroke(uid: string): Point[] | null {
-  const base = NONIC_BASES.find((entry) => entry.uid === uid);
-  if (!base) return null;
-  const control = fitControl(base.control, WIDTH, HEIGHT);
-  return Array.from(
-    { length: BASE_SAMPLES + 1 },
-    (_, k) => nonicAt(control, k / BASE_SAMPLES),
-  );
-}
-
-/** Load a base: one curve, its own six points, so best fit, one span, no tension. */
-function chooseBase(uid: string): void {
-  autoControl = null;
-  const base = NONIC_BASES.find((entry) => entry.uid === uid);
-  const next = baseStroke(uid);
-  if (!base || !next) return;
-  stroke = next;
-  baseGuide = fitControl(base.control, WIDTH, HEIGHT);
-  baseUid = uid;
-  labUid = uid;
-  labName = base.name;
-  // one curve, its own six points: the span count is fixed, fullness is yours
-  els.spansSlider.value = "1";
-  els.fullnessSlider.value = "12";
-  els.offsetSlider.value = "1";
-  lastMultiplier = 1;
-  syncOutputs();
-  setReductionEnabled(false);
-  fitPending = true;
-  schedule();
-}
-
-/** Back to a drawn stroke: the six points come from the reduction again. */
+/** Back to a drawn stroke: the points come from the reduction again. */
 function leaveBase(): void {
   autoControl = null;
-  if (baseGuide === null) {
-    els.base.value = "";
-    return;
-  }
+  if (baseGuide === null) return;
   baseGuide = null;
   baseControl = null;
   baseUid = "";
   labUid = "q9-lab-draft";
   labName = "sandbox draft";
   setReductionEnabled(true);
-  els.base.value = "";
 }
-
-els.base.addEventListener("change", () => {
-  if (els.base.value) {
-    chooseBase(els.base.value);
-    return;
-  }
-  leaveBase();
-  stroke = [];
-  schedule();
-});
 
 els.demo.addEventListener("click", () => {
   leaveBase();
@@ -1453,13 +1438,7 @@ async function bootAutodraw(): Promise<boolean> {
 }
 
 // Open on the first base curve, so the pad shows a classic quintic at once.
-const firstBase = NONIC_BASES[0];
-if (firstBase) {
-  els.base.value = firstBase.uid;
-  chooseBase(firstBase.uid);
-} else {
-  stroke = DEMO.map((p) => [...p] as Point);
-}
+stroke = DEMO.map((p) => [...p] as Point);
 schedule();
 
 restoreDesk();
@@ -1475,7 +1454,7 @@ window.addEventListener("nonic:control", (event) => {
   baseGuide = null;
   baseControl = null;
   baseUid = "";
-  els.base.value = "";
+
   labUid = "q9-lab-draft";
   labName = "sandbox draft";
   // fewer points than a nonic holds: raise the lower-degree curve exactly

@@ -15,7 +15,6 @@
 // the wiring is app/src/scripts/nonic-lab.ts. This page
 // carries no rules.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { NONIC_BASES } from "../lib/nonic-bases.ts";
 ---
 
 <BaseLayout title="Nonic sandbox — curve lab">
@@ -136,14 +135,6 @@ import { NONIC_BASES } from "../lib/nonic-bases.ts";
 
       <form class="ql-form" aria-label="Nonic sandbox controls">
         <div class="ql-fields">
-        <label class="ql-field ql-wide">Base nonic
-          <select id="ql-base">
-            <option value="">Draw your own</option>
-            {NONIC_BASES.map((base) => (
-              <option value={base.uid}>{base.name}</option>
-            ))}
-          </select>
-        </label>
 
         <label class="ql-field">Mirror
           <select id="ql-mirror">
