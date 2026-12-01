@@ -25,7 +25,7 @@ forty. Above that the half is fitted per span, the deviation falling by `2^d` pe
 halving. Inkscape's cubics are never exact — a cubic's third derivative is
 constant — and are bounded and counted: 18 to 22 per pick.
 
-The family ladder is the other tool: adding or removing a mirrored pair, or
+The family steps is the other tool: adding or removing a mirrored pair, or
 stepping the middle's flatness, moves the degree by 2 exactly and produces a
 different curve.
 
@@ -67,7 +67,7 @@ For the symmetric band the stationary points are always:
   second mirrored pair `b, 1−b`;
 - the **centre** `1/2`, with a multiplicity (the `-1`, `-3`, `-4` in the names).
 
-## 2. The two-degree ladder
+## 2. Steps of two
 
 The construction moves in steps of two, for two independent reasons:
 
@@ -76,7 +76,7 @@ The construction moves in steps of two, for two independent reasons:
 | add or remove one mirrored pair | yes, same family | ±2 |
 | raise or lower the centre multiplicity by one step (1, 3, 5) | yes, same family | ±2 |
 
-The rungs are therefore:
+The steps are therefore:
 
 | pairs | centre ×1 | ×3 | ×5 |
 | --- | ---: | ---: | ---: |
@@ -85,11 +85,11 @@ The rungs are therefore:
 
 **It is a grid, not a line.** Degree 5 is either one pair with a tripled centre or
 two pairs with a simple centre; degree 7 likewise. Two different curves can carry
-the same degree. Climbing the ladder means choosing which of the two moves to
+the same degree. Climbing the steps means choosing which of the two moves to
 make.
 
-Within the centred family every rung is odd. The single even degree in the picks
-is `c-0055`, centre ×4 — the exception, not a rung.
+Within the centred family every step is odd. The single even degree in the picks
+is `c-0055`, centre ×4 — the exception, not a step.
 
 The picks stand at: centre ×1, 15 curves; ×3, 15; ×4, 1. No ×5, so no degree-9
 station curve has been picked. A nonic is one exact step away.
@@ -97,19 +97,19 @@ station curve has been picked. A nonic is one exact step away.
 **Each move is exact and produces a different shape.** Removing a pair or lowering
 the centre is not a simplification of the curve; it is a neighbour in the family.
 
-### The descent from the nonic
+### Going down from the nonic
 
-The conversion ladder runs one way: **the nonic is the source, and every rung is
+The conversion goes one way: **the nonic is the source, and every step is
 the nonic seen at a lower degree.** Nothing is built upward.
 
-| rung | degree | what it matches at each end of a span |
+| step | degree | what it matches at each end of a span |
 | --- | ---: | --- |
 | nonic | 9 | value, slope, curvature, rate of curvature change (4) |
 | septic | 7 | value, slope, curvature (3) |
 | quintic | 5 | value, slope (2) |
 | cubic | 3 | value, slope (1) |
 
-Each rung is the Hermite interpolant of the nonic on the span, matching that many
+Each step is the Hermite interpolant of the nonic on the span, matching that many
 derivatives at both ends. The join is smooth to the same order by construction, so
 no seam is introduced.
 
@@ -125,19 +125,19 @@ share of the curve's extent:
 | 4 | 1.4e−1 | 9.0e−3 | 7.2e−5 |
 | 8 | 1.7e−2 | 2.1e−4 | 3.1e−7 |
 
-Once the spans are short enough each halving divides the septic rung by about 256,
+Once the spans are short enough each halving divides the septic step by about 256,
 the quintic by 64, the cubic by 16. The constants are large on the whole curve
 because the polynomial's coefficients are large against the curve's size; the
 span is what brings them down.
 
-**Each rung is taken from the nonic, not from the rung above.** A quintic derived
+**Each step is taken from the nonic, not from the step above.** A quintic derived
 from the septic carries the septic's deviation and adds its own; a quintic derived
-from the nonic carries only its own. The rungs are four views of one curve, not a
+from the nonic carries only its own. The steps are four views of one curve, not a
 stack.
 
-**A rung at or above the curve's own degree is exact.** The septic `c-0055`
-reproduces to zero at the septic rung — the zero in its table — and that is the
-only kind of exact rung there is.
+**A step at or above the curve's own degree is exact.** The septic `c-0055`
+reproduces to zero at the septic step — the zero in its table — and that is the
+only kind of exact step there is.
 
 ## 3. Symmetry: the half cut, and the quarter
 
@@ -157,7 +157,7 @@ every conversion:
   mirrored, are the left half — exactly, no deviation;
 - the **work halves**, because only one half is computed.
 
-The fold does **not** lower the degree. A piece of a degree-`d` polynomial is
+The half cut does **not** lower the degree. A piece of a degree-`d` polynomial is
 still degree `d`. What does shorten is the formula in the squared variable
 `v = (t − 1/2)²`:
 
@@ -167,7 +167,7 @@ x = X/2 + u·R(v)        y = y(1/2) + S(v)
 
 where `u = ±√v`. `S` is a polynomial in `v` and is short. But `x` carries the
 square root of `v`, and no Bézier holds a square root. That is the exact reason a
-fold cannot turn a 9-degree curve into a 5-degree curve.
+half cut cannot turn a 9-degree curve into a 5-degree curve.
 
 ### The quarter
 
@@ -211,7 +211,7 @@ curve's extent:
 | `c-0072 lace-1of12-2x1of3-1` | 8 | 2.6e−1 | 3.2e−2 | 1.1e−3 | 2.2e−5 |
 
 The 1-span column is the whole curve, and the whole curve is never the object: the
-fold comes first, so 2 spans means one half fitted. The law is `n^-d`, so the
+half cut comes first, so 2 spans means one half fitted. The law is `n^-d`, so the
 count is computable: `n = ⌈(|a_d| / (2^(2d−1)·ε·extent))^(1/d)⌉`.
 
 ## 5. The cubics
@@ -237,7 +237,7 @@ bowl), which the sheet already detects.
 ## 6. What is proved impossible
 
 - **Exact degree reduction.** A degree-9 curve is not a degree-5 curve, and no
-  change of parameter makes it one. The fold does not change this.
+  change of parameter makes it one. The half cut does not change this.
 - **Exact cubics.** A cubic chain cannot reproduce a general quintic (constant
   third derivative).
 - **Recovery from the drawing.** The six control points are the record; the cubic
@@ -248,8 +248,8 @@ bowl), which the sheet already detects.
 For converting a catalogue curve to something Inkscape can hold, the order is
 fixed:
 
-1. **Cut in half (the fold).** Take the right half; mirror the control points for
-the left. Exact. The quarter is a span cut, not a fold.
+1. **Cut in half (the half cut).** Take the right half; mirror the control points for
+the left. Exact. The quarter is a span cut, not a half cut.
 2. **Quintic per span.** Elevate if position degree ≤ 5. Otherwise split the half
    into `n` spans and fit each span with six points; the deviation is bounded by
    the floor in §4 and reported.
@@ -258,7 +258,7 @@ the left. Exact. The quarter is a span cut, not a fold.
    deviation per span, the chain deviation, and the span counts they were measured
    at. A number without its span count is not recorded.
 
-The family ladder (§2) is the design tool, not the conversion: it makes a real
+The family steps (§2) is the design tool, not the conversion: it makes a real
 degree-5 or degree-9 curve exactly, and that curve then goes through steps 1–4.
 
 ## 8. Implementation plan
@@ -273,7 +273,7 @@ shape: one curve per pick, `spans[]` of six control points, `fitError`,
 **Work order.**
 1. Exact power → Bernstein conversion (the formula in §4), beside `fit_chain`
    rather than in a new module.
-2. `scripts/catalogue_quintic.py`: fold, split, fit, ascending span count until
+2. `scripts/catalogue_quintic.py`: half cut, split, fit, ascending span count until
    the deviation is under `ε`.
 3. Cubic chain: reuse `curve_lab/bezier.py` (`fit_chain`, `span_error`,
    `path_deviation`). One chain implementation, not two.
@@ -286,7 +286,7 @@ shape: one curve per pick, `spans[]` of six control points, `fitError`,
 | contract | `.venv/bin/python scripts/check_quintic_contract.py workbench/quintic-from-catalogue.json --strict` | exit 0 |
 | exact case | `c-0022` against direct elevation | control points equal to 1e−12 |
 | deviation floor | `scripts/catalogue_quintic.py --check` | every measured deviation ≤ 3× the floor |
-| fold | re-fit with mirrored control points | max deviation ≤ 1e−9 of extent |
+| half cut | re-fit with mirrored control points | max deviation ≤ 1e−9 of extent |
 | chain | re-sample the cubic chain | max deviation ≤ recorded + 1e−12 |
 
 Acceptance: `wave3` exact; `lace-2-eight-3` at four spans and
