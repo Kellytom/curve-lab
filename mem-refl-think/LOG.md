@@ -20,6 +20,14 @@ Rules:
 
 ---
 
+## 2026-12-01 08:10 · /said and /dsaid are back, and every command has a register — 6352eccf
+
+The operator: "give me the / commands back, all of them. and at least / said for both
+deep1 and deep2" and "keep a log of custome slash commands so if they get lost we can
+reconstruct them". `/said` prints the operator's own messages, `/dsaid` the sidechat's;
+`state/COMMANDS-int.md` lists all 21 commands with their project file and global
+doorway, and `scripts/restore_commands.py` rewrites every doorway from the project copy.
+
 ## 2026-11-30 22:17 · /fhandoff's no-new-work line is scoped to this run — 67d952ae
 
 Operator: "and does this block you in fhandoff: Do not start new feature work."
