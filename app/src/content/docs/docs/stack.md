@@ -33,7 +33,7 @@ the doc and the installed packages disagree.
 | Starlight | 0.43.1 |
 | Prisma | 6.19.3 |
 | Prisma client | 6.19.3 |
-| Zod | 3.25.76 |
+| Zod | 4.6.7 |
 <!-- stack:end -->
 
 ## Commands
