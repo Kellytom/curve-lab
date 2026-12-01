@@ -15,6 +15,9 @@
 
 
 const GRID = 72;
+// the outer cell is margin, not input: a point on it would have its dot cut by the frame
+const MIN = 1;
+const MAX = GRID - 1;
 const CELL72 = 10; // drawing units per cell; the viewBox is 720
 const WIDTH = 1024;
 const HEIGHT = 729;
@@ -25,6 +28,13 @@ const points = document.getElementById("ql-grid72-points");
 
 if (svg && gridLines && points) {
   const grid: string[] = [];
+  // the margin band, drawn under the lines
+  grid.push(
+    `<rect x="0" y="0" width="${GRID * CELL72}" height="${CELL72}" fill="#f4eeda"/>`,
+    `<rect x="0" y="${(GRID - 1) * CELL72}" width="${GRID * CELL72}" height="${CELL72}" fill="#f4eeda"/>`,
+    `<rect x="0" y="0" width="${CELL72}" height="${GRID * CELL72}" fill="#f4eeda"/>`,
+    `<rect x="${(GRID - 1) * CELL72}" y="0" width="${CELL72}" height="${GRID * CELL72}" fill="#f4eeda"/>`,
+  );
   for (let i = 0; i <= GRID; i += 1) {
     const at = i * CELL72;
     grid.push(
@@ -36,8 +46,8 @@ if (svg && gridLines && points) {
 
   /** Where a pad point sits on the 72 grid, to the nearest cell. */
   const cellOf = (x: number, y: number): [number, number] => [
-    Math.max(0, Math.min(GRID, Math.round((x / WIDTH) * GRID))),
-    Math.max(0, Math.min(GRID, Math.round((1 - y / HEIGHT) * GRID))),
+    Math.max(MIN, Math.min(MAX, Math.round((x / WIDTH) * GRID))),
+    Math.max(MIN, Math.min(MAX, Math.round((1 - y / HEIGHT) * GRID))),
   ];
   const place = ([c, r]: [number, number]): [number, number] => [
     (c / GRID) * WIDTH,
@@ -78,8 +88,8 @@ if (svg && gridLines && points) {
     const x = ((event.clientX - rect.left) / rect.width) * (GRID * CELL72);
     const y = ((event.clientY - rect.top) / rect.height) * (GRID * CELL72);
     return [
-      Math.max(0, Math.min(GRID, Math.round(x / CELL72))),
-      Math.max(0, Math.min(GRID, Math.round(y / CELL72))),
+      Math.max(MIN, Math.min(MAX, Math.round(x / CELL72))),
+      Math.max(MIN, Math.min(MAX, Math.round(y / CELL72))),
     ];
   };
 

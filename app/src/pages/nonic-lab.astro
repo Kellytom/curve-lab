@@ -85,14 +85,6 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
         </svg>
 
         <p class="ql-grid-note">the ten points, fitted to this frame as you draw</p>
-        <p class="ql-hud-help ql-under-grid">The grid is isometric: each point is lifted by its place in the order, so a point on the same cell shows above the earlier one; the pad receives the floor only. Arrows move the cursor from the middle; <kbd>Enter</kbd> adds the
-          point under it. Click an empty dot to add, drag a chosen dot to move it, double-click to
-          remove it. <kbd>Alt</kbd>+click on a dot puts another point on the same dot, so a
-          later point can share a place with an earlier one. <kbd>[</kbd> and <kbd>]</kbd> step through the points,
-          <kbd>Shift</kbd>+arrows move the selected one, <kbd>Backspace</kbd> removes it,
-          <kbd>Esc</kbd> deselects, then clears. A nonic holds ten points; an eleventh drops the
-          first.</p>
-
         <svg id="ql-reduced" viewBox="0 0 1024 729" role="img"
              aria-label="The same curve as the simplest Bezier within half a pixel">
           <rect width="1024" height="729" fill="#fffdf7" stroke="#e6dccb"/>
@@ -102,6 +94,15 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
             <g id="ql-reduced-points"></g>
           </g>
         </svg>
+
+        <p class="ql-hud-help ql-under-grid">The grid is isometric: each point is lifted by its place in the order, so a point on the same cell shows above the earlier one; the pad receives the floor only. Arrows move the cursor from the middle; <kbd>Enter</kbd> adds the
+          point under it. Click an empty dot to add, drag a chosen dot to move it, double-click to
+          remove it. <kbd>Alt</kbd>+click on a dot puts another point on the same dot, so a
+          later point can share a place with an earlier one. <kbd>[</kbd> and <kbd>]</kbd> step through the points,
+          <kbd>Shift</kbd>+arrows move the selected one, <kbd>Backspace</kbd> removes it,
+          <kbd>Esc</kbd> deselects, then clears. A nonic holds ten points; an eleventh drops the
+          first.</p>
+
 
         <p class="ql-autodraw-bar">
           <button type="button" id="ql-prev" disabled>◀ prev</button>
