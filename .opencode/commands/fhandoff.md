@@ -4,7 +4,11 @@ description: Focused handoff — square the record fast, then write next-fhandof
 ---
 
 Focused handoff for curve-lab. Work in
-`/Users/thomaskelly/developer/curve-lab`. Do not start new feature work.
+`/Users/thomaskelly/developer/curve-lab`.
+
+This run writes the record, it does not do the next action. Starting the work
+belongs to `/fhandon`; what is forbidden here is opening the next result in this
+run, not naming one for the next run.
 
 **Be fast.** Target a minute, not a session. One batched probe instead of six
 calls, and no network round-trips for facts that only change when you deploy.
