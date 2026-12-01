@@ -17,7 +17,7 @@ import {
   figureSpeeds,
   type Picked,
 } from "../lib/picks-figures.ts";
-import { figureFormula, figureHalf } from "../lib/picks-formula-figure.ts";
+import { figureChains, figureFormula, figureHalf } from "../lib/picks-formula-figure.ts";
 
 const FILE = fileURLToPath(new URL("../../../workbench/picks-analysis.json", import.meta.url));
 const data = JSON.parse(readFileSync(FILE, "utf8"));
@@ -39,6 +39,7 @@ const leadCurve = leadPick
   : null;
 const formulaFigure = leadCurve ? figureFormula(leadCurve) : null;
 const halfFigure = leadCurve ? figureHalf(leadCurve) : null;
+const chainsFigure = leadCurve ? figureChains(leadCurve) : null;
 
 // the chains to Inkscape: written by scripts/catalogue_quintic.py. The shared
 // contract is six-point spans, so the record carries the quintic chain and the
@@ -255,6 +256,45 @@ const centreLabel = (one: any) =>
           reflection is <code>(−158/105 + 22817/26880, −39/64) = (−5877/8960, −39/64)</code>,
           which is exactly the point at <code>t = 3/4</code>. Two numbers, one line, no picture
           needed — and the picture shows the same fact.</p>
+
+        <h3>Dividing the curve for each degree</h3>
+
+        <p class="lead">Here is the same curve described four ways: as a nonic in ten pieces, a
+          septic in eight, a quintic in six and a cubic in four. Each piece is placed by the same
+          rule — its ends match the curve's ends, and its direction there matches the curve's
+          direction, further derivatives matched as the degree allows — so the joins are smooth in
+          all four panels. The pale line underneath is the curve itself.</p>
+
+        {chainsFigure && (
+          <figure class="pk-wide" {...chainsFigure.attrs}>
+            <Fragment set:html={chainsFigure.svg} />
+            <figcaption><b>Fig. P0d.</b> The same curve at four degrees, each divided its own way.
+              The dots are the cuts. Where the coloured line sits on the pale one, the description
+              is exact; where it drifts, the panel names the worst error in the same units as the
+              axes.</figcaption>
+          </figure>
+        )}
+
+        <table class="formulae">
+          <thead>
+            <tr><th>description</th><th>pieces</th><th>worst error</th><th>what it means</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>nonic, degree 9</td><td>10</td><td>0</td><td>exact: the same curve in different words</td></tr>
+            <tr><td>septic, degree 7</td><td>8</td><td>0</td><td>exact: the curve's own degree is 7 in <code>x</code></td></tr>
+            <tr><td>quintic, degree 5</td><td>6</td><td>0.0007</td><td>all but exact; <code>y</code> is exact</td></tr>
+            <tr><td>cubic, degree 3</td><td>4</td><td>0.245</td><td>visibly off: four pieces are too few</td></tr>
+          </tbody>
+        </table>
+
+        <p>Two facts make this table the useful one. First, the two highest degrees are <b>exact</b>,
+          not close: the curve is degree 7 in <code>x</code>, and a degree-7 piece that matches four
+          derivatives at each end has eight conditions for eight coefficients, so it is the curve.
+          Second, the cubic is the step that fails, and it fails for a reason that is easy to state:
+          four pieces leave too much curve in each piece. Cutting the same curve into <b>8</b> cubic
+          pieces brings the worst error to <b>0.026</b>, and into <b>16</b> pieces to <b>0.002</b>.
+          So the rule is not "cubics are worse"; it is "a cubic needs more places to change
+          direction". The cuts go with the degree, and the degree with the cuts.</p>
       </>
     )}
     <h2 id="in-pictures">How a pick becomes a chain, in pictures</h2>

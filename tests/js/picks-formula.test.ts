@@ -12,8 +12,11 @@ import {
   coefficient,
   coefficients,
   evaluate,
+  figureChains,
   figureFormula,
   figureHalf,
+  hermitePiece,
+  subPolynomial,
 } from "../../app/src/lib/picks-formula-figure.ts";
 
 // c-0022 wave3, from the formula printed for it.
@@ -58,4 +61,28 @@ test("the figure is drawn, and names the mirror line it cannot be read without",
 test("a curve with no mirror line gets no half figure", () => {
   const none = figureHalf({ ...curve, axis: null });
   assert.equal(none.svg, "");
+});
+
+test("a piece is re-based onto its own parameter exactly", () => {
+  // p(s) = s + 2s² at s = 1/2 + v/4 is 1 + 3v/4 + v²/8
+  const moved = subPolynomial([0, 1, 2], 0.5, 0.25);
+  assert.ok(Math.abs(moved[0] - 1) < 1e-12);
+  assert.ok(Math.abs(moved[1] - 0.75) < 1e-12);
+  assert.ok(Math.abs(moved[2] - 0.125) < 1e-12);
+});
+
+test("a septic piece reproduces a degree-7 curve exactly", () => {
+  const septic = hermitePiece(coefficients(X), 7);
+  const given = coefficients(X);
+  for (let k = 0; k < given.length; k += 1) {
+    assert.ok(Math.abs(septic[k] - given[k]) < 1e-9, `coefficient ${k}`);
+  }
+});
+
+test("the four-degree figure says which descriptions are exact", () => {
+  const figure = figureChains(curve);
+  assert.match(figure.svg, /degree 9<\/tspan> · 10 pieces · exact/);
+  assert.match(figure.svg, /degree 7<\/tspan> · 8 pieces · exact/);
+  assert.match(figure.svg, /degree 5<\/tspan> · 6 pieces · worst error 0\.000/);
+  assert.match(figure.svg, /degree 3<\/tspan> · 4 pieces · worst error 0\.2/);
 });

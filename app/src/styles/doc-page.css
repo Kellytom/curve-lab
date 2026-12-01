@@ -221,3 +221,15 @@
     margin: 1rem 0;
   }
 }
+
+/* a four-panel chart runs the full reading width, with no float */
+.doc figure.pk-wide {
+  clear: both;
+  width: min(100%, 760px);
+  margin: 1rem 0 1.2rem;
+}
+.doc figure.pk-wide svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}

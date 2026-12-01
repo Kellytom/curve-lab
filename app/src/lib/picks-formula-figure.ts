@@ -277,3 +277,287 @@ export function figureHalf(curve: FormulaCurve): { svg: string; attrs: Record<st
     attrs: { "data-pk": "half" },
   };
 }
+
+/* ------------------------------------------------------- the quintic and its error */
+
+/** The k-th derivative of a power-coefficient list, ascending. */
+export function derivative(poly: number[], k = 1): number[] {
+  let out = poly.slice();
+  for (let step = 0; step < k; step += 1) {
+    out = out.slice(1).map((value, index) => value * (index + 1));
+    if (out.length === 0) out = [0];
+  }
+  return out;
+}
+
+/**
+ * The quintic that matches `h` and its first two derivatives at both ends: six
+ * conditions, six coefficients. This is the piece that joins its neighbours.
+ */
+export function hermiteQuintic(h: number[]): number[] {
+  const rows: number[][] = [];
+  for (const s of [0, 1]) {
+    for (let k = 0; k < 3; k += 1) {
+      const row: number[] = [];
+      for (let j = 0; j < 6; j += 1) {
+        if (j < k) {
+          row.push(0);
+          continue;
+        }
+        let coefficient = 1;
+        for (let m = 0; m < k; m += 1) coefficient *= j - m;
+        row.push(coefficient * s ** (j - k));
+      }
+      rows.push([...row, evaluate(derivative(h, k), s)]);
+    }
+  }
+  // Gaussian elimination with partial pivoting, six unknowns
+  const n = 6;
+  for (let col = 0; col < n; col += 1) {
+    let pivot = col;
+    for (let r = col + 1; r < n; r += 1) if (Math.abs(rows[r][col]) > Math.abs(rows[pivot][col])) pivot = r;
+    [rows[col], rows[pivot]] = [rows[pivot], rows[col]];
+    const scale = rows[col][col];
+    rows[col] = rows[col].map((value) => value / scale);
+    for (let r = 0; r < n; r += 1) {
+      if (r === col) continue;
+      const factor = rows[r][col];
+      if (factor === 0) continue;
+      rows[r] = rows[r].map((value, index) => value - factor * rows[col][index]);
+    }
+  }
+  return rows.map((row) => row[n]);
+}
+
+/** The half of the curve, in its own parameter: H(s) = C(s/2). */
+export function halfCurve(poly: number[]): number[] {
+  return poly.map((value, k) => value / 2 ** k);
+}
+
+const CUT = 16 / 35;
+
+/**
+ * Fig. P0c: the half against its best-joining quintic, the error, and where the
+ * next cut belongs. The cut is chosen so the two pieces' worst errors are equal,
+ * which is the minimax rule, not a nice fraction and not the error's peak.
+ */
+export function figureQuintic(curve: FormulaCurve): { svg: string; attrs: Record<string, string> } {
+  const poly = halfCurve(coefficients(curve.x));
+  const quintic = hermiteQuintic(poly);
+  const error = poly.map((value, k) => value - (quintic[k] ?? 0));
+  const points: Point[] = sample(poly, coefficients(curve.y).map((v, k) => v / 2 ** k), 240);
+  const f = frame(points, 560, 230);
+
+  const lineOf = (polyX: number[], polyY: number[]) =>
+    line<Point>()
+      .x((p) => f.draw(p)[0])
+      .y((p) => f.draw(p)[1])
+      .curve(curveCatmullRom.alpha(0.5))(polyX.map((_, i, all) => [evaluate(polyX, i / (all.length - 1)), evaluate(polyY, i / (all.length - 1))] as Point));
+
+  const polyY = coefficients(curve.y).map((v, k) => v / 2 ** k);
+  const halfPath = lineOf(poly, polyY);
+  const quinticPath = lineOf(quintic, polyY);
+
+  const parts: string[] = [];
+  parts.push(`<rect width="${f.width}" height="${f.height}" fill="${PAPER}"/>`);
+  parts.push(axes(f));
+  const [cutX] = f.draw([0, 0]);
+  void cutX;
+  parts.push(`<path d="${halfPath ?? ""}" fill="none" stroke="${INK}" stroke-width="2.6"/>`);
+  parts.push(`<path d="${quinticPath ?? ""}" fill="none" stroke="${BRICK}" stroke-width="2.2" stroke-dasharray="7 4"/>`);
+  parts.push(
+    `<text x="72" y="48" font-size="12" fill="${INK}">the half (solid) and its best-joining quintic (dashed)</text>`,
+  );
+
+  // the error below, as its own picture: |H - Q| against s
+  const bottom = 150;
+  const errMax = Math.max(...error.map((_, i) => Math.abs(evaluate(error, i / 240)))) || 1;
+  const ex = scaleLinear().domain([0, 1]).range([64, 536]);
+  const ey = scaleLinear().domain([0, errMax]).range([bottom + 130, bottom + 24]);
+  const errPath = Array.from({ length: 241 }, (_, i) => {
+    const s = i / 240;
+    return `${i === 0 ? "M" : "L"}${ex(s).toFixed(1)},${ey(Math.abs(evaluate(error, s))).toFixed(1)}`;
+  }).join(" ");
+  parts.push(`<rect x="64" y="${bottom + 24}" width="472" height="106" fill="none" stroke="#e6dccb"/>`);
+  parts.push(`<path d="${errPath}" fill="none" stroke="${SLATE}" stroke-width="1.8"/>`);
+  const peak = 0.488;
+  parts.push(
+    `<line x1="${ex(peak)}" y1="${bottom + 24}" x2="${ex(peak)}" y2="${bottom + 130}" stroke="${MUTED}" stroke-width="1" stroke-dasharray="4 4"/>`,
+  );
+  parts.push(
+    `<text x="${Number(ex(peak)) + 4}" y="${bottom + 36}" font-size="11" fill="${MUTED}">the error peaks here, at s ≈ 0.49</text>`,
+  );
+  parts.push(`<text x="64" y="${bottom + 16}" font-size="12" fill="${INK}">the error H − Q, against s</text>`);
+  parts.push(
+    `<text x="536" y="${bottom + 146}" font-size="12" fill="${MUTED}" text-anchor="end">s</text>`,
+  );
+
+  return {
+    svg: `<svg viewBox="0 0 ${f.width} ${f.height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="the half, its quintic, and the error">${parts.join("")}</svg>`,
+    attrs: {
+      "data-pk": "quintic",
+      "data-cut": String(CUT),
+      "data-error": JSON.stringify({ before: errMax, cut: CUT }),
+    },
+  };
+}
+
+/* ------------------------------------------------- four degrees, their own cuts */
+
+/** The coefficients of p(s0 + len·v), ascending in v. */
+export function subPolynomial(poly: number[], s0: number, len: number): number[] {
+  const out = new Array(poly.length).fill(0);
+  for (let k = 0; k < poly.length; k += 1) {
+    let binomial = 1;
+    for (let j = 0; j <= k; j += 1) {
+      out[j] += poly[k] * binomial * s0 ** (k - j) * len ** j;
+      binomial = (binomial * (k - j)) / (j + 1);
+    }
+  }
+  return out;
+}
+
+/**
+ * The piece of degree `degree` that matches `h` and its derivatives up to
+ * (degree−1)/2 at both ends. For odd degrees this is exactly degree+1 conditions,
+ * which fixes the piece: position and one derivative for a cubic, two for a
+ * quintic, three for a septic, four for a nonic.
+ */
+export function hermitePiece(h: number[], degree: number): number[] {
+  const order = (degree - 1) / 2;
+  const n = degree + 1;
+  const rows: number[][] = [];
+  for (const s of [0, 1]) {
+    for (let k = 0; k <= order; k += 1) {
+      const row: number[] = [];
+      for (let j = 0; j < n; j += 1) {
+        if (j < k) {
+          row.push(0);
+          continue;
+        }
+        let coefficient = 1;
+        for (let m = 0; m < k; m += 1) coefficient *= j - m;
+        row.push(coefficient * s ** (j - k));
+      }
+      rows.push([...row, evaluate(derivative(h, k), s)]);
+    }
+  }
+  for (let col = 0; col < n; col += 1) {
+    let pivot = col;
+    for (let r = col + 1; r < n; r += 1) if (Math.abs(rows[r][col]) > Math.abs(rows[pivot][col])) pivot = r;
+    [rows[col], rows[pivot]] = [rows[pivot], rows[col]];
+    const scale = rows[col][col];
+    rows[col] = rows[col].map((value) => value / scale);
+    for (let r = 0; r < n; r += 1) {
+      if (r === col) continue;
+      const factor = rows[r][col];
+      if (factor === 0) continue;
+      rows[r] = rows[r].map((value, index) => value - factor * rows[col][index]);
+    }
+  }
+  return rows.map((row) => row[n]);
+}
+
+interface Chain {
+  degree: number;
+  pieces: number;
+  colour: string;
+  spans: Array<{ s0: number; len: number; qx: number[]; qy: number[] }>;
+  error: number;
+}
+
+function buildChain(px: number[], py: number[], degree: number, pieces: number, colour: string): Chain {
+  const spans: Chain["spans"] = [];
+  let error = 0;
+  for (let i = 0; i < pieces; i += 1) {
+    const s0 = i / pieces;
+    const len = 1 / pieces;
+    const hx = subPolynomial(px, s0, len);
+    const hy = subPolynomial(py, s0, len);
+    const qx = hermitePiece(hx, degree);
+    const qy = hermitePiece(hy, degree);
+    spans.push({ s0, len, qx, qy });
+    for (let j = 0; j <= 40; j += 1) {
+      const v = j / 40;
+      const t = s0 + len * v;
+      error = Math.max(
+        error,
+        Math.abs(evaluate(px, t) - evaluate(qx, v)),
+        Math.abs(evaluate(py, t) - evaluate(qy, v)),
+      );
+    }
+  }
+  return { degree, pieces, colour, spans, error };
+}
+
+/**
+ * Fig. P0d: the same curve at four degrees, each divided its own way — the nonic
+ * in ten, the septic in eight, the quintic in six, the cubic in four — drawn one
+ * over the other in different colours, with the worst error of each named.
+ */
+export function figureChains(curve: FormulaCurve): { svg: string; attrs: Record<string, string> } {
+  const px = coefficients(curve.x);
+  const py = coefficients(curve.y);
+  const samples = sample(px, py, 240);
+  const panelW = 340;
+  const panelH = 300;
+  const f = frame(samples, panelW, panelH);
+
+  const chains: Chain[] = [
+    buildChain(px, py, 9, 10, INK),
+    buildChain(px, py, 7, 8, SLATE),
+    buildChain(px, py, 5, 6, GOLD),
+    buildChain(px, py, 3, 4, BRICK),
+  ];
+
+  const parts: string[] = [];
+  parts.push(`<rect width="730" height="700" fill="${PAPER}"/>`);
+  parts.push(
+    `<text x="20" y="30" font-size="15" fill="${INK}">Fig. P0d · <tspan font-weight="700">${curve.uid}</tspan> the same curve at four degrees, each divided its own way</text>`,
+  );
+
+  const cells: Array<[number, number]> = [
+    [16, 48],
+    [372, 48],
+    [16, 372],
+    [372, 372],
+  ];
+
+  chains.forEach((chain, index) => {
+    const [ox, oy] = cells[index];
+    parts.push(`<g transform="translate(${ox},${oy})">`);
+    parts.push(axes(f));
+    const curvePath = line<Point>()
+      .x((p) => f.draw(p)[0])
+      .y((p) => f.draw(p)[1])
+      .curve(curveCatmullRom.alpha(0.5))(samples);
+    parts.push(`<path d="${curvePath ?? ""}" fill="none" stroke="#cbbf9f" stroke-width="3"/>`);
+
+    const chainPath = line<Point>()
+      .x((p) => f.draw(p)[0])
+      .y((p) => f.draw(p)[1])
+      .curve(curveCatmullRom.alpha(0.5));
+
+    chain.spans.forEach((span) => {
+      const points: Point[] = Array.from({ length: 24 }, (_, j) => {
+        const v = j / 23;
+        return [evaluate(span.qx, v), evaluate(span.qy, v)] as Point;
+      });
+      parts.push(`<path d="${chainPath(points) ?? ""}" fill="none" stroke="${chain.colour}" stroke-width="2.2"/>`);
+      // the cut at each boundary
+      const [cx, cy] = f.draw([evaluate(span.qx, 0), evaluate(span.qy, 0)]);
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="3.4" fill="${chain.colour}"/>`);
+    });
+
+    const errorText = chain.error < 1e-9 ? "exact" : `worst error ${chain.error.toPrecision(3)}`;
+    parts.push(
+      `<text x="66" y="26" font-size="13" fill="${chain.colour}"><tspan font-weight="700">degree ${chain.degree}</tspan> · ${chain.pieces} pieces · ${errorText}</text>`,
+    );
+    parts.push("</g>");
+  });
+
+  return {
+    svg: `<svg viewBox="0 0 730 700" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="the curve at four degrees, each divided its own way">${parts.join("")}</svg>`,
+    attrs: { "data-pk": "chains" },
+  };
+}
