@@ -17,7 +17,7 @@ import {
   figureSpeeds,
   type Picked,
 } from "../lib/picks-figures.ts";
-import { figureChains, figureDivide, figureFormula, figureHalf } from "../lib/picks-formula-figure.ts";
+import { figureChains, figureDivide, figureFormula, figureHalf, figureLeaves } from "../lib/picks-formula-figure.ts";
 
 const FILE = fileURLToPath(new URL("../../../workbench/picks-analysis.json", import.meta.url));
 const data = JSON.parse(readFileSync(FILE, "utf8"));
@@ -41,6 +41,7 @@ const formulaFigure = leadCurve ? figureFormula(leadCurve) : null;
 const halfFigure = leadCurve ? figureHalf(leadCurve) : null;
 const chainsFigure = leadCurve ? figureChains(leadCurve) : null;
 const divideFigure = leadCurve ? figureDivide(leadCurve) : null;
+const leavesFigure = leadCurve ? figureLeaves(leadCurve) : null;
 
 // the chains to Inkscape: written by scripts/catalogue_quintic.py. The shared
 // contract is six-point spans, so the record carries the quintic chain and the
@@ -284,6 +285,18 @@ const centreLabel = (one: any) =>
               coloured line is what that step puts into the shape. Each panel zooms to the part it
               describes, so the labels compare like with like. A cut is only kept where the next
               fit is still poor.</figcaption>
+          </figure>
+        )}
+
+        {leavesFigure && (
+          <figure class="pk-wide" {...leavesFigure.attrs}>
+            <Fragment set:html={leavesFigure.svg} />
+            <figcaption><b>Fig. P0f.</b> The same curve finished in cubic spans, numbered in the
+              order they run along it. The count is set by the error you will accept: at
+              3 × 10⁻⁵ this curve takes
+              <b>{leavesFigure.attrs["data-spans"]}</b> cubics, and the worst is
+              <b>{Number(leavesFigure.attrs["data-error"]).toPrecision(2)}</b>. More spans, smaller
+              error; the numbering shows the order of the pieces, not a cut sequence.</figcaption>
           </figure>
         )}
 

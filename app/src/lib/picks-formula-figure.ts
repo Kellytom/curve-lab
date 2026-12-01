@@ -689,3 +689,71 @@ export function figureDivide(curve: FormulaCurve): { svg: string; attrs: Record<
     attrs: { "data-pk": "divide" },
   };
 }
+
+/**
+ * Fig. P0f: the curve finished in cubic spans, numbered in order.
+ *
+ * The operator, 2026-12-01: "put a diagram with the first, second, third etc.
+ * parts until the curve is finished with cubics ... i dont care if it taks 50
+ * cubics". The tolerance decides how many; the count is whatever reaches it.
+ */
+export function figureLeaves(
+  curve: FormulaCurve,
+  tolerance = 3e-5,
+): { svg: string; attrs: Record<string, string> } {
+  const px = coefficients(curve.x);
+  const py = coefficients(curve.y);
+  const counts = [4, 8, 16, 32, 48, 64, 96];
+  let spans: Fitted[] = [];
+  let chosen = counts[0];
+  let worst = Number.POSITIVE_INFINITY;
+  for (const n of counts) {
+    const list = Array.from({ length: n }, (_, i) => fitRange(px, py, i / n, (i + 1) / n, 3));
+    const w = Math.max(...list.map((one) => one.error));
+    spans = list;
+    chosen = n;
+    worst = w;
+    if (w <= tolerance) break;
+  }
+
+  const palette = [INK, SLATE, BRICK];
+  const width = 700;
+  const height = 330;
+  const f = frame(sample(px, py, 240), width, height);
+  const parts: string[] = [];
+  parts.push(`<rect width="${width}" height="${height}" fill="${PAPER}"/>`);
+  parts.push(axes(f));
+  const path = line<Point>()
+    .x((p) => f.draw(p)[0])
+    .y((p) => f.draw(p)[1])
+    .curve(curveCatmullRom.alpha(0.5));
+  parts.push(`<path d="${path(sample(px, py, 240)) ?? ""}" fill="none" stroke="#cbbf9f" stroke-width="4"/>`);
+
+  const step = 1 / chosen;
+  spans.forEach((span, i) => {
+    const points: Point[] = Array.from({ length: 16 }, (_, j) => {
+      const v = j / 15;
+      return [evaluate(span.qx, v), evaluate(span.qy, v)] as Point;
+    });
+    const colour = palette[i % palette.length];
+    parts.push(`<path d="${path(points) ?? ""}" fill="none" stroke="${colour}" stroke-width="1.6"/>`);
+    const t0 = i * step;
+    const [cx, cy] = f.draw([evaluate(px, t0), evaluate(py, t0)]);
+    parts.push(
+      `<circle cx="${cx}" cy="${cy}" r="2.2" fill="${colour}"/>` +
+        `<text x="${cx}" y="${cy + (i % 2 ? 12 : -6)}" font-size="8" fill="${colour}" text-anchor="middle">${i + 1}</text>`,
+    );
+  });
+
+  parts.push(
+    `<text x="70" y="24" font-size="13" fill="${INK}">Fig. P0f · ${chosen} cubic spans, 4 points each — worst error ${worst.toPrecision(2)}</text>`,
+  );
+  return {
+    svg: `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="the curve finished in cubic spans">${parts.join("")}</svg>`,
+    attrs: {
+      "data-pk": "leaves",
+      "data-spans": String(chosen),
+      "data-error": String(worst),
+    },
+  };
+}

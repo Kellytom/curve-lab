@@ -18,6 +18,7 @@ import {
   sample,
   figureFormula,
   figureHalf,
+  figureLeaves,
   hermitePiece,
   subPolynomial,
 } from "../../app/src/lib/picks-formula-figure.ts";
@@ -107,4 +108,14 @@ test("a square stays a square: both axes use one scale", () => {
   const dx = Math.hypot(origin[0] - halfX[0], origin[1] - halfX[1]);
   const dy = Math.hypot(origin[0] - halfY[0], origin[1] - halfY[1]);
   assert.ok(Math.abs(dx - dy) < 1e-9, `x scale ${dx} and y scale ${dy} differ`);
+});
+
+test("the curve is finished in numbered cubic spans", () => {
+  const figure = figureLeaves(curve);
+  const spans = Number(figure.attrs["data-spans"]);
+  const error = Number(figure.attrs["data-error"]);
+  assert.ok(spans >= 32, `only ${spans} spans`);
+  assert.ok(error <= 3e-5, `error ${error} above the tolerance`);
+  assert.match(figure.svg, new RegExp(`Fig\\. P0f · ${spans} cubic spans`));
+  assert.match(figure.svg, />48</);
 });
