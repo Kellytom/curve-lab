@@ -1142,3 +1142,12 @@ building `/ponder` and are **not** done now, on purpose.
 - The web idiom **above the fold** and the files `state/FOLD-int.md` /
   `scripts/fold_report.mjs` are named after it. The idiom is standard web language,
   not the banned name; renaming the files is a code change with references.
+
+## Deferred — the mailbox read, 2026-11-30
+
+- `scripts/mailbox.py --read 1` prints 249 lines, so `tests.test_mailbox` fails its
+  "the read is short" check (120). `archive/notes/deep-to-side.md` lists its entries
+  oldest first — 2026-11-20 at the top, 2026-11-27 further down — so the reader's
+  "newest entry" is the whole first block. Found while running the gate on the
+  catalogue build; the file belongs to the other session, so the fix (order the file
+  newest first, or make the reader pick by date) is theirs to choose.
