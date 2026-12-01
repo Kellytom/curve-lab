@@ -51,11 +51,16 @@ and `O_y = 0`. Going 9 → 7 → 5 → 3 is therefore not fitting a smaller curv
 the linear condition "the `u⁴` coefficients of `E` and `O` vanish", then `u³`, then
 `u²`. Worked example, `c-0022` wave3:
 
-    x(t) = t,  y(t) = −5t + 23t² − 36t³ + 18t⁴,  origin (0, 0)
-    E_x = 1/2,  O_x = 1/2,  E_y = −1/8 − u + (9/8)u²,  O_y = 0,  mirror axis x = 1/2
+    x(t) = −24t + 230t² − 3196/3t³ + 2664t⁴ − 18288/5t⁵ + 2592t⁶ − 5184/7t⁷
+    y(t) = −10t + 46t² − 72t³ + 36t⁴,  origin (0, 0)
+    E_x = −79/105,  O_x = 1/2 − 8/3u + 36/5u² − 81/14u³
+    E_y = −1/4 − 2u + 9/4u²,  O_y = 0,  mirror axis x = −79/105
+    degree 7, content 3
 
-Checked in exact fractions by `tests/test_split.py` (5 tests). The plan and its log:
-`redo.md`.
+The stored `speedX`/`speedY` rows do **not** integrate to that formula, and the same is
+true for all 40 polynomial curves: two objects wear one uid, and the formula is taken as
+the curve (redo.md R7). Checked in exact fractions by `tests/test_split.py` (6 tests). The
+plan and its log: `redo.md`.
 
 ## The rules that cost time
 

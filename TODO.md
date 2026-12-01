@@ -1201,3 +1201,18 @@ formula is a septic in `x` and a quartic in `y`, mirrored about `x = −79/105`.
   formula; the same script prints which uids still differ, so the fix cannot silently
   regress.
 
+## The page draws one curve and prints another, 2026-12-01
+
+`/picks/` now prints each curve's formula (from `data/curves.json`) and, in the same page,
+draws the figures, cuts and chains from the stored rows. Those are two different curves for
+every one of the 40 uids, so the page contradicts itself.
+
+- The figures come from `picked()` in `app/src/pages/picks.astro`: `source.speedX`,
+  `source.speedY` and the report's `cuts`/`chains`, all row-derived.
+- The Inkscape record (`quintic-from-catalogue.json`) is row-derived too, so the exported
+  chains are the other curve.
+- Fix after R7: derive the cuts and chains from the printed formula (the roots of its own
+  derivative), then let the figures read the same formula the table prints.
+- Until then the page says so in one line under the first figure, so a reader is not told a
+  drawing is the formula's curve when it is not.
+
