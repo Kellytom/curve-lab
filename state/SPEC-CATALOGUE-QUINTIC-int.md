@@ -90,7 +90,16 @@ construction.
 **The top rung may be an elevated curve.** Degree elevation is exact — a curve of
 position degree `n` written at `n+1` has a zero leading coefficient and is the
 same curve. The 13 octics are therefore nonics with `a9 = 0`, and the first step
-down removes the eighth-degree term only. The full statement is `state/QUINTIC-FROM-CATALOGUE-int.md`.
+down removes the eighth-degree term only.
+
+**The half cut does not depend on the degree.** Every symmetric curve folds
+exactly, odd or even: a half-turn curve gives back the other half rotated 180°, a
+mirrored curve gives it back reflected. The degree decides which of the two folds a
+full-degree curve has (odd position degree with both coordinates odd is the
+half-turn; even position degree with one coordinate odd is the mirror), but
+elevation does not change a curve's symmetry, so an octic written as a nonic stays
+a mirror. The nonic is the top rung because the ladder is 9→7→5→3 and elevation is
+free — not because halving needs an odd degree. The full statement is `state/QUINTIC-FROM-CATALOGUE-int.md`.
 
 ## 4. What exists and must be reused
 
