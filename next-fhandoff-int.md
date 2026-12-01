@@ -1,7 +1,7 @@
 ```text
 Read state/HANDOFF-int.md. Read app/src/content/docs/docs/handover.md only for durable detail.
-You are applying the photo naming plan: rename the kept files to the proposals in `~/Pictures/photo-reduced/naming-plan.csv`, rewrite the manifest, alias index and sidecars to the new paths, and rebuild the site so it shows human names.
-Proves: `scripts/verify-photos.ts` prints 0 missing files after the rename, the manifest row count is unchanged, a rebuilt `photo-public/_site` page shows the proposed names, and the register stays green at 38 pass.
+You are building `scripts/catalogue_quintic.py`: the exact conversion from the station form, the four chains by the Hermite rule in `state/SPEC-CATALOGUE-QUINTIC-int.md` section 3, and the record `workbench/quintic-from-catalogue.json` in the `curve-lab.quintic/1` shape.
+Proves: `c-0022` matches its own degree to 1e-12; `c-0028` and `c-0072` emit every rung with shared nodes; `scripts/check_quintic_contract.py workbench/quintic-from-catalogue.json --strict` exits 0; the symmetry check passes at 1e-9; the register stays green and the suite is run once.
 ```
 
-Source: state/HANDOFF-int.md, 2026-11-29, commit 3716760d.
+Source: state/HANDOFF-int.md, 2026-11-30, commit 46358ba4.
