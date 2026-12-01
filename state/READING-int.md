@@ -25,6 +25,7 @@ A session that reads only the files named in the message has skipped Tier 0.
 
 | # | file | lines | why |
 |---|---|---|---|
+| ★ | `redo.md` | 217 | the redo plan the operator named: the object, the fold theorem, the steps as linear conditions, the work order and its log |
 | 0 | `state/SPRINT-int.md` | 170 | the sprint plan: found curves → integers → offsets → plates, one session per sprint |
 | 1 | `state/ASKS-int.md` | 54 | the operator's asks in their own words, with status and proof; a repeated ask means the first answer failed |
 | 2 | `senior-dev.md` | 63 | twelve working rules: verify where the operator looks, one number one definition, never write after a failed read, commit then stop |
@@ -84,7 +85,7 @@ plant-forms that becomes the ornament grammar, not a gallery of drawings.
 | constant width / Reuleaux | `scripts/reuleaux.py`, `tests/test_reuleaux.py` |
 | PH quintics | `scripts/ph_quintic.py`, `tests/test_ph_quintic.py` |
 | the quintic guide set, chain and fullness | `scripts/quintic-guides.ts`, `scripts/quintic-chain.ts`, `scripts/quintic-closed.ts`, `scripts/quintic-fullness.ts`, `scripts/lib/quintic-geometry.ts`, `workbench/quintic.schema.json`, `tests/js/quintic-*.test.ts` |
-| the picks and the quintic path | `state/SPEC-CATALOGUE-QUINTIC-int.md`, `state/QUINTIC-FROM-CATALOGUE-int.md`, `state/PICKS-int.md`, `scripts/catalogue_quintic.py`, `workbench/quintic-from-catalogue.json`, `workbench/quintic-from-catalogue-report.json`, `scripts/picks_analysis.py`, `workbench/picks-analysis.json`, `app/src/pages/picks.astro`, `tests/test_regressions.ts` |
+| the picks and the quintic path | `state/SPEC-CATALOGUE-QUINTIC-int.md`, `state/QUINTIC-FROM-CATALOGUE-int.md`, `state/PICKS-int.md`, `state/SPEC-picks-int.md`, `state/PROBLEMS-picks-int.md`, `scripts/catalogue_quintic.py`, `workbench/quintic-from-catalogue.json`, `workbench/quintic-from-catalogue-report.json`, `scripts/picks_analysis.py`, `workbench/picks-analysis.json`, `app/src/pages/picks.astro`, `app/src/lib/picks-figures.ts`, `app/src/scripts/picks-figures.ts`, `app/scripts/check-picks.mjs`, `tests/js/picks-figures.test.ts`, `tests/test_regressions.ts` |
 | the septic sandbox / degrees 6 and 7 | `scripts/ph_septic_sandbox.py`, `scripts/ph_septic_panels.js`, `scripts/septic_curves.py`, `scripts/septic_samples.py`, `scripts/ph_quintic_metrics.py`, `tests/test_ph_septic_sandbox.py`, `scripts/check-ph-page.mjs`, `workbench/septic-samples.json`, `workbench/septic-curves.json` |
 | PH families (all rungs) | `workbench/ph-families.html`, `scripts/ph_families.py`, `app/src/content/docs/docs/ph-integer.md` |
 | the eleventh-power sandbox / the degree ladder | `scripts/ph_nth_sandbox.py`, `scripts/ph_nth_panels.js`, `scripts/ph_math.js`, `scripts/ph_quintic_metrics.py`, `tests/test_ph_nth_sandbox.py`, `scripts/check-nth-page.mjs`, `workbench/ph-nth-sandbox.html` |

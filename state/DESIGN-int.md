@@ -1785,3 +1785,27 @@ decisions are worth keeping, because the next session would otherwise argue them
 The 18 exponent curves stay out of the record: a rational curve is not a polynomial, and
 the contract forbids the `weights` a rational span would need. They are named in the
 report rather than approximated silently.
+
+## 2026-12-01 — the fold: symmetry halves the degree, and the steps are linear conditions
+
+The operator's correction that produced this: "WE DEAL IN ALGORITHMS AND FORMULA NOT
+POINTS AND SPEEDS AND DATA", and "i assume it is better to use nonics because we can
+divide them exactly in half".
+
+- **The identity.** With `w = 2t − 1` and `u = w²`, every polynomial is
+  `p(t) = E(u) + w·O(u)`, with `deg E ≤ ⌊n/2⌋` and `deg O ≤ ⌊(n−1)/2⌋`. It is a
+  change of variable: `E` and `O` rebuild `p` coefficient for coefficient.
+- **The test.** The curve is its own mirror image about `x = c` exactly when `E_x` is
+  constant and `O_y = 0`; about `y = d` when `E_y` is constant and `O_x` is the odd
+  part. Either condition can hold alone: `c-0010` m-arch has `E_x = −4/15` constant
+  and `O_y` of degree 1, so it is not mirrored.
+- **The step.** Degree at most 9 is `E, O` at most degree 4; degree at most 7 is
+  `E, O` at most degree 3. So 9 → 7 is two linear conditions (the `u⁴` coefficient of
+  each part is zero), and a nonic meeting them is the same curve as a septic. Going
+  down is choosing a member of a linear sub-family, never fitting samples.
+- **The reason it matters.** The old work lowered degree by conversion and measured
+  the deviation, which is why a small number could pass for success. The fold makes
+  the exact cases exact and names the inexact ones.
+- **Where it is proved.** `tests/test_fold.py` (exact `Fraction` arithmetic) and
+  `redo.md` §3–§5.
+
