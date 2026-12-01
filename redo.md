@@ -95,29 +95,38 @@ the steps go **9 → 7 → 5 → 3** rather than 9 → 8 → 7.
 
 ## 4. The worked example, every number exact
 
-`c-0022` wave3, straight from its printed formula:
+`c-0022` wave3, from the formula printed for it on `/plates`:
 
 ```
-x(t) = t
-y(t) = −5t + 23t² − 36t³ + 18t⁴
+x(t) = −24t + 230t² − 3196/3t³ + 2664t⁴ − 18288/5t⁵ + 2592t⁶ − 5184/7t⁷
+y(t) = −10t + 46t² − 72t³ + 36t⁴
 origin (0, 0)
 ```
 
-Split it. With `w = 2t − 1`:
+Split it, with `w = 2t − 1`:
 
 ```
-x = 1/2 + (1/2)·w                    E_x = 1/2          O_x = 1/2
-y = −1/8 − u + (9/8)·u²              E_y = [−1/8, −1, 9/8]   O_y = 0
+x = −79/105 + w·(1/2 − 8/3·u + 36/5·u² − 81/14·u³)
+y = −1/4 − 2·u + 9/4·u²
 ```
 
-So wave3 is mirrored about `x = 1/2`, and its content is the pair
-`(E_x, E_y)` of degrees `(0, 2)`: a curve of **position degree 4, content
-degree 2**. Put in `t = 1/4`: `y = 18/256 − 4/16 − 1/8 = −39/128`; put in
-`t = 3/4`, the same, which is the mirror the numbers promised.
+so `E_x = −79/105`, `O_x` reaches `u³`, `E_y` reaches `u²`, and `O_y` is zero. The curve
+is its own mirror image about the vertical line **`x = −79/105`**; its degree is 7 and its
+**content is 3**. Put in `t = 1/2`, which is `w = 0`: `x = −79/105` and `y = −1/4`, and
+both agree with the formula evaluated directly.
 
-`tests/test_fold.py` recomputes all of this in `Fraction` arithmetic and fails if a
-single coefficient is off, if the split does not rebuild the curve, or if a curve the
-test knows is not mirrored passes the mirror condition.
+**A fault found while doing this, and recorded rather than hidden.** The stored rows
+`speedX`, `speedY` do not integrate to this formula, and the same is true for **all 40** of
+the curves on the page: the integrated rows and the printed formula differ everywhere. Two
+objects are wearing one uid. The printed formula is taken as the curve here, because the
+operator's rule is that the formula is the curve; reconciling the rows with it, or dropping
+the rows, is work row R7. Nothing is averaged and no middle value is invented.
+
+`tests/test_split.py` recomputes every number above in `Fraction` arithmetic and fails if a
+coefficient is off, if the split does not rebuild the curve, if the parser does not read the
+printed text back exactly, or if a curve the test knows is not mirrored passes the mirror
+condition.
+
 
 ## 5. Why the steps are two at a time, and why they are exact
 
@@ -177,6 +186,7 @@ numbers are coefficients and the exact values they produce.
 | R3  | re-read every chosen curve through the algorithm: formula, origin, split degrees, mirror axis, and which step conditions hold       | a table of curves by **content degree**, with the condition that makes each step exact  | a script prints the four degrees per curve, and every claimed step shows its vanishing coefficient; no sampled error is used as a proof |
 | R4  | the picks page: every figure drawn from the formula, every point set labelled "example points from the formula", the origin marked | no figure shows a point the formula does not produce, and no figure lacks the origin    | the page check reads each figure for the origin mark and the label                                                                      |
 | R5  | memory: the formulae and the split theorem in `LTMemory-int.md` and `state/DESIGN-int.md`, not only on a page                       | a session that reads the memory knows the object and the split without opening this file | the memory checker, and a grep that finds `w = 2t − 1` and the wave3 formulae in `LTMemory-int.md`                                      |
+| R7  | reconcile the stored rows with the printed formula: for all 40 curves they disagree                     | one object per uid: the rows are regenerated from the formula, or removed so the formula is the only record | a check that integrates each curve's rows and compares them with its printed formula; today it reports 40 of 40 differing |
 | R6  | the hold list: curves that are not mirrored or not symmetric stay listed as such, with the failing condition                       | no asymmetric curve is described as reproducible exactly                                | the hold list names each curve and its failed condition                                                                                 |
 
 ## 8. Kept, and dropped
@@ -206,12 +216,25 @@ alone, and the three names banned in `AGENTS.md`.
 ## 10. Log
 
 **2026-12-01, entry 1 — the theorem and its check.**
-Wrote the split theorem (`p = E(u) + w O(u)`, `u = w²`, `w = 2t − 1`), its degree
-bound, and the mirror condition. Verified on `c-0022` wave3 in exact fractions:
-`E_x = 1/2`, `O_x = 1/2`, `E_y = [−1/8, −1, 9/8]`, `O_y = 0`, mirror axis
-`x = 1/2`. Verified that `c-0010` m-arch fails the mirror condition (`O_y` has degree
+Wrote the split theorem (`p = E(u) + w·O(u)`, `u = w²`, `w = 2t − 1`), its degree bound,
+and the mirror condition. First verified on the curve the stored rows describe (`x = t`, a
+quartic `y`), then on the formula actually printed for `c-0022`; the two are not the same
+curve (entry 2). `tests/test_split.py`: 6 tests, 6 pass, in `Fraction` arithmetic,
+including a curve that must fail the mirror condition.
 
-1. so the test can fail. `tests/test_split.py`: 5 tests, 5 pass. Nothing sampled;
-   every number a `Fraction`.
+**2026-12-01, entry 2 — the rows and the printed formula are two different curves.**
+Building the page table exposed it: for **all 40** polynomial curves, the stored
+`speedX`/`speedY` rows, integrated, do not equal the printed formula. `c-0022` is the
+clearest case: the rows give `x = t` and a quartic `y`; the printed formula is a septic in
+`x` and a quartic in `y`, mirrored about `x = −79/105`. The page now reads the printed
+formula only (`workbench/picks-formulae.json`, written by
+`python -m curve_lab.split --write-page`), and R7 decides which object each uid keeps. No
+value was split down the middle between the two.
+
+**2026-12-01, entry 3 — the page leads with one pick, by formula.**
+`/picks/` opens with `c-0022` broken down: its two formulas, its origin, the four split
+parts, the mirror line, and degree/content. Then "All 40 curves, by formula" replaces the
+table of derivative counts. Verified by loading the page: HTTP 200, both headings present,
+the printed formula in both places, 40 rows.
 
 Next entry: R1 (origin and formulae in the database and the seed).

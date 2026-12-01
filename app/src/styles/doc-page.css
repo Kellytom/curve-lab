@@ -76,6 +76,18 @@
   background: #f7f2e6;
   font-weight: 600;
 }
+/* a table of formulas: smaller type, and the formulas wrap instead of the page */
+.doc table.formulae {
+  font-size: 0.8em;
+}
+.doc table.formulae code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.doc table.formulae th {
+  white-space: nowrap;
+  vertical-align: top;
+}
 
 .doc a {
   color: #7a3b00;

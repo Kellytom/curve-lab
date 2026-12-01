@@ -1187,3 +1187,17 @@ them and are swept as their own action, not mixed into a feature commit.
 - Method: one commit per file, a `grep -rn` proof that the file is clean, and no
   rewording of the maths while doing it.
 
+## The rows and the printed formula disagree, 2026-12-01
+
+Found while putting the curves on `/picks/` by formula. For **all 40** polynomial curves,
+integrating the stored `speedX`/`speedY` rows does not reproduce the formula printed for
+that uid. `c-0022` is the clearest: the rows give `x = t` and a quartic `y`; the printed
+formula is a septic in `x` and a quartic in `y`, mirrored about `x = −79/105`.
+
+- Decide which object each uid keeps (redo.md R7). The printed formula is treated as the
+  curve for now, by the operator's rule. Either regenerate the rows from the formula, or
+  drop the rows and make the formula the record.
+- The check to write: for each curve, integrate its rows and compare with its printed
+  formula; the same script prints which uids still differ, so the fix cannot silently
+  regress.
+

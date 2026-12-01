@@ -1,5 +1,5 @@
 ---
-// The operator's ** picks, analysed: exact station sets, no estimates.
+// The operator's ** picks, analysed: exact stationary-point sets, no estimates.
 // Data: workbench/picks-analysis.json, written by scripts/picks_analysis.py.
 // Type from app/src/styles/doc-page.css; the shell owns the margin.
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -21,6 +21,18 @@ import {
 const FILE = fileURLToPath(new URL("../../../workbench/picks-analysis.json", import.meta.url));
 const data = JSON.parse(readFileSync(FILE, "utf8"));
 const { summary, rows, paths } = data;
+
+// The curves as formulae, with the split of each, written by
+// `python -m curve_lab.split --write-page`. The printed formula is the curve;
+// the stored rows are a generated copy of its derivative and are not read here.
+const FORMULAE = fileURLToPath(
+  new URL("../../../workbench/picks-formulae.json", import.meta.url),
+);
+const formulae: any[] = existsSync(FORMULAE)
+  ? JSON.parse(readFileSync(FORMULAE, "utf8")).curves
+  : [];
+const formulaByUid = new Map<string, any>(formulae.map((one: any): [string, any] => [one.uid, one]));
+const leadPick = formulaByUid.get("c-0022");
 
 // the chains to Inkscape: written by scripts/catalogue_quintic.py. The shared
 // contract is six-point spans, so the record carries the quintic chain and the
@@ -107,15 +119,15 @@ const centreLabel = (one: any) =>
 
     <p class="lead">{summary.marked} plates carry <b>[**]</b>. Seven are cut or tuned versions of
       another plate, so they count once, as the parent: <b>{summary.distinct} curves</b>.
-      {summary.rows} are station curves (integer speeds, a scalar times the product of the
-      stations) and {summary.paths} are exponent curves (<code>x = C(t)^p</code>,
-      <code>y = S(t)^q</code>). Every number below is exact: rational stations by trial
-      division, irrational stations by a Sturm sequence.</p>
+      {summary.rows} are polynomial curves — each is two formulas in <code>t</code> — and
+      {summary.paths} are exponent curves (<code>x = C(t)^p</code>, <code>y = S(t)^q</code>).
+      Every curve is shown as its formula, with its origin; the numbers around it are exact
+      fractions, never samples.</p>
 
     <dl class="facts">
       <div><dt>marked plates</dt><dd>{summary.marked}</dd></div>
       <div><dt>distinct curves</dt><dd>{summary.distinct}</dd></div>
-      <div><dt>station curves</dt><dd>{summary.rows}</dd></div>
+      <div><dt>polynomial curves</dt><dd>{summary.rows}</dd></div>
       <div><dt>exponent curves</dt><dd>{summary.paths}</dd></div>
       <div><dt>degree 5</dt><dd>{summary.degrees["5"] || 0}</dd></div>
       <div><dt>with a cusp</dt><dd>{summary.cusped.length}</dd></div>
@@ -123,6 +135,39 @@ const centreLabel = (one: any) =>
       <div><dt>written in v = (2t−1)²</dt><dd>{summary.reducible}</dd></div>
     </dl>
 
+
+    {leadPick && (
+      <>
+        <h2 id="one-pick">One pick, broken down</h2>
+
+        <p class="lead">Start with one of your picks, <code>{leadPick.uid}</code> {leadPick.name},
+          written as the two formulas that are the curve. Everything below is exact: the split is a
+          change of variable, so its numbers are fractions, not measurements.</p>
+
+        <table class="formulae">
+          <tbody>
+            <tr><th>the curve</th><td><code>{leadPick.x_text}</code><br /><code>{leadPick.y_text}</code></td></tr>
+            <tr><th>origin</th><td>({leadPick.origin[0]}, {leadPick.origin[1]}) — the constant term of each formula, the point that places the curve</td></tr>
+            <tr><th>even part of x</th><td><code>{leadPick.E_x_text}</code></td></tr>
+            <tr><th>odd part of x</th><td><code>{leadPick.O_x_text}</code></td></tr>
+            <tr><th>even part of y</th><td><code>{leadPick.E_y_text}</code></td></tr>
+            <tr><th>odd part of y</th><td><code>{leadPick.O_y_text}</code></td></tr>
+            <tr><th>mirror line</th><td>{leadPick.axis ? `x = ${leadPick.axis}` : "none: the curve is not its own mirror image"}</td></tr>
+            <tr><th>degree / content</th><td>{leadPick.degree} / {leadPick.content}</td></tr>
+          </tbody>
+        </table>
+
+        <p>Put the parameter's middle at zero: <code>w = 2t − 1</code>, then square it,
+          <code>u = w²</code>. Every power of <code>w</code> is either even, which is a power of
+          <code>u</code>, or odd, which is <code>w</code> times one. Sorting the coefficients that
+          way gives the four parts above, and they rebuild the curve exactly — a change of
+          variable, not an approximation. The highest power left is the content: {leadPick.content}
+          here, against a degree of {leadPick.degree}. One step of content is two steps of degree,
+          so this curve is exactly a {2 * leadPick.content}-degree curve, and exactly every higher
+          degree too. A lower degree would need the top content coefficient to be zero: that is a
+          condition to check, not a fit to measure.</p>
+      </>
+    )}
     <h2 id="in-pictures">How a pick becomes a chain, in pictures</h2>
 
     <p class="lead">A pick is not a drawing that was traced. It is two short formulas — one for
@@ -245,7 +290,7 @@ const centreLabel = (one: any) =>
     <p>Many of these curves are mirror images of themselves, left and right. When that is true, the
       builder makes one half and reflects it, so the second half costs nothing and the join in the
       middle is exact. The mirror line goes through the curve's middle point. Thirty of the forty
-      station curves have a vertical mirror like this one; three have a half turn instead, and
+      polynomial curves have a vertical mirror like this one; three have a half turn instead, and
       seven have none.</p>
 
     <h3>8. A pick can loop</h3>
@@ -262,9 +307,9 @@ const centreLabel = (one: any) =>
       between cuts runs one way, and the chain of seven-point pieces follows the loops without
       cutting the corners.</p>
 
-    <h2>The 40 station curves are one construction</h2>
+    <h2>The 40 curves are one construction</h2>
 
-    <p>Read the stations of the speed pair. The x speed is even in
+    <p>Read the stationary points of the tangent vector. The x speed is even in
       <code>u = t − 1/2</code> for 33 of the 40, so <code>x(1−t) = X − x(t)</code>: the x
       coordinate flips about a midpoint. The y speed is odd in <code>u</code> for 30, so
       <code>y(1−t) = y(t)</code>: the y coordinate does not move. Together they are a
@@ -272,18 +317,18 @@ const centreLabel = (one: any) =>
       (<code>m-arch</code>, <code>w-arch</code>, <code>lace-1of10-4</code>) negate both
       coordinates instead, a half turn about a point.</p>
 
-    <p>The y stations themselves are a small vocabulary: a mirrored <b>outer pair</b>
+    <p>The y stationary points themselves are a small vocabulary: a mirrored <b>outer pair</b>
       <code>a, 1−a</code>, an optional mirrored <b>inner pair</b> <code>b, 1−b</code>, and the
       <b>centre</b> <code>1/2</code> with a multiplicity. Every one of the 40 is made of
       those pieces. The degree is exactly the sum:</p>
 
-    <p><code>degree = the sum of the multiplicities of those stations</code></p>
+    <p><code>degree = the sum of the multiplicities of those stationary points</code></p>
 
     <p>So the -1, -3 and -4 in the catalogue names are not decoration: they are the
       multiplicity at the centre. <code>lace-1of8-3</code> is
       <code>y′ = B (t−1/8)(t−1/2)³(t−7/8)</code>, degree 1 + 3 + 1 = 5.
       <code>lace-1of10-1of4-1</code> is <code>y′ = B (t−1/10)(t−1/4)(t−1/2)(t−3/4)(t−9/10)</code>,
-      five simple stations, degree 5. <code>wave-1of12-1of4-3</code> is four simple stations
+      five simple stationary points, degree 5. <code>wave-1of12-1of4-3</code> is four simple stationary points
       plus the centre ×3, degree 4 + 3 = 7. A <code>2x</code> in the name doubles a pair (a
       flat at each); <code>lace-1of12-2x1of3-1</code> is 1 + 2 + 1 + 2 + 1 = 7.</p>
 
@@ -320,7 +365,7 @@ const centreLabel = (one: any) =>
             .join(", ")}</td>
         </tr>
         <tr>
-          <td>doubled stations (flats)</td>
+          <td>doubled stationary points (flat spots)</td>
           <td>{rows.filter((one: any) => one.doubles.length).length} curves</td>
           <td>{Object.entries(summary.doubled)
             .sort((a: any, b: any) => b[1] - a[1])
@@ -356,7 +401,7 @@ const centreLabel = (one: any) =>
       {summary.cusped.join(", ")}. The earlier idea of building from cusps would have served
       three of your forty. The picks are the smooth, even band.</p>
 
-    <p><b>{imports.length}</b> station curves are outside the construction entirely:
+    <p><b>{imports.length}</b> polynomial curves are outside the construction entirely:
       {imports.map((one: any) => one.name).join(", ")}. Both speeds are irrational and
       neither is written in <code>v</code>. They are the imported fits (involute, Euler,
       log-spiral, a knot, an ampere curve) and they belong in a third box, not in the
@@ -393,26 +438,28 @@ const centreLabel = (one: any) =>
       exponents are the same small set, so the "double" is a cutting choice, not a new
       shape.</p>
 
-    <h2>All 40 station curves</h2>
+    <h2>All 40 curves, by formula</h2>
 
-    <table>
+    <p class="lead">Each row is the curve itself: its two formulas, its origin, and what the
+      split says about it. The mirror line is the vertical line the curve is its own reflection
+      in, or <em>none</em>. The degree is the highest power of <code>t</code> the formula uses;
+      the content is the highest power left after the split, so it is the real measure of how
+      much curve there is. One content step is two degree steps.</p>
+
+    <table class="formulae">
       <thead>
-        <tr>
-          <th>uid</th><th>name</th><th>deg</th><th>pairs (y′)</th><th>centre</th>
-          <th>x′ stations</th><th>cusp</th><th>in v</th>
-        </tr>
+        <tr><th>uid</th><th>name</th><th>x(t)</th><th>y(t)</th><th>origin</th><th>mirror</th><th>degree / content</th></tr>
       </thead>
       <tbody>
-        {rows.map((one: any) => (
+        {formulae.map((one: any) => (
           <tr>
             <td><a href={`/plates/#${one.uid}`}><code>{one.uid}</code></a></td>
             <td>{one.name}</td>
-            <td>{one.degree}</td>
-            <td>{pairLabel(one)}</td>
-            <td>{centreLabel(one)}</td>
-            <td>{one.stationsX === 0 ? "none (graph)" : one.stationsX}</td>
-            <td>{one.cusps || ""}</td>
-            <td>{one.reducible ? "yes" : "no"}</td>
+            <td><code>{one.x_text}</code></td>
+            <td><code>{one.y_text}</code></td>
+            <td>({one.origin[0]}, {one.origin[1]})</td>
+            <td>{one.axis ?? "none"}</td>
+            <td>{one.degree} / {one.content}</td>
           </tr>
         ))}
       </tbody>
@@ -422,7 +469,7 @@ const centreLabel = (one: any) =>
 
     {chains ? (
       <>
-        <p>Each station curve is cut where it changes direction or changes which way it bends:
+        <p>Each curve is cut where it changes direction or changes which way it bends:
           where either speed is zero and where the bend is zero. On each piece between those
           cuts, a Bézier chain is placed by the standard Hermite rule — the ends stay exactly
           where the curve's ends are, and the inner handles are the curve's own derivatives at
@@ -433,7 +480,7 @@ const centreLabel = (one: any) =>
           <b>six points per span</b>, so <code>quintic-from-catalogue.json</code> carries the
           quintic chain and the other three chains sit in
           <code>quintic-from-catalogue-report.json</code>. A chain at or above the curve's own
-          <b>position</b> degree — one more than the degree shown in the station table — puts the
+          <b>position</b> degree — one more than the degree of the formula above — puts the
           same curve in different words, exactly; a chain below it is an approximation and its
           miss is printed in the table.</p>
 
@@ -488,13 +535,13 @@ const centreLabel = (one: any) =>
     )}
 
     <h2>What this means for the build</h2>
-    <p><b>Two emitters, not one.</b> The station emitter takes an outer radius, an optional
+    <p><b>Two emitters, not one.</b> The stationary pointary-point emitter takes an outer radius, an optional
       inner radius, a centre multiplicity and a scalar, and writes the exact speeds. It
       covers 33 of the 40; the seven imports need their own records, not a family. The
       exponent emitter takes <code>p</code>, <code>q</code>, a block and cuts, and covers
       the 18.</p>
 
-    <p><b>The steps are already in the data.</b> Every reducible station curve has its speed
+    <p><b>The steps are already in the data.</b> Every reducible polynomial curve has its speed
       written in <code>v = (2t−1)²</code> times at most one <code>u</code>. Substituting
       <code>v</code> halves the degree, which is why degree 7 and degree 5 are the same
       construction at two multiplicities. A page of steps does not need to invent levels: it
