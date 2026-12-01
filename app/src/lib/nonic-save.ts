@@ -8,7 +8,7 @@
  * record.
  */
 import { nonicAt, type Point, type Rating } from "./nonic-lab.ts";
-import { quinticChain } from "./nonic-lab.ts";
+import { closureOf, quinticChain } from "./nonic-lab.ts";
 
 /** The store grid: 74,649,600 across a 1024 px pad. */
 export const STORE_PER_PX = 72_900;
@@ -133,6 +133,7 @@ export function buildLabFile(
 
   // what Inkscape reads: six-point spans that follow the nonic
   const chain = controls.flatMap((control) => quinticChain(control, 8));
+  const closure = closureOf(controls[0]);
 
   return {
     format: "curve-lab.nonic-lab/1",
@@ -153,7 +154,8 @@ export function buildLabFile(
           group: "math",
           family: options.family ?? "sandbox",
           name,
-          closed: false,
+          closed: closure.closed,
+          ...(closure.closed ? { closure: { turnDeg: Number(closure.turnDeg?.toFixed(2)) } } : {}),
           spans,
           joins: [],
         },

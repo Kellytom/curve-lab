@@ -1475,3 +1475,18 @@ export function quinticChain(points: Point[], spans: number): Point[][] {
   }
   return out;
 }
+
+/** Is the curve closed, and how sharply does it turn where it meets itself? */
+export function closureOf(control: Point[]): { closed: boolean; turnDeg: number | null } {
+  const first = control[0];
+  const last = control[control.length - 1];
+  const closed = Math.hypot(first[0] - last[0], first[1] - last[1]) < 1e-6;
+  if (!closed || control.length < 3) return { closed, turnDeg: null };
+  const before = control[control.length - 2];
+  const after = control[1];
+  const angle = (v: Point) => (Math.atan2(v[1], v[0]) * 180) / Math.PI;
+  const arrive = angle([last[0] - before[0], last[1] - before[1]]);
+  const leave = angle([after[0] - first[0], after[1] - first[1]]);
+  const turn = Math.abs(((arrive - leave + 180) % 360 + 360) % 360 - 180);
+  return { closed, turnDeg: turn };
+}
