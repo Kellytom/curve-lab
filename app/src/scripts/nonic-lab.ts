@@ -612,17 +612,18 @@ function render(): void {
     insetSpine.push(sampled.map((q, k) => `${k === 0 ? "M" : "L"} ${raw(q)}`).join(" "));
 
     if (els.showPoints.checked) {
-      for (const p of span.control) {
+      const HUES = [0, 60, 120, 180, 240, 300];
+      span.control.forEach((p, index) => {
+        const hue = HUES[index % HUES.length];
         const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         circle.setAttribute("cx", String(p[0]));
         circle.setAttribute("cy", String(HEIGHT - p[1]));
-        circle.setAttribute("r", "4.5");
-        circle.setAttribute("fill", "#fff");
-        circle.setAttribute("fill-opacity", "0.85");
-        circle.setAttribute("stroke", "#c0392b");
-        circle.setAttribute("stroke-width", "1.4");
+        circle.setAttribute("r", "5.5");
+        circle.setAttribute("fill", `hsl(${hue} 68% 70%)`);
+        circle.setAttribute("stroke", `hsl(${hue} 62% 44%)`);
+        circle.setAttribute("stroke-width", "1.6");
         marks.push(circle);
-      }
+      });
     }
   }
 
