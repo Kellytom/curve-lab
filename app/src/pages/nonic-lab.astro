@@ -21,40 +21,10 @@ import { NONIC_BASES } from "../lib/nonic-bases.ts";
 <BaseLayout title="Nonic sandbox — curve lab">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css" />
     <h1>Nonic sandbox</h1>
-    <p class="lede">
-      Pick a base nonic, or draw your own stroke with a trackball or a pencil. The
-      sandbox takes ten points off it, draws the nonic through them, and swells the
-      curve thin at the ends and thicker in the middle — the shape the side curves use.
-      Same maths as the Inkscape extension: <code>app/src/lib/nonic-lab.ts</code>.
-      How it was built, and why two kinds of formula exist:{" "}
-      <a href="/quintic-explained.html">the explainer</a>.
-    </p>
+
 
     <div class="ql-one">
       <div class="ql-figure">
-        <p class="ql-autodraw-bar">
-          <button type="button" id="ql-prev" disabled>◀ prev</button>
-          <button type="button" id="ql-next" disabled>next ▶</button>
-          <button type="button" id="ql-autodraw-start">autodraw</button>
-          <button type="button" id="ql-autodraw-sheet">all</button>
-          <button type="button" id="ql-territory" aria-pressed="false">territory</button>
-          <span id="ql-autodraw-pos"></span>
-          <span class="ql-autodraw-hint" id="ql-autodraw-hint">hardest first (loops, cusps, tight bends), then the families; ← → also work</span>
-        </p>
-        <hr class="ql-rule" />
-        <p class="ql-rating">
-          <span id="ql-auto-rating">auto −★</span>
-          <span id="ql-mine-rating">mine –</span>
-          <label>set
-            <select id="ql-manual">
-              <option value="">–</option>
-              <option>0</option><option>1</option><option>2</option><option>3</option>
-              <option>4</option><option>5</option><option>6</option><option>7</option>
-              <option>8</option><option>9</option><option>10</option>
-            </select>
-          </label>
-          <button id="ql-rate" type="button">rate</button>
-        </p>
         <svg id="ql-pad" viewBox="0 0 1024 729" role="application"
              aria-label="The curve, its stroke, rails and six markers">
           <defs>
@@ -115,6 +85,30 @@ import { NONIC_BASES } from "../lib/nonic-bases.ts";
             <g id="ql-reduced-points"></g>
           </g>
         </svg>
+
+        <p class="ql-autodraw-bar">
+          <button type="button" id="ql-prev" disabled>◀ prev</button>
+          <button type="button" id="ql-next" disabled>next ▶</button>
+          <button type="button" id="ql-autodraw-start">autodraw</button>
+          <button type="button" id="ql-autodraw-sheet">all</button>
+          <button type="button" id="ql-territory" aria-pressed="false">territory</button>
+          <span id="ql-autodraw-pos"></span>
+          <span class="ql-autodraw-hint" id="ql-autodraw-hint">hardest first (loops, cusps, tight bends), then the families; ← → also work</span>
+        </p>
+        <hr class="ql-rule" />
+        <p class="ql-rating">
+          <span id="ql-auto-rating">auto −★</span>
+          <span id="ql-mine-rating">mine –</span>
+          <label>set
+            <select id="ql-manual">
+              <option value="">–</option>
+              <option>0</option><option>1</option><option>2</option><option>3</option>
+              <option>4</option><option>5</option><option>6</option><option>7</option>
+              <option>8</option><option>9</option><option>10</option>
+            </select>
+          </label>
+          <button id="ql-rate" type="button">rate</button>
+        </p>
       </div>
 
       <aside class="ql-hud" aria-label="Point input">
@@ -137,6 +131,8 @@ import { NONIC_BASES } from "../lib/nonic-bases.ts";
           <kbd>Esc</kbd> deselects, then clears. A nonic holds ten points; an eleventh drops the
           first.</p>
       </aside>
+
+
 
       <form class="ql-form" aria-label="Nonic sandbox controls">
         <div class="ql-fields">
@@ -249,6 +245,15 @@ import { NONIC_BASES } from "../lib/nonic-bases.ts";
       </form>
     </div>
 
+    <p class="lede">
+      Pick a base nonic, or draw your own stroke with a trackball or a pencil. The
+      sandbox takes ten points off it, draws the nonic through them, and swells the
+      curve thin at the ends and thicker in the middle — the shape the side curves use.
+      Same maths as the Inkscape extension: <code>app/src/lib/nonic-lab.ts</code>.
+      How it was built, and why two kinds of formula exist:{" "}
+      <a href="/quintic-explained.html">the explainer</a>.
+    </p>
+
     <section class="ql-formula-box" aria-label="The distilled formula">
       <p class="ql-distilled" id="ql-reduced-text">distilled</p>
       <div class="ql-formula-pretty" id="ql-formula-pretty"></div>
@@ -258,13 +263,13 @@ import { NONIC_BASES } from "../lib/nonic-bases.ts";
 
     <section class="ql-save" aria-label="The JSON of this curve">
       <div class="ql-save-head">
-        <label for="ql-json">JSON — copy it, or paste it back later</label>
+        <label for="ql-json">JSON — copy it, or paste it back and it loads</label>
         <button id="ql-copy" type="button">Copy JSON</button>
         <button id="ql-download" type="button">Download</button>
         <button id="ql-load" type="button">Load…</button>
         <input id="ql-load-file" type="file" accept=".json,application/json" hidden />
       </div>
-      <textarea id="ql-json" readonly spellcheck="false" rows="14"></textarea>
+      <textarea id="ql-json" spellcheck="false" rows="14"></textarea>
       <p class="ql-load-status" id="ql-load-status" role="status" aria-live="polite"></p>
       <p class="ql-save-note">
         The uid is a draft (<code>q9-lab-draft</code>): the database assigns the real one when the
