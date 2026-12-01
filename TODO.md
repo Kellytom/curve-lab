@@ -1230,3 +1230,21 @@ every one of the 40 uids, so the page contradicts itself.
 - **The 72 grid snaps** a loaded chosen curve to whole cells; the rounding cost is not shown.
   If a design needs the curve exactly, that is the R7 question, not a grid setting.
 
+
+## Deferred — something in a control file blocks the ask — 2026-12-01 18:49
+
+**pending.** The operator, 2026-12-01 18:36:
+
+> "there is someting blocking you in a control file; agents or something. you are
+> forgetting to do what i ask, taking out good code, and hesitating to do what i ask."
+
+- The fault seen in the session: an instruction to move a diagram was met by searching
+  `TODO.md` and the state files instead of moving the block; working code was replaced
+  rather than kept beside the new code; and the ask waited on a check that had not been
+  asked for.
+- The work: find the line in the control files (`AGENTS.md`, the instructions under
+  `~/.config/opencode/`, or a command file) that produces that ordering, name the file and
+  the line, and write the correction where the next session reads it.
+- Proof it is fixed: a later session carries out the operator's sentence straight away,
+  keeps the working code beside the change, and does not search for a sentence it was
+  given in the same conversation.

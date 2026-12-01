@@ -63,6 +63,23 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
                 font-size="12" fill="#777">x right, y up (the page flips y once, at drawing).
             Wheel zooms, shift-drag pans, Fit resets. Move the pointer to draw.</text>
         </svg>
+        <hr class="ql-rule" />
+        <svg id="ql-grid63" viewBox="-28 0 658 344" role="application"
+             aria-label="63 by 32 design grid on the 630 grid; drag a control point to move it by one cell">
+          <rect x="-28" y="0" width="658" height="344" fill="#fffdf7" stroke="#e6dccb"/>
+          <g id="ql-grid63-lines"></g>
+          <g id="ql-grid63-labels"></g>
+          <g id="ql-grid63-points"></g>
+        </svg>
+
+        <div class="ql-grid-types" id="ql-grid63-inputs" hidden>
+          <span id="ql-grid63-which">point –</span>
+          <label>x <input id="ql-grid63-x" type="number" step="0.1" min="0" max="63" value="0"></label>
+          <label>y <input id="ql-grid63-y" type="number" step="0.1" min="0" max="32" value="0"></label>
+        </div>
+
+        <p class="ql-grid-note" id="ql-grid63-note">click a point to type its x and y; drag it to move by 0.1</p>
+        <hr class="ql-rule" />
         <svg id="ql-inset" viewBox="0 0 1024 230" role="img"
              aria-label="The curve with its six control points, fitted to the frame">
           <rect width="1024" height="230" fill="#fffdf7" stroke="#e6dccb"/>
@@ -76,15 +93,6 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
           <text x="14" y="24" font-family="Helvetica, Arial, sans-serif" font-size="13"
                 fill="#777">the ten points, fitted to this frame as you draw</text>
         </svg>
-        <hr class="ql-rule" />
-        <svg id="ql-grid72" viewBox="0 0 720 720" role="application"
-             aria-label="72 by 72 design grid; drag a control point to move it">
-          <rect width="720" height="720" fill="#fffdf7" stroke="#e6dccb"/>
-          <g id="ql-grid72-lines"></g>
-          <g id="ql-grid72-points"></g>
-        </svg>
-
-        <p class="ql-grid-note">the ten points, fitted to this frame as you draw</p>
         <svg id="ql-reduced" viewBox="0 0 1024 729" role="img"
              aria-label="The same curve as the simplest Bezier within half a pixel">
           <rect width="1024" height="729" fill="#fffdf7" stroke="#e6dccb"/>
@@ -95,13 +103,7 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
           </g>
         </svg>
 
-        <p class="ql-hud-help ql-under-grid">The grid is isometric: each point is lifted by its place in the order, so a point on the same cell shows above the earlier one; the pad receives the floor only. Arrows move the cursor from the middle; <kbd>Enter</kbd> adds the
-          point under it. Click an empty dot to add, drag a chosen dot to move it, double-click to
-          remove it. <kbd>Alt</kbd>+click on a dot puts another point on the same dot, so a
-          later point can share a place with an earlier one. <kbd>[</kbd> and <kbd>]</kbd> step through the points,
-          <kbd>Shift</kbd>+arrows move the selected one, <kbd>Backspace</kbd> removes it,
-          <kbd>Esc</kbd> deselects, then clears. A nonic holds ten points; an eleventh drops the
-          first.</p>
+        <p class="ql-hud-help ql-under-grid">The grid is 63 units wide by 32 tall, ten cells to the unit, so the finest step is one cell of the 630 grid — a point typed as <b>12.3</b> is cell 123 exactly. Click a point to open its x and y boxes; drag it to move in steps of 0.1. The isometric panel beside the pad is the point order seen as a floor: each point is lifted by its place, so two on one cell show one above the other. Click a dot to add, drag to move, <kbd>Alt</kbd>+click to stack a second point on a cell, double-click to remove; arrows move the cursor, <kbd>Enter</kbd> adds, <kbd>[</kbd> and <kbd>]</kbd> step, <kbd>Backspace</kbd> removes. The zoom under it sets how many cells across, in whole numbers.</p>
 
 
         <p class="ql-autodraw-bar">
@@ -132,16 +134,18 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
       <aside class="ql-hud" aria-label="Point input">
         <h2>Points</h2>
         <svg id="ql-hud" viewBox="0 0 300 320" tabindex="0" role="application"
-             aria-label="13 by 13 point grid: arrows move, Enter adds, Backspace removes">
+             aria-label="Isometric point grid: click to add, drag to move, arrows and Enter work">
           <rect width="300" height="320" fill="#fffdf7" stroke="#e6dccb"/>
           <g id="ql-hud-lines"></g>
           <g id="ql-hud-dots"></g>
-          
           <g id="ql-hud-chosen"></g>
           <circle id="ql-hud-cursor" cx="150" cy="86" r="7" fill="none" stroke="#7a3b00" stroke-width="2" />
         </svg>
+        <label class="ql-zoom-field">zoom
+          <input id="ql-hud-zoom" type="range" min="3" max="21" step="1" value="13">
+        </label>
+        <p class="ql-hud-note" id="ql-hud-zoom-note">13 × 13</p>
         <p class="ql-hud-note" id="ql-hud-note">no points yet</p>
-
       </aside>
 
 
@@ -351,7 +355,14 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
       min-width: 0;
     }
     .ql-figure svg { display: block; width: 100%; height: auto; }
-    #ql-grid72 { margin-top: 12px; max-width: 720px; }
+    #ql-grid63 { margin-top: 12px; max-width: 658px; }
+    .ql-grid-types[hidden] { display: none; }
+    .ql-grid-types { display: flex; gap: 10px; align-items: center; font-size: 13px; margin: 8px 0 0; }
+    .ql-grid-types label { display: inline-flex; gap: 4px; align-items: center; }
+    .ql-grid-types input { width: 68px; font: inherit; padding: 2px 4px; border: 1px solid #d9c9a8; }
+    .ql-grid-types span { color: #6b5d49; }
+    .ql-zoom-field { display: flex; gap: 6px; align-items: center; font-size: 12px; color: #6b5d49; margin: 6px 0 0; }
+    .ql-zoom-field input { flex: 1; }
     .ql-figure #ql-inset, .ql-figure #ql-reduced {
       margin-top: 6px; border-top: 1px solid #e6dccb; padding-top: 4px;
     }
@@ -477,5 +488,5 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
     }
   </style>
 
-  <script>import "../scripts/nonic-lab.ts"; import "../scripts/nonic-hud.ts"; import "../scripts/nonic-grid72.ts";</script>
+  <script>import "../scripts/nonic-lab.ts"; import "../scripts/nonic-hud.ts"; import "../scripts/nonic-grid63.ts";</script>
 </BaseLayout>

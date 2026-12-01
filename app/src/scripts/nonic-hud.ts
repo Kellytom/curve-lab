@@ -21,15 +21,26 @@
 (() => {
 
 
-const GRID = 13; // 13 dots across, so dot 6 is the middle
 const COUNT = 10; // a nonic holds ten points
 
-// the floor, in isometric projection
+// The floor, in isometric projection. The operator, 2026-12-01: "should be
+// isometric just like before ... just allow plain zoom (integer moves, eg 6x6,
+// 12x12, 15x15, etc)". So the number of cells across is a whole number set by
+// the slider, and the floor is scaled to fill the box at every size.
+let GRID = 13; // cells across; 13 is the size it opened at
 const OX = 150;
 const OY = 86;
-const A = 9.5; // half a cell along x
-const B = 5.5; // half a cell along y
-const RISE = 7; // how far each point is lifted by its order, in drawing units
+let A = 9.5; // half a cell along x
+let B = 5.5; // half a cell along y
+let RISE = 7; // how far each point is lifted by its order, in drawing units
+
+/** Fit the floor to the 300 by 320 box for a whole number of cells across. */
+const resize = (size: number): void => {
+  GRID = Math.max(3, Math.min(21, Math.round(size)));
+  A = 114 / (GRID - 1);
+  B = 66 / (GRID - 1);
+  RISE = 84 / (GRID - 1);
+};
 
 // the standard hue cycle: red, yellow, green, cyan, blue, magenta at S 100%, L 50%
 const HUES = [0, 60, 120, 180, 240, 300];
@@ -81,6 +92,25 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
     return parts.join("");
   };
   dotsLayer.innerHTML = floor();
+  const zoom = document.getElementById("ql-hud-zoom") as HTMLInputElement | null;
+  const zoomNote = document.getElementById("ql-hud-zoom-note");
+  if (zoom) {
+    zoom.value = String(GRID);
+    zoom.addEventListener("input", () => {
+      const was = GRID - 1;
+      resize(Number(zoom.value) || 13);
+      // the points keep their place in proportion, rounded to the nearest cell
+      for (const point of chosen) {
+        point[0] = Math.max(0, Math.min(GRID - 1, Math.round((point[0] * (GRID - 1)) / was)));
+        point[1] = Math.max(0, Math.min(GRID - 1, Math.round((point[1] * (GRID - 1)) / was)));
+      }
+      at = [Math.round((at[0] * (GRID - 1)) / was), Math.round((at[1] * (GRID - 1)) / was)];
+      dotsLayer.innerHTML = floor();
+      if (zoomNote) zoomNote.textContent = `${GRID} × ${GRID}`;
+      paint();
+    });
+  }
+  if (zoomNote) zoomNote.textContent = `${GRID} × ${GRID}`;
 
   const say = () => {
     if (!note) return;
