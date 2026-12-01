@@ -98,7 +98,7 @@ mirrored curve gives it back reflected. The degree decides which of the two halv
 full-degree curve has (odd position degree with both coordinates odd is the
 half-turn; even position degree with one coordinate odd is the mirror), but
 elevation does not change a curve's symmetry, so an octic written as a nonic stays
-a mirror. The nonic is the top rung because the ladder is 9→7→5→3 and elevation is
+a mirror. The nonic is the top rung because the steps are 9→7→5→3 and elevation is
 free — not because halving needs an odd degree. The full statement is `state/QUINTIC-FROM-CATALOGUE-int.md`.
 
 ## 4. What exists and must be reused
