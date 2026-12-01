@@ -3,13 +3,29 @@
 // Data: workbench/picks-analysis.json, written by scripts/picks_analysis.py.
 // Type from app/src/styles/doc-page.css; the shell owns the margin.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import "../styles/doc-page.css";
 
 const FILE = fileURLToPath(new URL("../../../workbench/picks-analysis.json", import.meta.url));
 const data = JSON.parse(readFileSync(FILE, "utf8"));
 const { summary, rows, paths } = data;
+
+// the chains to Inkscape: written by scripts/catalogue_quintic.py. The shared
+// contract is six-point spans, so the record carries the quintic chain and the
+// cubic, septic and nonic chains live in this report beside it.
+const CHAINS = fileURLToPath(
+  new URL("../../../workbench/quintic-from-catalogue-report.json", import.meta.url),
+);
+const chains = existsSync(CHAINS) ? JSON.parse(readFileSync(CHAINS, "utf8")) : null;
+const chainByUid = new Map<string, any>(
+  (chains?.curves ?? []).map((one: any): [string, any] => [one.uid, one]),
+);
+
+const exactRung = (one: any) =>
+  [3, 5, 7, 9].find((rung) => one.rungs[String(rung)].exact) ?? null;
+
+const rungSpan = (one: any, rung: number) => one.rungs[String(rung)].spans;
 
 const bands = rows.filter((one: any) => one.centreMultiplicity > 0);
 const arches = rows.filter((one: any) => one.centreMultiplicity === 0 && one.reducible);
@@ -206,8 +222,76 @@ const centreLabel = (one: any) =>
       </tbody>
     </table>
 
-    <h2>What this means for the build</h2>
+    <h2>The chains to Inkscape</h2>
 
+    {chains ? (
+      <>
+        <p>Each station curve is cut where it changes direction or changes which way it bends:
+          where either speed is zero and where the bend is zero. On each piece between those
+          cuts, a Bézier chain is placed by the standard Hermite rule — the ends stay exactly
+          where the curve's ends are, and the inner handles are the curve's own derivatives at
+          those ends. A chain with four points is a cubic, six a quintic, eight a septic, ten a
+          nonic; the joins are C1, C2 and C3 without any smoothing step.</p>
+
+        <p>The shared contract between this repository and the Inkscape extension is
+          <b>six points per span</b>, so <code>quintic-from-catalogue.json</code> carries the
+          quintic chain and the other three chains sit in
+          <code>quintic-from-catalogue-report.json</code>. A rung at or above the curve's own
+          <b>position</b> degree — one more than the degree shown in the station table — puts the
+          same curve in different words, exactly; a rung below it is an approximation and its
+          miss is printed in the table.</p>
+
+        <p><b>{chains.counts.converted}</b> of the <b>{chains.counts.chosen}</b> chosen curves
+          are converted. The other <b>{chains.counts.exponent}</b> are the exponent curves
+          (<code>x = C(t)^p</code>, <code>y = S(t)^q</code>): a rational curve in a polynomial
+          form has no exact polynomial Bézier, so they need their own record and are not
+          claimed here.</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>uid</th><th>name</th><th>position degree</th><th>cuts</th>
+              <th>spans: cubic / quintic / septic / nonic</th><th>exact from</th>
+              <th>quintic miss</th><th>mirror</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((one: any) => {
+              const entry = chainByUid.get(one.uid);
+              if (!entry) return null;
+              const exact = exactRung(entry);
+              return (
+                <tr>
+                  <td><code>{one.uid}</code></td>
+                  <td>{one.name}</td>
+                  <td>{entry.positionDegree}</td>
+                  <td>{entry.cuts.length - 1}</td>
+                  <td>
+                    {rungSpan(entry, 3)} / {rungSpan(entry, 5)} / {rungSpan(entry, 7)} /{" "}
+                    {rungSpan(entry, 9)}
+                  </td>
+                  <td>{exact ? `${exact} points` : "none"}</td>
+                  <td>{entry.rungs["5"].fitError === 0 ? "0 (exact)" : entry.rungs["5"].fitError.toFixed(5)}</td>
+                  <td>{entry.symmetry === "vertical" ? "vertical line" : entry.symmetry ?? "none"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+
+        <p class="note">The miss is the ordinary distance from the quintic chain to the curve, in
+          the same units as the drawing. Regenerate with
+          <code>.venv/bin/python scripts/catalogue_quintic.py --all-chosen</code>, which refuses to
+          leave a curve unaccounted for. The figure <code>quintic-from-catalogue.svg</code> draws
+          one cubic chain per curve, with y turned over once at output because a drawing has y
+          pointing down while the record's coordinates point up.</p>
+      </>
+    ) : (
+      <p class="note">The chain record has not been written yet: run
+        <code>.venv/bin/python scripts/catalogue_quintic.py --all-chosen</code>.</p>
+    )}
+
+    <h2>What this means for the build</h2>
     <p><b>Two emitters, not one.</b> The station emitter takes an outer radius, an optional
       inner radius, a centre multiplicity and a scalar, and writes the exact speeds. It
       covers 33 of the 40; the seven imports need their own records, not a family. The

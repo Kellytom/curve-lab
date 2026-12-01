@@ -18,10 +18,38 @@ spine and each parallel rail.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 
 
-def fit_span(s0: float, s1: float, point, tangent,
-             max_arm: float = 4.0) -> dict:
+def power_to_bernstein(power: list, degree: int) -> list:
+    """The Bernstein control values of a polynomial written in powers of t.
+
+    The conversion a curve needs before it can become a Bezier span: a power
+    series `sum a_j t^j` is the same curve as `sum b_k B(k,n)(t)`, and the
+    control values are
+
+        b_k = sum_{j <= k} a_j * C(k, j) / C(n, j)
+
+    with `a_j = 0` past the end of the list. It is the exact inverse of
+    `scripts/add_found_curves.bernstein_to_power`, and it keeps `Fraction` when
+    the coefficients are `Fraction`, because a control point that claims to be
+    exact must be computed in whole numbers.
+    """
+    if degree < 0:
+        raise ValueError(f"degree must be 0 or more, got {degree}")
+    values = []
+    for k in range(degree + 1):
+        total = Fraction(0) if any(isinstance(a, Fraction) for a in power) else 0.0
+        for j in range(0, min(k, len(power) - 1) + 1):
+            coefficient = power[j]
+            if coefficient == 0:
+                continue
+            total += coefficient * Fraction(math.comb(k, j), math.comb(degree, j))
+        values.append(total)
+    return values
+
+
+def fit_span(s0: float, s1: float, point, tangent, max_arm: float = 4.0) -> dict:
     """One cubic from s0 to s1, on the parabola rule.
 
     The arm is bounded at `max_arm` times the chord, and a span that hits the
@@ -36,8 +64,7 @@ def fit_span(s0: float, s1: float, point, tangent,
     cx, cy = p3[0] - p0[0], p3[1] - p0[1]
     chord = math.hypot(cx, cy)
     if chord < 1e-12:
-        return {"s0": s0, "s1": s1, "p0": p0, "c1": p0, "c2": p3, "p3": p3,
-                "clamped": False}
+        return {"s0": s0, "s1": s1, "p0": p0, "c1": p0, "c2": p3, "p3": p3, "clamped": False}
 
     limit = max_arm * chord
     clamped = False
@@ -57,8 +84,10 @@ def fit_span(s0: float, s1: float, point, tangent,
     a0, a1 = arm(s0), arm(s1)
     t0, t1 = tangent(s0), tangent(s1)
     return {
-        "s0": s0, "s1": s1,
-        "p0": p0, "p3": p3,
+        "s0": s0,
+        "s1": s1,
+        "p0": p0,
+        "p3": p3,
         "c1": (p0[0] + a0 * math.cos(t0), p0[1] + a0 * math.sin(t0)),
         "c2": (p3[0] - a1 * math.cos(t1), p3[1] - a1 * math.sin(t1)),
         "clamped": clamped,
@@ -73,8 +102,9 @@ def cubic_at(span: dict, t: float) -> tuple[float, float]:
     return (a * x0 + b * x1 + c * x2 + d * x3, a * y0 + b * y1 + c * y2 + d * y3)
 
 
-def distance_to_curve(x: float, y: float, s0: float, s1: float, point,
-                     coarse: int = 9, refine: int = 40) -> float:
+def distance_to_curve(
+    x: float, y: float, s0: float, s1: float, point, coarse: int = 9, refine: int = 40
+) -> float:
     """Distance from a point to the curve over [s0, s1], minimised on arclength.
 
     A sampled minimum is not a distance: a straight span would report half the
@@ -124,9 +154,9 @@ def span_error(span: dict, point, samples: int = 17) -> float:
     return worst
 
 
-def fit_interval(s0: float, s1: float, point, tangent,
-                 tol: float = 0.02, max_spans: int = 64,
-                 split: int = 2) -> list[dict]:
+def fit_interval(
+    s0: float, s1: float, point, tangent, tol: float = 0.02, max_spans: int = 64, split: int = 2
+) -> list[dict]:
     """Adaptive fit of [s0, s1], redividing the worst span until it is under tolerance.
 
     `split` is how many pieces a span that misses the tolerance is cut into.
@@ -145,8 +175,7 @@ def fit_interval(s0: float, s1: float, point, tangent,
         i = errors.index(max(errors))
         bad = spans.pop(i)
         errors.pop(i)
-        cuts = [bad["s0"] + (bad["s1"] - bad["s0"]) * k / split
-                for k in range(split + 1)]
+        cuts = [bad["s0"] + (bad["s1"] - bad["s0"]) * k / split for k in range(split + 1)]
         pieces = [fit_span(cuts[k], cuts[k + 1], point, tangent) for k in range(split)]
         pieces = [p for p in pieces if p["s1"] > p["s0"]]
         if not pieces:
@@ -157,8 +186,9 @@ def fit_interval(s0: float, s1: float, point, tangent,
     return spans
 
 
-def fit_chain(chain, tol: float = 0.02, max_spans_per_segment: int = 64,
-              split: int = 2) -> tuple[list[dict], dict]:
+def fit_chain(
+    chain, tol: float = 0.02, max_spans_per_segment: int = 64, split: int = 2
+) -> tuple[list[dict], dict]:
     """Fit every segment of a chain, and report the numbers behind the drawing."""
     spans: list[dict] = []
     per_segment: list[int] = []
@@ -177,8 +207,9 @@ def fit_chain(chain, tol: float = 0.02, max_spans_per_segment: int = 64,
                 s = math.nextafter(s0, s1)
             return chain.tangent(s)
 
-        fitted = fit_interval(s0, s1, chain.point, tangent,
-                              tol=tol, max_spans=max_spans_per_segment, split=split)
+        fitted = fit_interval(
+            s0, s1, chain.point, tangent, tol=tol, max_spans=max_spans_per_segment, split=split
+        )
         spans.extend(fitted)
         per_segment.append(len(fitted))
     errors = [span_error(s, chain.point) for s in spans]
