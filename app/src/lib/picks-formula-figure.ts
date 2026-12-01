@@ -189,7 +189,7 @@ export function figureFormula(curve: FormulaCurve): { svg: string; attrs: Record
     [0.75, "t = 3/4"],
     [1, "t = 1"],
   ];
-  const labels = [
+  const labels: Array<[string, number, number]> = [
     ["origin (0, 0)", 8, -8],
     ["", 0, 0],
     ["the middle", 8, 16],
