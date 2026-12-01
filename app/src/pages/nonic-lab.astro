@@ -83,6 +83,16 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
           <g id="ql-grid72-points"></g>
         </svg>
 
+        <hr class="ql-rule" />
+        <p class="ql-grid-note">the ten points, fitted to this frame as you draw</p>
+        <p class="ql-hud-help ql-under-grid">The grid is isometric: each point is lifted by its place in the order, so a point on the same cell shows above the earlier one; the pad receives the floor only. Arrows move the cursor from the middle; <kbd>Enter</kbd> adds the
+          point under it. Click an empty dot to add, drag a chosen dot to move it, double-click to
+          remove it. <kbd>Alt</kbd>+click on a dot puts another point on the same dot, so a
+          later point can share a place with an earlier one. <kbd>[</kbd> and <kbd>]</kbd> step through the points,
+          <kbd>Shift</kbd>+arrows move the selected one, <kbd>Backspace</kbd> removes it,
+          <kbd>Esc</kbd> deselects, then clears. A nonic holds ten points; an eleventh drops the
+          first.</p>
+
         <svg id="ql-reduced" viewBox="0 0 1024 729" role="img"
              aria-label="The same curve as the simplest Bezier within half a pixel">
           <rect width="1024" height="729" fill="#fffdf7" stroke="#e6dccb"/>
@@ -130,13 +140,7 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
           <circle id="ql-hud-cursor" cx="150" cy="86" r="7" fill="none" stroke="#7a3b00" stroke-width="2" />
         </svg>
         <p class="ql-hud-note" id="ql-hud-note">no points yet</p>
-        <p class="ql-hud-help">The grid is isometric: each point is lifted by its place in the order, so a point on the same cell shows above the earlier one; the pad receives the floor only. Arrows move the cursor from the middle; <kbd>Enter</kbd> adds the
-          point under it. Click an empty dot to add, drag a chosen dot to move it, double-click to
-          remove it. <kbd>Alt</kbd>+click on a dot puts another point on the same dot, so a
-          later point can share a place with an earlier one. <kbd>[</kbd> and <kbd>]</kbd> step through the points,
-          <kbd>Shift</kbd>+arrows move the selected one, <kbd>Backspace</kbd> removes it,
-          <kbd>Esc</kbd> deselects, then clears. A nonic holds ten points; an eleventh drops the
-          first.</p>
+
       </aside>
 
 
@@ -335,6 +339,8 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
     .ql-hud svg { display: block; width: 100%; height: auto; background: #fff; border: 1px solid #e6dccb; }
     .ql-hud svg:focus { outline: 2px solid #7a3b00; outline-offset: 2px; }
     .ql-hud-note { font: 12px/1.4 ui-monospace, Menlo, monospace; color: #7a3b00; margin: 6px 0 0; }
+    .ql-grid-note { font-size: 13px; color: #2e2413; margin: 10px 0 6px; }
+    .ql-hud-help.ql-under-grid { max-width: 72ch; }
     .ql-hud-help { font-size: 12px; line-height: 1.45; color: #6b5d49; margin: 8px 0 0; }
     .ql-hud-help kbd { font: inherit; color: #2e2413; background: #f7f2e6; border: 1px solid #d9c9a8; padding: 0 4px; border-radius: 2px; }
     .ql-figure {
