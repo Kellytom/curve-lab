@@ -581,4 +581,14 @@ tr:nth-child(even) td{background:#fcf8ee}
 <h2>Deferred from the margin work — 2026-11-30</h2>
 <li><strong>The hub scrolls sideways at 420 px.</strong> The hub&#x27;s <code>.app-grid</code> uses</li>
 <p><code>minmax(26rem, 1fr)</code>, and 26rem = 416 px is wider than a 420 px window minus the margin. It predates the full-width <code>main</code> (the old 20 px padding left even less room), so it is not caused by that change. Fix: <code>minmax(min(26rem, 100%), 1fr)</code>.</p>
+<h2>Deferred from the chosen mark — 2026-11-30</h2>
+<li><code>app/src/lib/duplicates.ts</code> still uses <code>^c-\d{4}$</code>, so the ten variant curves are</li>
+<p>invisible to the twin audit. The save path now accepts them; the audit does not.</p>
+<h2>Deferred from the catalogue-to-Inkscape build — 2026-11-30</h2>
+<li><strong>The 209 curves not on <code>/plates</code> cannot be picked.</strong> The page shows the 203 kept</li>
+<p>curves; the other 209 have no <code>[ ]</code> button, so a mark cannot reach the database and the build cannot see them. Close it either way: send the uids (the record builder reads the registry by uid, so the page is not required), or change the filter to show all 412.</p>
+<li><strong>The 7 non-symmetric station curves are out of the first build.</strong> <code>amper</code>,</li>
+<p><code>curlicue</code>, <code>m-coarse</code>, <code>involute-fit</code>, <code>euler-fit</code>, <code>logspiral-fit</code>, <code>knot-6</code> — no vertical mirror and no half-turn, so the half cut does not apply to them. The first build covers the 33 symmetric station curves (30 mirrors, 3 half-turns). The 7 need their own pass, without the fold. <code>amper</code> and <code>knot-6</code> are also two of the 6 curves that convert exactly at degree 5, so they are worth doing early.</p>
+<li><strong>The 18 path curves are a second form, not a symmetry question.</strong></li>
+<p><code>x = C(t)^p</code>, <code>y = S(t)^q</code>; symmetric in the formula, but with no station form, so the station pipeline does not build them. They need the exponent emitter. Out of the first build; not forgotten.</p>
 </main></body></html>

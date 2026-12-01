@@ -191,6 +191,8 @@ second.
 
 ## 11. Open items
 
+These are also in `TODO.md` under "Deferred from the catalogue-to-Inkscape build".
+
 1. **The picks not on `/plates`.** They are not in the 58 until their uids arrive.
 2. **No nonic has been picked.** The top rung is the septic (`c-0055`, position 7)
    and the octic (13 curves, position 8). A nonic is one exact family step away

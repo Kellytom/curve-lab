@@ -1111,3 +1111,21 @@ building `/ponder` and are **not** done now, on purpose.
 
 - `app/src/lib/duplicates.ts` still uses `^c-\d{4}$`, so the ten variant curves are
   invisible to the twin audit. The save path now accepts them; the audit does not.
+
+## Deferred from the catalogue-to-Inkscape build — 2026-11-30
+
+- **The 209 curves not on `/plates` cannot be picked.** The page shows the 203 kept
+  curves; the other 209 have no `[ ]` button, so a mark cannot reach the database
+  and the build cannot see them. Close it either way: send the uids (the record
+  builder reads the registry by uid, so the page is not required), or change the
+  filter to show all 412.
+- **The 7 non-symmetric station curves are out of the first build.** `amper`,
+  `curlicue`, `m-coarse`, `involute-fit`, `euler-fit`, `logspiral-fit`, `knot-6` —
+  no vertical mirror and no half-turn, so the half cut does not apply to them. The
+  first build covers the 33 symmetric station curves (30 mirrors, 3 half-turns).
+  The 7 need their own pass, without the fold. `amper` and `knot-6` are also two of
+  the 6 curves that convert exactly at degree 5, so they are worth doing early.
+- **The 18 path curves are a second form, not a symmetry question.**
+  `x = C(t)^p`, `y = S(t)^q`; symmetric in the formula, but with no station form,
+  so the station pipeline does not build them. They need the exponent emitter. Out
+  of the first build; not forgotten.
