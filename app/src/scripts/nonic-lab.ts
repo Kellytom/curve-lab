@@ -232,7 +232,7 @@ let autoControl: Point[] | null = null;
 let baseControl: Point[] | null = null;
 let baseUid = "";
 /** The uid and name the draft file carries. */
-let labUid = "q6-lab-draft";
+let labUid = "q9-lab-draft";
 let labName = "sandbox draft";
 /** The distilled formula, as last drawn, for the save file. */
 let savedFormula: LabFormula | null = null;
@@ -824,7 +824,7 @@ els.loadFile.addEventListener("change", async () => {
     baseGuide = guide;
     baseControl = points;
     baseUid = curve?.uid ?? "";
-    labUid = curve?.uid ?? "q6-lab-draft";
+    labUid = curve?.uid ?? "q9-lab-draft";
     labName = curve?.name ?? "loaded";
 
     if (view) {
@@ -1084,7 +1084,7 @@ function leaveBase(): void {
   baseGuide = null;
   baseControl = null;
   baseUid = "";
-  labUid = "q6-lab-draft";
+  labUid = "q9-lab-draft";
   labName = "sandbox draft";
   setReductionEnabled(true);
   els.base.value = "";
@@ -1457,6 +1457,8 @@ window.addEventListener("nonic:control", (event) => {
   baseControl = null;
   baseUid = "";
   els.base.value = "";
+  labUid = "q9-lab-draft";
+  labName = "sandbox draft";
   // fewer points than a nonic holds: raise the lower-degree curve exactly
   const control = points.length === 10
     ? points.map(([x, y]) => [x, y] as Point)

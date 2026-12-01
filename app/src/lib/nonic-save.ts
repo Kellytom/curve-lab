@@ -164,7 +164,12 @@ export function buildLabFile(
       degree: 5,
       unit: "px",
       note: "eight six-point spans per nonic, placed by position, tangent and curvature",
-      spans: chain.map((points) => ({ points })),
+      spans: chain.map((points) => ({
+        points: points.map(([x, y]) => [
+          Math.round(x * 1e6) / 1e6,
+          Math.round(y * 1e6) / 1e6,
+        ] as Point),
+      })),
     },
     view,
     formula: options.formula ?? null,

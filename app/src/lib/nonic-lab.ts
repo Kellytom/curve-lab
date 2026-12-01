@@ -1398,7 +1398,12 @@ export function rational(value: number, maxDenominator = 100000): [number, numbe
   return [sign * p1, q1];
 }
 
-const fractionText = ([p, q]: [number, number]): string => (q === 1 ? `${p}` : `${p}/${q}`);
+const fractionText = ([p, q]: [number, number]): string => {
+  const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
+  const d = gcd(p, q) || 1;
+  const [top, bottom] = [p / d, q / d];
+  return bottom === 1 ? `${top}` : `${top}/${bottom}`;
+};
 
 /**
  * The formula of the curve as drawn: the ten control points, in pad px, as exact
