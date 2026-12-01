@@ -85,7 +85,12 @@ septic   the same shape, adding f''' with 3h/7, h²/14, h³/210
 ```
 
 These are the standard Hermite-to-Bezier coefficients. Joins are C1 / C2 / C3 by
-construction. The full statement is `state/QUINTIC-FROM-CATALOGUE-int.md`.
+construction.
+
+**The top rung may be an elevated curve.** Degree elevation is exact — a curve of
+position degree `n` written at `n+1` has a zero leading coefficient and is the
+same curve. The 13 octics are therefore nonics with `a9 = 0`, and the first step
+down removes the eighth-degree term only. The full statement is `state/QUINTIC-FROM-CATALOGUE-int.md`.
 
 ## 4. What exists and must be reused
 
@@ -194,9 +199,12 @@ second.
 These are also in `TODO.md` under "Deferred from the catalogue-to-Inkscape build".
 
 1. **The picks not on `/plates`.** They are not in the 58 until their uids arrive.
-2. **No nonic has been picked.** The top rung is the septic (`c-0055`, position 7)
-   and the octic (13 curves, position 8). A nonic is one exact family step away
-   (two pairs, centre ×5) and must be built before the 9→7 rung has an input.
+2. **Resolved — the octics enter as nonics.** Degree elevation is exact: writing
+   the position with a zero ninth coefficient turns the 13 octics (position 8) into
+   nonics (position 9) without changing the curve. The 9→7 step then removes the
+   eighth-degree term and nothing else, which is exactly the octic→septic
+   reduction. No new curve has to be built. The rung above the octic is the octic
+   itself, written one degree higher.
 3. **The sheet is not contract-valid**: `workbench/quintic-guides.json` carries
    top-level `note`, `order` and `worstApproximationError`, which `--strict`
    rejects. The record this spec writes must not copy them.
