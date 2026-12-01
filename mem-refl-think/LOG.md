@@ -20,6 +20,14 @@ Rules:
 
 ---
 
+## 2026-11-30 22:17 · /fhandoff's no-new-work line is scoped to this run — 67d952ae
+
+Operator: "and does this block you in fhandoff: Do not start new feature work."
+As written it did: the line had no scope and sat above a procedure whose own product
+is a new action, so read literally it forbade the action it had just named. It now
+says what it means — this run writes the record and does not open the next result;
+naming the next result is part of the handoff, and starting it belongs to `/fhandon`.
+
 ## 2026-11-30 16:52 · parked is a third state, and status() was broken — this commit
 
 Operator asked a lookup — "what is the project in one paragraph plain english" — while a
