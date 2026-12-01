@@ -4,6 +4,31 @@ Rewritten 2026-11-30 after the operator's corrections. This file states the
 method; it does not ask which method to use. Terms follow the standard ones, with
 the project's word in brackets.
 
+## The statement
+
+A catalogue curve is a point moving from one end to the other, with a sideways
+speed and an upward speed. The degree counts the moments a speed is zero, a flat
+one twice.
+
+Thirty of the forty station picks are symmetric about their middle. **Cutting in
+half is exact**: describe one half, mirror it, and the other half is exact — no
+deviation, half the work. The half cut does not lower the degree (a piece of a
+degree-9 curve is still degree 9), because the shortened formula lives in the
+squared distance from the middle and carries a square root.
+
+**A quarter is not a symmetry cut for these curves.** A second exact cut needs a
+second line of symmetry; the test is exact and none of the 40 passes it. A
+quarter is a shorter span, and a span cut divides the deviation by `2^(2d)`.
+
+A quintic is six points, exact for a curve of degree 5 or less — six of the
+forty. Above that the half is fitted per span, the deviation falling by `2^d` per
+halving. Inkscape's cubics are never exact — a cubic's third derivative is
+constant — and are bounded and counted: 18 to 22 per pick.
+
+The family ladder is the other tool: adding or removing a mirrored pair, or
+stepping the middle's flatness, moves the degree by 2 exactly and produces a
+different curve.
+
 ## 0. Words
 
 | standard term | project word | means |
