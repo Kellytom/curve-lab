@@ -76,6 +76,13 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
           <text x="14" y="24" font-family="Helvetica, Arial, sans-serif" font-size="13"
                 fill="#777">the ten points, fitted to this frame as you draw</text>
         </svg>
+        <svg id="ql-grid72" viewBox="0 0 720 720" role="application"
+             aria-label="72 by 72 design grid; drag a control point to move it">
+          <rect width="720" height="720" fill="#fffdf7" stroke="#e6dccb"/>
+          <g id="ql-grid72-lines"></g>
+          <g id="ql-grid72-points"></g>
+        </svg>
+
         <svg id="ql-reduced" viewBox="0 0 1024 729" role="img"
              aria-label="The same curve as the simplest Bezier within half a pixel">
           <rect width="1024" height="729" fill="#fffdf7" stroke="#e6dccb"/>
@@ -337,6 +344,7 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
       min-width: 0;
     }
     .ql-figure svg { display: block; width: 100%; height: auto; }
+    #ql-grid72 { margin-top: 12px; max-width: 720px; }
     .ql-figure #ql-inset, .ql-figure #ql-reduced {
       margin-top: 6px; border-top: 1px solid #e6dccb; padding-top: 4px;
     }
@@ -462,5 +470,5 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
     }
   </style>
 
-  <script>import "../scripts/nonic-lab.ts"; import "../scripts/nonic-hud.ts";</script>
+  <script>import "../scripts/nonic-lab.ts"; import "../scripts/nonic-hud.ts"; import "../scripts/nonic-grid72.ts";</script>
 </BaseLayout>

@@ -629,6 +629,8 @@ function render(): void {
   currentControl = spans.length
     ? spans[0].control.map(([x, y]) => [x, y] as Point)
     : null;
+  // the 72 grid shows whatever curve is on the pad
+  window.dispatchEvent(new CustomEvent("nonic:show", { detail: currentControl }));
 
   els.outline.setAttribute("d", d.join(" "));
   els.spine.setAttribute("d", spine.join(" "));
@@ -1478,5 +1480,15 @@ window.addEventListener("nonic:control", (event) => {
     : elevate(points.map(([x, y]) => [x, y] as Point), points.length - 1, 9);
   autoControl = control;
   stroke = control.map(([x, y]) => [x, y] as Point);
+  schedule();
+});
+
+// the 72 grid's drags are control-point moves
+window.addEventListener("nonic:points", (event) => {
+  const points = (event as CustomEvent<Point[]>).detail;
+  if (!Array.isArray(points) || points.length !== 10) return;
+  autoControl = points.map(([x, y]) => [x, y] as Point);
+  currentControl = autoControl;
+  baseGuide = null;
   schedule();
 });

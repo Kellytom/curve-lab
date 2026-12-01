@@ -18,6 +18,8 @@
  *   Esc              deselect, then clear
  *   click / drag     add / move; Alt+click adds a second point on a taken cell
  */
+(() => {
+
 
 const GRID = 13; // 13 dots across, so dot 6 is the middle
 const COUNT = 10; // a nonic holds ten points
@@ -290,3 +292,4 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
 
   paint();
 }
+})();
