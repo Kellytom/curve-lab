@@ -5,7 +5,7 @@
 // carefully since i dont believe you actually are using math theorems and
 // algorithms like solve y=x^2 when x=0, basic basic high school stuff".
 //
-// So this module does the high-school arithmetic visibly: put a t in, get an x
+// So this module does the arithmetic visibly: put a t in, get an x
 // and a y, mark it. It uses the printed formula (the curve), never the stored
 // rows. d3 supplies the scales and the smooth line; y is flipped once at output,
 // because data is y up and a drawing is y down.

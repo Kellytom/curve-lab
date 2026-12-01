@@ -1,4 +1,4 @@
-// The curve's own picture: put t in, get a point. The high-school arithmetic.
+// The curve's own picture: put t in, get a point.
 //
 // The operator, 2026-12-01: "how about the picture of the curve? how is anyone
 // supposed to understand without that to start?" and "graphically explain
