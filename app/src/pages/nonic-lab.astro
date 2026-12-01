@@ -133,10 +133,13 @@ import { NONIC_BASES } from "../lib/nonic-bases.ts";
           <g id="ql-hud-chosen"></g>
           <circle id="ql-hud-cursor" cx="130" cy="130" r="7" fill="none" stroke="#7a3b00" stroke-width="2" />
         </svg>
-        <p class="ql-hud-help">Arrows move the cursor from the middle. <kbd>Enter</kbd> adds the
-          point under it; the line shows the order. <kbd>Backspace</kbd> removes the last,
-          <kbd>Esc</kbd> clears. A nonic holds ten points; an eleventh drops the first. Click or
-          drag on the grid instead of the keys if you prefer.</p>
+        <p class="ql-hud-note" id="ql-hud-note">no points yet</p>
+        <p class="ql-hud-help">Arrows move the cursor from the middle; <kbd>Enter</kbd> adds the
+          point under it. Click an empty dot to add, drag a chosen dot to move it, double-click to
+          remove it. <kbd>[</kbd> and <kbd>]</kbd> step through the points,
+          <kbd>Shift</kbd>+arrows move the selected one, <kbd>Backspace</kbd> removes it,
+          <kbd>Esc</kbd> deselects, then clears. A nonic holds ten points; an eleventh drops the
+          first.</p>
       </aside>
 
       <form class="ql-form" aria-label="Nonic sandbox controls">
@@ -321,6 +324,7 @@ import { NONIC_BASES } from "../lib/nonic-bases.ts";
     .ql-hud h2 { font-size: 15px; margin: 0 0 6px; }
     .ql-hud svg { display: block; width: 100%; height: auto; background: #fff; border: 1px solid #e6dccb; }
     .ql-hud svg:focus { outline: 2px solid #7a3b00; outline-offset: 2px; }
+    .ql-hud-note { font: 12px/1.4 ui-monospace, Menlo, monospace; color: #7a3b00; margin: 6px 0 0; }
     .ql-hud-help { font-size: 12px; line-height: 1.45; color: #6b5d49; margin: 8px 0 0; }
     .ql-hud-help kbd { font: inherit; color: #2e2413; background: #f7f2e6; border: 1px solid #d9c9a8; padding: 0 4px; border-radius: 2px; }
     .ql-figure {
