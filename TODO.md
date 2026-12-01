@@ -1170,3 +1170,20 @@ now make a loss cheap to undo (`state/COMMANDS-int.md`,
 - **Prove the fix, do not assume it.** A test that a command file survives a sync
   cycle: run `scripts/sync-data.sh` with a modified command and confirm it is not
   committed by the sync.
+
+## Deferred — the banned names in older text, 2026-12-01
+
+The rule (operator): the three names in `AGENTS.md` §Words that are not allowed are
+banned in any file, at any time. My new writing is clean; the older files still carry
+them and are swept as their own action, not mixed into a feature commit.
+
+- **`state/DESIGN-int.md`**, the offset and rail sections, lines ~505, 511, 872, 895,
+  943–944, 958, 977, 1097: "fold" as a name for a computed value and as a verb. Replace
+  with "cut off", "loop through itself", "the offset guard", "the guard value".
+- **`LTMemory-int.md`**, lines ~343 and ~349: "the rung ladder" and "the 3-4-5 ladder".
+  Say "the chain sizes" and "the p-triple steps".
+- **`workbench/ph-nth-sandbox.html`** and its generator: the sandbox titles the boxes
+  with the banned word; rename in the generator, then rebuild.
+- Method: one commit per file, a `grep -rn` proof that the file is clean, and no
+  rewording of the maths while doing it.
+

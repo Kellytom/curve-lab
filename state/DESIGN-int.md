@@ -1786,7 +1786,7 @@ The 18 exponent curves stay out of the record: a rational curve is not a polynom
 the contract forbids the `weights` a rational span would need. They are named in the
 report rather than approximated silently.
 
-## 2026-12-01 — the fold: symmetry halves the degree, and the steps are linear conditions
+## 2026-12-01 — the even–odd split: symmetry halves the degree, and the steps are linear conditions
 
 The operator's correction that produced this: "WE DEAL IN ALGORITHMS AND FORMULA NOT
 POINTS AND SPEEDS AND DATA", and "i assume it is better to use nonics because we can
@@ -1804,8 +1804,8 @@ divide them exactly in half".
   each part is zero), and a nonic meeting them is the same curve as a septic. Going
   down is choosing a member of a linear sub-family, never fitting samples.
 - **The reason it matters.** The old work lowered degree by conversion and measured
-  the deviation, which is why a small number could pass for success. The fold makes
+  the deviation, which is why a small number could pass for success. The split makes
   the exact cases exact and names the inexact ones.
-- **Where it is proved.** `tests/test_fold.py` (exact `Fraction` arithmetic) and
+- **Where it is proved.** `tests/test_split.py` (exact `Fraction` arithmetic) and
   `redo.md` §3–§5.
 

@@ -43,7 +43,7 @@ the formula first, then the numbers; measure only to test what the formula says.
 rule is kept by thinking, not by a new checker — "harness yourself without blocking
 yourself". Full text: `AGENTS.md` §Reason from the formula.
 
-**The fold, and why the steps go two at a time.** Write `w = 2t − 1` and `u = w²`.
+**The even–odd split, and why the steps go two at a time.** Write `w = 2t − 1` and `u = w²`.
 Every polynomial splits exactly as `p(t) = E(u) + w·O(u)`, and the split halves the
 degree (`deg E ≤ ⌊n/2⌋`, `deg O ≤ ⌊(n−1)/2⌋`), so one degree of `E` is two degrees
 of `p`. A curve is its own mirror image about `x = c` exactly when `E_x` is constant
@@ -54,7 +54,7 @@ the linear condition "the `u⁴` coefficients of `E` and `O` vanish", then `u³`
     x(t) = t,  y(t) = −5t + 23t² − 36t³ + 18t⁴,  origin (0, 0)
     E_x = 1/2,  O_x = 1/2,  E_y = −1/8 − u + (9/8)u²,  O_y = 0,  mirror axis x = 1/2
 
-Checked in exact fractions by `tests/test_fold.py` (5 tests). The plan and its log:
+Checked in exact fractions by `tests/test_split.py` (5 tests). The plan and its log:
 `redo.md`.
 
 ## The rules that cost time

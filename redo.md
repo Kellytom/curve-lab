@@ -47,7 +47,7 @@ Every point in every figure is the formula evaluated at one `t`, and is labelled
 such. The lattice hits are the formula at the rational `t` that land on whole
 numbers; that is the Pythagorean triple machinery, not a point list.
 
-## 3. The fold — the theorem that makes the steps exact
+## 3. The even–odd split — the theorem that makes the steps exact
 
 Write
 
@@ -87,9 +87,9 @@ odd part. Both cases are checks on coefficients, and a curve can meet one condit
 and fail the other: `c-0010` m-arch has `E_x` constant and `O_y` of degree 1, so it
 is **not** mirrored, and the test says so.
 
-**Cutting in half and folding are different, and only the second lowers the degree.**
+**Cutting in half at the middle and the split are different, and only the split lowers the degree.**
 Cutting at `t = 1/2` (de Casteljau) is exact for every curve and every degree, but
-the halves are still the same degree. Folding is exact and _does_ lower the degree,
+the halves are still the same degree. The split is exact and _does_ lower the degree,
 by two. That is the "divide them exactly in half" the operator means, and it is why
 the steps go **9 → 7 → 5 → 3** rather than 9 → 8 → 7.
 
@@ -103,7 +103,7 @@ y(t) = −5t + 23t² − 36t³ + 18t⁴
 origin (0, 0)
 ```
 
-Fold it. With `w = 2t − 1`:
+Split it. With `w = 2t − 1`:
 
 ```
 x = 1/2 + (1/2)·w                    E_x = 1/2          O_x = 1/2
@@ -111,7 +111,7 @@ y = −1/8 − u + (9/8)·u²              E_y = [−1/8, −1, 9/8]   O_y = 0
 ```
 
 So wave3 is mirrored about `x = 1/2`, and its content is the pair
-`(E_x, E_y)` of degrees `(0, 2)`: a curve of **position degree 4 folded to content
+`(E_x, E_y)` of degrees `(0, 2)`: a curve of **position degree 4, content
 degree 2**. Put in `t = 1/4`: `y = 18/256 − 4/16 − 1/8 = −39/128`; put in
 `t = 3/4`, the same, which is the mirror the numbers promised.
 
@@ -122,7 +122,7 @@ test knows is not mirrored passes the mirror condition.
 ## 5. Why the steps are two at a time, and why they are exact
 
 The curves of degree at most 9 are a **linear space**, and so are the curves of
-degree at most 7. The second sits inside the first. What the fold does is write both
+degree at most 7. The second sits inside the first. What the split does is write both
 spaces in coordinates where the inclusion is visible: by degrees,
 
 | position degree | `E` degree | `O` degree |
@@ -143,7 +143,7 @@ does **not** meet the condition has no exact lower-degree twin, and the plan say
 plainly instead of reporting a small number as if it were success.
 
 A second symmetry, when the parameter honours it (the half-curve is itself mirrored,
-which is the "quarter"), folds `u` again and drops four degrees at once. It is a
+which is the "quarter"), splits `u` again and drops four degrees at once. It is a
 condition to test, not to assume.
 
 ## 6. The algorithm
@@ -173,10 +173,10 @@ numbers are coefficients and the exact values they produce.
 | #   | action                                                                                                                             | Proves                                                                                  | check                                                                                                                                   |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | R1  | origin `(x₀, y₀)` in the Prisma schema, the seed and the export; every curve carries both formulae                                 | every curve in the database has a finite origin and a printed `x(t)`, `y(t)`            | `node app/scripts/check-db.mjs` and an origin count of 412/412; a row without a formula fails                                           |
-| R2  | the fold as a shared tool: `curve_lab/fold.py` with `split`, `unfold`, `mirror_axis`, used by the catalogue                        | the split and the mirror test are one implementation, not a page's private arithmetic   | `tests/test_fold.py` (split rebuilds every test polynomial; m-arch is not mirrored; wave3 is, at `x = 1/2`)                             |
-| R3  | re-read every chosen curve through the algorithm: formula, origin, fold degrees, mirror axis, and which step conditions hold       | a table of curves by **content degree**, with the condition that makes each step exact  | a script prints the four degrees per curve, and every claimed step shows its vanishing coefficient; no sampled error is used as a proof |
+| R2  | the split as a shared tool: `curve_lab/split.py` with `split`, `rebuild`, `mirror_axis`, used by the catalogue                        | the split and the mirror test are one implementation, not a page's private arithmetic   | `tests/test_split.py` (the split rebuilds every test polynomial; m-arch is not mirrored; wave3 is, at `x = 1/2`)                             |
+| R3  | re-read every chosen curve through the algorithm: formula, origin, split degrees, mirror axis, and which step conditions hold       | a table of curves by **content degree**, with the condition that makes each step exact  | a script prints the four degrees per curve, and every claimed step shows its vanishing coefficient; no sampled error is used as a proof |
 | R4  | the picks page: every figure drawn from the formula, every point set labelled "example points from the formula", the origin marked | no figure shows a point the formula does not produce, and no figure lacks the origin    | the page check reads each figure for the origin mark and the label                                                                      |
-| R5  | memory: the formulae and the fold theorem in `LTMemory-int.md` and `state/DESIGN-int.md`, not only on a page                       | a session that reads the memory knows the object and the fold without opening this file | the memory checker, and a grep that finds `w = 2t − 1` and the wave3 formulae in `LTMemory-int.md`                                      |
+| R5  | memory: the formulae and the split theorem in `LTMemory-int.md` and `state/DESIGN-int.md`, not only on a page                       | a session that reads the memory knows the object and the split without opening this file | the memory checker, and a grep that finds `w = 2t − 1` and the wave3 formulae in `LTMemory-int.md`                                      |
 | R6  | the hold list: curves that are not mirrored or not symmetric stay listed as such, with the failing condition                       | no asymmetric curve is described as reproducible exactly                                | the hold list names each curve and its failed condition                                                                                 |
 
 ## 8. Kept, and dropped
@@ -188,7 +188,7 @@ chain sizes as _views_ of one curve. The plates, the names, the chosen marks.
 **Dropped as the way of working.** Counting spans as a result. Quoting a fit error as
 evidence of quality. Calling the stored rows the curve. Treating drawn dots as data
 rather than as the formula evaluated. Inventing words: "rung", "miss", "station"
-alone, "ladder", "descent", "fold" as names.
+alone, and the three names banned in `AGENTS.md`.
 
 ## 9. Vocabulary
 
@@ -200,18 +200,18 @@ alone, "ladder", "descent", "fold" as names.
 | the deviation; deviates by                          | bare "miss"                                         |
 | a chain of four, six, eight, ten points; chain size | "rung"                                              |
 | the origin, `x(0)` and `y(0)`                       | a constant left out                                 |
-| the fold; the content degree                        | "ladder", "descent"                                 |
+| the split; the content degree                       | the three names banned in `AGENTS.md`               |
 | the steps 9 → 7 → 5 → 3                             | "rungs"                                             |
 
 ## 10. Log
 
 **2026-12-01, entry 1 — the theorem and its check.**
-Wrote the fold theorem (`p = E(u) + w O(u)`, `u = w²`, `w = 2t − 1`), its degree
+Wrote the split theorem (`p = E(u) + w O(u)`, `u = w²`, `w = 2t − 1`), its degree
 bound, and the mirror condition. Verified on `c-0022` wave3 in exact fractions:
 `E_x = 1/2`, `O_x = 1/2`, `E_y = [−1/8, −1, 9/8]`, `O_y = 0`, mirror axis
 `x = 1/2`. Verified that `c-0010` m-arch fails the mirror condition (`O_y` has degree
 
-1. so the test can fail. `tests/test_fold.py`: 5 tests, 5 pass. Nothing sampled;
+1. so the test can fail. `tests/test_split.py`: 5 tests, 5 pass. Nothing sampled;
    every number a `Fraction`.
 
 Next entry: R1 (origin and formulae in the database and the seed).

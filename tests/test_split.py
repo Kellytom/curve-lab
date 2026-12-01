@@ -1,4 +1,4 @@
-"""The fold: a symmetric curve is written in half the variable, exactly.
+"""The even–odd split: a symmetric curve is written in half the variable.
 
 The operator, 2026-12-01: "only logic, no number crunching"; "find the
 algorithmic solution, not data points"; "i assume it is better to use nonics
@@ -49,7 +49,7 @@ def shift(p: list[F], h: F) -> list[F]:
     return out
 
 
-def fold(p: list[F]) -> tuple[list[F], list[F]]:
+def split(p: list[F]) -> tuple[list[F], list[F]]:
     """p(t) = E(u) + w·O(u) with w = 2t−1, u = w². Returns (E, O)."""
     q = shift(p, F(1, 2))  # t = s + 1/2, so q holds p in powers of s
     even = []
@@ -62,7 +62,7 @@ def fold(p: list[F]) -> tuple[list[F], list[F]]:
     return even, odd
 
 
-def unfold(even: list[F], odd: list[F]) -> list[F]:
+def rebuild(even: list[F], odd: list[F]) -> list[F]:
     """The coefficient list of the even part plus w times the odd part, in t."""
     n = max(2 * (len(even) - 1), 1 + 2 * (len(odd) - 1), 0)
     total = [F(0)] * (n + 1)
@@ -99,8 +99,8 @@ def mirror_axis(x: list[F], y: list[F]) -> F | None:
     (O_y zero). The two conditions are separate, and a curve can meet one
     without the other: c-0010 has E_x constant and O_y of degree 1.
     """
-    ex, _ = fold(x)
-    _, oy = fold(y)
+    ex, _ = split(x)
+    _, oy = split(y)
     if degree(ex) == 0 and degree(oy) == -1:
         return ex[0]
     return None
@@ -113,22 +113,22 @@ def degree(p: list[F]) -> int:
     return -1
 
 
-class FoldTest(unittest.TestCase):
+class SplitTest(unittest.TestCase):
     def test_every_polynomial_splits_into_even_and_odd_parts(self):
         for p in (WAVE_X, WAVE_Y, MARCH_X, MARCH_Y):
-            E, odd = fold(p)
-            self.assertEqual(unfold(E, odd), p)
+            E, odd = split(p)
+            self.assertEqual(rebuild(E, odd), p)
 
     def test_the_split_halves_the_degree(self):
-        E, odd = fold(WAVE_Y)
+        E, odd = split(WAVE_Y)
         self.assertEqual(degree(E), 2)
         self.assertLessEqual(degree(odd), 0)
         self.assertLessEqual(2 * degree(E), degree(WAVE_Y))
 
     def test_wave3_is_mirrored_about_x_equals_one_half(self):
         """E_x is constant and O_y is zero: the curve is its own mirror image."""
-        ex, ox = fold(WAVE_X)
-        ey, oy = fold(WAVE_Y)
+        ex, ox = split(WAVE_X)
+        ey, oy = split(WAVE_Y)
         self.assertEqual(degree(ex), 0)
         self.assertEqual(ex, [F(1, 2)])
         self.assertEqual(ox, [F(1, 2)])
@@ -141,12 +141,12 @@ class FoldTest(unittest.TestCase):
         self.assertEqual(mirror_axis(WAVE_X, WAVE_Y), F(1, 2))
 
     def test_one_step_down_is_one_folded_coefficient_vanishing(self):
-        """A curve whose folded parts reach degree 3 is a septic AND a nonic."""
+        """A curve whose split parts reach degree 3 is a septic AND a nonic."""
         E = [F(1), F(2), F(3), F(4)]
         odd = [F(5), F(6), F(7), F(8)]
-        p = unfold(E, odd)
+        p = rebuild(E, odd)
         self.assertEqual(degree(p), 7)
-        pe, po = fold(p)
+        pe, po = split(p)
         self.assertEqual((pe, po), (E, odd))
 
 
