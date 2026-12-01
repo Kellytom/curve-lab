@@ -29,6 +29,10 @@ const A = 9.5; // half a cell along x
 const B = 5.5; // half a cell along y
 const RISE = 7; // how far each point is lifted by its order, in drawing units
 
+// the standard hue cycle: red, yellow, green, cyan, blue, magenta at S 100%, L 50%
+const HUES = [0, 60, 120, 180, 240, 300];
+const hueOf = (index: number): string => `hsl(${HUES[index % HUES.length]} 100% 50%)`;
+
 // the floor onto the pad: 50 px a cell, both ways, centred
 const CELL = 50;
 const SIDE = CELL * (GRID - 1);
@@ -81,22 +85,26 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
       return;
     }
     const [c, r] = chosen[selected];
-    note.textContent = `point ${selected + 1} at (${c}, ${r}), lifted ${selected}`;
+    const names = ["red", "yellow", "green", "cyan", "blue", "magenta"];
+    note.textContent = `point ${selected + 1} (${names[selected % 6]}) at (${c}, ${r}), lifted ${selected}`;
   };
 
   const paint = () => {
     lines.replaceChildren();
     chosenLayer.replaceChildren();
-    if (chosen.length > 1) {
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
-      path.setAttribute(
-        "points",
-        chosen.map(([c, r], index) => place(c, r, liftOf(index)).join(",")).join(" "),
-      );
-      path.setAttribute("fill", "none");
-      path.setAttribute("stroke", "#7a3b00");
-      path.setAttribute("stroke-width", "1.4");
-      lines.append(path);
+    // one segment at a time, coloured by the point it runs to
+    for (let index = 1; index < chosen.length; index += 1) {
+      const [x0, y0] = place(chosen[index - 1][0], chosen[index - 1][1], liftOf(index - 1));
+      const [x1, y1] = place(chosen[index][0], chosen[index][1], liftOf(index));
+      const segment = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      segment.setAttribute("x1", String(x0));
+      segment.setAttribute("y1", String(y0));
+      segment.setAttribute("x2", String(x1));
+      segment.setAttribute("y2", String(y1));
+      segment.setAttribute("stroke", hueOf(index - 1));
+      segment.setAttribute("stroke-width", "1.6");
+      segment.setAttribute("stroke-linecap", "round");
+      lines.append(segment);
     }
     chosen.forEach(([c, r], index) => {
       const [fx, fy] = place(c, r); // the floor dot
@@ -112,8 +120,12 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
       const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       dot.setAttribute("cx", String(x));
       dot.setAttribute("cy", String(y));
-      dot.setAttribute("r", index === selected ? "4.6" : "2.8");
-      dot.setAttribute("fill", index === selected ? "#9a3b2a" : "#7a3b00");
+      dot.setAttribute("r", index === selected ? "4.8" : "3.2");
+      dot.setAttribute("fill", hueOf(index));
+      if (index === selected) {
+        dot.setAttribute("stroke", "#2e2413");
+        dot.setAttribute("stroke-width", "1.4");
+      }
       chosenLayer.append(dot);
     });
     const [cx, cy] = place(at[0], at[1]);
