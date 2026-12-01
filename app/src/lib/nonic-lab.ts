@@ -26,6 +26,7 @@ export {
   cubicChain,
   chainError,
   chainErrorOf,
+  elevate,
   hermiteChain,
   joinReport,
   g3JoinPair,

@@ -35,6 +35,7 @@ import {
   outlineCrossings,
   outlinePath,
   nonicAt,
+  elevate,
   rails,
   reduceStroke,
   type Point,
@@ -1457,3 +1458,20 @@ paintManual();
 
 // the URL decides: ?autodraw=N, ?sheet, or the first base curve above
 void bootAutodraw();
+
+// the point HUD: its chosen points are the control points, drawn directly
+window.addEventListener("nonic:control", (event) => {
+  const points = (event as CustomEvent<Point[]>).detail;
+  if (!Array.isArray(points) || points.length < 2) return;
+  baseGuide = null;
+  baseControl = null;
+  baseUid = "";
+  els.base.value = "";
+  // fewer points than a nonic holds: raise the lower-degree curve exactly
+  const control = points.length === 10
+    ? points.map(([x, y]) => [x, y] as Point)
+    : elevate(points.map(([x, y]) => [x, y] as Point), points.length - 1, 9);
+  autoControl = control;
+  stroke = control.map(([x, y]) => [x, y] as Point);
+  schedule();
+});
