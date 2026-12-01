@@ -20,6 +20,32 @@
 > writing; older files by other agents still carry them and are swept separately.
 
 
+## Reason from the formula
+
+The operator, 2026-12-01: "when i say dont fall back on statistics and data
+collection, find a way to focus your thinking on higher things; the formulae that
+makes data. anyone can crunch data." And: "harness yourself without blocking
+yourself."
+
+A curve here is **two formulae and an origin**. `x(t)` and `y(t)` are the curve.
+The stored coefficient rows are those formulae written out, the control points are
+the formulae's derivatives at a chosen `t`, a drawn dot is the formulae evaluated
+at one `t`, and a database row is a place a formula was written down. None of those
+is the curve, and none of them answers a question about the curve. So:
+
+- **Answer with the formula first.** When a curve comes up, write `x(t)` and `y(t)`
+  (or the rational form) and its origin, then the numbers that follow from them.
+- **Data is evidence, never the subject.** Measure and count only to test a claim
+  that came from reading the formula. A pattern found by crunching rows is a guess
+  *about* the formula; prove it on the formula.
+- **Reason, then check.** The reasoning is the work; a check confirms it cheaply.
+  A session that starts with a search and ends with a table has not done the work.
+- **Harness yourself without blocking yourself.** This rule is kept by judgement,
+  not by a new gate. A rule that must fail a command is for behaviour that must not
+  regress; a habit of thought is kept by thinking. Turning every instruction into a
+  script that has to pass adds one more thing that stops the work instead of
+  starting it.
+
 Instructions accumulate. The operator's latest message is authoritative, and a
 new emphasis adds to the work rather than replacing what came before. Read what
 the work needs, not only what the handoff names.

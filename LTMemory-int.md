@@ -34,6 +34,15 @@ found curve can be measured, named and recognised again instead of being redrawn
 by eye. Operator, 2026-11-30: "the deeper point of the project; to find classic
 or archetypal curves by using higher order rational parametric polynomials".
 
+**The formula is the object; data is evidence.** Operator, 2026-12-01: "when i say
+dont fall back on statistics and data collection, find a way to focus your thinking
+on higher things; the formulae that makes data. anyone can crunch data." A curve is
+`x(t)`, `y(t)` and an origin. The coefficient rows, the sampled path, the dots, the
+database row are all products of that formula and are named as products. Answer with
+the formula first, then the numbers; measure only to test what the formula says. The
+rule is kept by thinking, not by a new checker — "harness yourself without blocking
+yourself". Full text: `AGENTS.md` §Reason from the formula.
+
 ## The rules that cost time
 
 - **Language:** new code is TypeScript (AGENTS, 2026-11-24); legacy `.js` is DeepSeek2's
