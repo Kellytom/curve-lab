@@ -1,5 +1,5 @@
 /**
- * The type-size ladder: the numbers the header's A− / A+ buttons step through.
+ * The type-size steps: the numbers the header's A− / A+ buttons move through.
  *
  * The control lives in `app/src/scripts/type-size.ts`; the arithmetic lives here so a
  * test can check it without a browser. The scale is applied to `main` as a CSS `zoom`,
@@ -27,10 +27,10 @@ export function normaliseScale(raw: number): number {
 
 /**
  * The next step up or down from here, so a hand-set 113% still moves one notch rather
- * than jumping to the next multiple. At the end of the ladder the scale stays put.
+ * than jumping to the next multiple. At the end of the list the scale stays put.
  */
 export function nextScale(from: number, direction: number): number {
-  const ladder = direction > 0 ? STEPS : [...STEPS].reverse();
-  const found = ladder.find((value) => (direction > 0 ? value > from + 0.001 : value < from - 0.001));
+  const steps = direction > 0 ? STEPS : [...STEPS].reverse();
+  const found = steps.find((value) => (direction > 0 ? value > from + 0.001 : value < from - 0.001));
   return found ?? from;
 }

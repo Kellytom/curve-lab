@@ -7,8 +7,8 @@
 > scales with the browser's zoom and a viewport fraction does not: 3.125vw is 48 px (half an inch at
 > 96 dpi) on a 1536 px window and stays the same screen size at every zoom. The header's
 > `A− / 100% / A+` control zooms `main` (operator, 2026-11-30: "put a +- button in every astro css so
-> wiwiwig what i want is what i get") and divides the width and the padding by the same factor, so the
-> type grows and the margin stays half an inch. A page never declares its own margin, and
+> wiwiwig what i want is what i get") and divides the padding by the same factor, so the type
+> grows and the margin stays half an inch. A page never declares its own margin, and
 > `node app/scripts/check-pages.mjs` fails when the rendered margin (`padding-left × zoom`) is not
 > 3.125vw of the viewport or a page lacks the three buttons.
 

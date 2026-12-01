@@ -7,7 +7,7 @@
  * One number drives it: `--type-scale` on the root. `main` is zoomed by that factor and its
  * width, ceiling and inline padding are divided by it, so the type grows and the half-inch
  * margin stays exactly a half inch — the compensation is in app-shell.css, not here.
- * Stored per browser so the choice survives a reload. The ladder is in
+ * Stored per browser so the choice survives a reload. The steps are in
  * `lib/type-scale.ts`, which a unit test can reach.
  */
 

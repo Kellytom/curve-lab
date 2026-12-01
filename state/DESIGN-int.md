@@ -1683,6 +1683,12 @@ Reason: a ceiling and a centred column are margins the reader did not ask for, a
 physical margin that moves with browser zoom is the fault the 3.125vw rule already fixed.
 The control gives the reader the size without touching the margin.
 
+**The same rule covers the generated document twins.** The operator pointed at
+`/mem-refl-think/001-finding-curves.html` as the example (2026-11-30): it had the 3.125vw
+padding but a `max-width: 65ch` column inside it and no control. `scripts/mem_refl_think.py`
+now writes the full-width box, the same three buttons and the same stored key, so the
+`/think` pages behave like every other page.
+
 ## 2026-11-30 · a star is a like; `**` chosen is the pick
 
 Operator, 2026-11-30: "add a 'chosen' button with a special ascii mark and we will mark them."

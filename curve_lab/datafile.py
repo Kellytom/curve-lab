@@ -56,6 +56,7 @@ FORMATS = {
     "wobble.json": "curve-lab.wobble/1",
     "near-zero.json": "curve-lab.near-zero/1",
     "operator-list.json": "curve-lab.operator-list/1",
+    "picks-analysis.json": "picks-analysis/1",
     "ph-11th-fitted-curves.json": "curve-lab.ph-fitted/1",
     "ph-fitted-curves.json": "curve-lab.ph-fitted/1",
     "ph-quintic-presets.json": "curve-lab.ph-quintic-presets/1",

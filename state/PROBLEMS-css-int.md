@@ -76,7 +76,7 @@ and padding are divided by it, so the type changes and the rendered margin stays
 
 **Guard:** `app/scripts/check-pages.mjs` fails when any route lacks the three buttons or
 when `padding-left × zoom` is not 3.125vw of the window;
-`node --test tests/js/type-scale.test.ts` covers the ladder and the stored value.
+`node --test tests/js/type-scale.test.ts` covers the steps and the stored value.
 
 ## How a new problem is added
 

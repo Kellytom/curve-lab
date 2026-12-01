@@ -101,13 +101,22 @@ in `localStorage` under `curve-lab:type-scale` and applied before the first pain
 reload never flashes 100%. It is on every page that renders through `BaseLayout`, and
 on the hub (`index.astro`, which renders its own document and header).
 
+**The generated document twins.** `mem-refl-think/*.html` (the `/think` runs, served
+by the Python server on :8003) are not Astro pages, but they obey the same rule: `main`
+fills the window, its padding is `max(12px, 3.125vw)` divided by the type scale, no
+inner 65ch column, and the same `A− / 100% / A+` group. The template is
+`scripts/mem_refl_think.py`; `tests/test_doc_twins.py` checks every twin and that the
+HTML is current.
+
 Checks:
 
 - `app/scripts/check-pages.mjs` — every route has the three buttons, and the rendered
   margin (`padding-left × zoom`) is 3.125vw of the window;
+- `tests/test_doc_twins.py` — the `/think` twins carry the margin and the three buttons,
+  and the generator's `--check` says they are current;
 - `app/scripts/check-layout.mjs`, run by `npm --prefix app run test:pages` — measures
   1280, 853, 683 and 420 px wide;
-- `node --test tests/js/type-scale.test.ts` — the ladder and the stored-value guard.
+- `node --test tests/js/type-scale.test.ts` — the steps and the stored-value guard.
 
 ## Type
 
