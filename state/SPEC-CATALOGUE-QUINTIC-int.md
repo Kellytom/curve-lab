@@ -135,7 +135,7 @@ free — not because halving needs an odd degree. The full statement is `state/Q
 
 **The one missing helper:** power coefficients → Bernstein control points,
 `b_k = Σ_(j≤k) a_j · C(k,j) / C(n,j)`. It belongs beside `fit_chain`; the reverse
-direction already exists in `add_found_curves.py`.
+direction already exists in `scripts/add_found_curves.py`.
 
 ## 5. What to build
 
