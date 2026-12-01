@@ -25,6 +25,13 @@ const ORIGIN = 10;
 const COUNT = 10; // a nonic holds ten points
 const HIT = 13; // how close a click must be to grab a chosen dot
 
+// The grid lands on the pad at 50 px a cell, both ways: a square on the HUD is a
+// square on the drawing. 12 cells is 600 px, centred in the 1024 by 729 pad.
+const CELL = 50;
+const SIDE = CELL * (GRID - 1);
+const LEFT = (1024 - SIDE) / 2;
+const TOP = Math.floor((729 - SIDE) / 2);
+
 const svg = document.getElementById("ql-hud") as SVGSVGElement | null;
 const lines = document.getElementById("ql-hud-lines");
 const chosenLayer = document.getElementById("ql-hud-chosen");
@@ -91,11 +98,7 @@ if (svg && lines && chosenLayer && cursor) {
 
   const send = () => {
     if (chosen.length < 2) return;
-    const left = 90, right = 1024 - 90, top = 70, bottom = 729 - 70;
-    const points = chosen.map(([c, r]) => [
-      left + (c / (GRID - 1)) * (right - left),
-      top + (r / (GRID - 1)) * (bottom - top),
-    ]);
+    const points = chosen.map(([c, r]) => [LEFT + c * CELL, TOP + r * CELL]);
     window.dispatchEvent(new CustomEvent("nonic:control", { detail: points }));
   };
 
