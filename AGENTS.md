@@ -192,6 +192,10 @@ Jargon is allowed only when it is the name of something real in the project
 
 - Say what a number measures and in what unit: "grid 1/27720", "bend 2.259
   (arc over chord)", not "pitch 27720".
+- **Plain English needs more words, not fewer.** The operator, 2026-11-30: "plain
+  english yes. that requires more words not less." Explain the idea, the reason, and
+  what follows, in full sentences; a table follows the prose as evidence, it does not
+  replace it. Never compress an answer to look brief.
 - No filler verbs: use "use", "show", "make", "fix" instead of "utilise",
   "leverage", "facilitate".
 - No sales words: "robust", "seamless", "powerful", "nice" — say what it does.
