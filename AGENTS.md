@@ -14,6 +14,12 @@
 
 # curve-lab — agent notes
 
+> **Words that are not allowed.** `ladder`, `descent` and `fold` are banned as
+> names, in any file, at any time, without explicit permission (operator,
+> 2026-11-30). Say **steps**, **going down**, or **cut in half**. This binds new
+> writing; older files by other agents still carry them and are swept separately.
+
+
 Instructions accumulate. The operator's latest message is authoritative, and a
 new emphasis adds to the work rather than replacing what came before. Read what
 the work needs, not only what the handoff names.
@@ -34,10 +40,10 @@ optional; `/fhandon` is the same opening for a focused `/fstart` session.
   memory checker's line — about a tenth of what `/focus` loads.
 - `/memory` never replaces `/focus`. It answers what `/focus` deliberately does
   not load, and it never answers from a compaction summary.
-- **`/memory` refreshes the said roll; `/reflect` folds it.** The `/said` data comes
+- **`/memory` refreshes the said roll; `/reflect` merges it.** The `/said` data comes
   from a script, not from the app, so it goes stale without an error. Every
   `/memory` run re-writes the gitignored rolls and says how many messages are
-  unfolded; folding — judging each message against what answered it — stays with
+  unmerged; merging — judging each message against what answered it — stays with
   `/reflect`, because a recall command that edits the record it reports from can no
   longer be trusted.
 - `/reflect` is the write side: it records what this session learned, one home
@@ -215,7 +221,7 @@ each answer fixed something on the server without clicking the button on the pag
 - **When the ask is ambiguous, say so and act on the literal sentence.** Guessing a
   bigger, easier ask is how a two-line save request turned into two sessions of server
   work.
-- **The /said/ roll is checked at every boundary.** `scripts/said_checklist.py --write` folds
+- **The /said/ roll is checked at every boundary.** `scripts/said_checklist.py --write` merges
   new messages into `state/SAID-CHECKLIST-int.md`; the check fails on a missing row, changed
   words, or a `done` row with no real commit or file. It is local, like `data/said.json`,
   because the history is personal. Proof is the place the operator looks.
@@ -461,7 +467,7 @@ Start the one server if it is not already up (this is idempotent — it says
 .venv/bin/python -m unittest discover tests
 node --test tests/test_regressions.ts               # the fixed-bug register, ~5 s
 .venv/bin/python scripts/check_asks.py               # the operator's asks are recorded and closed
-.venv/bin/python scripts/said_checklist.py --write   # fold new /said/ messages into the roll
+.venv/bin/python scripts/said_checklist.py --write   # merge new /said/ messages into the roll
 .venv/bin/python scripts/said_checklist.py           # the roll: every message a row, every done proved
 .venv/bin/python scripts/check_command_log.py        # a command change with no line in mem-refl-think/LOG.md
 .venv/bin/python scripts/dev.py status               # what Dev would do next, one screen

@@ -26,12 +26,12 @@ are frozen. Nothing here waits on a choice.
 | the picks | `Note.chosen = 1` in `app/prisma/dev.db` | 65 marked plates |
 | the mirror | `workbench/curve-notes.json` | the same flags, committed |
 | the curves | `workbench/curve-registry.json` | 412 rows; `speedX`, `speedY` integer arrays; `kind`: `rows` or `path`; `params` for paths |
-| the analysis | `workbench/picks-analysis.json` | the 58, folded, with degree, stationary points, symmetry, grid |
+| the analysis | `workbench/picks-analysis.json` | the 58, trimmed plates reduced to their parents, with degree, stationary points, symmetry, grid |
 | the analysis script | `scripts/picks_analysis.py` | regenerates the file above |
 
-**The fold rule.** A trimmed or tuned plate is its parent seen at a shorter range
+**The parent rule.** A trimmed or tuned plate is its parent seen at a shorter range
 (`params.variantOf`, or `params.cut.of`): 65 marks become **58 curves**. Seven are
-folded: `c-0001a`, `c-0022a`, `c-0028a`, `c-0057a`, `c-0057b`, `c-0057c`,
+reduced to their parent: `c-0001a`, `c-0022a`, `c-0028a`, `c-0057a`, `c-0057b`, `c-0057c`,
 `c-0058a`.
 
 **The census the build depends on.** 58 curves: **40 station curves** (integer
@@ -92,9 +92,9 @@ position degree `n` written at `n+1` has a zero leading coefficient and is the
 same curve. The 13 octics are therefore nonics with `a9 = 0`, and the first step
 down removes the eighth-degree term only.
 
-**The half cut does not depend on the degree.** Every symmetric curve folds
+**The half cut does not depend on the degree.** Every symmetric curve halves
 exactly, odd or even: a half-turn curve gives back the other half rotated 180°, a
-mirrored curve gives it back reflected. The degree decides which of the two folds a
+mirrored curve gives it back reflected. The degree decides which of the two halvings a
 full-degree curve has (odd position degree with both coordinates odd is the
 half-turn; even position degree with one coordinate odd is the mirror), but
 elevation does not change a curve's symmetry, so an octic written as a nonic stays

@@ -1129,3 +1129,12 @@ building `/ponder` and are **not** done now, on purpose.
   `x = C(t)^p`, `y = S(t)^q`; symmetric in the formula, but with no station form,
   so the station pipeline does not build them. They need the exponent emitter. Out
   of the first build; not forgotten.
+
+## Deferred — the banned words in older files — 2026-11-30
+
+- `ladder`, `descent` and `fold` are banned as names (both AGENTS files, 2026-11-30).
+  New writing obeys. Older state files by other agents still carry them; a sweep is
+  a separate action and must not rewrite another session's record blind.
+- The web idiom **above the fold** and the files `state/FOLD-int.md` /
+  `scripts/fold_report.mjs` are named after it. The idiom is standard web language,
+  not the banned name; renaming the files is a code change with references.

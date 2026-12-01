@@ -85,9 +85,9 @@ double-ended curves, a cutting choice on the same exponent set.
    radius, centre multiplicity and a scalar. The exponent emitter takes `p`, `q`, a
    block and cuts. A single "closed form" story that starts at cusps misses the
    centre of the taste.
-2. **The ladder is already in the data.** For 33 of 40, the speed is a polynomial in
+2. **The steps are already in the data.** For 33 of 40, the speed is a polynomial in
    `v = (2t−1)²` times at most one `u`. Substituting `v` halves the degree, which is
-   why degrees 7 and 5 are one construction at two multiplicities. The ladder page
+   why degrees 7 and 5 are one construction at two multiplicities. The steps page
    reads its levels from the station list; it does not invent them.
 3. **Shape and display are separate axes.** All 40 station picks carry `widthPct 0`,
    `plus 0`, `minus 0`, default profile. Their identity is the station list. For the
