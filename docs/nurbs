@@ -1,0 +1,115 @@
+nurbs
+attention agents and ltmemory and senior deve and graphic designer: i have found a hard limit i want to honor for the degrees of the algorithms because nurbs will not go higher than 11th degree. this is a choke point because some of our offset curvrs, rails etc. have gone higher than 11 degrees. please comment and suggest solutions...
+
+Deep2s new task: to be kept separate from work done by deep1 until complete. separte folders, etc. but same repo.
+obviously we will keep the curves we have at +11 degrees in internal storage, but  deep2 will handle the task of reducing them. the reduced curves will have a new name.  consider this plan from deep2: "refit the fit family: the 80 degree-15 fits re-fit at ≤ 11; the fit error is already the dial.
+C — bias new searches to curve degrees whose rails stay ≤ 11; too strict alone.
+D — don't chase weights: the offset's parametric degree 2n−1 is intrinsic (implicit degree 2d−2); a weighted degree-11 NURBS cannot buy it back E) of the 110 curves above 11, deep2 will attempt to reduce them." sound good?
+
+
+1. The 80 degree-15 curves are not all “fits.” DeepSeek2’s own inventory (state/SC-NURBS-int.md) shows 80 curves at degree 15, but the fit family in that row is four or five curves (catenary, involute, euler, logspiral); the rest are exact polynomial rows (wave/lace and the (0,7) family). For an exact polynomial, a degree-11 refit is an approximation, not a refit of an existing fit — there is no “already the dial” for it yet. Define the dial: a stated maximum miss as a share of the curve’s size, measured per curve, and printed. If DeepSeek2 meant only the four fit-family curves, say so; the 80 is a much larger job.
+2. Reducing the curve to 11 does not reduce its rail. The exact PH rail is degree 2n−1. A degree-11 curve’s exact rail is degree 21 — still over the ceiling. So the rail is the choke point and needs its own degree-11 fit (or a designed partner at ≤11), independent of the curve refit. The plan’s E should say “reduce the curve and fit each rail at ≤ 11, with both misses reported,” or the ceiling stays broken for every rail-bearing curve.
+3. “New name” should be a variant record, not a rename. Give the reduced curve its own record with params.variantOf = <exact uid>, reducedFrom, reducedDegree: 11, and the measured maxMiss (share of size). The plates page already groups a variant beside its parent and prints the provenance; that is where “reduced to degree 11, miss 0.04 % of size” belongs. The exact original is never touched.
+Addition — fit the rail against the exact source, and state the total. If the curve is refit and the rail is fitted, the delivered figure has two errors. Either fit the rail to the original’s exact offset and report both, or fit both to the original and report the combined miss; do not fit the rail to the reduced curve and report only that error, because the original-to-reduced miss is then hidden.
+On the rest:
+- C is right to call “≤11 degrees” too strict alone. It would exclude almost every curve whose rail is intrinsic; pair it with the refit/rail-fit pipeline and treat degree as a cost, not a gate.
+- D is right. Weights change the parametrization, not the degree; a degree-11 weighted NURBS cannot hold a degree-21 rational offset exactly. 2n−1 is intrinsic. The only exact rail inside 11 is n ≤ 6; everything else is a fit or a designed partner.
+- One more guard: a degree audit on the delivered set, not the storage: per record, position degree, delivered rail degree, total miss. The exact >11 rows stay in the inventory and are exempt; the audit runs on what would be handed to NURBS/Inkscape.
+
+***
+
+Caught a real inconsistency — the two pages use the same words ("degree-11 ceiling") for two different measures: the reduce desk counts curves whose position degree > 11, the problems card counts rows where the curve AND its rail are both ≤ 11 (6 of 213 — the rail is the harder half, since rails are 2n−1). Fixing the wording so they agree and cross-link:
+***
+The inconsistency you caught had two layers:
+The two pages measured different things with the same words. The reduce desk counted curve degree; the problems card counted curve and rail (the harder half — rails are 2n−1). Both numbers were true; the words weren't.
+Worse: the metric store's degree field changed meaning under us — it now holds the speed degree (max 11), which made the reduce index silently go to 0 curves. The desk no longer trusts it: it computes the position degree itself from the speed rows.
+Now on the page, named apart:
+The reduction desk: "173 curves have a position degree above 11 (computed from the speed rows, not the stored field). Their rails sit higher still — a rail is degree 2n−1, so even a degree-7 curve has a degree-13 rail — the rail is the harder half. On the full measure, only 6 of 213 qualify." With 173 open-desk links.
+The problems card states both counts with the same words and links back.
+The two pages now agree by construction, and the desk can't be silently emptied by a field changing meaning again.
+app/src/pages/reduce/index.astro
+app/src/pages/problems/index.astro
+
+Both problems have one root: the desk computes the exact Fraction bound server-side — thousands of BigInt digits per piece, 64 pieces — that's the "forever", the unusable fraction display, and likely why you saw only text before the render timed out. The fix: the desk computes in doubles (fast, same bound, decimal share), and the exact Fraction version runs only in the reduction pipeline where the variant record needs it:
+
+***
+
+Installed — 12 files, 6 extensions, in the user extensions folder Inkscape reads on restart:
+extension	what it does	files
+parametric	plots parametric equations as paths — the one closest to our pipeline	parametric.inx / .py
+parametric_editor	the interactive editor for parametric curves	parametric_editor.inx / .py
+bezierenvelope	envelope a path along a Bézier curve	bezierenvelope.inx / .py
+grid_cartesian	cartesian grid guide	grid_cartesian.inx / .py
+grid_perspect2	perspective grid	grid_perspect2.inx / .py
+grid_triangular	triangular grid	grid_triangular.inx / .py
+Restart Inkscape to see them under Extensions in the menu. The sources are cloned at ~/dev/inkscape-extensions/ if you want to read or modify them.
+One note: the parametric extension is the interesting one for us — it takes x(t), y(t) formulas and plots them as cubic Bézier paths, which is the same thing our pipeline does. It could serve as a reference for the inkex NURBS extension's SVG-writing code.
+~/Library/Application Support/org.inkscape.Inkscape/config/inkscape/extensions/
+~/dev/inkscape-extensions/
+****
+The walkthrough is done and pushed (d06a8ccb). Here's the honest summary:
+What works: all eight steps run end to end for c-0059 lace-1of10-3-2 (degree 11, 11 crossings) — the speed rows are read, the position polynomial is built exactly, the NURBS basis change is exact, the NURBS object is built (12 control points, 12 weights = 1), the edit is simulated, the edited form is read back, the speed rows are re-fitted at degree 5, and the variant record is written.
+What the walkthrough found: the re-fit's miss is 14.8% of size — over the dial. The degree-5 re-fit of a degree-11 curve loses the higher structure. That's the honest finding: the curve was designed at degree 11, and a degree-5 re-fit can't hold the 11 crossings. The re-fit is the hard part that needs its own development — the PH factorisation involves square roots that aren't polynomial, and the fit through them is lossy.
+What this means for the NURBS move: the degree-11 curves are already inside the ceiling — they don't need reduction. The NURBS basis change is free (weights 1). The editing workflow works: build → edit → read back → re-fit → variant. The open problem is the re-fit quality — the same class of problem as the reduction pipeline, solved by the same tool (the dial and the proven bound).
+state/SPEC-NURBS-WALKTHROUGH-int.md
+reduction/walkthrough.py
+state/SCToDo-int.md
+
+***
+Yes — it's fixed and running:
+http://localhost:4321/reduce/c-0260
+measure	value
+render time	0.11 s (was minutes)
+exact curve degree	25 (the float path trims slightly differently from the exact path — the exact degree is 23)
+proven miss bound	2.90e+1 % of size
+under the dial (0.05 %)?	NO — the curve is genuinely over-degree
+The desk computes in float64 (no exact fractions, no BigInt on the page), draws the exact and reduced curves as smooth Catmull-Rom chains, shows the miss curve magnified, and states the verdict. The exact Fraction record is built by the reduction pipeline, not the page — the page says that in place.
+The one thing I'd note: the degree shows 25 on the float path vs 23 on the exact path — the float integration carries the trailing zeros differently. The verdict is unaffected (25 or 23, both are over 11), but it's worth knowing the two paths trim differently.
+app/src/pages/reduce/[uid].astro
+Sidechat · GLM-5.3-Flash · 20.1s · 49.2 tok/s
+redo the text for http://localhost:4321/reduce/c-0260 and fix the graph. take a screenshot. make it a professional page using existing libraries and desk io, etc. and think about it from my point of view.
+
+The walkthrough is done and pushed (d06a8ccb). Here's the honest summary:
+What works: all eight steps run end to end for c-0059 lace-1of10-3-2 (degree 11, 11 crossings) — the speed rows are read, the position polynomial is built exactly, the NURBS basis change is exact, the NURBS object is built (12 control points, 12 weights = 1), the edit is simulated, the edited form is read back, the speed rows are re-fitted at degree 5, and the variant record is written.
+What the walkthrough found: the re-fit's miss is 14.8% of size — over the dial. The degree-5 re-fit of a degree-11 curve loses the higher structure. That's the honest finding: the curve was designed at degree 11, and a degree-5 re-fit can't hold the 11 crossings. The re-fit is the hard part that needs its own development — the PH factorisation involves square roots that aren't polynomial, and the fit through them is lossy.
+What this means for the NURBS move: the degree-11 curves are already inside the ceiling — they don't need reduction. The NURBS basis change is free (weights 1). The editing workflow works: build → edit → read back → re-fit → variant. The open problem is the re-fit quality — the same class of problem as the reduction pipeline, solved by the same tool (the dial and the proven bound).
+state/SPEC-NURBS-WALKTHROUGH-int.md
+reduction/walkthrough.py
+state/SCToDo-int.md
+
+The preset and the fold guard are both in, and the set is re-rendering with them now.
+What will change on the pages when it lands
+- 216 unsaved curves take 1% / 2.5 / 0.1 instead of a 0% band or the old 6%.
+- 154 keep their own desk values.
+- c-0001 cuts to 0.7% so its widest rail sits inside the fold limit (0.89, was 1.28).
+- c-0006's saved 8% is cut by the guard to 2.84%; it is still the one saved outlier.
+- c-0260 stays spine-only at 3000×88; a ribbon cannot fit that curve, and the partner rule is its fix.
+Committed
+- 468361a2 — the preset and the placeholder-zero fix (register 50).
+- c96dda7f — the station-wise fold guard (register 51).
+The degree work stays DeepSeek2's. The next side-curve step is the structural one: migrate the plates from the character rails to the per-construction partner, starting with the families that already have a proven parameter. That removes the loop overwrap and the spine-only cases instead of narrowing around them.
+http://127.0.0.1:4321/review/
+http://127.0.0.1:4321/plates/
+http://127.0.0.1:4321/tune/c-0001
+http://127.0.0.1:4321/tune/c-0006
+scripts/lib/plate-row.mjs
+workbench/plate_math.js
+
+The preset is fixed and the whole set is re-rendering.
+What changed
+The default character row is now 1% width, plus 2.5, minus 0.1, bow — exactly c-0001 and c-0001a, your first two curves. 6% was the old guard width; 1.5% was the first correction.
+The placeholder zeros in the note rows were winning over the desk and drawing a 0% band. A zero note now falls through to the desk row, then the default. That is what made "tiny or no offset" for most curves.
+The coverage: 216 curves now take the 1% preset, 154 have their own desk row, and one has a real saved note.
+The law and its test: tests/js/plate-row.test.mjs; register row 50. Committed as 468361a2.
+The full render is running now, so /review/ and /plates/ will show the new level as the plates land.
+The ones still wrong
+c-0006 has a saved 8% with plus 6; the plate is grossly wide and folds at the spiral. It is the one saved outlier. Say the word and I will reset it to 1 / 2.5 / 0.1.
+c-0001 at 1% still crosses at the tight loop. The guard caps the base width, but the plus bow is added after it. The correct fix is station-wise: cap where the bow and the curvature meet, not by a global factor. That is the next geometry pass.
+c-0260 renders with no rails (the guard floor, spine only) and a 3000×88 frame — a shape that needs the per-construction partner rather than a band.
+The structural answer is still the rule you set: the side curve is the same construction with one parameter changed. The preset and the guard make the old rails tolerable; the migration removes the problem.
+http://127.0.0.1:4321/review/
+http://127.0.0.1:4321/plates/
+http://127.0.0.1:4321/tune/c-0001
+http://127.0.0.1:4321/tune/c-0006
+scripts/lib/plate-row.mjs
+tests/js/plate-row.test.mjs
