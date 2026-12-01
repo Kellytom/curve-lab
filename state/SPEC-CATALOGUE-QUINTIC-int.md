@@ -7,6 +7,21 @@ built from, not read for interest.
 **Status.** Decided 2026-11-30. The method, the vocabulary and the order of work
 are frozen. Nothing here waits on a choice.
 
+## 0. Where everything lives
+
+The repository root is `/Users/thomaskelly/developer/curve-lab`. **Every path in
+this file is relative to it**, and every file the build creates stays inside it.
+
+- A session must run in this directory. A session started in `~` sees only the
+  global commands; `/focus` moves it here.
+- The record is `workbench/quintic-from-catalogue.json`, inside the repository, so
+  a normal commit and `scripts/sync-data.sh` both see it.
+- Two files necessarily live outside: `~/.config/opencode/opencode.jsonc` (client
+  settings) and `/Users/thomaskelly/AGENTS.md` (the house rules). Neither is
+  project work.
+- The Inkscape extensions are copied into the Inkscape profile by
+  `scripts/install_inkscape_quintic.sh`; their sources stay in `inkscape/`.
+
 ## 1. What done means
 
 1. Every one of the **58 chosen curves** has a record in
@@ -116,7 +131,7 @@ free — not because halving needs an odd degree. The full statement is `state/Q
 | `scripts/install_inkscape_quintic.sh` | installs all four files for Inkscape |
 | `docs/QUINTIC-EXPLAINED.md`, `docs/QUINTIC-GUIDE.md` | the user-facing explanation and reference |
 | `app/src/pages/quintic-lab.astro`, `app/src/lib/quintic-lab.ts`, `app/src/scripts/quintic-lab.ts` | the browser sandbox |
-| `app/src/pages/picks.astro`, `app/src/pages/api/curve-notes.ts` | the picks page and the save path |
+| `app/src/pages/picks.astro`, `app/src/pages/api/curve-notes.js` | the picks page and the save path |
 
 **The one missing helper:** power coefficients → Bernstein control points,
 `b_k = Σ_(j≤k) a_j · C(k,j) / C(n,j)`. It belongs beside `fit_chain`; the reverse
