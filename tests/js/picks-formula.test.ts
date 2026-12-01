@@ -13,6 +13,7 @@ import {
   coefficients,
   evaluate,
   figureChains,
+  figureDivide,
   figureFormula,
   figureHalf,
   hermitePiece,
@@ -81,8 +82,15 @@ test("a septic piece reproduces a degree-7 curve exactly", () => {
 
 test("the four-degree figure says which descriptions are exact", () => {
   const figure = figureChains(curve);
-  assert.match(figure.svg, /degree 9<\/tspan> · 10 pieces · exact/);
-  assert.match(figure.svg, /degree 7<\/tspan> · 8 pieces · exact/);
-  assert.match(figure.svg, /degree 5<\/tspan> · 6 pieces · worst error 0\.000/);
-  assert.match(figure.svg, /degree 3<\/tspan> · 4 pieces · worst error 0\.2/);
+  assert.match(figure.svg, /degree 9<\/tspan> · 10 spans of 10 points · exact/);
+  assert.match(figure.svg, /degree 7<\/tspan> · 8 spans of 8 points · exact/);
+  assert.match(figure.svg, /degree 5<\/tspan> · 6 spans of 6 points · worst error 0\.000/);
+  assert.match(figure.svg, /degree 3<\/tspan> · 4 spans of 4 points · worst error 0\.2/);
+});
+
+test("divide and conquer names the error at each step", () => {
+  const figure = figureDivide(curve);
+  assert.match(figure.svg, /A as one quintic, 6 points — worst error 0\.3/);
+  assert.match(figure.svg, /C \(the first quarter\) as one cubic, 4 points — worst error 0\.2/);
+  assert.match(figure.svg, /two cubics over the same quarter — worst error 0\.0/);
 });

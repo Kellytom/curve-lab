@@ -551,7 +551,7 @@ export function figureChains(curve: FormulaCurve): { svg: string; attrs: Record<
 
     const errorText = chain.error < 1e-9 ? "exact" : `worst error ${chain.error.toPrecision(3)}`;
     parts.push(
-      `<text x="66" y="26" font-size="13" fill="${chain.colour}"><tspan font-weight="700">degree ${chain.degree}</tspan> · ${chain.pieces} pieces · ${errorText}</text>`,
+      `<text x="66" y="26" font-size="13" fill="${chain.colour}"><tspan font-weight="700">degree ${chain.degree}</tspan> · ${chain.pieces} spans of ${chain.degree + 1} points · ${errorText}</text>`,
     );
     parts.push("</g>");
   });
@@ -559,5 +559,125 @@ export function figureChains(curve: FormulaCurve): { svg: string; attrs: Record<
   return {
     svg: `<svg viewBox="0 0 730 700" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="the curve at four degrees, each divided its own way">${parts.join("")}</svg>`,
     attrs: { "data-pk": "chains" },
+  };
+}
+
+/* ------------------------------------------- divide and conquer down to cubics */
+
+interface Fitted {
+  qx: number[];
+  qy: number[];
+  error: number;
+}
+
+function fitRange(px: number[], py: number[], t0: number, t1: number, degree: number): Fitted {
+  const hx = subPolynomial(px, t0, t1 - t0);
+  const hy = subPolynomial(py, t0, t1 - t0);
+  const qx = hermitePiece(hx, degree);
+  const qy = hermitePiece(hy, degree);
+  let error = 0;
+  for (let j = 0; j <= 60; j += 1) {
+    const v = j / 60;
+    const t = t0 + (t1 - t0) * v;
+    error = Math.max(error, Math.abs(evaluate(px, t) - evaluate(qx, v)), Math.abs(evaluate(py, t) - evaluate(qy, v)));
+  }
+  return { qx, qy, error };
+}
+
+function rowPanel(
+  px: number[],
+  py: number[],
+  t0: number,
+  t1: number,
+  spans: Array<{ from: number; to: number; fitted: Fitted }>,
+  title: string,
+  colour: string,
+): string {
+  const width = 700;
+  const height = 150;
+  const curve: Point[] = Array.from({ length: 121 }, (_, i) => {
+    const t = t0 + ((t1 - t0) * i) / 120;
+    return [evaluate(px, t), evaluate(py, t)] as Point;
+  });
+  const f = frame(curve, width, height);
+  const parts: string[] = [];
+  parts.push(`<rect width="${width}" height="${height}" fill="${PAPER}"/>`);
+  parts.push(axes(f));
+  const path = line<Point>()
+    .x((p) => f.draw(p)[0])
+    .y((p) => f.draw(p)[1])
+    .curve(curveCatmullRom.alpha(0.5));
+  parts.push(`<path d="${path(curve) ?? ""}" fill="none" stroke="#cbbf9f" stroke-width="3"/>`);
+  spans.forEach((span) => {
+    const points: Point[] = Array.from({ length: 25 }, (_, j) => {
+      const v = j / 24;
+      return [evaluate(span.fitted.qx, v), evaluate(span.fitted.qy, v)] as Point;
+    });
+    parts.push(`<path d="${path(points) ?? ""}" fill="none" stroke="${colour}" stroke-width="2.2"/>`);
+    const [cx, cy] = f.draw([evaluate(span.fitted.qx, 0), evaluate(span.fitted.qy, 0)]);
+    parts.push(`<circle cx="${cx}" cy="${cy}" r="3.4" fill="${colour}"/>`);
+  });
+  parts.push(`<text x="70" y="24" font-size="13" fill="${colour}">${title}</text>`);
+  return parts.join("");
+}
+
+/**
+ * Fig. P0e: divide and conquer. The curve is cut into A and B; A alone is put
+ * into one quintic (6 points); A is cut again into C and D; C alone is put into
+ * one cubic (4 points); C is cut once more and each half gets its own cubic.
+ */
+export function figureDivide(curve: FormulaCurve): { svg: string; attrs: Record<string, string> } {
+  const px = coefficients(curve.x);
+  const py = coefficients(curve.y);
+  const half = fitRange(px, py, 0, 0.5, 5);
+  const quarter = fitRange(px, py, 0, 0.25, 3);
+  const eighthA = fitRange(px, py, 0, 0.125, 3);
+  const eighthB = fitRange(px, py, 0.125, 0.25, 3);
+
+  const rows = [
+    rowPanel(px, py, 0, 1, [], "the curve, cut into A (first half) and B (second half)", MUTED),
+    rowPanel(
+      px,
+      py,
+      0,
+      0.5,
+      [{ from: 0, to: 0.5, fitted: half }],
+      `A as one quintic, 6 points — worst error ${half.error.toPrecision(3)}`,
+      GOLD,
+    ),
+    rowPanel(
+      px,
+      py,
+      0,
+      0.25,
+      [{ from: 0, to: 0.25, fitted: quarter }],
+      `C (the first quarter) as one cubic, 4 points — worst error ${quarter.error.toPrecision(3)}: not good enough`,
+      BRICK,
+    ),
+    rowPanel(
+      px,
+      py,
+      0,
+      0.25,
+      [
+        { from: 0, to: 0.125, fitted: eighthA },
+        { from: 0.125, to: 0.25, fitted: eighthB },
+      ],
+      `C cut once more: two cubics over the same quarter — worst error ${Math.max(eighthA.error, eighthB.error).toPrecision(3)}`,
+      SLATE,
+    ),
+  ];
+
+  const parts: string[] = [];
+  parts.push(`<rect width="700" height="660" fill="${PAPER}"/>`);
+  parts.push(
+    `<text x="16" y="20" font-size="15" fill="${INK}">Fig. P0e · <tspan font-weight="700">${curve.uid}</tspan> divide and conquer: cut, fit, cut again where the fit is poor</text>`,
+  );
+  rows.forEach((row, index) => {
+    parts.push(`<g transform="translate(0,${24 + index * 152})">${row}</g>`);
+  });
+  return {
+    svg: `<svg viewBox="0 0 700 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="divide and conquer down to cubics">${parts.join("")}</svg>`,
+    attrs: { "data-pk": "divide" },
   };
 }

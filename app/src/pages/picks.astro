@@ -17,7 +17,7 @@ import {
   figureSpeeds,
   type Picked,
 } from "../lib/picks-figures.ts";
-import { figureChains, figureFormula, figureHalf } from "../lib/picks-formula-figure.ts";
+import { figureChains, figureDivide, figureFormula, figureHalf } from "../lib/picks-formula-figure.ts";
 
 const FILE = fileURLToPath(new URL("../../../workbench/picks-analysis.json", import.meta.url));
 const data = JSON.parse(readFileSync(FILE, "utf8"));
@@ -40,6 +40,7 @@ const leadCurve = leadPick
 const formulaFigure = leadCurve ? figureFormula(leadCurve) : null;
 const halfFigure = leadCurve ? figureHalf(leadCurve) : null;
 const chainsFigure = leadCurve ? figureChains(leadCurve) : null;
+const divideFigure = leadCurve ? figureDivide(leadCurve) : null;
 
 // the chains to Inkscape: written by scripts/catalogue_quintic.py. The shared
 // contract is six-point spans, so the record carries the quintic chain and the
@@ -267,6 +268,43 @@ const centreLabel = (one: any) =>
           which is exactly the point at <code>t = 3/4</code>. Two numbers, one line, no picture
           needed — and the picture shows the same fact.</p>
 
+        <h3>Divide and conquer: cut, fit, cut again</h3>
+
+        <p class="lead">Your rule, one step at a time. Cut the curve in half: A and B. Put <b>A</b>
+          alone into one quintic — 6 points. That is much better than the whole curve in one, but
+          still 0.317 out. So cut A again into C and D, and put <b>C</b> alone into one cubic —
+          4 points, and it is 0.245 out, worse. So cut C once more, in half, and each half gets its
+          own cubic: the worst error falls to 0.026. Keep cutting only where the fit is poor, and
+          every leaf is a cubic; for this curve the leaves are eight cubics.</p>
+
+        {divideFigure && (
+          <figure class="pk-wide" {...divideFigure.attrs}>
+            <Fragment set:html={divideFigure.svg} />
+            <figcaption><b>Fig. P0e.</b> Divide and conquer. The pale line is the curve; the
+              coloured line is what that step puts into the shape. Each row zooms to the part it is
+              describing, so the labels compare like with like. A cut is only kept where the next
+              fit is still poor.</figcaption>
+          </figure>
+        )}
+
+        <table class="formulae">
+          <thead>
+            <tr><th>step</th><th>fitted to</th><th>points</th><th>worst error</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>the whole curve</td><td>one quintic</td><td>6</td><td>1.377</td></tr>
+            <tr><td>A, the first half</td><td>one quintic</td><td>6</td><td>0.317</td></tr>
+            <tr><td>C, the first quarter</td><td>one cubic</td><td>4</td><td>0.245</td></tr>
+            <tr><td>C cut in half</td><td>one cubic each</td><td>4</td><td>0.026</td></tr>
+            <tr><td>the whole curve, leaves</td><td>eight cubics</td><td>4</td><td>0.026</td></tr>
+          </tbody>
+        </table>
+
+        <p>The count is not fixed: it is whatever number of cubic leaves brings the error under
+          your tolerance. For this curve eight is enough for 0.026, and sixteen brings it to
+          0.002. What stays fixed is the rule — cut only where the fit is poor, and never cut a
+          piece that is already good.</p>
+
         <h3>Dividing the curve for each degree</h3>
 
         <p class="lead">Here is the same curve described four ways: as a nonic in ten pieces, a
@@ -287,13 +325,13 @@ const centreLabel = (one: any) =>
 
         <table class="formulae">
           <thead>
-            <tr><th>description</th><th>pieces</th><th>worst error</th><th>what it means</th></tr>
+            <tr><th>description</th><th>spans</th><th>worst error</th><th>what it means</th></tr>
           </thead>
           <tbody>
-            <tr><td>nonic, degree 9</td><td>10</td><td>0</td><td>exact: the same curve in different words</td></tr>
-            <tr><td>septic, degree 7</td><td>8</td><td>0</td><td>exact: the curve's own degree is 7 in <code>x</code></td></tr>
-            <tr><td>quintic, degree 5</td><td>6</td><td>0.0007</td><td>all but exact; <code>y</code> is exact</td></tr>
-            <tr><td>cubic, degree 3</td><td>4</td><td>0.245</td><td>visibly off: four pieces are too few</td></tr>
+            <tr><td>nonic, degree 9 (10 points a span)</td><td>10</td><td>0</td><td>exact: the same curve in different words</td></tr>
+            <tr><td>septic, degree 7 (8 points a span)</td><td>8</td><td>0</td><td>exact: the curve's own degree is 7 in <code>x</code></td></tr>
+            <tr><td>quintic, degree 5 (6 points a span)</td><td>6</td><td>0.0007</td><td>all but exact; <code>y</code> is exact</td></tr>
+            <tr><td>cubic, degree 3 (4 points a span)</td><td>4</td><td>0.245</td><td>visibly off: four pieces are too few</td></tr>
           </tbody>
         </table>
 
