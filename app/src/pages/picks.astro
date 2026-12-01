@@ -270,11 +270,12 @@ const centreLabel = (one: any) =>
 
         <h3>Divide and conquer: cut, fit, cut again</h3>
 
-        <p class="lead">Your rule, one step at a time, with the degrees corrected. Halving a
-          curve does <b>not</b> lower its degree: a piece of a degree-7 curve is still degree 7 in
-          its own parameter. So the exact description of A is a <b>septic</b> — 8 points, eight
-          conditions, the curve itself — not a quintic. The quintic is where the approximation
-          starts, and the table below is its price.</p>
+        <p class="lead">Your rule, one step at a time. The whole curve, A, C and then the
+          cubics: each step fits the part it is given, by the same rule used in the quintic lab —
+          cut at simple fractions of the span, place one span on each piece, match the ends and
+          their directions, join with C1. The degrees follow the curve: the curve is degree 7 in
+          <code>x</code>, so A is exact as a <b>septic</b> of 8 points, C is 0.0074 as a
+          <b>quintic</b> of 6 points, and the cubics follow.</p>
 
         {divideFigure && (
           <figure class="pk-wide" {...divideFigure.attrs}>
