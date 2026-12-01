@@ -7,7 +7,8 @@
  * the 1024 px pad. The cubic chain is not here: it is derived, and the file is the
  * record.
  */
-import type { Point, Rating } from "./nonic-lab.ts";
+import { nonicAt, type Point, type Rating } from "./nonic-lab.ts";
+import { quinticChain } from "./nonic-lab.ts";
 
 /** The store grid: 74,649,600 across a 1024 px pad. */
 export const STORE_PER_PX = 72_900;
@@ -20,29 +21,45 @@ export type LabView = {
   base: string | null;
 };
 
-export type LabFormula = {
-  /** What the formula describes: the distilled curve, not the quintic record. */
-  of: "distilled";
-  kind: "polynomial" | "parametric";
-  degree: number;
-  /** The plain lines, \n-separated: y = ... or x(t) = ..., y(t) = ... */
-  text: string;
-  latex: string[];
-  /** The control points on the 12-unit frame. */
-  points: [number, number][];
-  frame: { x0: number; y0: number; pxPerUnit: number };
-  /** Worst |formula - distilled curve| in the frame's units. */
-  error: number;
-  /** The pad's twelfths line, with the cost it measured. */
-  twelfths: string;
-};
+export type LabFormula =
+  | {
+      /** The curve as drawn: exact fractions, nothing rounded. */
+      of: "exact";
+      kind: "parametric";
+      degree: number;
+      unit: "px";
+      points: Array<[string, string]>;
+      text: string;
+      latex: string[];
+      error: number;
+    }
+  | {
+      /** A portable version in a 12-unit frame, with the cost it measured. */
+      of: "distilled";
+      kind: "polynomial" | "parametric";
+      degree: number;
+      text: string;
+      latex: string[];
+      points: [number, number][];
+      frame: { x0: number; y0: number; pxPerUnit: number };
+      error: number;
+      twelfths: string;
+    };
 
 export type LabFile = {
   format: "curve-lab.nonic-lab/1";
   record: Record<string, unknown>;
   view: LabView;
-  /** The distilled formula, so a reader does not have to recompute it. */
+  /** The formula, exact or distilled, so a reader does not have to recompute it. */
   formula: LabFormula | null;
+  /** What Inkscape reads: six-point spans that follow the nonic. */
+  export: {
+    format: "curve-lab.quintic/1";
+    degree: 5;
+    unit: "px";
+    note: string;
+    spans: Array<{ points: Point[] }>;
+  };
   /**
    * Two scores, kept apart: `auto` is measured from the drawing (territory,
    * aspect, how square the crossings are), `manual` is the operator's 1..10 or
@@ -103,10 +120,19 @@ export function buildLabFile(
     };
   });
 
-  const all = spans.flatMap((span) => span.points);
-  const xs = all.map(([x]) => x);
-  const ys = all.map(([, y]) => y);
-  const extent = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  // the curve's own box: the control hull can reach further than the curve does
+  const walked: Point[] = [];
+  for (const control of controls) {
+    for (let k = 0; k <= 200; k += 1) walked.push(nonicAt(control, k / 200));
+  }
+  const xs = walked.map(([x]) => x);
+  const ys = walked.map(([, y]) => y);
+  const extent = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)].map(
+    (value) => Math.round(value * STORE_PER_PX),
+  );
+
+  // what Inkscape reads: six-point spans that follow the nonic
+  const chain = controls.flatMap((control) => quinticChain(control, 8));
 
   return {
     format: "curve-lab.nonic-lab/1",
@@ -132,6 +158,13 @@ export function buildLabFile(
           joins: [],
         },
       ],
+    },
+    export: {
+      format: "curve-lab.quintic/1",
+      degree: 5,
+      unit: "px",
+      note: "eight six-point spans per nonic, placed by position, tangent and curvature",
+      spans: chain.map((points) => ({ points })),
     },
     view,
     formula: options.formula ?? null,

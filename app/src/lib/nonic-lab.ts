@@ -17,7 +17,7 @@
  * point of drawing (`toPage`).
  */
 
-import { nonicAt, selfCrossings, cubicChain, chainError, type Point } from "./nonic-geometry.ts";
+import { nonicAt, selfCrossings, cubicChain, chainError, subNonic, type Point } from "./nonic-geometry.ts";
 
 export type { Point };
 export {
@@ -1373,4 +1373,100 @@ export function mirrorAxis(kind: MirrorKind, points: Point[], method: MirrorMeth
   const near = method === "middle" ? points[0] : points[points.length - 1];
   if (kind !== "s") return near;
   return method === "middle" ? points[points.length - 1] : points[0];
+}
+
+/* ---------------------------------------------------- the exact formula */
+
+/** A number as the smallest fraction that reproduces it: 863.666… -> [2591, 3]. */
+export function rational(value: number, maxDenominator = 100000): [number, number] {
+  const sign = value < 0 ? -1 : 1;
+  let x = Math.abs(value);
+  let [p0, q0] = [1, 0];
+  let [p1, q1] = [Math.floor(x), 1];
+  let rest = x - Math.floor(x);
+  const tolerance = 1e-10 * Math.max(1, x);
+  while (rest > tolerance && q1 < maxDenominator) {
+    x = 1 / rest;
+    const a = Math.floor(x);
+    const p2 = a * p1 + p0;
+    const q2 = a * q1 + q0;
+    if (q2 > maxDenominator) break;
+    [p0, q0] = [p1, q1];
+    [p1, q1] = [p2, q2];
+    rest = x - a;
+  }
+  return [sign * p1, q1];
+}
+
+const fractionText = ([p, q]: [number, number]): string => (q === 1 ? `${p}` : `${p}/${q}`);
+
+/**
+ * The formula of the curve as drawn: the ten control points, in pad px, as exact
+ * fractions, and the Bernstein line that rebuilds the curve from them. No
+ * rounding, so this is the curve and not a likeness of it.
+ */
+export function exactFormula(control: Point[]): {
+  kind: "parametric";
+  degree: number;
+  unit: "px";
+  points: Array<[string, string]>;
+  text: string;
+  latex: string[];
+  error: number;
+} {
+  const n = control.length - 1;
+  const fractions = control.map(([x, y]) => [rational(x), rational(y)] as [[number, number], [number, number]]);
+  const points = fractions.map(([x, y]) => [fractionText(x), fractionText(y)] as [string, string]);
+  const binomial = (k: number): number => {
+    let c = 1;
+    for (let i = 0; i < k; i += 1) c = (c * (n - i)) / (i + 1);
+    return c;
+  };
+  const power = (i: number): string => {
+    const u = n - i === 0 ? "" : n - i === 1 ? "(1-t)" : `(1-t)^${n - i}`;
+    const v = i === 0 ? "" : i === 1 ? "t" : `t^${i}`;
+    return `${u}${v}`;
+  };
+  const bernstein = points
+    .map(([x, y], i) => `${binomial(i) === 1 ? "" : binomial(i)}${power(i)}(${x},${y})`)
+    .join(" + ");
+  const axis = (pick: 0 | 1): string =>
+    points
+      .map((point, i) => {
+        const [p, q] = fractions[i][pick];
+        const coefficient: [number, number] = [p * binomial(i), q];
+        return `${fractionText(coefficient)}${power(i)}`;
+      })
+      .join(" + ");
+  const text = `B(t) = ${bernstein}, 0 <= t <= 1\nx(t) = ${axis(0)}\ny(t) = ${axis(1)}`;
+  const latex = text.split("\n");
+  return {
+    kind: "parametric",
+    degree: n,
+    unit: "px",
+    points,
+    text,
+    latex: [text.split("\n").join(";\n")],
+    error: 0,
+  };
+}
+
+/** A chain of six-point spans that follows the nonic: position, tangent and curvature at each end. */
+export function quinticChain(points: Point[], spans: number): Point[][] {
+  const out: Point[][] = [];
+  for (let s = 0; s < spans; s += 1) {
+    const piece = subNonic(points, s / spans, (s + 1) / spans);
+    const a = piece[0];
+    const b = piece[DEGREE];
+    const da = derivative(piece, 0);
+    const db = derivative(piece, 1);
+    const dda = secondDerivative(piece, 0);
+    const ddb = secondDerivative(piece, 1);
+    const p1: Point = [a[0] + da[0] / 5, a[1] + da[1] / 5];
+    const p4: Point = [b[0] - db[0] / 5, b[1] - db[1] / 5];
+    const p2: Point = [dda[0] / 20 + 2 * p1[0] - a[0], dda[1] / 20 + 2 * p1[1] - a[1]];
+    const p3: Point = [ddb[0] / 20 - b[0] + 2 * p4[0], ddb[1] / 20 - b[1] + 2 * p4[1]];
+    out.push([a, p1, p2, p3, p4, b]);
+  }
+  return out;
 }

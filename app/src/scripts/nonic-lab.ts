@@ -22,7 +22,7 @@ import {
   enclosedArea,
   rateCurve,
   exactGrid,
-  plainFormula,
+  exactFormula,
   simplifyControl,
   simplifyCurve,
   chainErrorOf,
@@ -423,33 +423,23 @@ function drawSimplified(controls: Point[][]): void {
     `on a 1/${denom} grid of 1024, exactly: ${twelfths.text} · ` +
     `worst ${twelfths.error.toFixed(2)} px from the original curve`;
 
-  const shapeDegree = shapes[0].degree;
-  const formula = plainFormula(shapes[0].control);
-  const small = formula.points.map(([x, y]) => `(${x},${y})`).join(" ");
-  const place =
-    `${formula.frame.pxPerUnit.toFixed(1)} px per unit, from ` +
-    `(${formula.frame.x0},${formula.frame.y0})`;
+  const formula = exactFormula(controls[0]);
   savedFormula = {
-    of: "distilled",
-    kind: formula.kind,
-    degree: shapeDegree,
+    of: "exact",
+    kind: "parametric",
+    degree: formula.degree,
+    unit: "px",
     text: formula.text,
     latex: formula.latex,
-    points: formula.points as [number, number][],
-    frame: formula.frame,
-    error: formula.error,
-    twelfths: els.twelfths.textContent ?? "",
+    points: formula.points,
+    error: 0,
   };
   els.formulaPretty.replaceChildren(...formula.latex.map((line) => {
     const div = document.createElement("div");
     katex.render(line, div, { throwOnError: false, displayMode: true });
     return div;
   }));
-  els.formula.textContent = formula.kind === "polynomial"
-    ? `${formula.text}  ·  control points, middle is a handle: ${small}  ·  ` +
-      `${place}  ·  formula error ${formula.error.toFixed(3)} units ` +
-      `(${(formula.error * formula.frame.pxPerUnit).toFixed(2)} px)`
-    : `${formula.text}  ·  ${place}`;
+  els.formula.textContent = formula.text;
 }
 
 function tracePath(points: Point[]): string {

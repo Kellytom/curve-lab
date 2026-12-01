@@ -1,32 +1,35 @@
 /**
- * The point HUD on /nonic-lab/: a 13 by 13 grid, middle exact.
+ * The point HUD on /nonic-lab/: a 13 by 13 grid, drawn isometrically.
  *
- * Input, as the operator asked (2026-12-01): "the beginning point is the middle,
- * hit enter, arrow to the next point, hit enter ... if more points are put in than
- * the nonic holds, the last point drops off". Editing, plainly:
+ * The operator, 2026-12-01: "make the hud isometric ... i will be able to see the
+ * next point overlapping the previous points because it show isometrically. then
+ * the isometric drawing will collapse down to 2 dimensions and be correct".
  *
- *   click an empty dot      add the next point
- *   drag a chosen dot       move it
- *   double-click a dot      remove it
- *   arrows                  move the cursor
- *   Enter                   add at the cursor
- *   [ and ]                 select the previous / next chosen point
- *   Shift + arrows          move the selected point one dot
- *   Backspace               remove the selected point (or the last, if none)
- *   Esc                     deselect, then clear
+ * So the grid is a floor seen in isometric projection, and each chosen point is
+ * lifted by its place in the order. Two points on the same cell are therefore
+ * visible one above the other, and the pad receives only the floor coordinates —
+ * the isometric view collapses to the flat curve.
  *
- * The curve is drawn by the lab: this file sends it a `nonic:control` event with
- * the chosen points in pad coordinates.
+ *   arrows           move the cursor on the floor
+ *   Enter            add at the cursor
+ *   [ and ]          select the previous / next point
+ *   Shift + arrows   move the selected point on the floor
+ *   Backspace        remove the selected point (or the last)
+ *   Esc              deselect, then clear
+ *   click / drag     add / move; Alt+click adds a second point on a taken cell
  */
 
 const GRID = 13; // 13 dots across, so dot 6 is the middle
-const PER_ROW = 20; // viewBox units between dots
-const ORIGIN = 10;
 const COUNT = 10; // a nonic holds ten points
-const HIT = 13; // how close a click must be to grab a chosen dot
 
-// The grid lands on the pad at 50 px a cell, both ways: a square on the HUD is a
-// square on the drawing. 12 cells is 600 px, centred in the 1024 by 729 pad.
+// the floor, in isometric projection
+const OX = 150;
+const OY = 86;
+const A = 9.5; // half a cell along x
+const B = 5.5; // half a cell along y
+const RISE = 7; // how far each point is lifted by its order, in drawing units
+
+// the floor onto the pad: 50 px a cell, both ways, centred
 const CELL = 50;
 const SIDE = CELL * (GRID - 1);
 const LEFT = (1024 - SIDE) / 2;
@@ -35,16 +38,41 @@ const TOP = Math.floor((729 - SIDE) / 2);
 const svg = document.getElementById("ql-hud") as SVGSVGElement | null;
 const lines = document.getElementById("ql-hud-lines");
 const chosenLayer = document.getElementById("ql-hud-chosen");
+const dotsLayer = document.getElementById("ql-hud-dots");
 const cursor = document.getElementById("ql-hud-cursor") as SVGCircleElement | null;
 const note = document.getElementById("ql-hud-note");
 
-if (svg && lines && chosenLayer && cursor) {
-  let at: [number, number] = [6, 6]; // the cursor, starting at the middle
+if (svg && lines && chosenLayer && dotsLayer && cursor) {
+  let at: [number, number] = [6, 6];
   const chosen: Array<[number, number]> = [];
   let selected: number | null = null;
   let dragging: number | null = null;
 
-  const spot = (c: number, r: number): [number, number] => [ORIGIN + c * PER_ROW, ORIGIN + r * PER_ROW];
+  const place = (c: number, r: number, lift = 0): [number, number] => [
+    OX + (c - r) * A,
+    OY + (c + r) * B - lift,
+  ];
+  const liftOf = (index: number) => index * RISE;
+
+  const floor = (): string => {
+    const parts: string[] = [];
+    for (let i = 0; i < GRID; i += 1) {
+      const [x0, y0] = place(0, i);
+      const [x1, y1] = place(GRID - 1, i);
+      parts.push(`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#e8dfcd" stroke-width="0.6"/>`);
+      const [u0, v0] = place(i, 0);
+      const [u1, v1] = place(i, GRID - 1);
+      parts.push(`<line x1="${u0}" y1="${v0}" x2="${u1}" y2="${v1}" stroke="#e8dfcd" stroke-width="0.6"/>`);
+    }
+    for (let c = 0; c < GRID; c += 1) {
+      for (let r = 0; r < GRID; r += 1) {
+        const [x, y] = place(c, r);
+        parts.push(`<circle cx="${x}" cy="${y}" r="1.3" fill="#c8bda6"/>`);
+      }
+    }
+    return parts.join("");
+  };
+  dotsLayer.innerHTML = floor();
 
   const say = () => {
     if (!note) return;
@@ -53,12 +81,55 @@ if (svg && lines && chosenLayer && cursor) {
       return;
     }
     const [c, r] = chosen[selected];
-    note.textContent = `point ${selected + 1} at (${c}, ${r})`;
+    note.textContent = `point ${selected + 1} at (${c}, ${r}), lifted ${selected}`;
+  };
+
+  const paint = () => {
+    lines.replaceChildren();
+    chosenLayer.replaceChildren();
+    if (chosen.length > 1) {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      path.setAttribute(
+        "points",
+        chosen.map(([c, r], index) => place(c, r, liftOf(index)).join(",")).join(" "),
+      );
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", "#7a3b00");
+      path.setAttribute("stroke-width", "1.4");
+      lines.append(path);
+    }
+    chosen.forEach(([c, r], index) => {
+      const [fx, fy] = place(c, r); // the floor dot
+      const [x, y] = place(c, r, liftOf(index)); // the lifted point
+      const drop = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      drop.setAttribute("x1", String(x));
+      drop.setAttribute("y1", String(y));
+      drop.setAttribute("x2", String(fx));
+      drop.setAttribute("y2", String(fy));
+      drop.setAttribute("stroke", "#c8bda6");
+      drop.setAttribute("stroke-width", "0.6");
+      chosenLayer.append(drop);
+      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      dot.setAttribute("cx", String(x));
+      dot.setAttribute("cy", String(y));
+      dot.setAttribute("r", index === selected ? "4.6" : "2.8");
+      dot.setAttribute("fill", index === selected ? "#9a3b2a" : "#7a3b00");
+      chosenLayer.append(dot);
+    });
+    const [cx, cy] = place(at[0], at[1]);
+    cursor.setAttribute("cx", String(cx));
+    cursor.setAttribute("cy", String(cy));
+    say();
+  };
+
+  const send = () => {
+    if (chosen.length < 2) return;
+    // the floor collapses to the pad: x right, y down the page in the model's y-up frame
+    const points = chosen.map(([c, r]) => [LEFT + c * CELL, 729 - (TOP + r * CELL)]);
+    window.dispatchEvent(new CustomEvent("nonic:control", { detail: points }));
   };
 
   const put = (c: number, r: number) => {
-    // any point may sit on any other: overlaps are part of the design, so a new
-    // point is never refused for being where an old one is
     chosen.push([c, r]);
     while (chosen.length > COUNT) {
       chosen.shift();
@@ -69,59 +140,26 @@ if (svg && lines && chosenLayer && cursor) {
     send();
   };
 
-  const paint = () => {
-    lines.replaceChildren();
-    chosenLayer.replaceChildren();
-    if (chosen.length > 1) {
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
-      path.setAttribute("points", chosen.map(([c, r]) => spot(c, r).join(",")).join(" "));
-      path.setAttribute("fill", "none");
-      path.setAttribute("stroke", "#7a3b00");
-      path.setAttribute("stroke-width", "1.6");
-      path.setAttribute("stroke-linejoin", "round");
-      lines.append(path);
-    }
-    chosen.forEach(([c, r], index) => {
-      const [x, y] = spot(c, r);
-      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      dot.setAttribute("cx", String(x));
-      dot.setAttribute("cy", String(y));
-      dot.setAttribute("r", index === selected ? "5.5" : "3");
-      dot.setAttribute("fill", index === selected ? "#9a3b2a" : "#7a3b00");
-      chosenLayer.append(dot);
-    });
-    const [cx, cy] = spot(at[0], at[1]);
-    cursor.setAttribute("cx", String(cx));
-    cursor.setAttribute("cy", String(cy));
-    say();
-  };
-
-  const send = () => {
-    if (chosen.length < 2) return;
-    const points = chosen.map(([c, r]) => [LEFT + c * CELL, TOP + r * CELL]);
-    window.dispatchEvent(new CustomEvent("nonic:control", { detail: points }));
-  };
-
+  /** Undo the isometric projection: which floor cell is under this event. */
   const snap = (event: PointerEvent | MouseEvent): [number, number] => {
     const rect = svg.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * 260;
-    const y = ((event.clientY - rect.top) / rect.height) * 260;
-    return [
-      Math.max(0, Math.min(GRID - 1, Math.round((x - ORIGIN) / PER_ROW))),
-      Math.max(0, Math.min(GRID - 1, Math.round((y - ORIGIN) / PER_ROW))),
-    ];
+    const x = ((event.clientX - rect.left) / rect.width) * 300;
+    const y = ((event.clientY - rect.top) / rect.height) * 320;
+    const a = (x - OX) / A;
+    const b = (y - OY) / B;
+    const c = Math.round((a + b) / 2);
+    const r = Math.round((b - a) / 2);
+    return [Math.max(0, Math.min(GRID - 1, c)), Math.max(0, Math.min(GRID - 1, r))];
   };
 
-  /** The chosen point under this event, if the click is close enough to grab it. */
   const grabbed = (event: PointerEvent | MouseEvent): number | null => {
     const rect = svg.getBoundingClientRect();
-    const scale = 260 / rect.width;
-    const x = (event.clientX - rect.left) * scale;
-    const y = (event.clientY - rect.top) * scale;
+    const x = ((event.clientX - rect.left) / rect.width) * 300;
+    const y = ((event.clientY - rect.top) / rect.height) * 320;
     let best: number | null = null;
-    let near = HIT;
+    let near = 14;
     chosen.forEach(([c, r], index) => {
-      const [px, py] = spot(c, r);
+      const [px, py] = place(c, r, liftOf(index));
       const d = Math.hypot(px - x, py - y);
       if (d < near) {
         near = d;
@@ -136,7 +174,6 @@ if (svg && lines && chosenLayer && cursor) {
     at = snap(event);
     const hit = grabbed(event);
     if (hit !== null && event.altKey) {
-      // Alt on a dot puts a second point on the same dot
       put(at[0], at[1]);
       dragging = null;
     } else if (hit !== null) {
@@ -161,7 +198,6 @@ if (svg && lines && chosenLayer && cursor) {
     paint();
     send();
   });
-
   svg.addEventListener("pointerup", () => {
     dragging = null;
   });
@@ -233,11 +269,8 @@ if (svg && lines && chosenLayer && cursor) {
     }
     if (event.key === "Escape") {
       event.preventDefault();
-      if (selected !== null) {
-        selected = null;
-      } else {
-        chosen.length = 0;
-      }
+      if (selected !== null) selected = null;
+      else chosen.length = 0;
       paint();
       send();
     }
