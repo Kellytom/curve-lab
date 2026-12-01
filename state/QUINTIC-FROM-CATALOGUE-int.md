@@ -3,6 +3,29 @@
 The theory is the procedure: where to cut, and how the control points are placed.
 Numbers belong to measurement, not here.
 
+## In plain words
+
+A curve here is a pen moving from one end to the other. It has a speed sideways
+and a speed up, both short formulas. Wherever one of those speeds is zero the pen
+turns or goes flat; wherever the bend flips over the curve changes which way it
+curves. Those moments, plus the middle and the two ends, are where we cut.
+
+Each piece between cuts goes one way only: it does not double back and it does not
+change its bend inside. On each piece we place the handles of a Bezier curve. The
+ends stay exactly where the curve's ends are, and the inner handles point the way
+the curve is moving there, with lengths set by the piece. The six-handle and
+eight-handle versions do the same, and their extra handles also take the bend into
+account.
+
+Two neighbouring pieces are built from the same point of the same curve, so they
+meet moving the same way. Nothing has to be smoothed afterwards.
+
+The nine, seven, five and three versions are built on the same cuts, so their
+joins line up and one can replace another without moving a join. On a symmetric
+curve only one side is built; the other side is the mirror.
+
+The technical description follows.
+
 ## The words
 
 | standard term | project word | means |
