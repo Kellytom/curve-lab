@@ -110,12 +110,11 @@ test("a square stays a square: both axes use one scale", () => {
   assert.ok(Math.abs(dx - dy) < 1e-9, `x scale ${dx} and y scale ${dy} differ`);
 });
 
-test("the curve is finished in numbered cubic spans", () => {
+test("the curve is finished in numbered cubic spans by halving, not by a tolerance", () => {
   const figure = figureLeaves(curve);
-  const spans = Number(figure.attrs["data-spans"]);
-  const error = Number(figure.attrs["data-error"]);
-  assert.ok(spans >= 32, `only ${spans} spans`);
-  assert.ok(error <= 3e-5, `error ${error} above the tolerance`);
-  assert.match(figure.svg, new RegExp(`Fig\\. P0f · ${spans} cubic spans`));
-  assert.match(figure.svg, />48</);
+  assert.equal(figure.attrs["data-spans"], "16");
+  assert.equal(figure.attrs["data-degrees"], "9,7,5,3,3");
+  assert.ok(Number(figure.attrs["data-error"]) < 0.003);
+  assert.match(figure.svg, /Fig\. P0f · 16 cubic spans/);
+  assert.match(figure.svg, /one nonic \(10 points\) → two septics \(8\)/);
 });

@@ -699,26 +699,20 @@ export function figureDivide(curve: FormulaCurve): { svg: string; attrs: Record<
  */
 export function figureLeaves(
   curve: FormulaCurve,
-  tolerance = 3e-5,
+  level = 4,
 ): { svg: string; attrs: Record<string, string> } {
   const px = coefficients(curve.x);
   const py = coefficients(curve.y);
-  const counts = [4, 8, 16, 32, 48, 64, 96];
-  let spans: Fitted[] = [];
-  let chosen = counts[0];
-  let worst = Number.POSITIVE_INFINITY;
-  for (const n of counts) {
-    const list = Array.from({ length: n }, (_, i) => fitRange(px, py, i / n, (i + 1) / n, 3));
-    const w = Math.max(...list.map((one) => one.error));
-    spans = list;
-    chosen = n;
-    worst = w;
-    if (w <= tolerance) break;
-  }
+  // the logical ladder: one span, then halve at each level; the degree drops two
+  // per level until it reaches the cubic, and the last halving only adds pieces
+  const degrees = [9, 7, 5, 3, 3];
+  const pieces = 2 ** level;
+  const spans = Array.from({ length: pieces }, (_, i) => fitRange(px, py, i / pieces, (i + 1) / pieces, 3));
+  const worst = Math.max(...spans.map((one) => one.error));
 
   const palette = [INK, SLATE, BRICK];
   const width = 700;
-  const height = 330;
+  const height = 360;
   const f = frame(sample(px, py, 240), width, height);
   const parts: string[] = [];
   parts.push(`<rect width="${width}" height="${height}" fill="${PAPER}"/>`);
@@ -729,7 +723,7 @@ export function figureLeaves(
     .curve(curveCatmullRom.alpha(0.5));
   parts.push(`<path d="${path(sample(px, py, 240)) ?? ""}" fill="none" stroke="#cbbf9f" stroke-width="4"/>`);
 
-  const step = 1 / chosen;
+  const step = 1 / pieces;
   spans.forEach((span, i) => {
     const points: Point[] = Array.from({ length: 16 }, (_, j) => {
       const v = j / 15;
@@ -737,23 +731,27 @@ export function figureLeaves(
     });
     const colour = palette[i % palette.length];
     parts.push(`<path d="${path(points) ?? ""}" fill="none" stroke="${colour}" stroke-width="1.6"/>`);
-    const t0 = i * step;
+    const t0 = i * step + step / 2;
     const [cx, cy] = f.draw([evaluate(px, t0), evaluate(py, t0)]);
     parts.push(
-      `<circle cx="${cx}" cy="${cy}" r="2.2" fill="${colour}"/>` +
-        `<text x="${cx}" y="${cy + (i % 2 ? 12 : -6)}" font-size="8" fill="${colour}" text-anchor="middle">${i + 1}</text>`,
+      `<circle cx="${cx}" cy="${cy}" r="1.8" fill="${colour}"/>` +
+        `<text x="${cx}" y="${cy + (i % 2 ? 13 : -6)}" font-size="8" fill="${colour}" text-anchor="middle">${i + 1}</text>`,
     );
   });
 
   parts.push(
-    `<text x="70" y="24" font-size="13" fill="${INK}">Fig. P0f · ${chosen} cubic spans, 4 points each — worst error ${worst.toPrecision(2)}</text>`,
+    `<text x="70" y="22" font-size="13" fill="${INK}">Fig. P0f · ${pieces} cubic spans, 4 points each — worst error ${worst.toPrecision(2)}</text>`,
+  );
+  parts.push(
+    `<text x="70" y="${height - 12}" font-size="11" fill="${MUTED}">one nonic (10 points) → two septics (8) → four quintics (6) → eight cubics (4) → ${pieces} cubics — the count follows the degree, not a tolerance</text>`,
   );
   return {
     svg: `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="the curve finished in cubic spans">${parts.join("")}</svg>`,
     attrs: {
       "data-pk": "leaves",
-      "data-spans": String(chosen),
+      "data-spans": String(pieces),
       "data-error": String(worst),
+      "data-degrees": degrees.slice(0, level + 1).join(","),
     },
   };
 }
