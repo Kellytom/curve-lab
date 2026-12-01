@@ -148,6 +148,13 @@ A curve: `uid`, `group`, `family`, `name`, `closed`, `winding`, `fitError`,
 `points[6]`, `weights: null`, `frame` with
 `frame.start.tangent = P1 − P0` and `frame.end.tangent = P5 − P4`.
 
+**A trap when copying the sheet.** `workbench/quintic-guides.json` is the only
+existing file in this format, so it is the obvious template — and its **top level**
+carries `note`, `order` and `worstApproximationError`, which the schema forbids
+there. Copy its curves, not its header. The new file's top level is exactly
+`format`, `degree`, `createdBy`, `axes`, `count`, `curves`; any run note belongs in
+a companion report file.
+
 A curve may carry `note`; the **top level may not**. Under `--strict` the check
 rejects top-level `note`, `order` and `worstApproximationError`. A run-level note
 goes in the separate report file.
@@ -174,9 +181,10 @@ sh scripts/install_inkscape_quintic.sh    # copies the four files, restart Inksc
 ```
 
 Two entries appear under **Extensions → Curve Lab**: *Quintic from Guide* (draws a
-curve onto a guide) and *Quintic sheet* (places a curve by uid from
-`workbench/quintic-guides.json`). The record this spec writes is the input to the
-second.
+curve onto a guide) and *Quintic sheet* (places a curve by uid). The second takes
+the record's path in its `sheet` field, defaulting to
+`workbench/quintic-guides.json`, so a new file needs no extension change — point
+the dialog at `workbench/quintic-from-catalogue.json`.
 
 ## 9. Decisions from this session — do not reopen
 
@@ -214,9 +222,7 @@ These are also in `TODO.md` under "Deferred from the catalogue-to-Inkscape build
    eighth-degree term and nothing else, which is exactly the octic→septic
    reduction. No new curve has to be built. The rung above the octic is the octic
    itself, written one degree higher.
-3. **The sheet is not contract-valid**: `workbench/quintic-guides.json` carries
-   top-level `note`, `order` and `worstApproximationError`, which `--strict`
-   rejects. The record this spec writes must not copy them.
+
 
 ## 12. Handoff
 
