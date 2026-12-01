@@ -237,4 +237,14 @@ parts, the mirror line, and degree/content. Then "All 40 curves, by formula" rep
 table of derivative counts. Verified by loading the page: HTTP 200, both headings present,
 the printed formula in both places, 40 rows.
 
+**2026-12-01, entry 4 — both formulae are recorded, and the database is the record.**
+Every curve on `/picks/` now carries the printed formula, the centred formula and the
+offset, as exact fractions. `Note` gained `originX/Y` and `midX/Y`, and `Note.formula`
+holds JSON with `plain`, `centred`, `offset`, `origin` and `source`. Written by
+`scripts/record_formulae.py`, guarded by `tests/test_formulae_record.py` (four tests: both
+formulae present; centred plus offset equals printed coefficient for coefficient; the offset
+is `x(1/2)`; the database row equals the file). The page shows both forms in the breakdown
+and the 40-row table gained the centre column.
+
+
 Next entry: R1 (origin and formulae in the database and the seed).

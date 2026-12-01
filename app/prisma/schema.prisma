@@ -55,7 +55,11 @@ model Note {
   plus       Int      @default(0)   // 0 = plate_math DEFAULT_PLUS
   minus      Int      @default(0)   // 0 = plate_math DEFAULT_MINUS
   profile    String?                // bow, s, taper, or null for the default
-  formula    String?                // the canonical formula, as JSON text
+  formula    String?                // the canonical formula, as JSON text: plain, centred, offset
+  originX    String   @default("0")  // x(0), the constant that places the curve, as an exact fraction
+  originY    String   @default("0")  // y(0)
+  midX       String?                 // x(1/2): the centring offset, exact
+  midY       String?                 // y(1/2)
   params     String?                // the construction, as JSON text
   grid       String?                // the exact grid, 1/G
   stationRule String?               // how the stations were placed

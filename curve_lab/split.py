@@ -249,6 +249,8 @@ def breakdown(speed_x, speed_y, origin=(0, 0), name: str = "") -> dict:
         "O_x": [str(c) for c in ox],
         "E_y": [str(c) for c in ey],
         "O_y": [str(c) for c in oy],
+        "centred_text": curve_text(*centre(x, y)[2:]),
+        "mid": [str(centre(x, y)[0]), str(centre(x, y)[1])],
         "E_x_text": format_poly(ex, "E_x"),
         "O_x_text": format_poly(ox, "O_x"),
         "E_y_text": format_poly(ey, "E_y"),
@@ -267,6 +269,37 @@ def registry_curves() -> dict[str, dict]:
     return {c["uid"]: c for c in json.loads(path.read_text())["curves"]}
 
 
+def evaluate(poly: list[Fraction], t: Fraction) -> Fraction:
+    """Put t in: the sum of cₖ·tᵏ, highest power first."""
+    value = Fraction(0)
+    for coefficient in reversed(poly):
+        value = value * t + coefficient
+    return value
+
+
+def centre(
+    x: list[Fraction], y: list[Fraction]
+) -> tuple[Fraction, Fraction, list[Fraction], list[Fraction]]:
+    """Move the point at t = 1/2 to the origin. Returns (mid_x, mid_y, centred_x, centred_y).
+
+    This is a change of view, not a change of curve: adding the offset back gives the
+    printed formula exactly. The offset is the midpoint, and it is recorded beside the
+    centred formula so the curve is never left unplaced.
+    """
+    mid_x = evaluate(x, Fraction(1, 2))
+    mid_y = evaluate(y, Fraction(1, 2))
+    centred_x = list(x)
+    centred_y = list(y)
+    centred_x[0] -= mid_x
+    centred_y[0] -= mid_y
+    return mid_x, mid_y, _trim(centred_x), _trim(centred_y)
+
+
+def curve_text(x: list[Fraction], y: list[Fraction]) -> str:
+    """`x(t) = …;  y(t) = …`, the form the page and the database both print."""
+    return f"{format_poly(x, 'x')};  {format_poly(y, 'y')}"
+
+
 def snapshot(x: list[Fraction], y: list[Fraction], name: str = "") -> dict:
     """The report for two polynomials: the split, the axis, the degrees."""
     ex, ox = split(x)
@@ -283,6 +316,8 @@ def snapshot(x: list[Fraction], y: list[Fraction], name: str = "") -> dict:
         "O_x": [str(c) for c in ox],
         "E_y": [str(c) for c in ey],
         "O_y": [str(c) for c in oy],
+        "centred_text": curve_text(*centre(x, y)[2:]),
+        "mid": [str(centre(x, y)[0]), str(centre(x, y)[1])],
         "E_x_text": format_poly(ex, "E_x"),
         "O_x_text": format_poly(ox, "O_x"),
         "E_y_text": format_poly(ey, "E_y"),

@@ -163,10 +163,21 @@ const centreLabel = (one: any) =>
           </figure>
         )}
 
+        <p>Two formulae are recorded for every curve, not one. The first is the curve as it was
+          printed, with its own origin. The second is the same curve measured from the middle of
+          its span, so the point at <code>t = 1/2</code> sits at <code>(0, 0)</code>. That is a
+          change of view, not a change of curve: the offset, also recorded, turns one into the
+          other exactly. Both live in the database — <code>Note.formula</code> holds the two
+          formulae and the offset, <code>Note.originX/Y</code> the origin, <code>Note.midX/Y</code>
+          the offset — and <code>scripts/record_formulae.py --check</code> fails when a row and the
+          file disagree.</p>
+
         <table class="formulae">
           <tbody>
-            <tr><th>the curve</th><td><code>{leadPick.x_text}</code><br /><code>{leadPick.y_text}</code></td></tr>
-            <tr><th>origin</th><td>({leadPick.origin[0]}, {leadPick.origin[1]}) — the constant term of each formula, the point that places the curve</td></tr>
+            <tr><th>the curve, as printed</th><td><code>{leadPick.x_text}</code><br /><code>{leadPick.y_text}</code></td></tr>
+            <tr><th>its origin</th><td>({leadPick.origin[0]}, {leadPick.origin[1]}) — the constant term of each formula, the point that places the curve</td></tr>
+            <tr><th>the same curve, centred at <code>t = 1/2</code></th><td><code>{leadPick.centred_text}</code></td></tr>
+            <tr><th>the offset</th><td>({leadPick.mid[0]}, {leadPick.mid[1]}) — the point at <code>t = 1/2</code>. Add it back and the printed formula returns exactly; nothing is lost, and the curve is never left unplaced</td></tr>
             <tr><th>even part of x</th><td><code>{leadPick.E_x_text}</code></td></tr>
             <tr><th>odd part of x</th><td><code>{leadPick.O_x_text}</code></td></tr>
             <tr><th>even part of y</th><td><code>{leadPick.E_y_text}</code></td></tr>
@@ -584,7 +595,7 @@ const centreLabel = (one: any) =>
 
     <table class="formulae">
       <thead>
-        <tr><th>uid</th><th>name</th><th>x(t)</th><th>y(t)</th><th>origin</th><th>mirror</th><th>degree / content</th></tr>
+        <tr><th>uid</th><th>name</th><th>x(t)</th><th>y(t)</th><th>origin</th><th>centre (t = 1/2)</th><th>mirror</th><th>degree / content</th></tr>
       </thead>
       <tbody>
         {formulae.map((one: any) => (
@@ -594,6 +605,7 @@ const centreLabel = (one: any) =>
             <td><code>{one.x_text}</code></td>
             <td><code>{one.y_text}</code></td>
             <td>({one.origin[0]}, {one.origin[1]})</td>
+            <td>({one.mid[0]}, {one.mid[1]})</td>
             <td>{one.axis ?? "none"}</td>
             <td>{one.degree} / {one.content}</td>
           </tr>
