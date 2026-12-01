@@ -632,10 +632,9 @@ function rowPanel(
 export function figureDivide(curve: FormulaCurve): { svg: string; attrs: Record<string, string> } {
   const px = coefficients(curve.x);
   const py = coefficients(curve.y);
-  const half = fitRange(px, py, 0, 0.5, 5);
-  const quarter = fitRange(px, py, 0, 0.25, 3);
-  const eighthA = fitRange(px, py, 0, 0.125, 3);
-  const eighthB = fitRange(px, py, 0.125, 0.25, 3);
+  const halfSeptic = fitRange(px, py, 0, 0.5, 7);
+  const quarterQuintic = fitRange(px, py, 0, 0.25, 5);
+  const quarterCubics = [0, 1, 2, 3].map((i) => fitRange(px, py, i / 16, (i + 1) / 16, 3));
 
   const rows = [
     rowPanel(px, py, 0, 1, [], "the curve, cut into A and B", MUTED),
@@ -644,8 +643,19 @@ export function figureDivide(curve: FormulaCurve): { svg: string; attrs: Record<
       py,
       0,
       0.5,
-      [{ from: 0, to: 0.5, fitted: half }],
-      `A as one quintic, 6 points — worst error ${half.error.toPrecision(3)}`,
+      [{ from: 0, to: 0.5, fitted: halfSeptic }],
+      halfSeptic.error < 1e-9
+        ? "A as one septic, 8 points — exact"
+        : `A as one septic, 8 points — worst error ${halfSeptic.error.toPrecision(3)}`,
+      SLATE,
+    ),
+    rowPanel(
+      px,
+      py,
+      0,
+      0.25,
+      [{ from: 0, to: 0.25, fitted: quarterQuintic }],
+      `C (first quarter) as one quintic, 6 points — worst error ${quarterQuintic.error.toPrecision(3)}`,
       GOLD,
     ),
     rowPanel(
@@ -653,21 +663,9 @@ export function figureDivide(curve: FormulaCurve): { svg: string; attrs: Record<
       py,
       0,
       0.25,
-      [{ from: 0, to: 0.25, fitted: quarter }],
-      `C (the first quarter) as one cubic, 4 points — worst error ${quarter.error.toPrecision(3)}: not good enough`,
+      quarterCubics.map((fitted, i) => ({ from: i / 16, to: (i + 1) / 16, fitted })),
+      `C in four cubics, 4 points each — worst error ${Math.max(...quarterCubics.map((one) => one.error)).toPrecision(3)}`,
       BRICK,
-    ),
-    rowPanel(
-      px,
-      py,
-      0,
-      0.25,
-      [
-        { from: 0, to: 0.125, fitted: eighthA },
-        { from: 0.125, to: 0.25, fitted: eighthB },
-      ],
-      `C cut once more: two cubics over the same quarter — worst error ${Math.max(eighthA.error, eighthB.error).toPrecision(3)}`,
-      SLATE,
     ),
   ];
 

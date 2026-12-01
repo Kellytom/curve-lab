@@ -92,9 +92,9 @@ test("the four-degree figure says which descriptions are exact", () => {
 
 test("divide and conquer names the error at each step", () => {
   const figure = figureDivide(curve);
-  assert.match(figure.svg, /A as one quintic, 6 points — worst error 0\.3/);
-  assert.match(figure.svg, /C \(the first quarter\) as one cubic, 4 points — worst error 0\.2/);
-  assert.match(figure.svg, /two cubics over the same quarter — worst error 0\.0/);
+  assert.match(figure.svg, /A as one septic, 8 points — exact/);
+  assert.match(figure.svg, /C \(first quarter\) as one quintic, 6 points — worst error 0\.007/);
+  assert.match(figure.svg, /C in four cubics, 4 points each — worst error 0\.002/);
 });
 
 test("a square stays a square: both axes use one scale", () => {

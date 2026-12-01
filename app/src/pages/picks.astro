@@ -270,46 +270,48 @@ const centreLabel = (one: any) =>
 
         <h3>Divide and conquer: cut, fit, cut again</h3>
 
-        <p class="lead">Your rule, one step at a time. Cut the curve in half: A and B. Put <b>A</b>
-          alone into one quintic — 6 points. That is much better than the whole curve in one, but
-          still 0.317 out. So cut A again into C and D, and put <b>C</b> alone into one cubic —
-          4 points, and it is 0.245 out, worse. So cut C once more, in half, and each half gets its
-          own cubic: the worst error falls to 0.026. Keep cutting only where the fit is poor, and
-          every leaf is a cubic; for this curve the leaves are eight cubics.</p>
+        <p class="lead">Your rule, one step at a time, with the degrees corrected. Halving a
+          curve does <b>not</b> lower its degree: a piece of a degree-7 curve is still degree 7 in
+          its own parameter. So the exact description of A is a <b>septic</b> — 8 points, eight
+          conditions, the curve itself — not a quintic. The quintic is where the approximation
+          starts, and the table below is its price.</p>
 
         {divideFigure && (
           <figure class="pk-wide" {...divideFigure.attrs}>
             <Fragment set:html={divideFigure.svg} />
             <figcaption><b>Fig. P0e.</b> Divide and conquer. The pale line is the curve; the
-              coloured line is what that step puts into the shape. Each row zooms to the part it is
-              describing, so the labels compare like with like. A cut is only kept where the next
+              coloured line is what that step puts into the shape. Each panel zooms to the part it
+              describes, so the labels compare like with like. A cut is only kept where the next
               fit is still poor.</figcaption>
           </figure>
         )}
 
         <table class="formulae">
           <thead>
-            <tr><th>step</th><th>fitted to</th><th>points</th><th>worst error</th></tr>
+            <tr><th>step</th><th>one span of</th><th>points</th><th>worst error</th></tr>
           </thead>
           <tbody>
-            <tr><td>the whole curve</td><td>one quintic</td><td>6</td><td>1.377</td></tr>
-            <tr><td>A, the first half</td><td>one quintic</td><td>6</td><td>0.317</td></tr>
-            <tr><td>C, the first quarter</td><td>one cubic</td><td>4</td><td>0.245</td></tr>
-            <tr><td>C cut in half</td><td>one cubic each</td><td>4</td><td>0.026</td></tr>
-            <tr><td>the whole curve, leaves</td><td>eight cubics</td><td>4</td><td>0.026</td></tr>
+            <tr><td>the whole curve</td><td>nonic</td><td>10</td><td>exact</td></tr>
+            <tr><td>A, the first half</td><td>septic</td><td>8</td><td>exact</td></tr>
+            <tr><td>C, the first quarter</td><td>quintic</td><td>6</td><td>0.0074</td></tr>
+            <tr><td>C cut in two</td><td>cubic</td><td>4</td><td>0.026</td></tr>
+            <tr><td>C cut in four</td><td>cubic</td><td>4</td><td>0.002</td></tr>
           </tbody>
         </table>
 
-        <p>The count is not fixed: it is whatever number of cubic leaves brings the error under
-          your tolerance. For this curve eight is enough for 0.026, and sixteen brings it to
-          0.002. What stays fixed is the rule — cut only where the fit is poor, and never cut a
-          piece that is already good.</p>
+        <p>Read the table as a warning about the last step. Dropping from a quintic to a cubic on
+          the same quarter costs <b>more</b> than the halving before it gained: C as one cubic is
+          0.245, while C as one quintic is 0.0074. So a cubic needs more places to change
+          direction, and the same quarter takes four cubic spans to reach 0.002. The whole curve
+          is then sixteen cubic leaves — that is the count you were asking about, and it comes
+          from the error you will accept, not from a rule about degrees.</p>
 
         <h3>Dividing the curve for each degree</h3>
 
-        <p class="lead">Here is the same curve described four ways: as a nonic in ten pieces, a
-          septic in eight, a quintic in six and a cubic in four. Each piece is placed by the same
-          rule — its ends match the curve's ends, and its direction there matches the curve's
+        <p class="lead">Here is a different construction, for comparison: the whole curve cut
+          into <b>spans</b> — ten nonic spans, eight septic spans, six quintic spans and four cubic
+          spans. The number under "spans" is how many pieces the curve is cut into; each piece is
+          one span of the stated points. Each span is placed by the same rule — its ends match the curve's ends, and its direction there matches the curve's
           direction, further derivatives matched as the degree allows — so the joins are smooth in
           all four panels. The pale line underneath is the curve itself.</p>
 
