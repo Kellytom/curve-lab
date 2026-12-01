@@ -48,11 +48,12 @@ const HUES = [0, 60, 120, 180, 240, 300];
 const hueOf = (index: number): string => `hsl(${HUES[index % HUES.length]} 68% 70%)`;
 const edgeOf = (index: number): string => `hsl(${HUES[index % HUES.length]} 62% 44%)`;
 
-// the floor onto the pad: 50 px a cell, both ways, centred
+// the floor onto the pad: 50 px a cell, both ways, centred. The size follows the
+// zoom, so these are functions of the current number of cells, never constants.
 const CELL = 50;
-const SIDE = CELL * (GRID - 1);
-const LEFT = (1024 - SIDE) / 2;
-const TOP = Math.floor((729 - SIDE) / 2);
+const side = (): number => CELL * (GRID - 1);
+const left = (): number => (1024 - side()) / 2;
+const top = (): number => Math.floor((729 - side()) / 2);
 
 const svg = document.getElementById("ql-hud") as SVGSVGElement | null;
 const lines = document.getElementById("ql-hud-lines");
@@ -66,6 +67,27 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
   const chosen: Array<[number, number]> = [];
   let selected: number | null = null;
   let dragging: number | null = null;
+
+  // The pad's points, in its own space, as last sent. The floor is a view of them:
+  // a drag here snaps to a cell, and an edit anywhere else moves the dots here.
+  let lastPoints: Array<[number, number]> | null = null;
+
+  /** The cell a pad point sits on, for the current number of cells across. */
+  const cellsFrom = (points: Array<[number, number]>): Array<[number, number]> =>
+    points.map(([x, y]) => [
+      Math.max(0, Math.min(GRID - 1, Math.round((x - left()) / CELL))),
+      Math.max(0, Math.min(GRID - 1, Math.round((729 - y - top()) / CELL))),
+    ]);
+
+  window.addEventListener("nonic:show", (event) => {
+    const detail = (event as CustomEvent<Array<[number, number]>>).detail;
+    if (!Array.isArray(detail) || detail.length < 2) return;
+    lastPoints = detail.map(([x, y]) => [x, y]);
+    chosen.length = 0;
+    chosen.push(...cellsFrom(lastPoints));
+    if (selected !== null && selected >= chosen.length) selected = null;
+    paint();
+  });
 
   const place = (c: number, r: number, lift = 0): [number, number] => [
     OX + (c - r) * A,
@@ -97,14 +119,14 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
   if (zoom) {
     zoom.value = String(GRID);
     zoom.addEventListener("input", () => {
-      const was = GRID - 1;
       resize(Number(zoom.value) || 13);
-      // the points keep their place in proportion, rounded to the nearest cell
-      for (const point of chosen) {
-        point[0] = Math.max(0, Math.min(GRID - 1, Math.round((point[0] * (GRID - 1)) / was)));
-        point[1] = Math.max(0, Math.min(GRID - 1, Math.round((point[1] * (GRID - 1)) / was)));
-      }
-      at = [Math.round((at[0] * (GRID - 1)) / was), Math.round((at[1] * (GRID - 1)) / was)];
+      // the floor changes size, so every point is placed again from the pad's numbers
+      chosen.length = 0;
+      if (lastPoints) chosen.push(...cellsFrom(lastPoints));
+      at = [
+        Math.max(0, Math.min(GRID - 1, at[0])),
+        Math.max(0, Math.min(GRID - 1, at[1])),
+      ];
       dotsLayer.innerHTML = floor();
       if (zoomNote) zoomNote.textContent = `${GRID} × ${GRID}`;
       paint();
@@ -169,7 +191,7 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
   const send = () => {
     if (chosen.length < 2) return;
     // the floor collapses to the pad: x right, y down the page in the model's y-up frame
-    const points = chosen.map(([c, r]) => [LEFT + c * CELL, 729 - (TOP + r * CELL)]);
+    const points = chosen.map(([c, r]) => [left() + c * CELL, 729 - (top() + r * CELL)]);
     window.dispatchEvent(new CustomEvent("nonic:control", { detail: points }));
   };
 
