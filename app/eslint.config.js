@@ -16,6 +16,7 @@ const browser = {
   window: "readonly",
   location: "readonly",
   localStorage: "readonly",
+  Event: "readonly",
   fetch: "readonly",
   Blob: "readonly",
   URL: "readonly",

@@ -26,10 +26,10 @@ The shared contract `curve-lab.quintic/1` is **six-point spans only** and pins
 `degree` to 5, so `workbench/quintic-from-catalogue.json` carries the quintic
 chain. The other three chains go to
 `workbench/quintic-from-catalogue-report.json`, with each curve's nodes, the
-exactness of every rung and its measured deviation, because the record's shape
+exactness of every chain size and its measured deviation, because the record's shape
 cannot hold an eight- or ten-point span.
 
-A rung at or above the curve's own position degree reproduces the curve exactly;
+A chain at or above the curve's own position degree reproduces the curve exactly;
 the position degree is one more than the catalogue's speed degree. A curve that
 is symmetric under `t -> 1-t` is cut at `t = 1/2` and its second half is checked
 against the reflection of the first.
@@ -60,7 +60,7 @@ from curve_lab.bezier import power_to_bernstein  # noqa: E402
 
 RECORD_FORMAT = "curve-lab.quintic/1"
 REPORT_FORMAT = "curve-lab.catalogue-chains/1"
-RUNGS = (3, 5, 7, 9)
+CHAIN_DEGREES = (3, 5, 7, 9)
 CONTINUITY = {3: "G1", 5: "G2", 7: "G3", 9: "G3"}
 DEFAULT_OUT = ROOT / "workbench" / "quintic-from-catalogue.json"
 DEFAULT_REPORT = ROOT / "workbench" / "quintic-from-catalogue-report.json"
@@ -238,10 +238,10 @@ class PlaneCurve:
     """The pen's path: two position polynomials.
 
     Integer speed coefficients are kept in `Fraction` and everything about the
-    curve — its cuts, its control points, the exactness of a rung — is exact.
+    curve — its cuts, its control points, the exactness of a chain — is exact.
     The imported fits carry measured decimal speeds instead; there the curve is
     held as floats, its cuts come from the polynomial's own roots by `numpy`,
-    and no rung claims to be exact. `whole` says which kind this curve is.
+    and no chain claims to be exact. `whole` says which kind this curve is.
     """
 
     def __init__(self, speed_x: list, speed_y: list):
@@ -561,7 +561,7 @@ def control_gap(curve: PlaneCurve, a, b, controls: list[tuple], degree: int) -> 
     """The gap between the Hermite control points and the exact Bernstein set.
 
     `power_to_bernstein` writes the same polynomial as a Bezier span on the
-    piece directly; the Hermite rule writes it from the ends. Where the rung at
+    piece directly; the Hermite rule writes it from the ends. Where the chain at
     or above the curve's degree is exact, the two must be the same numbers, so
     this is the strongest check that the construction is not an approximation
     dressed as an exact one.
@@ -692,7 +692,7 @@ def exact_deviation(
     """Worst gap between the chain and the exact curve, at matched parameters.
 
     The curve's own polynomial is the reference; the chain is evaluated at the
-    same `t`, so a rung at or above the curve's degree must report 0.
+    same `t`, so a chain at or above the curve's degree must report 0.
     """
     worst = 0.0
     for (a, b), controls in zip(zip(cuts, cuts[1:]), chain):
@@ -772,37 +772,80 @@ def curve_from_record(record: dict) -> PlaneCurve:
     return PlaneCurve([float(v) for v in raw_x], [float(v) for v in raw_y])
 
 
-def convert(uid: str, record: dict, rungs: tuple[int, ...] = RUNGS) -> dict:
+def roots_of(curve: PlaneCurve, poly: list) -> list:
+    """Every root of one polynomial inside (0, 1): exact where the speeds allow."""
+    if curve.whole:
+        roots = [r for r in rational_roots(poly) if Fraction(0) < r < Fraction(1)]
+        roots += [r for r in interior_roots(poly) if Fraction(0) < r < Fraction(1)]
+        return roots
+    return numeric_roots(poly)
+
+
+def cut_reasons(curve: PlaneCurve, cuts: list) -> list[dict]:
+    """Why each cut is a cut: the curve's end, a speed zero, or a bend zero.
+
+    The page prints this, so a reader can see that the cut list is the curve's
+    own geometry and not a fraction chosen by eye.
+    """
+    speed_x, speed_y = curve.speed
+    inflections = poly_sub(
+        poly_mul(speed_x, pa.derivative(speed_y)),
+        poly_mul(speed_y, pa.derivative(speed_x)),
+    )
+    zeros = {
+        "x speed": roots_of(curve, speed_x),
+        "y speed": roots_of(curve, speed_y),
+        "bend": roots_of(curve, inflections),
+    }
+    out = []
+    for cut in cuts:
+        why = [
+            name
+            for name, roots in zeros.items()
+            if any(abs(float(cut) - float(root)) < 1e-9 for root in roots)
+        ]
+        if float(cut) == 0.0 or float(cut) == 1.0:
+            why = ["end", *why]
+        out.append(
+            {
+                "t": str(cut) if isinstance(cut, Fraction) else round(float(cut), 15),
+                "why": why or ["cut"],
+            }
+        )
+    return out
+
+
+def convert(uid: str, record: dict, sizes: tuple[int, ...] = CHAIN_DEGREES) -> dict:
     curve = curve_from_record(record)
     cuts = cuts_for(curve)
-    chains = {degree: chain_for(curve, cuts, degree) for degree in rungs}
+    chains = {degree: chain_for(curve, cuts, degree) for degree in sizes}
     degree = curve.position_degree
 
-    rung_report = {}
-    rung_nodes = {}
-    for rung in rungs:
-        exact = curve.whole and rung >= degree
-        deviation = exact_deviation(curve, cuts, chains[rung])
-        nodes = [point_out(chains[rung][0][0])] + [point_out(span[-1]) for span in chains[rung]]
-        rung_nodes[str(rung)] = nodes
-        rung_report[str(rung)] = {
-            "spans": len(chains[rung]),
+    chain_report = {}
+    chain_nodes = {}
+    for size in sizes:
+        exact = curve.whole and size >= degree
+        deviation = exact_deviation(curve, cuts, chains[size])
+        nodes = [point_out(chains[size][0][0])] + [point_out(span[-1]) for span in chains[size]]
+        chain_nodes[str(size)] = nodes
+        chain_report[str(size)] = {
+            "spans": len(chains[size]),
             "exact": bool(exact),
             "deviation": round(deviation, 15),
-            "fitError": round(0.0 if exact else chain_error(curve, cuts, chains[rung]), 12),
+            "fitError": round(0.0 if exact else chain_error(curve, cuts, chains[size]), 12),
             "nodes": nodes,
         }
 
     symmetry = curve.symmetry()
     gap_to_bernstein = None
     if curve.whole:
-        exact_rungs = [rung for rung in rungs if rung >= degree]
-        if exact_rungs:
-            rung = min(exact_rungs)
+        exact_sizes = [size for size in sizes if size >= degree]
+        if exact_sizes:
+            size = min(exact_sizes)
             gap_to_bernstein = float(
                 max(
-                    control_gap(curve, left, right, span, rung)
-                    for (left, right), span in zip(zip(cuts, cuts[1:]), chains[rung])
+                    control_gap(curve, left, right, span, size)
+                    for (left, right), span in zip(zip(cuts, cuts[1:]), chains[size])
                 )
             )
     return {
@@ -817,9 +860,9 @@ def convert(uid: str, record: dict, rungs: tuple[int, ...] = RUNGS) -> dict:
             "positionDegree": degree,
             "whole": curve.whole,
             "symmetry": symmetry,
-            "cuts": [str(c) if isinstance(c, Fraction) else round(float(c), 15) for c in cuts],
-            "nodes": rung_nodes.get("5") or [point_out(curve.at(c)) for c in cuts],
-            "rungs": rung_report,
+            "cuts": cut_reasons(curve, cuts),
+            "nodes": chain_nodes.get("5") or [point_out(curve.at(c)) for c in cuts],
+            "chains": chain_report,
             "monotone": all(monotone_pieces(curve, cuts)),
             "gapToBernstein": gap_to_bernstein,
             "symmetryDeviation": round(symmetry_deviation(curve, cuts, chains[5]), 15)
@@ -829,7 +872,7 @@ def convert(uid: str, record: dict, rungs: tuple[int, ...] = RUNGS) -> dict:
     }
 
 
-def build(uids: list[str] | None = None, rungs: tuple[int, ...] = RUNGS) -> tuple[dict, dict]:
+def build(uids: list[str] | None = None, sizes: tuple[int, ...] = CHAIN_DEGREES) -> tuple[dict, dict]:
     registry = {
         curve["uid"]: curve
         for curve in json.loads((ROOT / "workbench" / "curve-registry.json").read_text())["curves"]
@@ -863,10 +906,10 @@ def build(uids: list[str] | None = None, rungs: tuple[int, ...] = RUNGS) -> tupl
         if not record.get("speedX") or not record.get("speedY"):
             skipped.append({"uid": uid, "reason": "no speed rows"})
             continue
-        converted = convert(uid, record, rungs)
+        converted = convert(uid, record, sizes)
         entry = converted["report"]
         exact_at = next(
-            (rung for rung in ("3", "5", "7", "9") if entry["rungs"].get(rung, {}).get("exact")),
+            (size for size in ("3", "5", "7", "9") if entry["chains"].get(size, {}).get("exact")),
             None,
         )
         note = (
@@ -880,7 +923,7 @@ def build(uids: list[str] | None = None, rungs: tuple[int, ...] = RUNGS) -> tupl
                 record,
                 converted["cuts"],
                 converted["chains"][5],
-                entry["rungs"]["5"]["fitError"],
+                entry["chains"]["5"]["fitError"],
                 note,
             )
         )
@@ -917,7 +960,7 @@ def build(uids: list[str] | None = None, rungs: tuple[int, ...] = RUNGS) -> tupl
             "rate residual measures the distance to G3 and is expected to be "
             "non-zero, while a cubic join is G1 and a septic is G3."
         ),
-        "rungs": list(RUNGS),
+        "chains": list(CHAIN_DEGREES),
         "counts": {
             "chosen": len(chosen),
             "converted": len(curves),
@@ -926,9 +969,9 @@ def build(uids: list[str] | None = None, rungs: tuple[int, ...] = RUNGS) -> tupl
             "exactFromSomeRung": sum(
                 1
                 for one in report_curves
-                if one["rungs"]["5"]["exact"]
-                or one["rungs"]["7"]["exact"]
-                or one["rungs"]["9"]["exact"]
+                if one["chains"]["5"]["exact"]
+                or one["chains"]["7"]["exact"]
+                or one["chains"]["9"]["exact"]
             ),
         },
         "curves": report_curves,
@@ -998,7 +1041,7 @@ def write_svg(payload: dict, report: dict, path: Path) -> None:
         )
         info = by_uid.get(curve["uid"], {})
         degree = info.get("positionDegree", "?")
-        spans = info.get("rungs", {}).get("5", {}).get("spans", "?")
+        spans = info.get("chains", {}).get("5", {}).get("spans", "?")
         parts.append(
             f'<text x="{left}" y="{top + box_h + 13}" font-size="10">'
             f"{curve['uid']} · degree {degree} · {spans} spans</text>"
@@ -1057,9 +1100,9 @@ def run_checks(payload: dict, report: dict) -> int:
             continue
         shared, worst = shared_nodes(one)
         check(
-            f"{uid} rungs",
-            len(one["rungs"]) == len(RUNGS) and shared,
-            f"{len(one['rungs'])} rungs, nodes shared to {worst:.1e}",
+            f"{uid} chains",
+            len(one["chains"]) == len(CHAIN_DEGREES) and shared,
+            f"{len(one['chains'])} chains, nodes shared to {worst:.1e}",
         )
 
     mirrored = [one for one in report["curves"] if one["symmetryDeviation"] is not None]
@@ -1097,18 +1140,18 @@ def lifecycle_ok(payload: dict) -> bool:
 
 
 def shared_nodes(one: dict) -> tuple[bool, float]:
-    """The rungs must carry the same node values: compare their own lists.
+    """The chains must carry the same node values: compare their own lists.
 
-    Each rung's nodes are read from that rung's own control points, so this
-    fails if a rung ever cuts somewhere else.
+    Each chain's nodes are read from that chain's own control points, so this
+    fails if a chain ever cuts somewhere else.
     """
-    rungs = list(one["rungs"])
-    if len(rungs) < 2:
+    sizes = list(one["chains"])
+    if len(sizes) < 2:
         return False, 0.0
     worst = 0.0
-    reference = one["rungs"][rungs[0]]["nodes"]
-    for rung in rungs[1:]:
-        nodes = one["rungs"][rung]["nodes"]
+    reference = one["chains"][sizes[0]]["nodes"]
+    for size in sizes[1:]:
+        nodes = one["chains"][size]["nodes"]
         if len(nodes) != len(reference):
             return False, float("inf")
         for a, b in zip(reference, nodes):
@@ -1146,9 +1189,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         "--degree",
         type=int,
-        choices=RUNGS,
+        choices=CHAIN_DEGREES,
         action="append",
-        help="a rung to build; repeatable, default all four",
+        help="the degree of a chain to build; repeatable, default all four",
     )
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--report-out", type=Path, default=DEFAULT_REPORT)
@@ -1157,11 +1200,11 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--quiet", action="store_true")
     arguments = parser.parse_args(argv[1:])
 
-    rungs = tuple(sorted(set(arguments.degree))) if arguments.degree else RUNGS
-    if 5 not in rungs:
-        rungs = tuple(sorted({*rungs, 5}))
+    sizes = tuple(sorted(set(arguments.degree))) if arguments.degree else CHAIN_DEGREES
+    if 5 not in sizes:
+        sizes = tuple(sorted({*sizes, 5}))
 
-    payload, report = build(arguments.uid or None, rungs)
+    payload, report = build(arguments.uid or None, sizes)
     payload_text = json.dumps(payload, indent=1)
     arguments.out.write_text(payload_text + "\n")
     arguments.report_out.write_text(json.dumps(report, indent=1) + "\n")

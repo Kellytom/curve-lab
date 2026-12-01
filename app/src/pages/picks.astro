@@ -6,6 +6,17 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import "../styles/doc-page.css";
+import {
+  figureCuts,
+  figureHandles,
+  figureLoops,
+  figureMirror,
+  figurePen,
+  figurePieces,
+  figureChainSizes,
+  figureSpeeds,
+  type Picked,
+} from "../lib/picks-figures.ts";
 
 const FILE = fileURLToPath(new URL("../../../workbench/picks-analysis.json", import.meta.url));
 const data = JSON.parse(readFileSync(FILE, "utf8"));
@@ -22,10 +33,56 @@ const chainByUid = new Map<string, any>(
   (chains?.curves ?? []).map((one: any): [string, any] => [one.uid, one]),
 );
 
-const exactRung = (one: any) =>
-  [3, 5, 7, 9].find((rung) => one.rungs[String(rung)].exact) ?? null;
+const REGISTRY = fileURLToPath(
+  new URL("../../../workbench/curve-registry.json", import.meta.url),
+);
+const RECORD = fileURLToPath(
+  new URL("../../../workbench/quintic-from-catalogue.json", import.meta.url),
+);
+const registry = JSON.parse(readFileSync(REGISTRY, "utf8"));
+const recordFile = existsSync(RECORD)
+  ? JSON.parse(readFileSync(RECORD, "utf8"))
+  : { curves: [] };
 
-const rungSpan = (one: any, rung: number) => one.rungs[String(rung)].spans;
+// The four curves the pictures use, chosen by hand for what each one shows:
+// the simplest arch, the wave with a mirror, the eight, and the curve whose
+// ten-point chain is the first exact one.
+const picked = (uid: string): Picked => {
+  const source = registry.curves.find((one: any) => one.uid === uid);
+  const entry = chainByUid.get(uid);
+  const recordCurve = (recordFile.curves as any[]).find((one: any) => one.uid === uid);
+  if (!source || !entry) throw new Error(`/picks: no curve ${uid}`);
+  return {
+    uid,
+    name: source.name,
+    speedX: source.speedX,
+    speedY: source.speedY,
+    cuts: entry.cuts,
+    chains: entry.chains,
+    quintic: recordCurve
+      ? recordCurve.spans.map((span: any) => span.points as [number, number][])
+      : undefined,
+  };
+};
+
+const penPick = picked("c-0010");
+const wavePick = picked("c-0022");
+const loopPick = picked("c-0059");
+const eightPick = picked("c-0072");
+
+const penFigure = figurePen(penPick);
+const speedFigure = figureSpeeds(wavePick);
+const cutFigure = figureCuts(eightPick);
+const pieceFigure = figurePieces(eightPick);
+const handleFigure = figureHandles(wavePick);
+const sizeFigure = figureChainSizes(eightPick);
+const mirrorFigure = figureMirror(wavePick);
+const loopFigure = figureLoops(loopPick);
+
+const exactSize = (one: any) =>
+  [3, 5, 7, 9].find((size) => one.chains[String(size)].exact) ?? null;
+
+const chainSpans = (one: any, size: number) => one.chains[String(size)].spans;
 
 const bands = rows.filter((one: any) => one.centreMultiplicity > 0);
 const arches = rows.filter((one: any) => one.centreMultiplicity === 0 && one.reducible);
@@ -65,6 +122,145 @@ const centreLabel = (one: any) =>
       <div><dt>vertical mirrors</dt><dd>{summary.speedKinds["x even / y odd"] || 0}</dd></div>
       <div><dt>written in v = (2t−1)²</dt><dd>{summary.reducible}</dd></div>
     </dl>
+
+    <h2 id="in-pictures">How a pick becomes a chain, in pictures</h2>
+
+    <p class="lead">A pick is not a drawing that was traced. It is two short formulas — one for
+      the sideways place, one for the upward place — plus a number <code>t</code> that runs from
+      0 to 1. Four of your picks carry the explanation below: <code>c-0010</code> m-arch,
+      <code>c-0022</code> wave3, <code>c-0059</code> lace-1of10-3-2 and <code>c-0072</code>
+      lace-1of12-2x1of3-1. Nothing here needs calculus: a <b>speed</b> is how fast the pen moves
+      in one direction, and a speed of zero is a moment it stops moving that way.</p>
+
+    <h3>1. A curve is a pen moving</h3>
+
+    <figure class="pk-figure" {...penFigure.attrs}>
+      <Fragment set:html={penFigure.svg} />
+      <div class="pk-control">
+        <label for="pk-pen">Move the pen from t = 0 to t = 1</label>
+        <input id="pk-pen" type="range" min="0" max="100" value="0" step="1" />
+        <output data-readout="pen">t = 0.00 · x = 0.000 · y = 0.000</output>
+      </div>
+      <figcaption><b>Fig. P1.</b> <code>c-0010</code> m-arch. The pen starts at the gold dot on the
+        left, rises into an arch and comes down at the gold dot on the right.</figcaption>
+    </figure>
+
+    <p>At every moment the pen has one place. The sideways place is <code>x(t)</code> and the
+      upward place is <code>y(t)</code>; both are short formulas in <code>t</code>. Start at
+      <code>t = 0</code>, finish at <code>t = 1</code>. The dots below are one tenth of the way
+      apart, and the short gold lines show which way the pen is heading at each one.</p>
+
+    <p>This pick happens to be a graph: its sideways speed is the number 1 all the time, so
+      <code>x = t</code> and the curve is a plot of <code>y</code> against <code>x</code>. Most
+      picks are not graphs — their sideways speed changes sign, so the pen comes back on itself
+      and the curve loops. Fig. P8 at the end of this section is one of those.</p>
+
+    <p>Drag the slider: the ring is the pen at a moment of your choosing, and the numbers beside
+      it are that moment's place.</p>
+
+    <h3>2. The two speeds, and where each one stops</h3>
+
+    <figure class="pk-figure" {...speedFigure.attrs}>
+      <Fragment set:html={speedFigure.svg} />
+      <div class="pk-control">
+        <label for="pk-speeds">Look at one moment</label>
+        <input id="pk-speeds" type="range" min="0" max="100" value="0" step="1" />
+        <output data-readout="speeds">t = 0.00 · x′(t) = 1.00 · y′(t) = −5.00</output>
+      </div>
+      <figcaption><b>Fig. P2.</b> <code>c-0022</code> wave3: the two speeds as graphs, and the
+        same moments marked on the curve.</figcaption>
+    </figure>
+
+    <p>A speed tells the pen how fast to move, not where to go. Here the sideways speed is
+      <code>1</code> the whole time, so the pen never stops moving sideways. The upward speed is a
+      small curve with three zeros: at <code>t = 1/6</code>, <code>t = 1/2</code> and
+      <code>t = 5/6</code> the pen is neither rising nor falling. Those three moments, plus the two
+      ends and the moments where the <b>bend</b> is zero, are the cuts.</p>
+
+    <p>Drag this slider too: the vertical line is one moment, and the three dots show the pen's
+      place and both speeds at that moment.</p>
+
+    <h3>3. Where to cut, and why there</h3>
+
+    <figure class="pk-figure">
+      <Fragment set:html={cutFigure} />
+      <figcaption><b>Fig. P3.</b> <code>c-0072</code> lace-1of12-2x1of3-1: every cut, coloured by
+        the reason it is a cut.</figcaption>
+    </figure>
+
+    <p>A cut is a moment worth starting a new piece at. The rule is not a taste: cut wherever a
+      speed is zero (the pen turns or flattens there) and wherever the bend is zero (the curve
+      changes which way it curves there). Between two cuts the pen moves one way in x and one way
+      in y, and it never changes its bend, so each piece has one simple job.</p>
+
+    <h3>4. The pieces</h3>
+
+    <figure class="pk-figure">
+      <Fragment set:html={pieceFigure} />
+      <figcaption><b>Fig. P4.</b> The same curve as Fig. P3, with each piece in its own tone and
+        numbered.</figcaption>
+    </figure>
+
+    <p>Cut a curve at those moments and you get pieces. Each piece is a short journey: it moves
+      forward in x, forward or backward in y, and it bends only one way. That is exactly the kind
+      of shape a few control points can copy well, which is why the chain is built piece by piece
+      and not in one go.</p>
+
+    <h3>5. The handles of one piece</h3>
+
+    <figure class="pk-figure">
+      <Fragment set:html={handleFigure} />
+      <figcaption><b>Fig. P5.</b> <code>c-0022</code> wave3: the first piece with its six control
+        points, beside the whole curve at two chain sizes.</figcaption>
+    </figure>
+
+    <p>A Bézier curve is ruled by a few points. For a quintic span there are six: two ends that sit
+      exactly on the curve, and four inner points that lie along the direction the pen is moving.
+      The inner points are not guessed — they come from the curve's own speed and bend at the two
+      ends. The six-point chain follows the curve closely; the four-point chain of the same curve
+      is cheaper and visibly more approximate.</p>
+
+    <h3>6. More points, closer curve</h3>
+
+    <figure class="pk-figure">
+      <Fragment set:html={sizeFigure} />
+      <figcaption><b>Fig. P6.</b> <code>c-0072</code> at four chain sizes. The pale dashed line
+        is the curve; the dark line is the chain.</figcaption>
+    </figure>
+
+    <p>The same curve at four sizes. Four points per piece make a cheap sketch, six a good one,
+      eight a very good one, and ten points can carry every term of this curve, so the chain and
+      the curve become the same shape, written differently. The number under each panel is the
+      measured distance from the chain to the curve, in the same units as the axes — not an opinion
+      and not a percentage of nothing.</p>
+
+    <h3>7. One half is enough when the curve is symmetric</h3>
+
+    <figure class="pk-figure">
+      <Fragment set:html={mirrorFigure} />
+      <figcaption><b>Fig. P7.</b> <code>c-0022</code> wave3: the first half, drawn from the
+        formulas, and the second half, reflected in the dotted line.</figcaption>
+    </figure>
+
+    <p>Many of these curves are mirror images of themselves, left and right. When that is true, the
+      builder makes one half and reflects it, so the second half costs nothing and the join in the
+      middle is exact. The mirror line goes through the curve's middle point. Thirty of the forty
+      station curves have a vertical mirror like this one; three have a half turn instead, and
+      seven have none.</p>
+
+    <h3>8. A pick can loop</h3>
+
+    <figure class="pk-figure">
+      <Fragment set:html={loopFigure} />
+      <figcaption><b>Fig. P8.</b> <code>c-0059</code> lace-1of10-3-2: a pick that crosses its own
+        path three times.</figcaption>
+    </figure>
+
+    <p>Not every pick is a graph. In this one the sideways speed changes sign, so the pen travels
+      back over ground it has already covered and the curve crosses itself. A loop is not a
+      mistake: it is the same two formulas, and the same cut rule still applies — each piece
+      between cuts runs one way, and the chain of seven-point pieces follows the loops without
+      cutting the corners.</p>
 
     <h2>The 40 station curves are one construction</h2>
 
@@ -236,9 +432,9 @@ const centreLabel = (one: any) =>
         <p>The shared contract between this repository and the Inkscape extension is
           <b>six points per span</b>, so <code>quintic-from-catalogue.json</code> carries the
           quintic chain and the other three chains sit in
-          <code>quintic-from-catalogue-report.json</code>. A rung at or above the curve's own
+          <code>quintic-from-catalogue-report.json</code>. A chain at or above the curve's own
           <b>position</b> degree — one more than the degree shown in the station table — puts the
-          same curve in different words, exactly; a rung below it is an approximation and its
+          same curve in different words, exactly; a chain below it is an approximation and its
           miss is printed in the table.</p>
 
         <p><b>{chains.counts.converted}</b> of the <b>{chains.counts.chosen}</b> chosen curves
@@ -259,7 +455,7 @@ const centreLabel = (one: any) =>
             {rows.map((one: any) => {
               const entry = chainByUid.get(one.uid);
               if (!entry) return null;
-              const exact = exactRung(entry);
+              const exact = exactSize(entry);
               return (
                 <tr>
                   <td><code>{one.uid}</code></td>
@@ -267,11 +463,11 @@ const centreLabel = (one: any) =>
                   <td>{entry.positionDegree}</td>
                   <td>{entry.cuts.length - 1}</td>
                   <td>
-                    {rungSpan(entry, 3)} / {rungSpan(entry, 5)} / {rungSpan(entry, 7)} /{" "}
-                    {rungSpan(entry, 9)}
+                    {chainSpans(entry, 3)} / {chainSpans(entry, 5)} / {chainSpans(entry, 7)} /{" "}
+                    {chainSpans(entry, 9)}
                   </td>
                   <td>{exact ? `${exact} points` : "none"}</td>
-                  <td>{entry.rungs["5"].fitError === 0 ? "0 (exact)" : entry.rungs["5"].fitError.toFixed(5)}</td>
+                  <td>{entry.chains["5"].fitError === 0 ? "0 (exact)" : entry.chains["5"].fitError.toFixed(5)}</td>
                   <td>{entry.symmetry === "vertical" ? "vertical line" : entry.symmetry ?? "none"}</td>
                 </tr>
               );
@@ -298,10 +494,10 @@ const centreLabel = (one: any) =>
       exponent emitter takes <code>p</code>, <code>q</code>, a block and cuts, and covers
       the 18.</p>
 
-    <p><b>The ladder is already in the data.</b> Every reducible station curve has its speed
+    <p><b>The steps are already in the data.</b> Every reducible station curve has its speed
       written in <code>v = (2t−1)²</code> times at most one <code>u</code>. Substituting
       <code>v</code> halves the degree, which is why degree 7 and degree 5 are the same
-      construction at two multiplicities. A ladder page does not need to invent levels: it
+      construction at two multiplicities. A page of steps does not need to invent levels: it
       reads them from the same station list.</p>
 
     <p><b>Shape and display are separate axes.</b> All 40 station picks carry
@@ -312,6 +508,64 @@ const centreLabel = (one: any) =>
 
     <p class="note">Regenerate with <code>.venv/bin/python scripts/picks_analysis.py</code>.
       The picks themselves are the <code>chosen</code> flag on each curve's row, read from
-      the database; a trimmed plate is folded into its parent.</p>
+      the database; a trimmed plate is counted once, as its parent.</p>
   </article>
+
+  <style>
+    /* the figures size themselves; the page owns no margin and no chrome colour */
+    /* the operator, 2026-12-01: "all graphs 1/2 size max: put text to the side" */
+    .pk-figure {
+      float: right;
+      width: min(50%, 40rem);
+      margin: 0.2rem 0 1.2rem 1.6rem;
+    }
+    .pk-figure svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    h2#in-pictures ~ h3 {
+      clear: both;
+    }
+    @media (max-width: 860px) {
+      .pk-figure {
+        float: none;
+        width: 100%;
+        margin: 1rem 0 1.4rem;
+      }
+    }
+    /* the operator, 2026-12-01: "make tables with smaller text" */
+    .doc table {
+      font-size: 0.84rem;
+    }
+    .doc table th,
+    .doc table td {
+      padding: 0.24rem 0.45rem;
+    }
+    .pk-figure figcaption {
+      margin-top: 0.55rem;
+      font-size: 0.94rem;
+      color: var(--pico-muted-color);
+    }
+    .pk-control {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-top: 0.45rem;
+      font-size: 0.86rem;
+      flex-wrap: wrap;
+    }
+    .pk-control input[type="range"] {
+      flex: 1 1 16rem;
+      max-width: 28rem;
+      margin: 0;
+    }
+    .pk-control output {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+
+  <script>
+    import "../scripts/picks-figures.ts";
+  </script>
 </BaseLayout>
