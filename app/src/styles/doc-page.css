@@ -197,3 +197,27 @@
 .doc .note code {
   white-space: nowrap;
 }
+
+/* a figure sits at half the page with the text beside it, and a heading clears it */
+.doc figure.pk-figure {
+  float: right;
+  width: min(50%, 40rem);
+  margin: 0 0 1rem 1.6rem;
+  clear: right;
+}
+.doc figure.pk-figure svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.doc h2,
+.doc h3 {
+  clear: right;
+}
+@media (max-width: 860px) {
+  .doc figure.pk-figure {
+    float: none;
+    width: 100%;
+    margin: 1rem 0;
+  }
+}

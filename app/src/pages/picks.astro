@@ -17,6 +17,7 @@ import {
   figureSpeeds,
   type Picked,
 } from "../lib/picks-figures.ts";
+import { figureFormula, figureHalf } from "../lib/picks-formula-figure.ts";
 
 const FILE = fileURLToPath(new URL("../../../workbench/picks-analysis.json", import.meta.url));
 const data = JSON.parse(readFileSync(FILE, "utf8"));
@@ -33,6 +34,11 @@ const formulae: any[] = existsSync(FORMULAE)
   : [];
 const formulaByUid = new Map<string, any>(formulae.map((one: any): [string, any] => [one.uid, one]));
 const leadPick = formulaByUid.get("c-0022");
+const leadCurve = leadPick
+  ? { uid: leadPick.uid, name: leadPick.name, x: leadPick.x, y: leadPick.y, axis: leadPick.axis }
+  : null;
+const formulaFigure = leadCurve ? figureFormula(leadCurve) : null;
+const halfFigure = leadCurve ? figureHalf(leadCurve) : null;
 
 // the chains to Inkscape: written by scripts/catalogue_quintic.py. The shared
 // contract is six-point spans, so the record carries the quintic chain and the
@@ -144,6 +150,18 @@ const centreLabel = (one: any) =>
           written as the two formulas that are the curve. Everything below is exact: the split is a
           change of variable, so its numbers are fractions, not measurements.</p>
 
+        {formulaFigure && (
+          <figure class="pk-figure" {...formulaFigure.attrs}>
+            <Fragment set:html={formulaFigure.svg} />
+            <figcaption><b>Fig. P0.</b> <code>c-0022</code> wave3, drawn by putting values of
+              <code>t</code> into the two formulas. The gold cross is the origin,
+              <code>(0, 0)</code>: <code>t = 0</code> gives <code>x = 0</code> and
+              <code>y = 0</code>. The five dots are the five values of <code>t</code> in the table
+              below. The dashed line is the vertical line the curve is its own mirror image in,
+              <code>x = {leadPick.axis}</code>.</figcaption>
+          </figure>
+        )}
+
         <table class="formulae">
           <tbody>
             <tr><th>the curve</th><td><code>{leadPick.x_text}</code><br /><code>{leadPick.y_text}</code></td></tr>
@@ -157,15 +175,86 @@ const centreLabel = (one: any) =>
           </tbody>
         </table>
 
+        <p><b>The high-school part.</b> Put <code>t = 1/2</code> into the formula for
+          <code>x</code>, one term at a time:</p>
+
+        <pre><code>x(1/2) = −24(1/2) + 230(1/4) − (3196/3)(1/8) + 2664(1/16)
+        − (18288/5)(1/32) + 2592(1/64) − (5184/7)(1/128)
+      = −12 + 115/2 − 799/6 + 333/2 − 1143/10 + 81/2 − 81/14
+      = −79/105</code></pre>
+
+        <p>Put it into the formula for <code>y</code> the same way: <code>−10(1/2) + 46(1/4) −
+          72(1/8) + 36(1/16) = −5 + 23/2 − 9 + 9/4 = −1/4</code>. So <code>t = 1/2</code> is the
+          point <code>(−79/105, −1/4)</code>, and that is the dot at the middle of the picture.</p>
+
+        <table class="formulae">
+          <thead>
+            <tr><th>t</th><th>w = 2t − 1</th><th>u = w²</th><th>x(t)</th><th>y(t)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0</td><td>−1</td><td>1</td><td>0</td><td>0</td></tr>
+            <tr><td>1/4</td><td>−1/2</td><td>1/4</td><td>−22817/26880</td><td>−39/64</td></tr>
+            <tr><td>1/2</td><td>0</td><td>0</td><td>−79/105</td><td>−1/4</td></tr>
+            <tr><td>3/4</td><td>1/2</td><td>1/4</td><td>−5877/8960</td><td>−39/64</td></tr>
+            <tr><td>1</td><td>1</td><td>1</td><td>−158/105</td><td>0</td></tr>
+          </tbody>
+        </table>
+
+        <p>Two things in that table are the whole idea. <code>y</code> has the same value at
+          <code>t = 1/4</code> and <code>t = 3/4</code>, and is zero at both ends: <code>y</code>
+          does not change when <code>t</code> is replaced by <code>1 − t</code>. And
+          <code>x</code> at those two values is either side of <code>−79/105</code>, the same
+          distance away. That is what "the curve is its own mirror image" means, measured on the
+          numbers rather than seen by eye.</p>
+
+        <p><b>In ordinary words, before the symbols.</b> A curve here is a formula with a dial:
+          <code>t</code> runs from 0 at the start to 1 at the end, and each setting of the dial
+          gives one point. Now measure the dial from the middle instead of from the start. The
+          middle is <code>t = 1/2</code>, so write the distance from the middle as
+          <code>w = 2t − 1</code>: <code>w</code> is −1 at the start, 0 in the middle, +1 at the
+          end. Then square it and call the square <code>u = w²</code>. Squaring throws away the
+          sign, so the start and the end both give <code>u = 1</code>, and the middle gives
+          <code>u = 0</code>.</p>
+
+        <p>That is the trick, and it is the whole trick. A formula built out of <code>w</code>
+          sorts into two piles: the even powers (1, <code>w²</code>, <code>w⁴</code>, …), which
+          are powers of <code>u</code>, and the odd powers (<code>w</code>, <code>w³</code>, …),
+          which are <code>w</code> times a power of <code>u</code>. Adding the two piles back
+          gives exactly the curve you started with — no term is dropped and no value is measured.
+          Because <code>u = w²</code>, a curve that needed <code>t</code> to the ninth power needs
+          only <code>u</code> to the fourth: every step in <code>u</code> is two steps in
+          <code>t</code>. That is what "divide it in half" means here, and it is why the steps go
+          9, 7, 5, 3.</p>
+
+        <p>The symbols then say the same thing once:</p>
+
         <p>Put the parameter's middle at zero: <code>w = 2t − 1</code>, then square it,
           <code>u = w²</code>. Every power of <code>w</code> is either even, which is a power of
           <code>u</code>, or odd, which is <code>w</code> times one. Sorting the coefficients that
           way gives the four parts above, and they rebuild the curve exactly — a change of
           variable, not an approximation. The highest power left is the content: {leadPick.content}
           here, against a degree of {leadPick.degree}. One step of content is two steps of degree,
-          so this curve is exactly a {2 * leadPick.content}-degree curve, and exactly every higher
-          degree too. A lower degree would need the top content coefficient to be zero: that is a
-          condition to check, not a fit to measure.</p>
+          and the odd part adds the one: here the third power of the odd part is what makes the
+          seventh. So this curve is exactly a {leadPick.degree}-degree curve, and exactly every
+          higher degree too. A lower degree would need the top content coefficient to be zero:
+          that is a condition to check, not a fit to measure.</p>
+
+        {halfFigure && (
+          <figure class="pk-figure" {...halfFigure.attrs}>
+            <Fragment set:html={halfFigure.svg} />
+            <figcaption><b>Fig. P0b.</b> The first half of the curve, <code>t = 0</code> to
+              <code>1/2</code>, drawn solid. The dashed copy is that half reflected in the
+              mirror line. It lands on <code>t = 1/2</code> to <code>1</code>: the second half is
+              the first half, reflected. That is why one half is enough.</figcaption>
+          </figure>
+        )}
+
+        <p>Here is the same thing as arithmetic. Reflecting a point <code>(x, y)</code> in the
+          line <code>x = c</code> gives <code>(2c − x, y)</code>. With <code>c = −79/105</code>
+          and <code>t = 1/4</code>, the point is <code>(−22817/26880, −39/64)</code>; its
+          reflection is <code>(−158/105 + 22817/26880, −39/64) = (−5877/8960, −39/64)</code>,
+          which is exactly the point at <code>t = 3/4</code>. Two numbers, one line, no picture
+          needed — and the picture shows the same fact.</p>
       </>
     )}
     <h2 id="in-pictures">How a pick becomes a chain, in pictures</h2>
