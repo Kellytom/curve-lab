@@ -2,15 +2,6 @@
 agent: sidechat
 description: Focus the sidechat on curve-lab, and surface its own work state
 ---
-> **THE FIRST RULE — half-inch margins on every HTML page, on every side, at every type size.**
-> Operator, 2026-11-28, and twice on 2026-11-29: "use 1/2 inch margins ... i just dont see why you
-> insist on wasting the margin space", and "the margins are changing every time i hit cmd + or -;
-> keep them the same 1/2 inch all the time, but raise or lower the type size". Set once in
-> `app/public/vendor/app-shell.css` as a **viewport fraction** — `padding: max(12px, 3.125vw)` — because
-> a physical unit (`in`, `px`) scales with the browser's zoom and a viewport fraction does not: 3.125vw
-> is 48 px (half an inch at 96 dpi) on a 1536 px window and stays the same screen size at every zoom.
-> A page never declares its own margin, and `node app/scripts/check-pages.mjs` fails when `main`'s
-> padding-left is not 3.125vw of the viewport.
 
 Focus this session (the sidechat) on curve-lab, without starting any work.
 This is the sidechat's `/focus`: the main session's focus command reads the
