@@ -8,12 +8,12 @@ type Answer = { saved?: number; error?: string };
 
 const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("button.chosen-mark"));
 const counter = document.getElementById("chosen-count");
-const status = document.getElementById("chosen-status");
+const statusLine = document.getElementById("chosen-status");
 
 const say = (text: string, failed = false): void => {
-  if (!status) return;
-  status.textContent = text;
-  status.closest(".plates-count")?.classList.toggle("failed", failed);
+  if (!statusLine) return;
+  statusLine.textContent = text;
+  statusLine.closest(".plates-count")?.classList.toggle("failed", failed);
 };
 
 function show(button: HTMLButtonElement, chosen: boolean, total?: number): void {
