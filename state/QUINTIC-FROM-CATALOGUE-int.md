@@ -1,164 +1,202 @@
-# From a catalogue curve to a quintic and then cubics, for Inkscape
+# The theory: from a catalogue curve to a quintic, and then to cubics
 
-Written 2026-11-30. No code in this file; it is the theory and the plan. The
-right-hand half already exists (`inkscape/quintic_math.py`, the C2 chain, the
-contract); this closes the left half, catalogue → quintic.
+Rewritten 2026-11-30 after the operator's corrections. This file states the
+method; it does not ask which method to use. Terms follow the standard ones, with
+the project's word in brackets.
 
-## 0. The words
-
-Some of the project's words are not the standard ones. This file uses the
-standard term first and keeps the project's word in brackets, so the two can be
-told apart.
+## 0. Words
 
 | standard term | project word | means |
 | --- | --- | --- |
-| degree of the polynomial | — | the highest power. A quintic has degree 5, a cubic 3. |
+| degree of a polynomial | — | the highest power: cubic 3, quintic 5. |
 | speed polynomial | speed | `x'(t)`, `y'(t)`: how fast the point moves sideways and up. |
-| stationary point | **station** | a moment when a speed is zero — where the curve turns, or goes flat. |
-| root of multiplicity 2 | doubled stationary point | the speed touches zero and turns back: a flat spot, not a crossing. |
+| stationary point | **station** | a moment when a speed is zero — where the curve turns or goes flat. |
+| root of multiplicity 2 | doubled station | the speed touches zero and turns back: a flat spot. |
+| control point | — | one of the numbers that defines a Bézier curve. |
 | cubic Bézier | cubic | four control points; the only smooth piece Inkscape stores. |
 | quintic Bézier | quintic | six control points. |
-| control point | — | one of the numbers that defines a Bézier curve. |
-| deviation (maximum deviation) | **miss** | the furthest the drawn curve is from the real one. |
+| deviation | **miss** | the furthest the drawn curve is from the real one. |
 | segment | span | one piece of a chain. |
 
-**One warning about "degree".** The catalogue calls a curve "degree 5" when its
-**speed** polynomial has degree 5. A mathematician would call that curve degree
-**6**, because the position is one degree higher than the speed. This file
-therefore always writes "speed degree" or "position degree", never a bare
-"degree".
+**Degree, always qualified.** The catalogue calls a curve "degree 5" when its
+**speed** polynomial has degree 5. The **position** is one degree higher. This
+file writes "speed degree" or "position degree", never a bare "degree".
 
-## 1. What was blocking it
+## 1. What a catalogue curve is
 
-Three things, none of them missing mathematics — they were missing decisions:
+A curve is a point moving over `t` from 0 to 1. Its sideways and upward speeds
+are polynomials with integer coefficients. The position is their integral.
 
-1. **The two degrees were being said with one word.** The catalogue's degree is
-   the degree of the **speed** polynomial (`scripts/grade_set.py`: six
-   coefficients = degree 5). The quintic record's degree is the degree of the
-   **position**. They differ by one: `d_position = d_speed + 1`. "Make the
-   quintic" therefore means position degree 5, which comes from **speed degree
-   4**, and only 6 of the 40 stationary-point picks are at or below it.
-2. **One quintic cannot carry a sextic.** Not an implementation gap: the best
-   uniform degree-5 approximation of a degree-d polynomial on a span of length
-   `h` is at least `|a_d|·h^d / 2^(2d−1)` away (`a_d` the leading coefficient).
-   For the picks that is 14–26% of the curve's extent. A single global quintic
-   is not "the curve"; it is a different curve.
-3. **The per-span error law had not been written down**, so nobody could say how
-   many quintic spans a pick needs. It is `deviation ∝ h^d`, measured below.
+The speeds are written as a scalar times a product of factors `(t − r)`. Each
+`r` is a stationary point. A repeated factor is a flat spot.
 
-## 2. The chain, in four steps
+**The degree is the sum of those multiplicities.** That is the whole construction:
 
 ```
-stationary-point form ──exact──▶ Bézier of degree d ──exact or fit──▶ quintic spans
-      ──bound──▶ cubic chain ──▶ SVG path (y flipped once)
+degree (speed) = (number of distinct stationary points) + (repeats)
 ```
 
-### Step A — exact Bézier from the stationary-point form
+For the symmetric band the stationary points are always:
 
-`x(t), y(t)` are polynomials with rational coefficients (the integral of the
-integer speeds). Any polynomial of degree `d` is a Bézier of degree `d` with
-control points
+- a mirrored **pair** `a, 1−a` (the `1of10`, `1of4` in the names), optionally a
+  second mirrored pair `b, 1−b`;
+- the **centre** `1/2`, with a multiplicity (the `-1`, `-3`, `-4` in the names).
+
+## 2. The two-degree ladder
+
+The construction moves in steps of two, for two independent reasons:
+
+| move | exact? | degree |
+| --- | --- | --- |
+| add or remove one mirrored pair | yes, same family | ±2 |
+| raise or lower the centre multiplicity by one step (1, 3, 5) | yes, same family | ±2 |
+
+The rungs are therefore:
+
+| pairs | centre ×1 | ×3 | ×5 |
+| --- | ---: | ---: | ---: |
+| one pair | 3 | 5 | 7 |
+| two pairs | 5 | 7 | **9** |
+
+**It is a grid, not a line.** Degree 5 is either one pair with a tripled centre or
+two pairs with a simple centre; degree 7 likewise. Two different curves can carry
+the same degree. Climbing the ladder means choosing which of the two moves to
+make.
+
+Within the centred family every rung is odd. The single even degree in the picks
+is `c-0055`, centre ×4 — the exception, not a rung.
+
+The picks stand at: centre ×1, 15 curves; ×3, 15; ×4, 1. No ×5, so no degree-9
+station curve has been picked. A nonic is one exact step away.
+
+**Each move is exact and produces a different shape.** Removing a pair or lowering
+the centre is not a simplification of the curve; it is a neighbour in the family.
+
+## 3. Symmetry: what the fold gives, and what it does not
+
+Of the 40 station picks, 30 are a **reflection in a vertical line**:
 
 ```
-b_k = Σ_(j≤k) a_j · C(k,j) / C(d,j)
+x(1−t) = X − x(t)      y(1−t) = y(t)
 ```
 
-exact in `Fraction`. No approximation, no sampling. This is where the stationary-point
-list stops being algebra and becomes a record.
+Three are half-turns (`m-arch`, `w-arch`, `lace-1of10-4`); seven have no symmetry
+(the imported fits).
 
-### Step B — the quintic
+For the 30 mirrored curves the fold is exact and it is the first step of every
+conversion:
 
-- **position degree ≤ 5**: degree-elevate to 5 (`b'_k = (k/6)b_(k−1) +
-  (1−k/6)b_k`). **Exact.** This covers 6 of the 40 stationary-point picks: 3 at position
-  3 (the arches) and 3 at position 4 (`amper`, `knot-6`, `wave3`).
-- **position degree > 5**: split `[0,1]` into `n` spans and fit each span with a
-  degree-5 curve (interpolation at six Chebyshev nodes; the L² projection is the
-  alternative and is 2.2× the optimal floor in practice). The floor is the
-  Chebyshev bound, so the measured deviation can be checked against it:
+- **one half determines the other**, so the control points of the right half,
+  mirrored, are the left half — exactly, no deviation;
+- the **work halves**, because only one half is computed.
 
-| pick | position degree | 1 span | 2 | 4 | 8 | at n spans, deviation/extent |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| `c-0022 wave3` | 4 | 0 | 0 | 0 | 0 | exact |
-| `c-0028 lace-2-eight-3` | 6 | 1.4e−1 | 2.2e−3 | 3.4e−5 | 5.3e−7 | ∝ h⁶ |
-| `c-0060 lace-arch-x-1` | 6 | 2.6e−1 | 4.1e−3 | 6.4e−5 | 1.0e−6 | ∝ h⁶ |
-| `c-0072 lace-1of12-2x1of3-1` | 8 | 2.6e−1 | 3.2e−2 | 1.1e−3 | 2.2e−5 | ∝ h⁸ |
+The fold does **not** lower the degree. A piece of a degree-`d` polynomial is
+still degree `d`. What does shorten is the formula in the squared variable
+`v = (t − 1/2)²`:
 
-The 6→2 span drop is ×64 (2⁶); the 8→2 drop is ×8 at first and approaches 2⁸.
-That is the law, not a coincidence.
+```
+x = X/2 + u·R(v)        y = y(1/2) + S(v)
+```
 
-**Choice of `n`.** For a target deviation `ε` as a fraction of the curve's extent,
-`n ≈ (|a_d| / (2^(2d−1)·ε·extent))^(1/d)`, rounded up; then the measured deviation is
-reported per span and the check compares it with `3×` the floor.
+where `u = ±√v`. `S` is a polynomial in `v` and is short. But `x` carries the
+square root of `v`, and no Bézier holds a square root. That is the exact reason a
+fold cannot turn a 9-degree curve into a 5-degree curve.
 
-### Step C — each quintic span to cubics
+A second cut is not a symmetry cut — these curves have one fold, not two. A
+quarter is simply a shorter span: useful for deviation, not exact.
 
-A quintic is not a cubic and no chain of cubics is exact (the third derivative
-of a cubic is constant; the page's C3 section already proves this). The chain is
-an interpolation with a bound:
+## 4. The quintic
 
-- **C1 cubic Hermite** per span (position and tangent at both ends): error
-  `≤ h⁴/384 · max|q⁗|` per coordinate.
-- **C2 chain** (what the lab and the extension draw): `≤ 5h⁴/384 · max|q⁗|`.
+A quintic is six control points, position degree 5.
 
-`q⁗` of a quintic is linear, so `max|q⁗|` is the larger of its two endpoint
-values — exact and cheap. Span count `n_c = ⌈(5·max|q⁗| / (384·ε_c))^(1/4)⌉`.
+**Exact when the curve is position degree ≤ 5.** Six of the 40 picks: three at
+position 3 (the arches) and three at position 4 (`wave3`, `amper`, `knot-6`). The
+conversion is degree elevation, exact in rational arithmetic.
 
-At `ε_c = 10⁻³` of the extent, the measured chain sizes are:
+**Fitted otherwise**, with a deviation that cannot be zero: the closest degree-5
+curve to a degree-`d` polynomial on a span of length `h` is at least
 
-| pick | quintic spans | cubic segments |
-| --- | ---: | ---: |
-| `c-0028` | 4 | 18 |
-| `c-0060` | 4 | 18 |
-| `c-0072` | 6 | 22 |
+```
+|a_d| · h^d / 2^(2d−1)
+```
 
-So one pick is 18–22 cubics for a 0.1% deviation. That is a normal Inkscape path.
+away, `a_d` the leading coefficient. Cutting into `n` spans of length `h = 1/n`
+makes the deviation fall as `n^-d`. Measured on the picks, as a share of the
+curve's extent:
 
-## 3. What cannot be done, stated once
+| pick | position degree | 1 span | 2 | 4 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `c-0022 wave3` | 4 | **0** | 0 | 0 | 0 |
+| `c-0028 lace-2-eight-3` | 6 | 1.4e−1 | 2.2e−3 | 3.4e−5 | 5.3e−7 |
+| `c-0060 lace-arch-x-1` | 6 | 2.6e−1 | 4.1e−3 | 6.4e−5 | 1.0e−6 |
+| `c-0072 lace-1of12-2x1of3-1` | 8 | 2.6e−1 | 3.2e−2 | 1.1e−3 | 2.2e−5 |
 
-- **Exactness above position degree 5.** A sextic is not a quintic; the floor in
-  step B is a theorem. The record must carry the deviation.
-- **Exactness of the cubic chain.** The C3 argument already in
-  `docs/QUINTIC-EXPLAINED.md` is final: two cubics with a shared third
-  derivative are one cubic.
-- **Recovery from the drawing.** The six points are the record; the chain is a
-  drawing of them. Never reconstruct the quintic from the SVG.
+The 1-span column is the whole curve, and the whole curve is never the object: the
+fold comes first, so 2 spans means one half fitted. The law is `n^-d`, so the
+count is computable: `n = ⌈(|a_d| / (2^(2d−1)·ε·extent))^(1/d)⌉`.
 
-## 4. Rules the builder must keep
+## 5. The cubics
 
-1. **One flip.** The model is y up; the SVG is y down. Flip once, at output.
-2. **The six points are control points**, not samples on the curve. The contract
-   already says `frame.start.tangent = P1 − P0`.
-3. **Symmetry survives.** The 30 vertical-mirror picks are mirrored in the
-   stationary-point form; splitting at symmetric nodes (`t_i = 1 − t_(n−i)`) and fitting
-   each span keeps the mirror to rounding. Check it on every curve.
-4. **Endpoints and end tangents are exact** in step A and preserved by elevation;
-   the fit may move them, so the fit is done per span with the endpoints pinned
-   (Hermite at the ends, interpolation inside).
-5. **The record carries the numbers**: `fitError` per span (quintic deviation), the
-   chain deviation, the span count it was measured at. The contract's open question —
-   `worstApproximationError` without a span count — is answered by writing both.
+Inkscape stores cubics only. Two facts settle the cubic step:
 
-## 5. Implementation plan (one action, no code yet)
+1. **A cubic's third derivative is constant.** Two cubics sharing a third
+   derivative at a join share it everywhere, so the joined curve is one cubic.
+   No chain of cubics is exactly a quintic. This is proved, not assumed.
+2. **The deviation has a bound.** A C1 cubic Hermite segment is within
+   `h⁴/384 · max|q⁗|` of the quintic per coordinate; the C2 chain the lab draws is
+   within `5h⁴/384 · max|q⁗|`. `q⁗` of a quintic is linear, so its maximum is one
+   of two endpoint values — exact and cheap.
 
-**Inputs.** `workbench/curve-registry.json` (speed polynomials), the pick's uid,
-a target deviation `ε` as a fraction of extent, and the output dpi scale for the
-final px number.
+Span count: `n_c = ⌈(5·max|q⁗| / (384·ε_c))^(1/4)⌉`. At a deviation of 1e−3 of
+the extent, measured: `c-0028` with 4 quintic spans → 18 cubics; `c-0060` with 4 →
+18; `c-0072` with 6 → 22.
 
-**Outputs.**
-- `workbench/quintic-from-catalogue.json` in the contract shape
-  (`curve-lab.quintic/1`), one curve per pick, `spans[]` of six control points,
-  `fitError`, `chainMiss`, `spans` count.
-- an SVG path string per curve (`M … C …`), written at 300 dpi units.
+**The cubic step is where exactness ends.** The quintic can be exact; the cubics
+never are — except when the quintic is a degree-elevated cubic (a parabola, a
+bowl), which the sheet already detects.
 
-**Order of work.**
-1. Step A: exact power → Bernstein conversion (the formula in §2). It is not in
-   `curve_lab/bezier.py`, which starts from samples and tangents; it is small and
-   belongs beside `fit_chain`.
-2. Step B as `scripts/catalogue_quintic.py`, with the Chebyshev floor printed
-   beside every deviation.
-3. Step C: reuse `curve_lab/bezier.py` (`fit_chain`, `span_error`,
-   `path_deviation`) — it already fits cubic spans to a callable with a
-   tolerance. Do not write a second chain.
+## 6. What is proved impossible
+
+- **Exact degree reduction.** A degree-9 curve is not a degree-5 curve, and no
+  change of parameter makes it one. The fold does not change this.
+- **Exact cubics.** A cubic chain cannot reproduce a general quintic (constant
+  third derivative).
+- **Recovery from the drawing.** The six control points are the record; the cubic
+  chain is a drawing of them.
+
+## 7. The method (decided)
+
+For converting a catalogue curve to something Inkscape can hold, the order is
+fixed:
+
+1. **Fold.** Take the right half; mirror the control points for the left. Exact.
+2. **Quintic per span.** Elevate if position degree ≤ 5. Otherwise split the half
+   into `n` spans and fit each span with six points; the deviation is bounded by
+   the floor in §4 and reported.
+3. **Cubic chain per quintic span.** C2 chain, bounded by §5 and reported.
+4. **Record.** The contract's curve carries the six control points per span, the
+   deviation per span, the chain deviation, and the span counts they were measured
+   at. A number without its span count is not recorded.
+
+The family ladder (§2) is the design tool, not the conversion: it makes a real
+degree-5 or degree-9 curve exactly, and that curve then goes through steps 1–4.
+
+## 8. Implementation plan
+
+**Inputs.** `workbench/curve-registry.json`, a pick's uid, and a target deviation
+`ε` as a fraction of the curve's extent.
+
+**Outputs.** `workbench/quintic-from-catalogue.json` in the `curve-lab.quintic/1`
+shape: one curve per pick, `spans[]` of six control points, `fitError`,
+`chainDeviation`, and the span counts.
+
+**Work order.**
+1. Exact power → Bernstein conversion (the formula in §4), beside `fit_chain`
+   rather than in a new module.
+2. `scripts/catalogue_quintic.py`: fold, split, fit, ascending span count until
+   the deviation is under `ε`.
+3. Cubic chain: reuse `curve_lab/bezier.py` (`fit_chain`, `span_error`,
+   `path_deviation`). One chain implementation, not two.
 4. Write the record; run the contract check.
 
 **Checks, each able to fail.**
@@ -166,35 +204,11 @@ final px number.
 | check | command | passes when |
 | --- | --- | --- |
 | contract | `.venv/bin/python scripts/check_quintic_contract.py workbench/quintic-from-catalogue.json --strict` | exit 0 |
-| exact case | compare `c-0022` quintic with elevation | control points equal to 1e−12 |
-| deviation floor | `scripts/catalogue_quintic.py --check` | every measured deviation ≤ 3× the Chebyshev floor |
-| symmetry | the script re-fits with mirrored nodes | max deviation ≤ 1e−9 of extent |
-| chain | re-sample the cubic chain | max deviation ≤ the stated `chainMiss` + 1e−12 |
-| render | open the SVG in Inkscape, select a node | six-point spans remain editable cubics |
+| exact case | `c-0022` against direct elevation | control points equal to 1e−12 |
+| deviation floor | `scripts/catalogue_quintic.py --check` | every measured deviation ≤ 3× the floor |
+| fold | re-fit with mirrored control points | max deviation ≤ 1e−9 of extent |
+| chain | re-sample the cubic chain | max deviation ≤ recorded + 1e−12 |
 
-**Acceptance numbers.** One exact pick (`wave3`), one sextic (`lace-2-eight-3`,
-4 spans, deviation ≤ 1e−4 of extent), one octic (`lace-1of12-2x1of3-1`, 6 spans,
-deviation ≤ 1e−3), each chain ≤ 24 cubics, endpoints and tangents exact to 1e−12.
-
-## 6. The only open question for the operator
-
-Does the record want **one quintic per pick** (a visible few-percent deviation, one
-record, six numbers) or **a chain of quintic spans** (a deviation under 0.1%, 4–6
-records per pick)? The contract's `spans[]` allows either; the numbers say the
-second is the honest one, and the first is only acceptable if the deviation is
-printed on the curve.
-
-## 7. The DeepSeek Max handoff, if it is taken
-
-```
-Action: build the left half only — scripts/catalogue_quintic.py, exact Bernstein
-from the stationary-point form, per-span quintic fit, then reuse inkscape/quintic_math.py
-for the chain. Write workbench/quintic-from-catalogue.json in the contract shape.
-Proves: c-0022 is exact (elevation, 0 deviation); c-0028 at 4 spans and
-c-0072 at 6 spans each deviation ≤ 1e-3 of extent and each chain ≤ 24 cubics;
-endpoints and end tangents equal the exact curve to 1e-12; the contract check
-passes with --strict; the symmetry check passes at 1e-9.
-Fence: commit only scripts/catalogue_quintic.py, the exact-conversion helper,
-the JSON it writes, and its test. Do not touch curve_lab/bezier.py's existing
-functions, the extension, the schema, or the chain maths.
-```
+Acceptance: `wave3` exact; `lace-2-eight-3` at four spans and
+`lace-1of12-2x1of3-1` at six spans each under 1e−3 of extent with ≤ 24 cubics;
+endpoints and end tangents equal to the exact curve to 1e−12.
