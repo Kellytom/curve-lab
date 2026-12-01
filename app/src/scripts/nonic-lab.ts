@@ -41,6 +41,7 @@ import {
   type Point,
   type WidthProfile,
 } from "../lib/nonic-lab.ts";
+import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
 import { buildLabFile, splitFullness, STORE_PER_PX, type LabFormula, type LabView } from "../lib/nonic-save.ts";
 import katex from "katex";
 
@@ -103,6 +104,7 @@ const els = {
   showRails: document.getElementById("ql-show-rails") as HTMLInputElement,
   showPoints: document.getElementById("ql-show-points") as HTMLInputElement,
   demo: document.getElementById("ql-demo") as HTMLButtonElement,
+  chosen: document.getElementById("ql-chosen") as HTMLSelectElement,
   clear: document.getElementById("ql-clear") as HTMLButtonElement,
 };
 
@@ -1103,6 +1105,19 @@ function leaveBase(): void {
   labName = "sandbox draft";
   setReductionEnabled(true);
 }
+
+els.chosen.addEventListener("change", () => {
+  const entry = NONIC_CHOSEN.find((one) => one.uid === els.chosen.value);
+  if (!entry) return;
+  leaveBase();
+  const control = fitControl(entry.points as Point[], WIDTH, HEIGHT);
+  autoControl = control;
+  currentControl = control.map(([x, y]) => [x, y] as Point);
+  labUid = entry.uid;
+  labName = entry.name;
+  baseUid = "";
+  schedule();
+});
 
 els.demo.addEventListener("click", () => {
   leaveBase();
