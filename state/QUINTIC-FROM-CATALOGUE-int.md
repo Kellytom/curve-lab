@@ -97,6 +97,48 @@ station curve has been picked. A nonic is one exact step away.
 **Each move is exact and produces a different shape.** Removing a pair or lowering
 the centre is not a simplification of the curve; it is a neighbour in the family.
 
+### The descent from the nonic
+
+The conversion ladder runs one way: **the nonic is the source, and every rung is
+the nonic seen at a lower degree.** Nothing is built upward.
+
+| rung | degree | what it matches at each end of a span |
+| --- | ---: | --- |
+| nonic | 9 | value, slope, curvature, rate of curvature change (4) |
+| septic | 7 | value, slope, curvature (3) |
+| quintic | 5 | value, slope (2) |
+| cubic | 3 | value, slope (1) |
+
+Each rung is the Hermite interpolant of the nonic on the span, matching that many
+derivatives at both ends. The join is smooth to the same order by construction, so
+no seam is introduced.
+
+**The deviation falls as `h^(2k+2)`**, `k` the number of derivatives matched: the
+cubic by `h⁴`, the quintic by `h⁶`, the septic by `h⁸`. Measured on a nonic built
+from `c-0055` by adding the pair at 1/5 (two pairs, centre ×4, position 9), as a
+share of the curve's extent:
+
+| spans | cubic | quintic | septic |
+| --- | ---: | ---: | ---: |
+| 1 | 1.7 | 2.6 | 1.2 |
+| 2 | 6.3e−1 | 2.4e−1 | 1.4e−2 |
+| 4 | 1.4e−1 | 9.0e−3 | 7.2e−5 |
+| 8 | 1.7e−2 | 2.1e−4 | 3.1e−7 |
+
+Once the spans are short enough each halving divides the septic rung by about 256,
+the quintic by 64, the cubic by 16. The constants are large on the whole curve
+because the polynomial's coefficients are large against the curve's size; the
+span is what brings them down.
+
+**Each rung is taken from the nonic, not from the rung above.** A quintic derived
+from the septic carries the septic's deviation and adds its own; a quintic derived
+from the nonic carries only its own. The rungs are four views of one curve, not a
+stack.
+
+**A rung at or above the curve's own degree is exact.** The septic `c-0055`
+reproduces to zero at the septic rung — the zero in its table — and that is the
+only kind of exact rung there is.
+
 ## 3. Symmetry: the half cut, and the quarter
 
 Of the 40 station picks, 30 are a **reflection in a vertical line**:
