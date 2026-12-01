@@ -1119,16 +1119,20 @@ building `/ponder` and are **not** done now, on purpose.
   and the build cannot see them. Close it either way: send the uids (the record
   builder reads the registry by uid, so the page is not required), or change the
   filter to show all 412.
-- **The 7 non-symmetric station curves are out of the first build.** `amper`,
-  `curlicue`, `m-coarse`, `involute-fit`, `euler-fit`, `logspiral-fit`, `knot-6` —
-  no vertical mirror and no half-turn, so the half cut does not apply to them. The
-  first build covers the 33 symmetric station curves (30 mirrors, 3 half-turns).
-  The 7 need their own pass, without the fold. `amper` and `knot-6` are also two of
-  the 6 curves that convert exactly at degree 5, so they are worth doing early.
+- **The 7 non-symmetric station curves are in the build after all.** `amper`,
+  `curlicue`, `m-coarse`, `involute-fit`, `euler-fit`, `logspiral-fit`, `knot-6`
+  have no vertical mirror and no half-turn, so the half cut does not apply — but the
+  Hermite construction never needed a symmetry, only the cuts, so all 40 station
+  curves are converted (`scripts/catalogue_quintic.py`). The symmetry is used as a
+  check on the 33 that have one, not as a shortcut. `amper` and `knot-6` convert
+  exactly at the quintic rung.
 - **The 18 path curves are a second form, not a symmetry question.**
   `x = C(t)^p`, `y = S(t)^q`; symmetric in the formula, but with no station form,
   so the station pipeline does not build them. They need the exponent emitter. Out
-  of the first build; not forgotten.
+  of the first build; not forgotten. The open decision: a rational span needs
+  `weights`, and the contract pins `weights: null`, so either the contract opens
+  weights on both sides or the record carries a measured polynomial chain with a
+  `fitError`. That is the operator's call (`state/PLAN-int.md`, 2026-11-30).
 
 ## Deferred — the banned words in older files — 2026-11-30
 

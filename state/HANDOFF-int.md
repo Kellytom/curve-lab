@@ -4548,3 +4548,47 @@ path, so a failed click was invisible; one global quintic for a sextic or octic 
 it sits 14–26% of the curve's extent away; the words station, miss and the three
 banned names — replaced; print resolution inside the theory — it belongs to
 production, not the method.
+
+## 2026-11-30 (the catalogue becomes chains: 40 curves, 305 quintic spans, exact)
+
+- **The left half is built.** `scripts/catalogue_quintic.py` reads a chosen curve's integer
+  speeds, integrates them to the position in `Fraction`, cuts at the curve's own stationary
+  points and inflections, and places a Bézier chain on each piece by the Hermite rule in
+  `state/SPEC-CATALOGUE-QUINTIC-int.md` §3. Four chains are built on one cut list (4, 6, 8,
+  10 points) and every rung shares its nodes.
+- **The record** `workbench/quintic-from-catalogue.json` holds **40 curves, 305 quintic
+  spans**, `curve-lab.quintic/1`, and passes
+  `check_quintic_contract.py --strict` (exit 0). It carries the quintic chain because the
+  contract is six-point spans and pins `degree: 5`; the cubic, septic and nonic chains are
+  in `workbench/quintic-from-catalogue-report.json` with their nodes, exactness and measured
+  miss.
+- **The numbers.** 6 curves are exact already at the quintic rung (`m-arch`, `w-arch`,
+  `m-coarse`, `wave3`, `amper`, `knot-6`); 37 of the 40 are exact from the rung at or above
+  their position degree. 33 of the 40 have a symmetry and their chain mirrors to 1e-15;
+  7 have none and are converted without one (the Hermite construction never needed it).
+  Worst quintic miss in the record: 0.0068 grid units (`curlicue`).
+- **The three fitted curves behave as expected.** `involute-fit`, `euler-fit` and
+  `logspiral-fit` carry decimal speeds; their cuts come from `numpy.roots` and every rung
+  reports `exact: false` with a measured miss (nonic 3e-12 … 1.6e-11).
+- **`/picks/`** gains "The chains to Inkscape": per curve, the cuts, the spans at each rung,
+  the exact rung, the quintic miss and the mirror.
+- **The figure** `workbench/quintic-from-catalogue.svg` (21 KB) draws one cubic chain per
+  curve, y turned over once at output.
+- **Test** `tests/test_catalogue_quintic.py` (9 pass, 27 s): the committed record equals the
+  build; the strict contract passes; `c-0022` matches its own degree to 1e-12; `c-0028` and
+  `c-0072` emit every rung with nodes shared to 0; every exact rung is exact and every
+  lower rung says not; every symmetric chain mirrors to ≤1e-9; every piece runs one way;
+  all 58 picks are accounted for (40 converted, 18 exponent).
+- **Repaired a red type gate:** `app/src/scripts/chosen.ts` declared `const status`, which
+  collides with the DOM global of the same name, so `npm --prefix app run check` was red
+  with 3 errors. Renamed to `statusLine`; the check is 0 errors, 4 warnings.
+- **Next:** the 18 exponent curves need a decision, not code: a rational span needs
+  `weights` and the contract pins `weights: null`, so either the contract opens weights on
+  both sides or the record carries a measured polynomial chain with a `fitError`.
+
+Tried and rejected: writing the four chains into the record file — the contract's span is
+exactly six points and `degree` is `const: 5`, so a septic or nonic span cannot be in it;
+a single quintic over a whole octic — measured at 0.0025 grid units before the cuts, which
+is the fault the cut list exists to avoid; reading the fitted curves' speed as `Fraction`
+— that turns `1888.7415990730012` into a 2^52-denominator fraction and the Sturm sequence
+took minutes per curve, so fitted curves take the numeric path and say so.

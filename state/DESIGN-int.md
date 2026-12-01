@@ -1762,3 +1762,26 @@ mirror-symmetric band (most row curves have `speedX` odd about t = 1/2, so x is 
 **What this means for the build:** two emitters, not one. `cusp_family.py` covers the 40
 station curves; the 18 path curves need an exponent emitter (`p`, `q`, block, cuts). A
 single "closed form" story that starts from cusps would miss 58 of 58 picks' centre.
+
+## 2026-11-30 · the catalogue record carries the quintic chain, all four go in the report
+
+Built `scripts/catalogue_quintic.py` and `workbench/quintic-from-catalogue.json`. Two
+decisions are worth keeping, because the next session would otherwise argue them again.
+
+1. **The record is the quintic chain, and that is not a shortcut.** The shared contract
+   `curve-lab.quintic/1` pins `degree: 5` and allows exactly six points per span, so a
+   septic (eight points) or nonic (ten points) span cannot be written in it at all. The
+   file therefore carries the quintic chain for every converted curve, and the cubic,
+   septic and nonic chains go to `workbench/quintic-from-catalogue-report.json` with
+   their nodes, their exactness and their measured miss. "The four chains" is a property
+   of the construction, not of one file.
+2. **A curve with decimal speeds is fitted, not exact.** Seven picks are imported fits
+   whose `speedX`/`speedY` hold decimals (`involute-fit`, `euler-fit`, `logspiral-fit`,
+   and the four others). There is no rational-root theorem to apply and no exact rung,
+   so their cuts come from `numpy.roots` and every rung reports `exact: false` with a
+   measured miss. 37 of the 40 have whole-number speeds and are exact from the rung at or
+   above their position degree; 6 are exact already at the quintic rung.
+
+The 18 exponent curves stay out of the record: a rational curve is not a polynomial, and
+the contract forbids the `weights` a rational span would need. They are named in the
+report rather than approximated silently.

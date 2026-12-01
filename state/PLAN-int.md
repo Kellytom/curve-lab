@@ -374,6 +374,15 @@ Landed: the `**` mark on `Note.chosen` (65 plates, 58 curves), the variant uid r
 (`c-0022a`), the exact census on `/picks/`, the spec from the station form to an
 Inkscape chain, and the two word rules.
 
-Next, one action: **build `scripts/catalogue_quintic.py`** — exact conversion, the
-four chains by the Hermite rule, the record in the contract shape, checked by
-`scripts/check_quintic_contract.py --strict`.
+**Landed 2026-11-30** — `scripts/catalogue_quintic.py`: the exact station form, the
+four chains on one cut list, `workbench/quintic-from-catalogue.json` (40 curves,
+305 quintic spans) passing `check_quintic_contract.py --strict`, the companion
+report with the cubic, septic and nonic chains, the figure, the `/picks/` table and
+`tests/test_catalogue_quintic.py` (9 tests).
+
+Next, one action: **decide the exponent curves.** The 18 `x = C(t)^p, y = S(t)^q`
+picks have no station form. A rational span carries `weights`, and the contract pins
+`weights: null`, so the choice is either to open weights in `curve-lab.quintic/1`
+(a schema change on both sides) or to record a measured polynomial chain with a
+`fitError` and no exactness claim. That is the operator's decision, not this plan's;
+until it is made the 18 are named in the report and the action stops there.

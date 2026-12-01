@@ -153,6 +153,14 @@ direction already exists in `scripts/add_found_curves.py`.
 5. The SVG writer: one `<path d="M … C …">` per curve, from the cubic chain, y
    flipped once at output.
 
+**Built 2026-11-30.** Items 1–3 and 5 landed as `scripts/catalogue_quintic.py`, the
+record, the companion report and `workbench/quintic-from-catalogue.svg`; item 4
+landed as a table on `/picks/`. Two facts settled the shape: the contract's six-point
+spans mean the **record** carries the quintic chain while the report carries all four,
+and the 18 exponent curves have no polynomial form, so they are named in the report
+rather than fitted into a chain that would not be their curve. See
+`state/DESIGN-int.md` §2026-11-30.
+
 ## 6. The record, precisely
 
 Top level: `format: "curve-lab.quintic/1"`, `degree`, `createdBy`, `axes
