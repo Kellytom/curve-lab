@@ -411,3 +411,25 @@ export function g3JoinPair(points: Point[], limit = 1000): G3Pair | null {
   if (!Number.isFinite(error) || error > limit) return null;
   return { chain, residual: best.norm, error };
 }
+
+/** Exact degree elevation: the same curve written with more control points. */
+export function elevate(points: Point[], from: number, to: number): Point[] {
+  const binomial = (n: number, k: number): number => {
+    if (k < 0 || k > n) return 0;
+    let out = 1;
+    for (let i = 0; i < k; i += 1) out = (out * (n - i)) / (i + 1);
+    return out;
+  };
+  const out: Point[] = [];
+  for (let i = 0; i <= to; i += 1) {
+    let x = 0;
+    let y = 0;
+    for (let j = Math.max(0, i - (to - from)); j <= Math.min(from, i); j += 1) {
+      const weight = (binomial(from, j) * binomial(to - from, i - j)) / binomial(to, i);
+      x += weight * points[j][0];
+      y += weight * points[j][1];
+    }
+    out.push([x, y]);
+  }
+  return out;
+}

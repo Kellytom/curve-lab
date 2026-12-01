@@ -1,0 +1,424 @@
+---
+// The nonic sandbox: pick a base curve or draw a stroke, get ten points and a
+// nonic, and give it a width that thins at the ends — the same reduction and
+// fullness as the Inkscape extension, in the browser,
+// so the shape can be felt before anything is installed.
+//
+// The operator, 2026-11-27: "make a sandbox in js here that does the same thing so
+// we can play around with it… modulated offset curves… thin at the ends and thicker
+// in the middle". 2026-11-28: "same css and desk io as other sandboxes so i can see
+// both the curve and the sliders/input. put in a drop down with all the base or
+// classic quintics."
+//
+// The maths is app/src/lib/nonic-lab.ts (over app/src/lib/nonic-geometry.ts);
+// the base table is app/src/lib/nonic-bases.ts, the quintic bases elevated;
+// the wiring is app/src/scripts/nonic-lab.ts. This page
+// carries no rules.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { NONIC_BASES } from "../lib/nonic-bases.ts";
+---
+
+<BaseLayout title="Nonic sandbox — curve lab">
+  <link rel="stylesheet" href="/vendor/katex/katex.min.css" />
+    <h1>Nonic sandbox</h1>
+    <p class="lede">
+      Pick a base nonic, or draw your own stroke with a trackball or a pencil. The
+      sandbox takes ten points off it, draws the nonic through them, and swells the
+      curve thin at the ends and thicker in the middle — the shape the side curves use.
+      Same maths as the Inkscape extension: <code>app/src/lib/nonic-lab.ts</code>.
+      How it was built, and why two kinds of formula exist:{" "}
+      <a href="/quintic-explained.html">the explainer</a>.
+    </p>
+
+    <div class="ql-one">
+      <div class="ql-figure">
+        <p class="ql-autodraw-bar">
+          <button type="button" id="ql-prev" disabled>◀ prev</button>
+          <button type="button" id="ql-next" disabled>next ▶</button>
+          <button type="button" id="ql-autodraw-start">autodraw</button>
+          <button type="button" id="ql-autodraw-sheet">all</button>
+          <button type="button" id="ql-territory" aria-pressed="false">territory</button>
+          <span id="ql-autodraw-pos"></span>
+          <span class="ql-autodraw-hint" id="ql-autodraw-hint">hardest first (loops, cusps, tight bends), then the families; ← → also work</span>
+        </p>
+        <hr class="ql-rule" />
+        <p class="ql-rating">
+          <span id="ql-auto-rating">auto −★</span>
+          <span id="ql-mine-rating">mine –</span>
+          <label>set
+            <select id="ql-manual">
+              <option value="">–</option>
+              <option>0</option><option>1</option><option>2</option><option>3</option>
+              <option>4</option><option>5</option><option>6</option><option>7</option>
+              <option>8</option><option>9</option><option>10</option>
+            </select>
+          </label>
+          <button id="ql-rate" type="button">rate</button>
+        </p>
+        <svg id="ql-pad" viewBox="0 0 1024 729" role="application"
+             aria-label="The curve, its stroke, rails and six markers">
+          <defs>
+            <pattern id="ql-grid" width="50" height="50" patternUnits="userSpaceOnUse">
+              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#e8e8e8" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="1024" height="729" fill="#ffffff"/>
+          <rect width="1024" height="729" fill="url(#ql-grid)"/>
+          <g id="ql-view">
+          <path id="ql-enclosed" fill="#0f6b6b" fill-opacity="0.10" fill-rule="evenodd"
+                stroke="none" d=""/>
+          <path id="ql-outline" fill="#1f3a5f" fill-opacity="0.16" stroke="#1f3a5f"
+                stroke-width="0.8" stroke-opacity="0.9" d=""/>
+          <path id="ql-rails-left" fill="none" stroke="#7d8a9b" stroke-width="1"
+                stroke-dasharray="4 3" d=""/>
+          <path id="ql-rails-right" fill="none" stroke="#7d8a9b" stroke-width="1"
+                stroke-dasharray="4 3" d=""/>
+          <line id="ql-axis" stroke="#7a3b00" stroke-width="1" stroke-dasharray="8 5"
+                stroke-opacity="0.45" x1="0" y1="0" x2="0" y2="0"/>
+          <path id="ql-ghost" fill="none" stroke="#7a3b00" stroke-width="1.6"
+                stroke-dasharray="4 4" stroke-opacity="0.45" d=""/>
+          <path id="ql-guide" fill="none" stroke="#c0392b" stroke-width="1.2"
+                stroke-dasharray="5 4" d=""/>
+          <path id="ql-spine" fill="none" stroke="#111" stroke-width="1.1" d=""/>
+          <path id="ql-chain" fill="none" stroke="#0f6b6b" stroke-width="1.3" d=""/>
+          <g id="ql-points"></g>
+          </g>
+          <text id="ql-legend" x="16" y="26" font-family="Helvetica, Arial, sans-serif" font-size="14">
+            <tspan fill="#111">solid black: the nonic spine · </tspan><tspan fill="#0f6b6b" fill-opacity="0.45">pale teal: the space it encloses (territory button) · </tspan>
+            <tspan fill="#0f6b6b">teal: the cubic chain · </tspan>
+            <tspan fill="#c0392b">dashed red: the stroke · </tspan>
+            <tspan fill="#7d8a9b">dotted grey: rails</tspan>
+          </text>
+          <text id="ql-pad-note" x="16" y="717" font-family="Helvetica, Arial, sans-serif"
+                font-size="12" fill="#777">x right, y up (the page flips y once, at drawing).
+            Wheel zooms, shift-drag pans, Fit resets. Move the pointer to draw.</text>
+        </svg>
+        <svg id="ql-inset" viewBox="0 0 1024 230" role="img"
+             aria-label="The curve with its six control points, fitted to the frame">
+          <rect width="1024" height="230" fill="#fffdf7" stroke="#e6dccb"/>
+          <g id="ql-inset-view">
+            <path id="ql-inset-chain" fill="none" stroke="#0f6b6b" stroke-width="2"
+                  vector-effect="non-scaling-stroke" d=""/>
+            <path id="ql-inset-spine" fill="none" stroke="#111" stroke-width="1.6"
+                  vector-effect="non-scaling-stroke" d=""/>
+            <g id="ql-inset-points"></g>
+          </g>
+          <text x="14" y="24" font-family="Helvetica, Arial, sans-serif" font-size="13"
+                fill="#777">the ten points, fitted to this frame as you draw</text>
+        </svg>
+        <svg id="ql-reduced" viewBox="0 0 1024 729" role="img"
+             aria-label="The same curve as the simplest Bezier within half a pixel">
+          <rect width="1024" height="729" fill="#fffdf7" stroke="#e6dccb"/>
+          <g id="ql-reduced-view">
+            <path id="ql-reduced-spine" fill="none" stroke="#7a3b00" stroke-width="1.6"
+                  vector-effect="non-scaling-stroke" d=""/>
+            <g id="ql-reduced-points"></g>
+          </g>
+        </svg>
+      </div>
+
+      <form class="ql-form" aria-label="Nonic sandbox controls">
+        <div class="ql-fields">
+        <label class="ql-field ql-wide">Base nonic
+          <select id="ql-base">
+            <option value="">Draw your own</option>
+            {NONIC_BASES.map((base) => (
+              <option value={base.uid}>{base.name}</option>
+            ))}
+          </select>
+        </label>
+
+        <label class="ql-field">Mirror
+          <select id="ql-mirror">
+            <option value="none" selected>none</option>
+            <option value="right">right — draw the right, mirror the left</option>
+            <option value="left">left — draw the left, mirror the right</option>
+            <option value="top">top — draw the top, mirror the bottom</option>
+            <option value="bottom">bottom — draw the bottom, mirror the top</option>
+            <option value="z">z — half turn at that end (quadrant 1 → quadrant 3)</option>
+            <option value="s">s — half turn at the far end (the other join)</option>
+            <option value="diagonal">diagonal — flip across the 45° line, y = −x</option>
+          </select>
+        </label>
+
+        <label class="ql-field">Mirror starts
+          <select id="ql-mirror-method">
+            <option value="middle" selected>at the middle</option>
+            <option value="end">at an end (shadow)</option>
+          </select>
+        </label>
+
+        <label class="ql-field ql-wide">Six points are
+          <select id="ql-mode">
+            <option value="even">On the curve, evenly spaced</option>
+            <option value="lsq" selected>A best fit</option>
+          </select>
+        </label>
+
+        <label class="ql-field">Spans
+          <input id="ql-spans-slider" type="range" min="1" max="8" step="1" value="2">
+          <output id="ql-spans">2</output>
+        </label>
+
+        <label class="ql-field">Fullness, twelfths
+          <input id="ql-fullness-slider" type="range" min="0" max="12" step="1" value="12">
+          <output id="ql-fullness">12/12</output>
+        </label>
+
+        <label class="ql-field">Times
+          <input id="ql-offset-slider" type="range" min="-12" max="12" step="1" value="1">
+          <output id="ql-offset">1</output>
+        </label>
+
+        <label class="ql-field ql-wide">Fullness α
+          <input id="ql-fullness-box" type="text" readonly value="1/1">
+        </label>
+
+        <label class="ql-field">Width at the ends, px
+          <input id="ql-ends-slider" type="range" min="0" max="20" step="0.5" value="1">
+          <output id="ql-ends">1.0</output>
+        </label>
+
+        <label class="ql-field">Width in the middle, px
+          <input id="ql-middle-slider" type="range" min="0" max="40" step="0.5" value="14">
+          <output id="ql-middle">14.0</output>
+        </label>
+
+        <label class="ql-field ql-wide">Widest
+          <select id="ql-peak">
+            <option value="0.5" selected>at the middle</option>
+            <option value="0.08">at the beginning</option>
+            <option value="0.92">at the end</option>
+          </select>
+        </label>
+
+        <label class="ql-field ql-wide">Join of the drawn cubics
+          <select id="ql-join">
+            <option value="g1" selected>G1 — tangents meet (stays on the curve)</option>
+            <option value="g3">G3 — curvature rate too (shows its cost)</option>
+          </select>
+        </label>
+
+        <label class="ql-field">Swell sharpness
+          <input id="ql-power-slider" type="range" min="0.4" max="4" step="0.1" value="1">
+          <output id="ql-power">1.0</output>
+        </label>
+
+        <label class="ql-field">Max cubic miss, px
+          <input id="ql-tolerance-slider" type="range" min="0.001" max="1" step="0.001" value="0.05">
+          <output id="ql-tolerance">0.050</output>
+        </label>
+
+        <label class="ql-check"><input id="ql-show-rails" type="checkbox" checked>
+          Constant-width rails</label>
+        <label class="ql-check"><input id="ql-show-points" type="checkbox" checked>
+          Mark the ten points</label>
+
+        </div>
+
+        <span class="ql-buttons ql-wide">
+          <button id="ql-demo" type="button">Demo stroke</button>
+          <button id="ql-clear" type="button">Clear</button>
+          <button id="ql-fit" type="button">Fit</button>
+          <button id="ql-reset" type="button">Reset</button>
+        </span>
+
+        <p class="ql-state" id="ql-readout" role="status" aria-live="polite">
+          Pick a base nonic or draw a stroke.</p>
+      </form>
+    </div>
+
+    <section class="ql-formula-box" aria-label="The distilled formula">
+      <p class="ql-distilled" id="ql-reduced-text">distilled</p>
+      <div class="ql-formula-pretty" id="ql-formula-pretty"></div>
+      <pre class="ql-formula" id="ql-formula"></pre>
+      <p class="ql-twelfths" id="ql-twelfths"></p>
+    </section>
+
+    <section class="ql-save" aria-label="The JSON of this curve">
+      <div class="ql-save-head">
+        <label for="ql-json">JSON — copy it, or paste it back later</label>
+        <button id="ql-copy" type="button">Copy JSON</button>
+        <button id="ql-download" type="button">Download</button>
+        <button id="ql-load" type="button">Load…</button>
+        <input id="ql-load-file" type="file" accept=".json,application/json" hidden />
+      </div>
+      <textarea id="ql-json" readonly spellcheck="false" rows="14"></textarea>
+      <p class="ql-load-status" id="ql-load-status" role="status" aria-live="polite"></p>
+      <p class="ql-save-note">
+        The uid is a draft (<code>q6-lab-draft</code>): the database assigns the real one
+        when the save lands. The cubic chain is not in the file — it is derived.
+      </p>
+    </section>
+
+    <p class="ql-note">
+      The filled shape is the <strong>modulated offset</strong>: each side is the curve
+      pushed along its own normal by the width at that t, so a swell in the middle is a
+      stroke that is thin at the ends. Where the width changes faster than the curve can
+      turn, the two sides cross — the readout counts that instead of hiding it.
+    </p>
+    <p class="ql-note">
+      <strong>Why two kinds of formula.</strong> When x always increases, one equation
+      <code>y = …</code> describes the curve: pick an x, get a height. When the curve turns
+      back — a loop, a volute — one x can have two heights, so no single height describes
+      it. Then it is written with a parameter <code>t</code>: <code>x(t)</code> and
+      <code>y(t)</code> give the position at the moment <code>t</code>. The parameter is not
+      an axis, it is a clock: run it from 0 to 1 and you draw the curve in x and y.
+      <code>B(t)</code> is the same thing in one line, with the control points — each term
+      is a weight times a point.
+    </p>
+
+    <p class="ql-note">
+      The teal line is the cubic chain actually drawn: its joins are G1 (the tangents
+      meet), and the readout prints the curvature jump <code>Δκ</code> and the curvature
+      rate <code>Δκ′</code> so the G2/G3 gap is visible rather than claimed. Forcing G3
+      at a two-cubic join moves the handles until the curve leaves the nonic — 16 px on
+      the parabola, worse elsewhere — so the chain stays on the curve; a quintic that is
+      degree-elevated from a cubic is the one case where the join is exactly G3.
+    </p>
+
+  <style>
+    /* The desk layout every sandbox uses: the figure holds still on the left, the
+       controls sit beside it, and below 940 px the controls drop under the figure. */
+    .ql-one {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 24px;
+      align-items: start;
+      margin: 1.2rem 0 1.6rem;
+    }
+    @media (max-width: 940px) {
+      .ql-one { grid-template-columns: 1fr; }
+    }
+    .ql-figure {
+      background: #fff;
+      border: 1px solid #e6dccb;
+      padding: 8px;
+      min-width: 0;
+    }
+    .ql-figure svg { display: block; width: 100%; height: auto; }
+    .ql-figure #ql-inset, .ql-figure #ql-reduced {
+      margin-top: 6px; border-top: 1px solid #e6dccb; padding-top: 4px;
+    }
+    .ql-form { display: grid; gap: 6px; align-content: start; }
+    .ql-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 12px;
+    }
+    .ql-wide { grid-column: 1 / -1; }
+    .ql-field {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 1px 6px;
+      font-size: 0.84rem;
+      line-height: 1.25;
+    }
+    .ql-field > input[type="range"],
+    .ql-field > select { grid-column: 1 / -1; width: 100%; margin: 0; }
+    .ql-field > input[type="range"] { height: 16px; }
+    .ql-field > select { height: 24px; padding: 0 6px; font-size: 0.8rem; }
+    .ql-field > output { margin: 0; }
+    .ql-field:has(:disabled) { opacity: 0.55; }
+    .ql-field output {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: #7a3b00;
+    }
+    .ql-check {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+      font-size: 0.8rem;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .ql-check input { margin: 2px 0 0; }
+    .ql-buttons { display: flex; gap: 8px; }
+    .ql-buttons button { flex: 1 1 0; }
+    .ql-state {
+      margin: 2px 0 0;
+      padding: 7px 9px;
+      background: #f7f2e6;
+      border: 1px solid #e6dccb;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      min-height: 3em;
+    }
+    .ql-note { font-size: 0.9rem; color: #4a4335; max-width: 65ch; }
+    .ql-save { margin: 1.6rem 0 1.2rem; }
+    .ql-save-head { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+    .ql-save-head label { font-weight: 600; font-size: 0.92rem; }
+    .ql-save-head button { flex: 0 0 auto; padding: 4px 12px; }
+    .ql-save textarea {
+      width: 100%;
+      margin: 6px 0 4px;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      background: #f7f2e6;
+      border: 1px solid #e6dccb;
+      color: #17150f;
+      resize: vertical;
+    }
+    .ql-save-note { font-size: 0.82rem; color: #6b6455; max-width: 65ch; }
+    .ql-load-status { margin: 2px 0 0; font-size: 0.82rem; color: #7a3b00; }
+    .ql-rule { border: 0; border-top: 1px solid #d8d2c6; margin: 10px 0 8px; }
+    .ql-rating { display: flex; align-items: baseline; gap: 10px;
+      margin: 0 0 10px; font-size: 0.82rem; color: #555; }
+    .ql-rating select { font: inherit; font-size: 0.82rem; padding: 1px 4px; }
+    .ql-rating #ql-auto-rating { color: #7a3b00; font-variant-numeric: tabular-nums; }
+    .ql-rating #ql-mine-rating { color: #555; font-variant-numeric: tabular-nums; }
+    .ql-rating label { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+    .ql-rating button { font: inherit; font-size: 0.82rem; cursor: pointer; background: none;
+      border: 0; padding: 0; color: #7a3b00; text-decoration: underline; text-underline-offset: 2px; }
+    .ql-autodraw-bar { display: flex; align-items: baseline; flex-wrap: wrap;
+      gap: 10px; margin: 0 0 6px; font-size: 0.82rem; color: #555; }
+    .ql-autodraw-bar button { font: inherit; font-size: 0.82rem; cursor: pointer;
+      background: none; border: 0; padding: 0; color: #7a3b00;
+      text-decoration: underline; text-underline-offset: 2px; }
+    .ql-autodraw-bar button:hover { color: #111; }
+    .ql-autodraw-bar button:disabled { color: #bbb; cursor: default; text-decoration: none; }
+    .ql-autodraw-bar #ql-autodraw-pos { color: #7a3b00; font-variant-numeric: tabular-nums; }
+    .ql-autodraw-bar .ql-autodraw-hint { color: #888; }
+    .ql-twelfths {
+      margin: 6px 0 0;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: #555;
+    }
+    .ql-formula-box {
+      margin: 1.2rem 0;
+      padding: 10px 14px;
+      background: #f7f2e6;
+      border: 1px solid #e6dccb;
+    }
+    .ql-formula-pretty {
+      margin: 4px 0 2px;
+      color: #17150f;
+      font-size: 0.78em;
+      overflow-x: auto;
+    }
+    .ql-formula-pretty .katex-display { margin: 2px 0; text-align: left; }
+    .ql-formula {
+      margin: 6px 0 0;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      line-height: 1.5;
+      color: #7a3b00;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .ql-distilled {
+      margin: 0 0 6px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: #4a4335;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+
+  <script>import "../scripts/nonic-lab.ts";</script>
+</BaseLayout>
