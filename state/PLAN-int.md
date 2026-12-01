@@ -367,3 +367,13 @@ written, so this row carries it forward rather than a new one.
 (41,828), hashes (25,150), the tag index (210) and `duplicates.csv` (218) from one map. The plan names
 only the 39,378 files it knew before the batch grew the archive to 137,526; regenerating it for the
 whole archive is a new proposal for the operator. Tests: `tests/js/photo-rename.test.ts` (10 pass).
+
+### The picks and the quintic path — 2026-11-30
+
+Landed: the `**` mark on `Note.chosen` (65 plates, 58 curves), the variant uid rule
+(`c-0022a`), the exact census on `/picks/`, the spec from the station form to an
+Inkscape chain, and the two word rules.
+
+Next, one action: **build `scripts/catalogue_quintic.py`** — exact conversion, the
+four chains by the Hermite rule, the record in the contract shape, checked by
+`scripts/check_quintic_contract.py --strict`.

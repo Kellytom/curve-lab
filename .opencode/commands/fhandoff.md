@@ -85,9 +85,18 @@ the date it was last checked.
    `.venv/bin/python scripts/todo.py` (and `scripts/hub.py` if the bar changed).
    An unticked box is a checklist that lies.
 
-4. **Choose exactly one focused action.** If `$ARGUMENTS` is not empty, use it.
-   Otherwise take the single next move from `state/HANDOFF-int.md`. Do not bundle
-   multiple tasks.
+4. **Name the next action.** One action is one `Proves:` line: a result that can be
+   checked. It is not one file. A result may need the several files it takes to make
+   it true, and they belong in the same action.
+
+   - If `$ARGUMENTS` names an area or an action, that is the action.
+   - Otherwise take the next move from `state/HANDOFF-int.md`; if that points at a
+     spec, the spec's own handoff block is the action.
+   - If neither names one, the action is the smallest result that moves the next row
+     of `state/PLAN-int.md`, and the block says which row was used.
+
+   Do not start a second result in the same action, and do not split one result
+   across two handoffs.
 
 5. **Write `next-fhandoff-int.md` at the repo root.** One fenced block with
    exactly three lines:

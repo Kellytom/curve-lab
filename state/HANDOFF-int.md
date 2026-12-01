@@ -4500,3 +4500,51 @@ tool; it needs its own commit when DeepSeek2's tree is quiet.
 - **Next — both need the operator:** apply `naming-plan-2.csv` (55,899 renames, nothing renamed yet)
   and pick a bucket for `photo-publish.ts`. The archive deposit waits on disk (41 GB archive, 17 GiB
   free).
+
+## 2026-11-30 (the picks are marked, counted, and the path to Inkscape is specified)
+
+- **The chosen mark is real.** A `**` mark on `/plates` sets `Note.chosen` through
+  `/api/curve-notes` — zod-checked, one transaction, mirrored to
+  `workbench/curve-notes.json`. 65 plates carry it, which is **58 distinct curves**
+  once the 7 trimmed plates are reduced to their parents. The uid rule now accepts
+  the variant letter (`c-0022a`); the old rule refused all 10 catalogue variants.
+  The twin audit `app/src/lib/duplicates.ts` still carries the old rule (TODO).
+- **The census is exact.** `scripts/picks_analysis.py` writes
+  `workbench/picks-analysis.json`, and `/picks/` shows it: 40 station curves and 18
+  path curves; degrees 5×20, 7×13, 3×3, 2×3, 6×1; 30 vertical mirrors, 3
+  half-turns, 7 with no symmetry; 6 exact at position degree 5 or less.
+  `PicksAnalysisTest` pins the numbers.
+- **The path to Inkscape is specified, not built.**
+  `state/SPEC-CATALOGUE-QUINTIC-int.md` holds the cut list, the Hermite-to-Bezier
+  control points for 4, 6 and 8 points, the shared nodes, the record's shape with
+  its copy trap, and the handoff. The 13 octics enter as nonics by exact elevation,
+  so the top of the steps is populated. The plain and technical statement is
+  `state/QUINTIC-FROM-CATALOGUE-int.md`.
+- **Two word rules are in both AGENTS files**: the banned names (say steps, going
+  down, cut in half) and plain English needing more words, not fewer. The handoff's
+  step 4 no longer reads as a blocker: one action is one `Proves:` line, and it may
+  need the several files that make that line true.
+- **At the block:** local app **200**; remote **not checked** (curl returned 000, no
+  network round-trip); register **45 pass**; app tests **103 pass**; `check-db`
+  matches at 412 curves / 412 notes / 412 sets; `--fast` ran 14 modules in 9.1 s and
+  its single failure was the memory freshness test, which failed because this
+  section did not exist yet — it is the fix.
+- **The previous action did land.** The photo naming plan (2026-11-29) is in the
+  archive: 39,378 files moved, `verify-photos` 137,530 kept rows and 0 missing. The
+  block that pointed at it was stale; this one moves on.
+- **Next:** build the left half — `scripts/catalogue_quintic.py` per the spec: exact
+  conversion from the station form, the four chains by the Hermite rule, and
+  `workbench/quintic-from-catalogue.json` in the contract shape.
+
+- **Untracked paths, decided and recorded:** seven files in `docs/` and `inkscape/`
+  (`knots.md`, `nurbs`, `sprint`, `sixes and sevens.md`, `photos-and-astro.md`,
+  `margins.png`, `quintic-guide-py`) belong to the other session's writing. They are
+  left in place, not committed and not deleted, because committing would claim that
+  work and deleting would destroy it. The next session sees them in `git status` and
+  knows what they are.
+
+Tried and rejected: the side file `workbench/chosen.json` — it bypassed the save
+path, so a failed click was invisible; one global quintic for a sextic or octic —
+it sits 14–26% of the curve's extent away; the words station, miss and the three
+banned names — replaced; print resolution inside the theory — it belongs to
+production, not the method.

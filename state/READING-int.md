@@ -32,10 +32,10 @@ A session that reads only the files named in the message has skipped Tier 0.
 | 4 | `next-fhandoff-int.md` | 7 | the default next action, when the operator has not set one |
 | 5 | `state/PLAN-int.md` | 369 | the next few sessions, one action each, with what is parked and why |
 | 6 | `state/HANDOFF-int.md` | 4,502 | current truth — **read the tail (~80 lines), not the whole file** |
-| 7 | `TODO.md` | 1108 | the real checklist: grades, workstreams, open decisions. `workbench/todo.html` is its generated twin; load one, never both |
+| 7 | `TODO.md` | 1140 | the real checklist: grades, workstreams, open decisions. `workbench/todo.html` is its generated twin; load one, never both |
 | 8 | `goals.md` | 266 | the long arc and the offset tiers (also Tier 1) |
 | 9 | `state/ACHIEVEMENTS-int.md` | 118 | what is proved, with the command that re-derives it; stops rework |
-| 10 | `state/DESIGN-int.md` | 1684 | decisions already taken on controls, pages and naming, and why; stops the same argument twice |
+| 10 | `state/DESIGN-int.md` | 1758 | decisions already taken on controls, pages and naming, and why; stops the same argument twice |
 | 11 | `state/REGRESSIONS-int.md` | 168 | fixed faults and the test that guards each; read before changing a control, run before a handoff |
 
 If an action names a file, that file joins the load. Nothing else joins it.
@@ -84,6 +84,7 @@ plant-forms that becomes the ornament grammar, not a gallery of drawings.
 | constant width / Reuleaux | `scripts/reuleaux.py`, `tests/test_reuleaux.py` |
 | PH quintics | `scripts/ph_quintic.py`, `tests/test_ph_quintic.py` |
 | the quintic guide set, chain and fullness | `scripts/quintic-guides.ts`, `scripts/quintic-chain.ts`, `scripts/quintic-closed.ts`, `scripts/quintic-fullness.ts`, `scripts/lib/quintic-geometry.ts`, `workbench/quintic.schema.json`, `tests/js/quintic-*.test.ts` |
+| the picks and the quintic path | `state/SPEC-CATALOGUE-QUINTIC-int.md`, `state/QUINTIC-FROM-CATALOGUE-int.md`, `state/PICKS-int.md`, `scripts/picks_analysis.py`, `workbench/picks-analysis.json`, `app/src/pages/picks.astro`, `tests/test_regressions.ts` |
 | the septic sandbox / degrees 6 and 7 | `scripts/ph_septic_sandbox.py`, `scripts/ph_septic_panels.js`, `scripts/septic_curves.py`, `scripts/septic_samples.py`, `scripts/ph_quintic_metrics.py`, `tests/test_ph_septic_sandbox.py`, `scripts/check-ph-page.mjs`, `workbench/septic-samples.json`, `workbench/septic-curves.json` |
 | PH families (all rungs) | `workbench/ph-families.html`, `scripts/ph_families.py`, `app/src/content/docs/docs/ph-integer.md` |
 | the eleventh-power sandbox / the degree ladder | `scripts/ph_nth_sandbox.py`, `scripts/ph_nth_panels.js`, `scripts/ph_math.js`, `scripts/ph_quintic_metrics.py`, `tests/test_ph_nth_sandbox.py`, `scripts/check-nth-page.mjs`, `workbench/ph-nth-sandbox.html` |
