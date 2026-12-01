@@ -4624,6 +4624,16 @@ slashes; `kappa` is null at both end frames. The old banned names still sit in
 `state/DESIGN-int.md` and `LTMemory-int.md` (TODO, its own sweep). R7 — rows against the
 printed formula — decides what every downstream drawing is a picture of.
 
-**Checks at close:** `astro check` 0 errors; 21 JS tests (nonic geometry, nonic lab, picks
-formula); `tests/test_split.py` and `tests/test_formulae_record.py` OK.
+**Reds found by the handoff and fixed in it.** `scripts/test.py --fast` was red with 3
+failures, all one cause: `workbench/picks-formulae.json` was on disk but not registered, so
+`datafile.FORMATS` and `state/DATA-int.md` gained it. The register was red on
+`CommandLogTest`: the `/said` command change (`6352eccf`) had no line in
+`mem-refl-think/LOG.md`; the line is there now.
+
+**Checks at close:** `scripts/test.py --fast` 14 modules green (register 45 pass);
+`npm --prefix app test` green (20.7 s); `check-db.mjs` 412/412/412; `data_format.py
+--check` 73/73; `data_audit.py` 73 of 74 read, exit 0; `astro check` 0 errors; 21 JS tests
+(nonic geometry, nonic lab, picks formula); `tests/test_split.py` and
+`tests/test_formulae_record.py` OK. Local `http://127.0.0.1:4321/nonic-lab/` 200. Remote is
+carried, not checked (2026-12-01, the tunnel was up with a 502 while the app restarted).
 

@@ -16,6 +16,19 @@ in one line. Keep going to the next row while the operator wants more; stop when
 they say stop, when a row is blocked, or when a `Proves:` line needs a decision
 nobody has made — and then write the question instead of picking.
 
+## Current (2026-12-01) — the curve as a formula, and the nonic lab
+
+- **Landed:** both formulae recorded (`plain`, `centred`, `offset`, `origin` in `Note`), the
+  even–odd split (`curve_lab/split.py`, `redo.md`), `/picks/` by formula with the four degrees
+  and the divide-and-conquer tree, and `/nonic-lab/` — draw, HUD, 72 grid, the 41 chosen **
+  curves, exact formula and Inkscape spans in the save. Commits `e7993361` … `f8901bd9`.
+- **Next:** the small hub becomes a view of the centre 12 by 12 of the 72 grid, so a drag in
+  either place moves the same control point. `Proves:` loading `c-0022` and dragging one hub
+  dot moves the matching big-grid dot and the pad's control point by the same amount;
+  `astro check` 0 errors.
+- **Parked:** R7 — the stored `speedX/speedY` rows do not integrate to the printed formula for
+  all 40 picks (TODO), which decides what every drawing is a picture of.
+
 ## Split — DeepSeek1 owns the side curves, DeepSeek2 the NURBS flow (2026-11-21)
 
 The operator: "deep1 will do the side curves (rails, offsets, whatever) and deep2 will

@@ -31,8 +31,8 @@ A session that reads only the files named in the message has skipped Tier 0.
 | 2 | `senior-dev.md` | 63 | twelve working rules: verify where the operator looks, one number one definition, never write after a failed read, commit then stop |
 | 3 | `LTMemory-int.md` | 404 | the map, the invariants, what is settled and what is open |
 | 4 | `next-fhandoff-int.md` | 12 | the default next action, when the operator has not set one |
-| 5 | `state/PLAN-int.md` | 388 | the next few sessions, one action each, with what is parked and why |
-| 6 | `state/HANDOFF-int.md` | 4,629 | current truth — **read the tail (~80 lines), not the whole file** |
+| 5 | `state/PLAN-int.md` | 401 | the next few sessions, one action each, with what is parked and why |
+| 6 | `state/HANDOFF-int.md` | 4,639 | current truth — **read the tail (~80 lines), not the whole file** |
 | 7 | `TODO.md` | 1232 | the real checklist: grades, workstreams, open decisions. `workbench/todo.html` is its generated twin; load one, never both |
 | 8 | `goals.md` | 266 | the long arc and the offset tiers (also Tier 1) |
 | 9 | `state/ACHIEVEMENTS-int.md` | 118 | what is proved, with the command that re-derives it; stops rework |
