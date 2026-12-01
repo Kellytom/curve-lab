@@ -64,39 +64,55 @@ interface Frame {
   width: number;
   height: number;
   bounds: { x0: number; x1: number; y0: number; y1: number };
+  /** the rectangle the data actually occupies, in drawing units */
+  rect: { x: number; y: number; w: number; h: number };
 }
 
-function frame(points: Point[], width = 560, height = 400): Frame {
+/**
+ * A view of the data with **one scale for both axes**, so a square stays a
+ * square and the curve is not stretched. The operator, 2026-12-01: "look at
+ * wrong-ratio.png". The data is centred inside the panel, and the frame is drawn
+ * around the data, not around the whole panel.
+ */
+export function frame(points: Point[], width = 560, height = 400, pad = 0.1): Frame {
   const xs = points.map((one) => one[0]);
   const ys = points.map((one) => one[1]);
   let x0 = Math.min(...xs, 0);
   let x1 = Math.max(...xs, 0);
   let y0 = Math.min(...ys, 0);
   let y1 = Math.max(...ys, 0);
-  const padX = (x1 - x0 || 1) * 0.12;
-  const padY = (y1 - y0 || 1) * 0.16;
+  if (x1 - x0 === 0) [x0, x1] = [x0 - 0.5, x1 + 0.5];
+  if (y1 - y0 === 0) [y0, y1] = [y0 - 0.5, y1 + 0.5];
+  const padX = (x1 - x0) * pad;
+  const padY = (y1 - y0) * pad;
   x0 -= padX;
   x1 += padX;
   y0 -= padY;
   y1 += padY;
+
   const left = 64;
   const right = 24;
   const top = 34;
   const bottom = 52;
-  const sx = scaleLinear()
-    .domain([x0, x1])
-    .range([left, width - right]);
-  const sy = scaleLinear()
-    .domain([y0, y1])
-    .range([height - bottom, top]);
-  const draw = (point: Point): Point => [sx(point[0]), sy(point[1])];
+  const areaW = width - left - right;
+  const areaH = height - top - bottom;
+  // one scale for both axes: the smaller one, so nothing is stretched
+  const unit = Math.min(areaW / (x1 - x0), areaH / (y1 - y0));
+  const w = (x1 - x0) * unit;
+  const h = (y1 - y0) * unit;
+  const x = left + (areaW - w) / 2;
+  const y = top + (areaH - h) / 2;
+
+  const sx = scaleLinear().domain([x0, x1]).range([x, x + w]);
+  const sy = scaleLinear().domain([y0, y1]).range([y + h, y]);
   return {
-    draw,
+    draw: (point: Point): Point => [sx(point[0]), sy(point[1])],
     tickX: (value: number) => sx(value).toFixed(1),
     tickY: (value: number) => sy(value).toFixed(1),
     width,
     height,
     bounds: { x0, x1, y0, y1 },
+    rect: { x, y, w, h },
   };
 }
 
@@ -112,40 +128,27 @@ function degreeTicks(lo: number, hi: number): number[] {
 
 function axes(f: Frame): string {
   const { x0, x1, y0, y1 } = f.bounds;
+  const { x, y, w, h } = f.rect;
   const parts: string[] = [];
-  // the frame
-  parts.push(
-    `<rect x="64" y="34" width="${f.width - 24 - 64}" height="${f.height - 52 - 34}" fill="none" stroke="#e6dccb"/>`,
-  );
-  // the x and y axes, wherever zero sits inside the frame
+  parts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="none" stroke="#e6dccb"/>`);
   if (y0 < 0 && y1 > 0) {
     const [, py] = f.draw([0, 0]);
-    parts.push(
-      `<line x1="64" y1="${py}" x2="${f.width - 24}" y2="${py}" stroke="${MUTED}" stroke-width="1"/>`,
-    );
+    parts.push(`<line x1="${x.toFixed(1)}" y1="${py}" x2="${(x + w).toFixed(1)}" y2="${py}" stroke="${MUTED}" stroke-width="1"/>`);
   }
   if (x0 < 0 && x1 > 0) {
     const [px] = f.draw([0, 0]);
-    parts.push(
-      `<line x1="${px}" y1="34" x2="${px}" y2="${f.height - 52}" stroke="${MUTED}" stroke-width="1"/>`,
-    );
+    parts.push(`<line x1="${px}" y1="${y.toFixed(1)}" x2="${px}" y2="${(y + h).toFixed(1)}" stroke="${MUTED}" stroke-width="1"/>`);
   }
   for (const v of degreeTicks(x0, x1)) {
     const [px] = f.draw([v, 0]);
-    parts.push(
-      `<text x="${px}" y="${f.height - 30}" font-size="12" fill="${MUTED}" text-anchor="middle">${v}</text>`,
-    );
+    parts.push(`<text x="${px}" y="${(y + h + 20).toFixed(1)}" font-size="12" fill="${MUTED}" text-anchor="middle">${v}</text>`);
   }
   for (const v of degreeTicks(y0, y1)) {
     const [, py] = f.draw([0, v]);
-    parts.push(
-      `<text x="56" y="${Number(py) + 4}" font-size="12" fill="${MUTED}" text-anchor="end">${v}</text>`,
-    );
+    parts.push(`<text x="${(x - 8).toFixed(1)}" y="${(Number(py) + 4).toFixed(1)}" font-size="12" fill="${MUTED}" text-anchor="end">${v}</text>`);
   }
-  parts.push(
-    `<text x="${f.width - 26}" y="${f.height - 30}" font-size="14" fill="${INK}" text-anchor="end" font-style="italic">x</text>`,
-  );
-  parts.push(`<text x="72" y="26" font-size="14" fill="${INK}" font-style="italic">y</text>`);
+  parts.push(`<text x="${(x + w).toFixed(1)}" y="${(y + h + 38).toFixed(1)}" font-size="14" fill="${INK}" text-anchor="end" font-style="italic">x</text>`);
+  parts.push(`<text x="${(x + 6).toFixed(1)}" y="${(y - 8).toFixed(1)}" font-size="14" fill="${INK}" font-style="italic">y</text>`);
   return parts.join("");
 }
 
@@ -593,8 +596,8 @@ function rowPanel(
   title: string,
   colour: string,
 ): string {
-  const width = 700;
-  const height = 150;
+  const width = 340;
+  const height = 300;
   const curve: Point[] = Array.from({ length: 121 }, (_, i) => {
     const t = t0 + ((t1 - t0) * i) / 120;
     return [evaluate(px, t), evaluate(py, t)] as Point;
@@ -602,6 +605,7 @@ function rowPanel(
   const f = frame(curve, width, height);
   const parts: string[] = [];
   parts.push(`<rect width="${width}" height="${height}" fill="${PAPER}"/>`);
+  parts.push(`<text x="16" y="20" font-size="12" fill="${colour}">${title}</text>`);
   parts.push(axes(f));
   const path = line<Point>()
     .x((p) => f.draw(p)[0])
@@ -617,7 +621,6 @@ function rowPanel(
     const [cx, cy] = f.draw([evaluate(span.fitted.qx, 0), evaluate(span.fitted.qy, 0)]);
     parts.push(`<circle cx="${cx}" cy="${cy}" r="3.4" fill="${colour}"/>`);
   });
-  parts.push(`<text x="70" y="24" font-size="13" fill="${colour}">${title}</text>`);
   return parts.join("");
 }
 
@@ -635,7 +638,7 @@ export function figureDivide(curve: FormulaCurve): { svg: string; attrs: Record<
   const eighthB = fitRange(px, py, 0.125, 0.25, 3);
 
   const rows = [
-    rowPanel(px, py, 0, 1, [], "the curve, cut into A (first half) and B (second half)", MUTED),
+    rowPanel(px, py, 0, 1, [], "the curve, cut into A and B", MUTED),
     rowPanel(
       px,
       py,
@@ -669,15 +672,22 @@ export function figureDivide(curve: FormulaCurve): { svg: string; attrs: Record<
   ];
 
   const parts: string[] = [];
-  parts.push(`<rect width="700" height="660" fill="${PAPER}"/>`);
+  parts.push(`<rect width="730" height="700" fill="${PAPER}"/>`);
   parts.push(
-    `<text x="16" y="20" font-size="15" fill="${INK}">Fig. P0e · <tspan font-weight="700">${curve.uid}</tspan> divide and conquer: cut, fit, cut again where the fit is poor</text>`,
+    `<text x="16" y="24" font-size="15" fill="${INK}">Fig. P0e · <tspan font-weight="700">${curve.uid}</tspan> divide and conquer: cut, fit, cut again where the fit is poor</text>`,
   );
+  const cells: Array<[number, number]> = [
+    [16, 40],
+    [372, 40],
+    [16, 364],
+    [372, 364],
+  ];
   rows.forEach((row, index) => {
-    parts.push(`<g transform="translate(0,${24 + index * 152})">${row}</g>`);
+    const [ox, oy] = cells[index];
+    parts.push(`<g transform="translate(${ox},${oy})">${row}</g>`);
   });
   return {
-    svg: `<svg viewBox="0 0 700 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="divide and conquer down to cubics">${parts.join("")}</svg>`,
+    svg: `<svg viewBox="0 0 730 700" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="divide and conquer down to cubics">${parts.join("")}</svg>`,
     attrs: { "data-pk": "divide" },
   };
 }

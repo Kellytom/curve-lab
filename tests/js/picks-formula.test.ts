@@ -14,6 +14,8 @@ import {
   evaluate,
   figureChains,
   figureDivide,
+  frame,
+  sample,
   figureFormula,
   figureHalf,
   hermitePiece,
@@ -93,4 +95,16 @@ test("divide and conquer names the error at each step", () => {
   assert.match(figure.svg, /A as one quintic, 6 points — worst error 0\.3/);
   assert.match(figure.svg, /C \(the first quarter\) as one cubic, 4 points — worst error 0\.2/);
   assert.match(figure.svg, /two cubics over the same quarter — worst error 0\.0/);
+});
+
+test("a square stays a square: both axes use one scale", () => {
+  const px = coefficients(X);
+  const py = coefficients(Y);
+  const f = frame(sample(px, py, 240), 340, 300);
+  const origin = f.draw([0, 0]);
+  const halfX = f.draw([0.5, 0]);
+  const halfY = f.draw([0, 0.5]);
+  const dx = Math.hypot(origin[0] - halfX[0], origin[1] - halfX[1]);
+  const dy = Math.hypot(origin[0] - halfY[0], origin[1] - halfY[1]);
+  assert.ok(Math.abs(dx - dy) < 1e-9, `x scale ${dx} and y scale ${dy} differ`);
 });
