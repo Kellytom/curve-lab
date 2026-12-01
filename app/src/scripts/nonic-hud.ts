@@ -31,7 +31,9 @@ const RISE = 7; // how far each point is lifted by its order, in drawing units
 
 // the standard hue cycle: red, yellow, green, cyan, blue, magenta at S 100%, L 50%
 const HUES = [0, 60, 120, 180, 240, 300];
-const hueOf = (index: number): string => `hsl(${HUES[index % HUES.length]} 100% 50%)`;
+// pastel: the same order, softer, so the lines sit on the cream ground without shouting
+const hueOf = (index: number): string => `hsl(${HUES[index % HUES.length]} 68% 70%)`;
+const edgeOf = (index: number): string => `hsl(${HUES[index % HUES.length]} 62% 44%)`;
 
 // the floor onto the pad: 50 px a cell, both ways, centred
 const CELL = 50;
@@ -102,7 +104,7 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
       segment.setAttribute("x2", String(x1));
       segment.setAttribute("y2", String(y1));
       segment.setAttribute("stroke", hueOf(index - 1));
-      segment.setAttribute("stroke-width", "1.6");
+      segment.setAttribute("stroke-width", "3");
       segment.setAttribute("stroke-linecap", "round");
       lines.append(segment);
     }
@@ -120,12 +122,10 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
       const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       dot.setAttribute("cx", String(x));
       dot.setAttribute("cy", String(y));
-      dot.setAttribute("r", index === selected ? "4.8" : "3.2");
+      dot.setAttribute("r", index === selected ? "6" : "4.4");
       dot.setAttribute("fill", hueOf(index));
-      if (index === selected) {
-        dot.setAttribute("stroke", "#2e2413");
-        dot.setAttribute("stroke-width", "1.4");
-      }
+      dot.setAttribute("stroke", index === selected ? "#2e2413" : edgeOf(index));
+      dot.setAttribute("stroke-width", index === selected ? "1.8" : "1");
       chosenLayer.append(dot);
     });
     const [cx, cy] = place(at[0], at[1]);
