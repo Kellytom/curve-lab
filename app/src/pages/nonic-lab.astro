@@ -169,6 +169,10 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
             ))}
           </select>
         </label>
+        <div class="ql-chosen-row">
+          <input id="ql-chosen-name" type="text" readonly value="" aria-label="The curve on the pad, for copying">
+          <button id="ql-copy-chosen" type="button">copy</button>
+        </div>
 
         <div class="ql-fields">
 
@@ -375,6 +379,11 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
     }
     .ql-figure svg { display: block; width: 100%; height: auto; }
     #ql-grid63 { margin-top: 12px; max-width: 658px; }
+    .ql-chosen-row { display: flex; gap: 8px; align-items: center; }
+    .ql-chosen-row input { flex: 1; font: 13px/1.4 ui-monospace, Menlo, monospace; padding: 3px 6px;
+      border: 1px solid #d9c9a8; background: #fffdf7; color: #2e2413; }
+    .ql-chosen-row button { font: inherit; font-size: 13px; padding: 3px 10px; border: 1px solid #7a3b00;
+      background: #fff8ea; color: #5a2c00; cursor: pointer; }
     .ql-undo-row { display: flex; gap: 10px; align-items: center; margin: 6px 0 0; }
     .ql-undo-row button { font: inherit; font-size: 13px; padding: 3px 10px; border: 1px solid #7a3b00;
       background: #fff8ea; color: #5a2c00; cursor: pointer; }

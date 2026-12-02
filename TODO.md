@@ -1248,3 +1248,16 @@ every one of the 40 uids, so the page contradicts itself.
 - Proof it is fixed: a later session carries out the operator's sentence straight away,
   keeps the working code beside the change, and does not search for a sentence it was
   given in the same conversation.
+
+## Deferred — chosen curves above degree 9 in the nonic list — 2026-12-01 20:40
+
+**pending.** `app/src/lib/nonic-chosen.ts` holds curves with 11 or more control points
+(c-0066, c-0068, c-0071, c-0072, c-0073, c-0074, c-0075, c-0078, c-0084, c-0085, c-0086 and
+others), because `scripts/nonic_chosen.py` elevates a curve *up* to degree 9 but never
+checks the ones already above it. Choosing one used to throw "a quintic needs six control
+points, got 11"; the page now names the count and refuses to open it.
+
+- Decide per curve: reduce it to a nonic (exact only when the split conditions hold, so it
+  may be impossible) or leave it out of the nonic list and say why.
+- Proof: every entry in `NONIC_CHOSEN` has exactly ten points, or the generator prints the
+  ones it refuses and the reason.

@@ -242,6 +242,13 @@ let draggingPoint: number | null = null;
 let autoControl: Point[] | null = null;
 let baseControl: Point[] | null = null;
 let baseUid = "";
+/** Show the curve on the pad in a box the operator can copy. */
+function showChosenName(uid: string, name: string): void {
+  const box = document.getElementById("ql-chosen-name") as HTMLInputElement | null;
+  if (!box) return;
+  box.value = uid && uid !== "q9-lab-draft" ? `${uid} · ${name}` : name;
+}
+
 /** The uid and name the draft file carries. */
 let labUid = "q9-lab-draft";
 let labName = "sandbox draft";
@@ -1233,6 +1240,17 @@ els.offsetSlider.addEventListener("input", () => {
   lastMultiplier = Number(els.offsetSlider.value);
 });
 
+document.getElementById("ql-copy-chosen")?.addEventListener("click", async () => {
+  const box = document.getElementById("ql-chosen-name") as HTMLInputElement | null;
+  if (!box) return;
+  try {
+    await navigator.clipboard.writeText(box.value);
+    box.select();
+  } catch {
+    box.select();
+  }
+});
+
 els.fit.addEventListener("click", () => {
   view.s = 1;
   view.tx = 0;
@@ -1301,6 +1319,15 @@ function leaveBase(): void {
 els.chosen.addEventListener("change", () => {
   const entry = NONIC_CHOSEN.find((one) => one.uid === els.chosen.value);
   if (!entry) return;
+  showChosenName(entry.uid, entry.name);
+  if (entry.points.length !== 10) {
+    // the list carries a few curves above degree 9, which are not nonics: say so
+    // rather than throw "a quintic needs six control points" at the operator
+    els.readout.textContent =
+      `${entry.uid} has ${entry.points.length} control points, not ten — it is above degree 9, ` +
+      "so it cannot open in the nonic lab. Its name is in the box above, for copying.";
+    return;
+  }
   leaveBase();
   const control = fitControl(entry.points as Point[], WIDTH, HEIGHT);
   autoControl = control;
@@ -1312,6 +1339,7 @@ els.chosen.addEventListener("change", () => {
   clearHistory();
   labUid = entry.uid;
   labName = entry.name;
+  showChosenName(entry.uid, entry.name);
   baseUid = "";
   schedule();
 });
@@ -1639,6 +1667,7 @@ async function loadSavedNonic(uid: string): Promise<boolean> {
     baseUid = String(data.uid || uid);
     labUid = baseUid;
     labName = String(data.name || uid);
+    showChosenName(labUid, labName);
     autoControl = control;
     currentControl = control;
     stroke = Array.from({ length: 121 }, (_, i) => nonicAt(control, i / 120));
