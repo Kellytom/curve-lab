@@ -1002,23 +1002,33 @@ pad.addEventListener("pointermove", (event) => {
   }
 });
 
-const stop = (event: PointerEvent): void => {
-  if (panStart) {
-    panStart = null;
-    try {
-      pad.releasePointerCapture(event.pointerId);
-    } catch {
-      /* already released */
-    }
-    return;
-  }
-  if (!drawing) return;
-  drawing = false;
+const release = (event: PointerEvent): void => {
   try {
     pad.releasePointerCapture(event.pointerId);
   } catch {
     /* the pointer was already released */
   }
+};
+
+const stop = (event: PointerEvent): void => {
+  if (panStart) {
+    panStart = null;
+    release(event);
+    return;
+  }
+  // A dragged control point ends here. Without this branch the point kept following
+  // the cursor for ever: `drawing` is false during a point drag, so the old code
+  // returned before clearing it (operator, 2026-12-01: "clicking on a point in the
+  // main display causes havoc ... the point keeps following the cursor no matter what").
+  if (draggingPoint !== null) {
+    draggingPoint = null;
+    release(event);
+    schedule();
+    return;
+  }
+  if (!drawing) return;
+  drawing = false;
+  release(event);
   els.ghost.setAttribute("d", "");
   schedule();
 };
@@ -1059,8 +1069,15 @@ els.fit.addEventListener("click", () => {
 });
 pad.addEventListener("pointercancel", stop);
 pad.addEventListener("pointerleave", (event) => {
-  if (drawing && event.buttons === 0) stop(event);
+  if (event.buttons === 0 && (drawing || panStart || draggingPoint !== null)) stop(event);
 });
+// a lost focus or a hidden tab ends any drag: nothing should follow the cursor after it
+window.addEventListener("blur", () => {
+  panStart = null;
+  draggingPoint = null;
+  drawing = false;
+});
+window.addEventListener("pointerup", stop);
 
 // -- controls -------------------------------------------------------------
 
