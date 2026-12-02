@@ -8,6 +8,7 @@
 // seed back and removes the rows it made. The plan itself is pure and lives in
 // lib/nonic-record.ts, so the rules can be tested without a server.
 
+import { spawn } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { prisma } from "../../lib/db.js";
@@ -150,6 +151,22 @@ export const POST = async ({ request }: { request: Request }): Promise<Response>
         { error: `could not make the new curve: ${String((error as Error).message || error)}` },
         500,
       );
+    }
+
+    // A render never blocks the save (DESK-STANDARD, rule 5): the plate and the figure
+    // are a detached child; the record is already written and the reply does not wait.
+    const cleanEnv = { ...process.env };
+    delete cleanEnv.CURVE_LAB_ROOT;
+    try {
+      const child = spawn(process.execPath, [path.join(ROOT, "scripts", "render_saved_curve.mjs"), uid], {
+        cwd: ROOT,
+        detached: true,
+        stdio: "ignore",
+        env: cleanEnv,
+      });
+      child.unref();
+    } catch {
+      return json({ uid, name, base, url: `/nonic-lab/?uid=${uid}`, warning: "the plate did not start rendering" });
     }
 
     return json({ uid, name, base, url: `/nonic-lab/?uid=${uid}` });

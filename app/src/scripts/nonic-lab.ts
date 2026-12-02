@@ -1443,8 +1443,42 @@ window.addEventListener("keydown", (event) => {
 });
 
 /** `?autodraw=N` or `?sheet`. Resolves to true when it took over the page. */
+/** Open a saved nonic from its uid: ?uid=c-0022b. */
+async function loadSavedNonic(uid: string): Promise<boolean> {
+  try {
+    const response = await fetch(`/api/curve/${encodeURIComponent(uid)}`);
+    if (!response.ok) return false;
+    const data = (await response.json()) as {
+      uid?: string;
+      name?: string;
+      kind?: string;
+      params?: { nonic?: { points?: [number, number][] } } | null;
+    };
+    const stored = data.params?.nonic?.points;
+    if (!Array.isArray(stored) || stored.length !== 10) return false;
+    const control = stored.map(([x, y]) => [x / 72_900, y / 72_900] as Point);
+    baseGuide = null;
+    baseControl = null;
+    baseUid = String(data.uid || uid);
+    labUid = baseUid;
+    labName = String(data.name || uid);
+    autoControl = control;
+    currentControl = control;
+    stroke = control.map(([x, y]) => [x, y] as Point);
+    fitPending = true;
+    schedule();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function bootAutodraw(): Promise<boolean> {
   const params = new URLSearchParams(location.search);
+  if (params.has("uid")) {
+    const loaded = await loadSavedNonic(String(params.get("uid")));
+    if (loaded) return true;
+  }
   if (!params.has("sheet") && !params.has("autodraw")) {
     // no URL: reopen the curve the last session was on, if the desk remembers one
     if (deskState.index > 0) {

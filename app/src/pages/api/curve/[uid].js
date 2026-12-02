@@ -25,6 +25,8 @@ export const GET = async ({ params }) => {
     speedY: record.speedY || [],
     path: record.path || null,
     kind: record.kind || null,
+    // the exact object a lab record keeps: its ten points, in their own units
+    params: record.params || null,
   }), {
     headers: { "content-type": "application/json", "cache-control": "no-store" },
   });

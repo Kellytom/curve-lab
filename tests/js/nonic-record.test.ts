@@ -14,7 +14,9 @@ import {
   nextUid,
   planNonic,
   safeName,
+  samplePath,
   toStore,
+  wholeNumber,
   type Point,
 } from "../../app/src/lib/nonic-record.ts";
 
@@ -147,6 +149,35 @@ test("centred plus offset is plain, exactly", () => {
   // and the middle is the offset, negated
   const [mx] = middle(store);
   assert.equal(mx.n * cd * od, on * mx.d * cd, "the offset is the middle, x(1/2)");
+});
+
+test("the whole-number points are the same ten, divided by their common divisor", () => {
+  const store = toStore(POINTS);
+  const { grid, points } = wholeNumber(store);
+  assert.equal(grid, 72_900, "the store grid is the coarsest form of whole pixels");
+  assert.deepEqual(points[0], [662, 465]);
+  assert.deepEqual(points[9], [362, 465]);
+});
+
+test("the sampled path starts and ends on the first and last points", () => {
+  const path = samplePath(POINTS, 90);
+  assert.equal(path.length, 91);
+  assert.ok(Math.abs(path[0][0] - POINTS[0][0]) < 1e-9);
+  assert.ok(Math.abs(path[90][1] - POINTS[9][1]) < 1e-9);
+});
+
+test("a saved record keeps both point sets and a path for every reader", () => {
+  const plan = planNonic({ points: POINTS, name: "wave3-lab", baseUid: "c-0022", taken: new Map(), uids: new Set(["c-0022"]) });
+  assert.equal(plan.ok, true);
+  const record = (plan as { record: Record<string, unknown> }).record;
+  const library = record.library as Record<string, unknown>;
+  assert.equal(library.kind, "path", "the library row is a path, which every reader draws");
+  assert.ok(Array.isArray(library.path) && (library.path as unknown[]).length > 300);
+  const nonic = (library.params as { nonic: { points: Point[]; grid: number; whole: Point[] } }).nonic;
+  assert.equal(nonic.points.length, 10);
+  assert.equal(nonic.grid, 72_900);
+  assert.deepEqual(nonic.whole[0], [662, 465]);
+  assert.equal(library.speedX, undefined, "the rows are not kept: they would be read as a PH pair");
 });
 
 test("a name is sanitised the way every desk sanitises it", () => {

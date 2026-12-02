@@ -152,6 +152,35 @@ export function bernsteinText(points: Point[]): string {
   return `B(t) = ${terms.join(" + ")}, 0 <= t <= 1`;
 }
 
+/** The drawn curve: the ten points, sampled. The samples are the picture, not the curve. */
+export function samplePath(points: Point[], steps = 360): Point[] {
+  const out: Point[] = [];
+  for (let k = 0; k <= steps; k += 1) {
+    const t = k / steps;
+    let row = points.map(([x, y]) => [x, y] as Point);
+    while (row.length > 1) {
+      const next: Point[] = [];
+      for (let i = 0; i < row.length - 1; i += 1) {
+        next.push([
+          row[i][0] * (1 - t) + row[i + 1][0] * t,
+          row[i][1] * (1 - t) + row[i + 1][1] * t,
+        ]);
+      }
+      row = next;
+    }
+    out.push([row[0][0], row[0][1]]);
+  }
+  return out;
+}
+
+/** The ten points divided by their common divisor: the coarsest whole numbers, and the grid. */
+export function wholeNumber(storePoints: Point[]): { grid: number; points: Point[] } {
+  let g = 0;
+  for (const [x, y] of storePoints) g = gcd(g, gcd(Math.abs(Math.round(x)), Math.abs(Math.round(y))));
+  if (g === 0) g = 1;
+  return { grid: g, points: storePoints.map(([x, y]) => [Math.round(x / g), Math.round(y / g)] as Point) };
+}
+
 export type Taken = Map<string, { uid: string; name: string } | null>;
 
 /** Sanitise a typed name the way every desk does. */
@@ -225,6 +254,8 @@ export function planNonic({ points, name, baseUid, baseName, taken, uids }: Plan
   const uid = nextUid(root, new Set([...uids]));
   const store = toStore(points);
   const { speedX, speedY } = speedRows(store);
+  const whole = wholeNumber(store);
+  const path = samplePath(points);
   const formula = formulaOf(store);
   const mid = middle(store);
 
@@ -278,7 +309,9 @@ export function planNonic({ points, name, baseUid, baseName, taken, uids }: Plan
       name: chosen,
       family: "nonic",
       family_id: "nonic",
-      kind: "nonic",
+      // every existing reader draws a stored path; the exact object lives in params
+      kind: "path",
+      path,
       lists: ["nonic"],
       aliases: [],
       source: "nonic lab",
@@ -298,10 +331,22 @@ export function planNonic({ points, name, baseUid, baseName, taken, uids }: Plan
         ],
         exact: true,
       },
-      speedX,
-      speedY,
-      params: { parent: root, parentName: baseName || root, variantOf: root, nonic: true },
-      note: `nonic of ${root}${baseName ? ` (${baseName})` : ""}: ten control points, exact formula on the store grid`,
+      params: {
+        parent: root,
+        parentName: baseName || root,
+        variantOf: root,
+        nonic: {
+          degree: DEGREE,
+          // the design points, on the store grid
+          points: store,
+          // the same ten points on the coarsest whole-number grid, and that grid
+          grid: whole.grid,
+          whole: whole.points,
+          sampled: true,
+          source: "ten control points on the store grid",
+        },
+      },
+      note: `nonic of ${root}${baseName ? ` (${baseName})` : ""}: ten control points, exact formula on the store grid; the path is sampled from them`,
     },
     formula,
     formatted: bernsteinText(points),
@@ -310,6 +355,8 @@ export function planNonic({ points, name, baseUid, baseName, taken, uids }: Plan
       "curves[].spans[].points":
         "design points — ten control points, store grid (72,900 per pad pixel), y up",
       formula: "curve coefficients — the same curve in the power basis, store units, exact",
+      "params.nonic.points": "design points — ten control points, store grid",
+      "params.nonic.whole": "whole-number points — the same ten divided by their common divisor",
       "library.speedX/speedY":
         "tangent rows — the derivative of the coefficients, store units, exact",
       axes: "the ruler the integers are measured on",
