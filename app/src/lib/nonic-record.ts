@@ -9,11 +9,18 @@
  * Everything in this file is pure: no file, no database, no network. `planNonic`
  * answers "may this be saved, and as what"; the route writes it.
  *
- * Units. The ten points arrive in pad pixels (1024 by 729, y up) and are stored on
- * the lab's store grid, 72,900 units to the pixel, so every coordinate is a whole
- * number and the file says which ruler it is on. The formula is kept in the same
- * units, so `centred + offset = plain` can be checked coefficient by coefficient
- * without a single rounded value.
+ * Units, and the two sets of numbers, named once.
+ *
+ * - **the design points**: the ten control points, on the store grid, 72,900 units to
+ *   the pad pixel. They are where the operator put the dots, and they are what a
+ *   later edit moves.
+ * - **the curve coefficients**: the same curve in the power basis, exact integers in
+ *   the same units. They are the curve; a point of the curve at `t = p/q` is these
+ *   coefficients evaluated there, with denominator dividing `q⁹`.
+ *
+ * The two are not copies of one object: one is the drawing's handles, the other is
+ * the formula. Both are stored, each labelled by the record's `labels` block, and
+ * the axes block names the ruler the integers are measured on.
  */
 
 export type Point = [number, number];
@@ -298,6 +305,15 @@ export function planNonic({ points, name, baseUid, baseName, taken, uids }: Plan
     },
     formula,
     formatted: bernsteinText(points),
+    // what each numeric block is for, so a later reader cannot mistake one for the other
+    labels: {
+      "curves[].spans[].points":
+        "design points — ten control points, store grid (72,900 per pad pixel), y up",
+      formula: "curve coefficients — the same curve in the power basis, store units, exact",
+      "library.speedX/speedY":
+        "tangent rows — the derivative of the coefficients, store units, exact",
+      axes: "the ruler the integers are measured on",
+    },
   };
   return { ok: true, uid, name: chosen, record };
 }

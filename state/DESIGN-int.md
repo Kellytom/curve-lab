@@ -1809,3 +1809,27 @@ divide them exactly in half".
 - **Where it is proved.** `tests/test_split.py` (exact `Fraction` arithmetic) and
   `redo.md` §3–§5.
 
+
+## 2026-12-01 — the store grid is a ruler, not the curve's arithmetic
+
+**The question (operator):** if the ten control points sit at simple large numbers (500,000;
+400,000; 150,000) and the curve's points then fall on rational places because of the large grid,
+the grid is worth keeping for offsets later. If the numbers are never used, throw them away.
+
+**Decision.** Keep the control points on the store grid (72,900 units to the pad pixel, 74,649,600
+across) as the design record. Do not rely on that grid for exact curve points or exact offsets:
+neither follows from it, and no grid size delivers them.
+
+**Why, from the formula.** With integer control points the power-basis coefficients are integers
+too (`a_k = C(9,k)·Σ ± C(k,j)·P_j`), so the record is exact and cheap; that is the part worth
+keeping. But a point at `t = p/q` has denominator dividing `q⁹`, so it is rational, not whole —
+on the worked example `y(1/2) = 1,017,775,125/32` even where the curve is symmetric. An offset
+needs the unit normal, `(y′, −x′)/√(x′²+y′²)`, and that root is irrational unless `x′²+y′²` is
+the square of a polynomial — a **Pythagorean-hodograph** curve. Checked on the same curve: at
+`t = 1/3`, `2/5` and `3/7` the squared speed is not a perfect square, so its offsets are
+irrational at those points and no rescaling of the grid changes that. 500,000 store units is
+6.86 px: the large numbers are the ruler, not evidence of exactness.
+
+**What follows.** A curve whose rails must be exact has to be PH by construction (the p-triple
+machinery, `curve_lab/ph_*.py`); a general nonic's rails are approximations and its record says
+so. Keep the points; do not build offset work on them.
