@@ -278,6 +278,13 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
       <p class="ql-twelfths" id="ql-twelfths"></p>
     </section>
 
+    <section class="ql-save-lab" aria-label="Save as a new curve">
+      <label for="ql-save-name">name</label>
+      <input id="ql-save-name" type="text" spellcheck="false" value="">
+      <button id="ql-save-new" type="button">save as new curve</button>
+      <p id="ql-save-lab-status" role="status" aria-live="polite"></p>
+    </section>
+
     <section class="ql-save" aria-label="The JSON of this curve">
       <div class="ql-save-head">
         <label for="ql-json">JSON — copy it, or paste it back and it loads</label>
@@ -356,6 +363,13 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
     }
     .ql-figure svg { display: block; width: 100%; height: auto; }
     #ql-grid63 { margin-top: 12px; max-width: 658px; }
+    .ql-save-lab { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 18px 0 0; }
+    .ql-save-lab label { font-size: 13px; color: #6b5d49; }
+    .ql-save-lab input { width: 220px; font: inherit; padding: 3px 6px; border: 1px solid #d9c9a8; }
+    .ql-save-lab button { font: inherit; padding: 4px 10px; border: 1px solid #7a3b00; background: #fff8ea; color: #5a2c00; cursor: pointer; }
+    .ql-save-lab button:disabled { opacity: 0.55; cursor: default; }
+    .ql-save-lab p { margin: 0; font: 12px/1.4 ui-monospace, Menlo, monospace; color: #7a3b00; }
+    .ql-save-lab p a { color: #0f6b6b; }
     .ql-grid-types[hidden] { display: none; }
     .ql-grid-types { display: flex; gap: 10px; align-items: center; font-size: 13px; margin: 8px 0 0; }
     .ql-grid-types label { display: inline-flex; gap: 4px; align-items: center; }
@@ -488,5 +502,5 @@ import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
     }
   </style>
 
-  <script>import "../scripts/nonic-lab.ts"; import "../scripts/nonic-hud.ts"; import "../scripts/nonic-grid63.ts";</script>
+  <script>import "../scripts/nonic-lab.ts"; import "../scripts/nonic-hud.ts"; import "../scripts/nonic-grid63.ts"; import "../scripts/nonic-save-lab.ts";</script>
 </BaseLayout>
