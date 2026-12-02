@@ -18,6 +18,8 @@
  *   Esc              deselect, then clear
  *   click / drag     add / move; Alt+click adds a second point on a taken cell
  */
+import { remember as rememberMove } from "./nonic-history.ts";
+
 (() => {
 
 
@@ -52,8 +54,12 @@ const edgeOf = (index: number): string => `hsl(${HUES[index % HUES.length]} 62% 
 // zoom, so these are functions of the current number of cells, never constants.
 const CELL = 50;
 const side = (): number => CELL * (GRID - 1);
-const left = (): number => (1024 - side()) / 2;
-const top = (): number => Math.floor((729 - side()) / 2);
+// The floor's centre, in the pad's own space. It opens on the pad's middle and the
+// "adjust zoom" button moves it to the middle of the ten points.
+let centreX = 512;
+let centreY = 364.5;
+const left = (): number => centreX - side() / 2;
+const top = (): number => centreY - side() / 2;
 
 const svg = document.getElementById("ql-hud") as SVGSVGElement | null;
 const lines = document.getElementById("ql-hud-lines");
@@ -72,12 +78,21 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
   // a drag here snaps to a cell, and an edit anywhere else moves the dots here.
   let lastPoints: Array<[number, number]> | null = null;
 
-  /** The cell a pad point sits on, for the current number of cells across. */
-  const cellsFrom = (points: Array<[number, number]>): Array<[number, number]> =>
-    points.map(([x, y]) => [
-      Math.max(0, Math.min(GRID - 1, Math.round((x - left()) / CELL))),
-      Math.max(0, Math.min(GRID - 1, Math.round((729 - y - top()) / CELL))),
+  /** Which points fall outside the floor, by index, for the cells across. */
+  let outside: boolean[] = [];
+
+  /** The cell a pad point sits on, plus whether it is off the floor. */
+  const cellsFrom = (points: Array<[number, number]>): Array<[number, number]> => {
+    outside = points.map(([x, y]) => {
+      const c = Math.round((x - left()) / CELL);
+      const r = Math.round((729 - y - top()) / CELL);
+      return c < 0 || c > GRID - 1 || r < 0 || r > GRID - 1;
+    });
+    return points.map(([x, y], i) => [
+      outside[i] ? Math.max(0, Math.min(GRID - 1, Math.round((x - left()) / CELL))) : Math.round((x - left()) / CELL),
+      outside[i] ? Math.max(0, Math.min(GRID - 1, Math.round((729 - y - top()) / CELL))) : Math.round((729 - y - top()) / CELL),
     ]);
+  };
 
   window.addEventListener("nonic:show", (event) => {
     const detail = (event as CustomEvent<Array<[number, number]>>).detail;
@@ -115,6 +130,7 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
   };
   dotsLayer.innerHTML = floor();
   const zoom = document.getElementById("ql-hud-zoom") as HTMLInputElement | null;
+  const fitButton = document.getElementById("ql-hud-fit") as HTMLButtonElement | null;
   const zoomNote = document.getElementById("ql-hud-zoom-note");
   if (zoom) {
     zoom.value = String(GRID);
@@ -158,6 +174,8 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
       segment.setAttribute("x2", String(x1));
       segment.setAttribute("y2", String(y1));
       segment.setAttribute("stroke", hueOf(index - 1));
+      // a step that leaves or re-enters the floor is a step to a point you cannot see
+      segment.setAttribute("stroke-dasharray", outside[index - 1] || outside[index] ? "3 3" : "");
       segment.setAttribute("stroke-width", "3");
       segment.setAttribute("stroke-linecap", "round");
       lines.append(segment);
@@ -177,9 +195,11 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
       dot.setAttribute("cx", String(x));
       dot.setAttribute("cy", String(y));
       dot.setAttribute("r", index === selected ? "6" : "4.4");
-      dot.setAttribute("fill", hueOf(index));
+      dot.setAttribute("fill", outside[index] ? "none" : hueOf(index));
       dot.setAttribute("stroke", index === selected ? "#2e2413" : edgeOf(index));
       dot.setAttribute("stroke-width", index === selected ? "1.8" : "1");
+      // a point off the floor sits on the edge, hollow and dotted, so it is not lost
+      dot.setAttribute("stroke-dasharray", outside[index] ? "2 2" : "");
       chosenLayer.append(dot);
     });
     const [cx, cy] = place(at[0], at[1]);
@@ -196,6 +216,7 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
   };
 
   const put = (c: number, r: number) => {
+    rememberMove(lastPoints);
     chosen.push([c, r]);
     while (chosen.length > COUNT) {
       chosen.shift();
@@ -245,6 +266,7 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
     } else if (hit !== null) {
       selected = hit;
       dragging = hit;
+      rememberMove(lastPoints);
     } else {
       put(at[0], at[1]);
       dragging = null;
@@ -273,6 +295,7 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
   svg.addEventListener("dblclick", (event) => {
     const hit = grabbed(event);
     if (hit === null) return;
+    rememberMove(lastPoints);
     chosen.splice(hit, 1);
     selected = chosen.length ? Math.min(hit, chosen.length - 1) : null;
     paint();
@@ -323,6 +346,7 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
     }
     if (event.key === "Backspace" || event.key === "Delete") {
       event.preventDefault();
+      rememberMove(lastPoints);
       if (selected !== null && chosen.length) {
         chosen.splice(selected, 1);
         selected = chosen.length ? Math.min(selected, chosen.length - 1) : null;
@@ -340,6 +364,31 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
       paint();
       send();
     }
+  });
+
+  // "adjust zoom": the smallest floor that holds all ten points, centred on them.
+  // Operator, 2026-12-01: "sometimes the point goes off the side hud ... put an adjust
+  // zoom button to bring it back."
+  fitButton?.addEventListener("click", () => {
+    if (!lastPoints || lastPoints.length === 0) return;
+    const xs = lastPoints.map(([x]) => x);
+    const ys = lastPoints.map(([, y]) => y);
+    const loX = Math.min(...xs);
+    const hiX = Math.max(...xs);
+    const loY = Math.min(...ys);
+    const hiY = Math.max(...ys);
+    centreX = (loX + hiX) / 2;
+    centreY = (loY + hiY) / 2;
+    const span = Math.max(hiX - loX, hiY - loY) + CELL; // one cell of margin
+    const wanted = Math.ceil(span / CELL) + 1;
+    resize(Math.max(3, Math.min(21, wanted)));
+    if (zoom) zoom.value = String(GRID);
+    if (zoomNote) zoomNote.textContent = `${GRID} × ${GRID}`;
+    chosen.length = 0;
+    chosen.push(...cellsFrom(lastPoints));
+    at = [Math.max(0, Math.min(GRID - 1, at[0])), Math.max(0, Math.min(GRID - 1, at[1]))];
+    dotsLayer.innerHTML = floor();
+    paint();
   });
 
   paint();

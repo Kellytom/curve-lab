@@ -19,6 +19,8 @@
  * 630 grid. The pad's model box (1024 by 729) maps to 63 by 32 units in every
  * case, so typing 12.3 always means the same place whatever the window size.
  */
+import { remember as rememberMove } from "./nonic-history.ts";
+
 (() => {
   const DEFAULT_U = 63; // the default window, in units
   const DEFAULT_V = 32;
@@ -266,6 +268,7 @@
     }
     selected = hit;
     dragging = hit;
+    if (control) rememberMove(control);
     svg.setPointerCapture(event.pointerId);
     draw();
     showInputs();
@@ -289,6 +292,7 @@
 
   const type = (): void => {
     if (!control || selected === null) return;
+    rememberMove(control);
     const u = clamp(tenth(Number(inputX?.value ?? "0") || 0), win.loU, win.hiU);
     const v = clamp(tenth(Number(inputY?.value ?? "0") || 0), win.loV, win.hiV);
     control[selected] = toModel(u, v);

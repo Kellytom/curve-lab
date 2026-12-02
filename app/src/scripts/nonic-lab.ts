@@ -43,6 +43,7 @@ import {
 } from "../lib/nonic-lab.ts";
 import { NONIC_CHOSEN } from "../lib/nonic-chosen.ts";
 import { buildLabFile, splitFullness, STORE_PER_PX, type LabFormula, type LabView } from "../lib/nonic-save.ts";
+import { remember as rememberMove, undo as undoMove, clear as clearHistory } from "./nonic-history.ts";
 import katex from "katex";
 
 const WIDTH = 1024;
@@ -1114,6 +1115,7 @@ pad.addEventListener("pointerdown", (event) => {
     // copy below the pad recomposed from the pen stroke and every dot jumped
     // (found 2026-12-01 while adding the influence stem).
     const keep = currentControl ? currentControl.map(([x, y]) => [x, y] as Point) : null;
+    rememberMove(keep);
     leaveBase();
     if (keep) autoControl = keep;
     draggingPoint = grabbed;
@@ -1307,6 +1309,7 @@ els.chosen.addEventListener("change", () => {
   stroke = Array.from({ length: 121 }, (_, i) => nonicAt(control, i / 120));
   influencePoints = [];
   influenceSelected = null;
+  clearHistory();
   labUid = entry.uid;
   labName = entry.name;
   baseUid = "";
@@ -1641,6 +1644,7 @@ async function loadSavedNonic(uid: string): Promise<boolean> {
     stroke = Array.from({ length: 121 }, (_, i) => nonicAt(control, i / 120));
     influencePoints = [];
     influenceSelected = null;
+    clearHistory();
     fitPending = true;
     schedule();
     return true;
@@ -1709,6 +1713,34 @@ window.addEventListener("nonic:control", (event) => {
   autoControl = control;
   stroke = control.map(([x, y]) => [x, y] as Point);
   schedule();
+});
+
+/** Put the points back as they were before the last move, and redraw every view. */
+function undoPoints(): boolean {
+  const previous = undoMove();
+  if (!previous) return false;
+  autoControl = previous.map(([x, y]) => [x, y] as Point);
+  currentControl = previous.map(([x, y]) => [x, y] as Point);
+  stroke = previous.map(([x, y]) => [x, y] as Point);
+  influencePoints = [];
+  influenceSelected = null;
+  fitPending = false;
+  window.dispatchEvent(new CustomEvent("nonic:show", { detail: currentControl }));
+  schedule();
+  return true;
+}
+
+document.getElementById("ql-undo")?.addEventListener("click", () => {
+  const had = undoPoints();
+  const status = document.getElementById("ql-undo-note");
+  if (status) status.textContent = had ? "move undone" : "nothing to undo";
+});
+
+window.addEventListener("keydown", (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z" && !event.shiftKey) {
+    event.preventDefault();
+    undoPoints();
+  }
 });
 
 // a point selected in the 63 grid shows its own stem and window on the pad

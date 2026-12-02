@@ -125,6 +125,24 @@ try {
   check(stack.pad[0] > stack.pad[1], `a stacked point is bigger underneath on the pad (${stack.pad.join(" vs ")})`);
   check(stack.grid[0] > stack.grid[1], `a stacked point is bigger underneath on the 63 grid (${stack.grid.join(" vs ")})`);
 
+  // undo puts a move back
+  const beforeUndo = await page.evaluate(() =>
+    [...document.querySelectorAll("#ql-points circle")].map((c) => [Math.round(Number(c.getAttribute("cx"))), Math.round(Number(c.getAttribute("cy")))]));
+  const [ux, uy] = beforeUndo[3];
+  await page.mouse.move(padBox.x + (ux / 1024) * padBox.width, padBox.y + (uy / 729) * padBox.height);
+  await page.mouse.down();
+  await page.mouse.move(padBox.x + (ux / 1024) * padBox.width + 40, padBox.y + (uy / 729) * padBox.height + 15, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+  const movedNow = await page.evaluate(() =>
+    [...document.querySelectorAll("#ql-points circle")].map((c) => [Math.round(Number(c.getAttribute("cx"))), Math.round(Number(c.getAttribute("cy")))]));
+  await page.click("#ql-undo");
+  await page.waitForTimeout(500);
+  const undone = await page.evaluate(() =>
+    [...document.querySelectorAll("#ql-points circle")].map((c) => [Math.round(Number(c.getAttribute("cx"))), Math.round(Number(c.getAttribute("cy")))]));
+  check(movedNow[3].join() !== beforeUndo[3].join(), "a drag moves a point");
+  check(undone[3].join() === beforeUndo[3].join(), "undo puts the point back");
+
   await page.mouse.click(padBox.x + 500, padBox.y + 640);
   await page.waitForTimeout(500);
   const afterEmpty = await dotsNow();
