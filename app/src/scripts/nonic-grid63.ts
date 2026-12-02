@@ -156,18 +156,31 @@
     labels.innerHTML = text.join("");
   };
 
+  /** An earlier point under a later one is drawn bigger, so its rim shows. */
+  const stackRadii = (points: Array<[number, number]>, base: number, grow = 2.5, tolerance = 2): number[] => {
+    const radii = points.map(() => base);
+    for (let i = 0; i < points.length; i += 1) {
+      for (let j = i + 1; j < points.length; j += 1) {
+        const d = Math.hypot(points[i][0] - points[j][0], points[i][1] - points[j][1]);
+        if (d <= tolerance) radii[i] += grow;
+      }
+    }
+    return radii;
+  };
+
   const draw = (): void => {
     win = windowFor(control);
     drawGrid();
     pointLayer.replaceChildren();
     if (!control) return;
+    const radii = stackRadii(control, 4.5);
     control.forEach(([x, y], index) => {
       const [u, v] = toUnits(x, y);
       const [px, py] = place(clamp(u, win.loU, win.hiU), clamp(v, win.loV, win.hiV));
       const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       dot.setAttribute("cx", px.toFixed(2));
       dot.setAttribute("cy", py.toFixed(2));
-      dot.setAttribute("r", index === selected ? "6" : "4.5");
+      dot.setAttribute("r", String(index === selected ? radii[index] + 1.5 : radii[index]));
       dot.setAttribute("fill", inside(u, v) ? fillOf(index) : "none");
       dot.setAttribute("stroke", index === selected ? "#2e2413" : edgeOf(index));
       dot.setAttribute("stroke-width", index === selected ? "2" : inside(u, v) ? "0.9" : "1.6");

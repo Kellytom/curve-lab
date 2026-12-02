@@ -104,8 +104,8 @@ const els = {
   showRails: document.getElementById("ql-show-rails") as HTMLInputElement,
   showPoints: document.getElementById("ql-show-points") as HTMLInputElement,
   showInfluence: document.getElementById("ql-show-influence") as HTMLInputElement,
-  influence: document.getElementById("ql-influence") as unknown as SVGPathElement,
-  stem: document.getElementById("ql-stem") as unknown as SVGLineElement,
+  influences: document.getElementById("ql-influences") as unknown as SVGGElement,
+  stems: document.getElementById("ql-stems") as unknown as SVGGElement,
   ghostInfluence: document.getElementById("ql-ghost-influence") as unknown as SVGPathElement,
   demo: document.getElementById("ql-demo") as HTMLButtonElement,
   chosen: document.getElementById("ql-chosen") as HTMLSelectElement,
@@ -248,8 +248,10 @@ let labName = "sandbox draft";
 let savedFormula: LabFormula | null = null;
 /** When the heavy distillation last ran, so a drag does not pay for it every frame. */
 let lastHeavy = 0;
-/** The point whose influence is drawn, by index; null when none is selected. */
-let influencePoint: number | null = null;
+/** Every point whose influence is shown, in the order they were chosen. */
+let influencePoints: number[] = [];
+/** The last chosen one: its window is drawn thick and it owns the ghost. */
+let influenceSelected: number | null = null;
 
 /** The controls that only mean something for a reduced stroke. Fullness always does. */
 function setReductionEnabled(on: boolean): void {
@@ -492,12 +494,9 @@ function render(): void {
     els.reducedPoints.replaceChildren();
     els.reducedText.textContent = "reduced to whole px";
     els.points.replaceChildren();
-    els.influence?.setAttribute("d", "");
+    els.influences?.replaceChildren();
+    els.stems?.replaceChildren();
     els.ghostInfluence?.setAttribute("d", "");
-    els.stem?.setAttribute("x1", "0");
-    els.stem?.setAttribute("y1", "0");
-    els.stem?.setAttribute("x2", "0");
-    els.stem?.setAttribute("y2", "0");
     els.readout.textContent = "Pick a base nonic, or draw a stroke: press and drag in the box.";
     return;
   }
@@ -627,12 +626,13 @@ function render(): void {
 
     if (els.showPoints.checked) {
       const HUES = [0, 60, 120, 180, 240, 300];
+      const radii = stackRadii(span.control, 5.5);
       span.control.forEach((p, index) => {
         const hue = HUES[index % HUES.length];
         const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         circle.setAttribute("cx", String(p[0]));
         circle.setAttribute("cy", String(HEIGHT - p[1]));
-        circle.setAttribute("r", "5.5");
+        circle.setAttribute("r", String(radii[index]));
         circle.setAttribute("fill", `hsl(${hue} 68% 70%)`);
         circle.setAttribute("stroke", `hsl(${hue} 62% 44%)`);
         circle.setAttribute("stroke-width", "1.6");
@@ -953,6 +953,22 @@ function schedule(): void {
 
 // -- editing the ten points ------------------------------------------------
 
+/**
+ * Radii that keep coincident points visible: an earlier point under a later one is
+ * drawn bigger, so its rim shows round the edge (operator, 2026-12-01: "if there are
+ * two dots on a point, make the lower or underneath dot bigger so it can be seen").
+ */
+function stackRadii(points: Point[], base: number, grow = 3.5, tolerance = 3): number[] {
+  const radii = points.map(() => base);
+  for (let i = 0; i < points.length; i += 1) {
+    for (let j = i + 1; j < points.length; j += 1) {
+      const d = Math.hypot(points[i][0] - points[j][0], points[i][1] - points[j][1]);
+      if (d <= tolerance) radii[i] += grow;
+    }
+  }
+  return radii;
+}
+
 /** The control point under the pointer, if one is within a finger's width. */
 function controlAt(p: Point): number | null {
   if (!currentControl) return null;
@@ -1011,52 +1027,70 @@ function influenceWindow(k: number, n: number): [number, number] {
  * where B_k is at least half its peak.
  */
 function drawInfluence(controls: Point[][]): void {
-  const show = els.showInfluence.checked && influencePoint !== null && controls.length > 0;
-  if (!show || !els.influence || !els.stem) {
-    els.influence?.setAttribute("d", "");
-    els.stem?.setAttribute("x1", "0");
-    els.stem?.setAttribute("y1", "0");
-    els.stem?.setAttribute("x2", "0");
-    els.stem?.setAttribute("y2", "0");
+  const on = els.showInfluence.checked && influencePoints.length > 0 && controls.length > 0;
+  if (!on || !els.influences || !els.stems) {
+    els.influences?.replaceChildren();
+    els.stems?.replaceChildren();
     els.ghostInfluence?.setAttribute("d", "");
     return;
   }
   const control = controls[0];
   const n = control.length - 1;
-  const k = Math.max(0, Math.min(n, influencePoint ?? 0));
-  const [t0, t1] = influenceWindow(k, n);
+  const hues = [0, 60, 120, 180, 240, 300];
 
-  // the stretch it shapes, drawn over the spine
-  const span: string[] = [];
-  const steps = 80;
-  for (let i = 0; i <= steps; i += 1) {
-    const t = t0 + ((t1 - t0) * i) / steps;
-    const p = nonicAt(control, t);
-    span.push(`${i === 0 ? "M" : "L"} ${plot(p)}`);
+  const windows: SVGElement[] = [];
+  const stems: SVGElement[] = [];
+  for (const index of influencePoints) {
+    if (index < 0 || index > n) continue;
+    const [t0, t1] = influenceWindow(index, n);
+    const hue = hues[index % hues.length];
+
+    // the stretch this point shapes
+    const span: string[] = [];
+    const steps = 80;
+    for (let i = 0; i <= steps; i += 1) {
+      const t = t0 + ((t1 - t0) * i) / steps;
+      span.push(`${i === 0 ? "M" : "L"} ${plot(nonicAt(control, t))}`);
+    }
+    const window = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    window.setAttribute("d", span.join(" "));
+    window.setAttribute("fill", "none");
+    window.setAttribute("stroke", `hsl(${hue} 62% 44%)`);
+    window.setAttribute("stroke-linecap", "round");
+    window.setAttribute("stroke-width", index === influenceSelected ? "5" : "2.5");
+    window.setAttribute("stroke-opacity", index === influenceSelected ? "0.85" : "0.55");
+    windows.push(window);
+
+    // the stem: the point, to the place on the curve it moves most
+    const foot = nonicAt(control, index / n);
+    const [ax, ay] = pageXY(control[index]);
+    const [bx, by] = pageXY(foot);
+    const stem = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    stem.setAttribute("x1", String(ax));
+    stem.setAttribute("y1", String(ay));
+    stem.setAttribute("x2", String(bx));
+    stem.setAttribute("y2", String(by));
+    stem.setAttribute("stroke", `hsl(${hue} 62% 44%)`);
+    stem.setAttribute("stroke-width", index === influenceSelected ? "1.6" : "1");
+    stem.setAttribute("stroke-dasharray", "5 3");
+    stem.setAttribute("stroke-opacity", index === influenceSelected ? "1" : "0.6");
+    stems.push(stem);
   }
-  els.influence.setAttribute("d", span.join(" "));
+  els.influences.replaceChildren(...windows);
+  els.stems.replaceChildren(...stems);
 
-  // the stem: the point, to the place on the curve it moves most
-  const foot = nonicAt(control, k / n);
-  const [ax, ay] = pageXY(control[k]);
-  const [bx, by] = pageXY(foot);
-  els.stem.setAttribute("x1", String(ax));
-  els.stem.setAttribute("y1", String(ay));
-  els.stem.setAttribute("x2", String(bx));
-  els.stem.setAttribute("y2", String(by));
-
-  // the ghost: the same curve with this point replaced by its neighbours' average
-  if (els.ghostInfluence) {
+  // the ghost: the curve with the last chosen point replaced by its neighbours' average
+  if (els.ghostInfluence && influenceSelected !== null) {
+    const k = Math.max(0, Math.min(n, influenceSelected));
     const without = control.map(([x, y]) => [x, y] as Point);
     const before = control[Math.max(0, k - 1)];
     const after = control[Math.min(n, k + 1)];
     without[k] = [(before[0] + after[0]) / 2, (before[1] + after[1]) / 2];
     const ghost: string[] = [];
-    for (let i = 0; i <= 120; i += 1) {
-      const p = nonicAt(without, i / 120);
-      ghost.push(`${i === 0 ? "M" : "L"} ${plot(p)}`);
-    }
+    for (let i = 0; i <= 120; i += 1) ghost.push(`${i === 0 ? "M" : "L"} ${plot(nonicAt(without, i / 120))}`);
     els.ghostInfluence.setAttribute("d", ghost.join(" "));
+  } else {
+    els.ghostInfluence?.setAttribute("d", "");
   }
 }
 
@@ -1083,11 +1117,13 @@ pad.addEventListener("pointerdown", (event) => {
     leaveBase();
     if (keep) autoControl = keep;
     draggingPoint = grabbed;
-    influencePoint = grabbed;
+    if (!influencePoints.includes(grabbed)) influencePoints.push(grabbed);
+    influenceSelected = grabbed;
     schedule();
     return;
   }
-  influencePoint = null;
+  influencePoints = [];
+  influenceSelected = null;
   drawing = true;
   strokeBeforePress = autoControl
     ? autoControl.map(([x, y]) => [x, y] as Point)
@@ -1267,6 +1303,10 @@ els.chosen.addEventListener("change", () => {
   const control = fitControl(entry.points as Point[], WIDTH, HEIGHT);
   autoControl = control;
   currentControl = control.map(([x, y]) => [x, y] as Point);
+  // the dashed red is the curve as loaded: without this it kept the demo stroke
+  stroke = Array.from({ length: 121 }, (_, i) => nonicAt(control, i / 120));
+  influencePoints = [];
+  influenceSelected = null;
   labUid = entry.uid;
   labName = entry.name;
   baseUid = "";
@@ -1598,7 +1638,9 @@ async function loadSavedNonic(uid: string): Promise<boolean> {
     labName = String(data.name || uid);
     autoControl = control;
     currentControl = control;
-    stroke = control.map(([x, y]) => [x, y] as Point);
+    stroke = Array.from({ length: 121 }, (_, i) => nonicAt(control, i / 120));
+    influencePoints = [];
+    influenceSelected = null;
     fitPending = true;
     schedule();
     return true;
@@ -1672,7 +1714,13 @@ window.addEventListener("nonic:control", (event) => {
 // a point selected in the 63 grid shows its own stem and window on the pad
 window.addEventListener("nonic:select", (event) => {
   const index = (event as CustomEvent<number>).detail;
-  influencePoint = Number.isInteger(index) && index >= 0 ? index : null;
+  if (Number.isInteger(index) && index !== null && index >= 0) {
+    if (!influencePoints.includes(index)) influencePoints.push(index);
+    influenceSelected = index;
+  } else {
+    influencePoints = [];
+    influenceSelected = null;
+  }
   schedule();
 });
 

@@ -67,21 +67,63 @@ try {
   const dotsNow = () => page.evaluate(() =>
     [...document.querySelectorAll("#ql-points circle")].map((c) => [Number(c.getAttribute("cx")), Number(c.getAttribute("cy"))]));
   const stemNow = () => page.evaluate(() => {
-    const s = document.getElementById("ql-stem");
+    const lines = document.querySelectorAll("#ql-stems line");
+    const s = lines[lines.length - 1];
+    if (!s) return [0, 0];
     return [s.getAttribute("x1"), s.getAttribute("y1")].map(Number);
   });
-  const beforeSelect = await dotsNow();
   const padBox = await page.locator("#ql-pad").boundingBox();
+  // start from no lines at all, so the count below is about the two points chosen here
+  await page.mouse.click(padBox.x + 500, padBox.y + 640);
+  await page.waitForTimeout(400);
+  const beforeSelect = await dotsNow();
   const middle = beforeSelect[4];
   await page.mouse.click(padBox.x + (middle[0] / 1024) * padBox.width, padBox.y + (middle[1] / 729) * padBox.height);
   await page.waitForTimeout(400);
   const stem = await stemNow();
-  const window = await page.evaluate(() => (document.getElementById("ql-influence").getAttribute("d") || "").length);
+  const window = await page.evaluate(() => (document.querySelector("#ql-influences path")?.getAttribute("d") || "").length);
   const afterSelect = await dotsNow();
   check(Math.abs(stem[0] - middle[0]) < 1.5 && Math.abs(stem[1] - middle[1]) < 1.5, "the stem starts on the selected dot");
   check(window > 100, "the stretch the point shapes is drawn");
   check(afterSelect.length === 10 && afterSelect.every((p, i) => p.join() === beforeSelect[i].join()),
     "selecting a point does not move the ten points");
+
+  // choosing a second point keeps the first one's lines
+  const second = beforeSelect[2];
+  await page.mouse.click(padBox.x + (second[0] / 1024) * padBox.width, padBox.y + (second[1] / 729) * padBox.height);
+  await page.waitForTimeout(400);
+  const kept = await page.evaluate(() => ({
+    stems: document.querySelectorAll("#ql-stems line").length,
+    windows: document.querySelectorAll("#ql-influences path").length,
+  }));
+  check(kept.stems === 2 && kept.windows === 2, `choosing another point keeps both lines (${kept.stems} stems, ${kept.windows} windows)`);
+
+  // two points on one spot: the underneath one is drawn bigger, so both are seen
+  const gridBox = await page.locator("#ql-grid63").boundingBox();
+  const gridDot = (i) => page.evaluate((i) => {
+    const c = document.querySelectorAll("#ql-grid63-points circle")[i];
+    return [Number(c.getAttribute("cx")), Number(c.getAttribute("cy"))];
+  }, i);
+  const clickGrid = async (i) => {
+    const [x, y] = await gridDot(i);
+    await page.mouse.click(gridBox.x + ((x - -28) / 658) * gridBox.width, gridBox.y + (y / 344) * gridBox.height);
+    await page.waitForTimeout(300);
+  };
+  await clickGrid(0);
+  const x1 = await page.inputValue("#ql-grid63-x");
+  const y1 = await page.inputValue("#ql-grid63-y");
+  await clickGrid(1);
+  await page.fill("#ql-grid63-x", x1);
+  await page.press("#ql-grid63-x", "Enter");
+  await page.fill("#ql-grid63-y", y1);
+  await page.press("#ql-grid63-y", "Enter");
+  await page.waitForTimeout(500);
+  const stack = await page.evaluate(() => ({
+    pad: [...document.querySelectorAll("#ql-points circle")].slice(0, 2).map((c) => Number(c.getAttribute("r"))),
+    grid: [...document.querySelectorAll("#ql-grid63-points circle")].slice(0, 2).map((c) => Number(c.getAttribute("r"))),
+  }));
+  check(stack.pad[0] > stack.pad[1], `a stacked point is bigger underneath on the pad (${stack.pad.join(" vs ")})`);
+  check(stack.grid[0] > stack.grid[1], `a stacked point is bigger underneath on the 63 grid (${stack.grid.join(" vs ")})`);
 
   await page.mouse.click(padBox.x + 500, padBox.y + 640);
   await page.waitForTimeout(500);
