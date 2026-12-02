@@ -103,6 +103,10 @@ const els = {
   toleranceSlider: document.getElementById("ql-tolerance-slider") as HTMLInputElement,
   showRails: document.getElementById("ql-show-rails") as HTMLInputElement,
   showPoints: document.getElementById("ql-show-points") as HTMLInputElement,
+  showInfluence: document.getElementById("ql-show-influence") as HTMLInputElement,
+  influence: document.getElementById("ql-influence") as unknown as SVGPathElement,
+  stem: document.getElementById("ql-stem") as unknown as SVGLineElement,
+  ghostInfluence: document.getElementById("ql-ghost-influence") as unknown as SVGPathElement,
   demo: document.getElementById("ql-demo") as HTMLButtonElement,
   chosen: document.getElementById("ql-chosen") as HTMLSelectElement,
   clear: document.getElementById("ql-clear") as HTMLButtonElement,
@@ -220,6 +224,8 @@ function pointerPoint(event: PointerEvent | WheelEvent): Point {
 }
 /** ... and the one flip on the way out. */
 const plot = (p: Point): string => `${p[0].toFixed(2)},${(HEIGHT - p[1]).toFixed(2)}`;
+/** The same mapping as numbers, for a line's ends. */
+const pageXY = (p: Point): [number, number] => [p[0], HEIGHT - p[1]];
 
 let stroke: Point[] = [];
 /** The pen's own points; `stroke` is these, plus the mirrored half when a mirror is on. */
@@ -242,6 +248,8 @@ let labName = "sandbox draft";
 let savedFormula: LabFormula | null = null;
 /** When the heavy distillation last ran, so a drag does not pay for it every frame. */
 let lastHeavy = 0;
+/** The point whose influence is drawn, by index; null when none is selected. */
+let influencePoint: number | null = null;
 
 /** The controls that only mean something for a reduced stroke. Fullness always does. */
 function setReductionEnabled(on: boolean): void {
@@ -484,6 +492,12 @@ function render(): void {
     els.reducedPoints.replaceChildren();
     els.reducedText.textContent = "reduced to whole px";
     els.points.replaceChildren();
+    els.influence?.setAttribute("d", "");
+    els.ghostInfluence?.setAttribute("d", "");
+    els.stem?.setAttribute("x1", "0");
+    els.stem?.setAttribute("y1", "0");
+    els.stem?.setAttribute("x2", "0");
+    els.stem?.setAttribute("y2", "0");
     els.readout.textContent = "Pick a base nonic, or draw a stroke: press and drag in the box.";
     return;
   }
@@ -648,6 +662,7 @@ function render(): void {
   els.railsLeft.setAttribute("d", els.showRails.checked ? railLeft.join(" ") : "");
   els.railsRight.setAttribute("d", els.showRails.checked ? railRight.join(" ") : "");
   els.points.replaceChildren(...marks);
+  drawInfluence(controls);
   if (fitPending) {
     fitView(controls);
     fitPending = false;
@@ -770,6 +785,7 @@ els.reset.addEventListener("click", () => {
   els.join.value = "g1";
   els.showRails.checked = true;
   els.showPoints.checked = true;
+  els.showInfluence.checked = true;
   els.mode.value = "even";
   els.mirror.value = "none";
   els.mirrorMethod.value = "middle";
@@ -921,6 +937,9 @@ function syncOutputs(): void {
   els.tolerance.textContent = Number(els.toleranceSlider.value).toFixed(3);
 }
 
+/** The curve as it was before a press, so a click that draws nothing can put it back. */
+let strokeBeforePress: Point[] | null = null;
+
 let pending = false;
 function schedule(): void {
   if (pending) return;
@@ -950,6 +969,97 @@ function controlAt(p: Point): number | null {
   return best;
 }
 
+// -- the point's influence ------------------------------------------------
+
+/** The Bernstein weight of point k at t: the exact share of that point in C(t). */
+function bernstein(k: number, n: number, t: number): number {
+  let c = 1;
+  for (let i = 0; i < k; i += 1) c = (c * (n - i)) / (i + 1);
+  return c * t ** k * (1 - t) ** (n - k);
+}
+
+/** The t window in which point k carries at least half of its peak weight. */
+function influenceWindow(k: number, n: number): [number, number] {
+  const peak = bernstein(k, n, k / n);
+  const half = (t: number): number => bernstein(k, n, t) - peak / 2;
+  let lo = 0;
+  let hi = k / n;
+  for (let i = 0; i < 40; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (half(mid) < 0) lo = mid;
+    else hi = mid;
+  }
+  const left = (lo + hi) / 2;
+  lo = k / n;
+  hi = 1;
+  for (let i = 0; i < 40; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (half(mid) > 0) lo = mid;
+    else hi = mid;
+  }
+  const right = (lo + hi) / 2;
+  return [left, right];
+}
+
+/**
+ * The selected point's stem and window, and the ghost of the curve without it.
+ *
+ * Operator, 2026-12-01: "we have to have a meaningful relationship between the points and
+ * the curve itself. one way i can imagine it is a line from the point to the part of the
+ * curve it affects the most."  The line is exact: moving point k by δ moves C(t) by
+ * δ·B_k(t), so the most affected place is where B_k peaks, at t = k/n, and the window is
+ * where B_k is at least half its peak.
+ */
+function drawInfluence(controls: Point[][]): void {
+  const show = els.showInfluence.checked && influencePoint !== null && controls.length > 0;
+  if (!show || !els.influence || !els.stem) {
+    els.influence?.setAttribute("d", "");
+    els.stem?.setAttribute("x1", "0");
+    els.stem?.setAttribute("y1", "0");
+    els.stem?.setAttribute("x2", "0");
+    els.stem?.setAttribute("y2", "0");
+    els.ghostInfluence?.setAttribute("d", "");
+    return;
+  }
+  const control = controls[0];
+  const n = control.length - 1;
+  const k = Math.max(0, Math.min(n, influencePoint ?? 0));
+  const [t0, t1] = influenceWindow(k, n);
+
+  // the stretch it shapes, drawn over the spine
+  const span: string[] = [];
+  const steps = 80;
+  for (let i = 0; i <= steps; i += 1) {
+    const t = t0 + ((t1 - t0) * i) / steps;
+    const p = nonicAt(control, t);
+    span.push(`${i === 0 ? "M" : "L"} ${plot(p)}`);
+  }
+  els.influence.setAttribute("d", span.join(" "));
+
+  // the stem: the point, to the place on the curve it moves most
+  const foot = nonicAt(control, k / n);
+  const [ax, ay] = pageXY(control[k]);
+  const [bx, by] = pageXY(foot);
+  els.stem.setAttribute("x1", String(ax));
+  els.stem.setAttribute("y1", String(ay));
+  els.stem.setAttribute("x2", String(bx));
+  els.stem.setAttribute("y2", String(by));
+
+  // the ghost: the same curve with this point replaced by its neighbours' average
+  if (els.ghostInfluence) {
+    const without = control.map(([x, y]) => [x, y] as Point);
+    const before = control[Math.max(0, k - 1)];
+    const after = control[Math.min(n, k + 1)];
+    without[k] = [(before[0] + after[0]) / 2, (before[1] + after[1]) / 2];
+    const ghost: string[] = [];
+    for (let i = 0; i <= 120; i += 1) {
+      const p = nonicAt(without, i / 120);
+      ghost.push(`${i === 0 ? "M" : "L"} ${plot(p)}`);
+    }
+    els.ghostInfluence.setAttribute("d", ghost.join(" "));
+  }
+}
+
 // -- drawing --------------------------------------------------------------
 
 let panStart: Point | null = null;
@@ -965,11 +1075,25 @@ pad.addEventListener("pointerdown", (event) => {
   }
   const grabbed = controlAt(pointerPoint(event));
   if (grabbed !== null) {
+    // Taking hold of a point edits the curve on the pad. Leaving the base must not
+    // throw those ten points away: `leaveBase` clears `autoControl`, and without the
+    // copy below the pad recomposed from the pen stroke and every dot jumped
+    // (found 2026-12-01 while adding the influence stem).
+    const keep = currentControl ? currentControl.map(([x, y]) => [x, y] as Point) : null;
     leaveBase();
+    if (keep) autoControl = keep;
     draggingPoint = grabbed;
+    influencePoint = grabbed;
+    schedule();
     return;
   }
+  influencePoint = null;
   drawing = true;
+  strokeBeforePress = autoControl
+    ? autoControl.map(([x, y]) => [x, y] as Point)
+    : stroke.length >= 4
+      ? stroke.map(([x, y]) => [x, y] as Point)
+      : null;
   leaveBase();
   rawStroke = [pointerPoint(event)];
   compose();
@@ -1030,6 +1154,16 @@ const stop = (event: PointerEvent): void => {
   drawing = false;
   release(event);
   els.ghost.setAttribute("d", "");
+  // A press that never moved is a click, not a stroke: put the curve back, because a
+  // bare click used to wipe the ten points (found while testing the influence stem).
+  if (rawStroke.length < 3 && strokeBeforePress) {
+    autoControl = strokeBeforePress;
+    stroke = strokeBeforePress.map(([x, y]) => [x, y] as Point);
+    strokeBeforePress = null;
+    schedule();
+    return;
+  }
+  strokeBeforePress = null;
   schedule();
 };
 pad.addEventListener("pointerup", stop);
@@ -1089,7 +1223,7 @@ for (const element of [els.spansSlider, els.fullnessSlider, els.offsetSlider,
     schedule();
   });
 }
-for (const element of [els.mode, els.peak, els.join, els.showRails, els.showPoints]) {
+for (const element of [els.mode, els.peak, els.join, els.showRails, els.showPoints, els.showInfluence]) {
   element.addEventListener("change", () => {
     rememberControls();
     schedule();
@@ -1535,7 +1669,14 @@ window.addEventListener("nonic:control", (event) => {
   schedule();
 });
 
-// the 72 grid's drags are control-point moves
+// a point selected in the 63 grid shows its own stem and window on the pad
+window.addEventListener("nonic:select", (event) => {
+  const index = (event as CustomEvent<number>).detail;
+  influencePoint = Number.isInteger(index) && index >= 0 ? index : null;
+  schedule();
+});
+
+// the grid's drags are control-point moves
 window.addEventListener("nonic:points", (event) => {
   const points = (event as CustomEvent<Point[]>).detail;
   if (!Array.isArray(points) || points.length !== 10) return;

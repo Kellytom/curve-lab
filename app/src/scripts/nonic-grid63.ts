@@ -248,6 +248,7 @@
       selected = null;
       draw();
       showInputs();
+      window.dispatchEvent(new CustomEvent("nonic:select", { detail: null }));
       return;
     }
     selected = hit;
@@ -255,6 +256,8 @@
     svg.setPointerCapture(event.pointerId);
     draw();
     showInputs();
+    // tell the pad whose influence to draw
+    window.dispatchEvent(new CustomEvent("nonic:select", { detail: hit }));
     event.preventDefault();
   });
 
