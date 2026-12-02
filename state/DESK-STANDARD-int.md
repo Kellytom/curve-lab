@@ -42,6 +42,13 @@ one is where the geometry is; neither replaces the other. `source` says where th
 from, so a reader knows whether it was printed, derived or transcribed. The rule and its
 check: `scripts/record_formulae.py` and `tests/test_formulae_record.py`.
 
+**4b · The registry's rows are a PH pair, not plain derivatives.** `speedX`/`speedY` hold
+`u, v` with `x′ = u² − v²` and `y′ = 2uv` (see `curve_lab/measure.py` `grid` and
+`app/src/lib/curve-analysis.ts` `spinePoints`). A curve that is not a Pythagorean hodograph
+cannot be written as that pair at all, so a new kind of curve stores a **sampled path** for
+every reader to draw and keeps its exact points and formula in `params`. Writing a plain
+derivative into those fields makes every reader draw a different curve, silently.
+
 **5 · A render never blocks the save.** The plate and the figure are separate jobs: the save
 writes the record and returns, and a detached child renders. The reply may carry a `warning`
 naming a render that did not start; it may never wait for one.
