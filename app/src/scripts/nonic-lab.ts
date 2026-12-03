@@ -55,6 +55,7 @@ const els = {
   railsLeft: document.getElementById("ql-rails-left") as unknown as SVGPathElement,
   railsRight: document.getElementById("ql-rails-right") as unknown as SVGPathElement,
   guide: document.getElementById("ql-guide") as unknown as SVGPathElement,
+  polygon: document.getElementById("ql-polygon") as unknown as SVGPathElement,
   ghost: document.getElementById("ql-ghost") as unknown as SVGPathElement,
   axis: document.getElementById("ql-axis") as unknown as SVGLineElement,
   spine: document.getElementById("ql-spine") as unknown as SVGPathElement,
@@ -707,6 +708,11 @@ function render(): void {
   els.railsLeft.setAttribute("d", els.showRails.checked ? railLeft.join(" ") : "");
   els.railsRight.setAttribute("d", els.showRails.checked ? railRight.join(" ") : "");
   els.points.replaceChildren(...marks);
+  els.polygon?.setAttribute("d", controls.length ? throughPoints(controls[0]) : "");
+  const angleNote = document.getElementById("ql-pad-status");
+  if (angleNote && controls.length) {
+    angleNote.textContent = `worst stem: ${worstStemAngle(controls[0]).toFixed(1)}° off the normal`;
+  }
   drawInfluence(controls);
   if (fitPending) {
     fitView(controls);
@@ -1014,6 +1020,87 @@ function stackRadii(points: Point[], base: number, grow = 3.5, tolerance = 3): n
   return radii;
 }
 
+/** The tangent of a Bézier at t: n times the degree-(n-1) Bezier of the differences. */
+function nonicTangent(points: Point[], t: number): Point {
+  const n = points.length - 1;
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i < n; i += 1) {
+    let w = 1;
+    for (let k = 0; k < i; k += 1) w = (w * (n - 1 - k)) / (k + 1);
+    const b = w * t ** i * (1 - t) ** (n - 1 - i);
+    x += n * (points[i + 1][0] - points[i][0]) * b;
+    y += n * (points[i + 1][1] - points[i][1]) * b;
+  }
+  return [x, y];
+}
+
+/** A smooth curve through the points: a Catmull-Rom chain as cubic Béziers. */
+function throughPoints(points: Point[]): string {
+  if (points.length < 2) return "";
+  const at = (i: number): Point => points[Math.max(0, Math.min(points.length - 1, i))];
+  const parts: string[] = [`M ${plot(points[0])}`];
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const p0 = at(i - 1);
+    const p1 = at(i);
+    const p2 = at(i + 1);
+    const p3 = at(i + 2);
+    const c1: Point = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2: Point = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    parts.push(`C ${plot(c1)} ${plot(c2)} ${plot(p2)}`);
+  }
+  return parts.join(" ");
+}
+
+/** The largest angle, in degrees, between a stem and the curve's normal at its foot. */
+function worstStemAngle(points: Point[]): number {
+  const n = points.length - 1;
+  let worst = 0;
+  for (let k = 1; k < n; k += 1) {
+    const foot = nonicAt(points, k / n);
+    const [tx, ty] = nonicTangent(points, k / n);
+    const len = Math.hypot(tx, ty) || 1;
+    const nx = -ty / len;
+    const ny = tx / len;
+    const sx = foot[0] - points[k][0];
+    const sy = foot[1] - points[k][1];
+    const sl = Math.hypot(sx, sy);
+    if (sl < 1e-9) continue;
+    const cos = Math.max(-1, Math.min(1, (sx * nx + sy * ny) / sl));
+    worst = Math.max(worst, Math.acos(Math.abs(cos)) * (180 / Math.PI));
+  }
+  return worst;
+}
+
+/**
+ * Move each interior point onto the normal at its own place on the curve, keeping its
+ * distance. The curve moves when a point moves, so this is solved by iteration, with a
+ * damping factor of one half: the operator, 2026-12-02, "set up a system where the lines
+ * coming to the finished curve are perpendicular to the curve".
+ */
+function squareHandles(points: Point[], rounds = 240): Point[] {
+  const work = points.map(([x, y]) => [x, y] as Point);
+  const n = work.length - 1;
+  for (let round = 0; round < rounds; round += 1) {
+    for (let k = 1; k < n; k += 1) {
+      const foot = nonicAt(work, k / n);
+      const [tx, ty] = nonicTangent(work, k / n);
+      const len = Math.hypot(tx, ty) || 1;
+      const nx = -ty / len;
+      const ny = tx / len;
+      const sx = work[k][0] - foot[0];
+      const sy = work[k][1] - foot[1];
+      const along = sx * nx + sy * ny;
+      const target: Point = [foot[0] + along * nx, foot[1] + along * ny];
+      work[k] = [
+        work[k][0] + 0.5 * (target[0] - work[k][0]),
+        work[k][1] + 0.5 * (target[1] - work[k][1]),
+      ];
+    }
+  }
+  return work;
+}
+
 /** The control point under the pointer, if one is within a finger's width. */
 function controlAt(p: Point): number | null {
   if (!currentControl) return null;
@@ -1214,7 +1301,20 @@ pad.addEventListener("pointermove", (event) => {
     return;
   }
   if (draggingPoint !== null && currentControl) {
-    currentControl[draggingPoint] = pointerPoint(event);
+    let moved = pointerPoint(event);
+    // along the normal at the point's own place on the curve: the stem stays perpendicular
+    if ((document.getElementById("ql-normal-drag") as HTMLInputElement | null)?.checked) {
+      const control = currentControl;
+      const k = draggingPoint;
+      const foot = nonicAt(control, k / (control.length - 1));
+      const [tx, ty] = nonicTangent(control, k / (control.length - 1));
+      const len = Math.hypot(tx, ty) || 1;
+      const nx = -ty / len;
+      const ny = tx / len;
+      const along = (moved[0] - foot[0]) * nx + (moved[1] - foot[1]) * ny;
+      moved = [foot[0] + along * nx, foot[1] + along * ny];
+    }
+    currentControl[draggingPoint] = moved;
     autoControl = currentControl.map(([x, y]) => [x, y] as Point);
     schedule();
     return;
