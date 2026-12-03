@@ -195,7 +195,9 @@ function compose(): void {
 function fitView(controls: Point[][]): void {
   // fit the DRAWN curve, not the handles: a loop's six points reach far past the
   // loop, so fitting them draws the loop small in the middle of the pad
-  const all = controls.flatMap((control) => control.length === 6
+  // sample EVERY curve and fit the drawn line, never the handles: a lace's handles reach
+  // ten times wider than its curve, so fitting them draws the curve as a flat speck
+  const all = controls.flatMap((control) => control.length >= 2
     ? Array.from({ length: 201 }, (_, k) => nonicAt(control, k / 200))
     : control);
   if (all.length === 0) return;
@@ -1287,7 +1289,11 @@ pad.addEventListener("pointerdown", (event) => {
     schedule();
     return;
   }
-  // adjust mode: a press that misses every point does nothing at all
+  // adjust mode: a press that misses every point changes nothing, and drops the
+  // chosen points' windows (the curve is untouched either way)
+  influencePoints = [];
+  influenceSelected = null;
+  schedule();
   event.preventDefault();
 });
 
@@ -1412,15 +1418,29 @@ document.getElementById("ql-copy-chosen")?.addEventListener("click", async () =>
 });
 
 els.fit.addEventListener("click", () => {
-  // centre the drawn curve in the pad, which is also what loading does
-  const controls = currentControl ? [currentControl] : [];
-  if (controls.length) fitView(controls);
-  else {
+  // "Fit all": the handes too, so a point that sits outside the pad can be reached.
+  // Loading centres the CURVE; this shows the whole design, handles and all.
+  if (!currentControl || currentControl.length === 0) {
     view.s = 1;
     view.tx = 0;
     view.ty = 0;
     applyView();
+    return;
   }
+  const xs = currentControl.map((p) => p[0]);
+  const ys = currentControl.map((p) => p[1]);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const w = Math.max(maxX - minX, 1e-6);
+  const h = Math.max(maxY - minY, 1e-6);
+  const margin = 40;
+  const scale = Math.min((WIDTH - 2 * margin) / w, (HEIGHT - 2 * margin) / h, 8);
+  view.s = Math.max(scale, 0.01);
+  view.tx = (WIDTH - w * view.s) / 2 - minX * view.s;
+  view.ty = (HEIGHT - h * view.s) / 2 - view.s * (HEIGHT - maxY);
+  applyView();
 });
 pad.addEventListener("pointercancel", stop);
 pad.addEventListener("pointerleave", (event) => {
@@ -1487,7 +1507,7 @@ els.chosen.addEventListener("change", async () => {
     // a curve saved from this lab: it is a record, so it opens by uid
     const uid = value.slice(4);
     const loaded = await loadSavedNonic(uid);
-    if (!loaded) els.readout.textContent = `${uid} could not be opened: no ten points in its record`;
+    if (!loaded) els.readout.textContent = `${uid} could not be opened: it has no ten control points (a stored outline has no formula)`;
     return;
   }
   const entry = NONIC_CHOSEN.find((one) => one.uid === value);
@@ -1823,26 +1843,38 @@ window.addEventListener("keydown", (event) => {
 });
 
 /** `?autodraw=N` or `?sheet`. Resolves to true when it took over the page. */
-/** Open a saved nonic from its uid: ?uid=c-0022b. */
+/** Open any registry curve by uid: ?uid=c-0022 (a saved nonic, or the curve's own rows). */
 async function loadSavedNonic(uid: string): Promise<boolean> {
   try {
-    const response = await fetch(`/api/curve/${encodeURIComponent(uid)}`);
+    const response = await fetch(`/api/nonic-points/${encodeURIComponent(uid)}`);
     if (!response.ok) return false;
     const data = (await response.json()) as {
       uid?: string;
       name?: string;
-      kind?: string;
-      params?: { nonic?: { points?: [number, number][] } } | null;
+      source?: string;
+      degree?: number;
+      points?: [number, number][];
     };
-    const stored = data.params?.nonic?.points;
-    if (!Array.isArray(stored) || stored.length !== 10) return false;
-    const control = stored.map(([x, y]) => [x / 72_900, y / 72_900] as Point);
+    const stored = data.points;
+    if (!Array.isArray(stored) || stored.length !== 10) {
+      if (data.degree && Number(data.degree) > 9) {
+        els.readout.textContent =
+          `${uid} is degree ${data.degree}: above a nonic, so it has ${stored?.length ?? "?"} control points, not ten. ` +
+          "A nonic cannot hold it exactly; the degree-9 lab is the wrong room for this curve.";
+      }
+      return false;
+    }
+    const control = fitCurveControl(stored as Point[], WIDTH, HEIGHT);
     baseGuide = null;
     baseControl = null;
     baseUid = String(data.uid || uid);
     labUid = baseUid;
     labName = String(data.name || uid);
     showChosenName(labUid, labName);
+    if (data.source === "rows" && Number(data.degree) > 9) {
+      els.readout.textContent =
+        `${uid} is degree ${data.degree}: its own curve is above a nonic, so the ten points are the exact curve lifted to 9 only as far as they reach`;
+    }
     autoControl = control;
     currentControl = control;
     stroke = Array.from({ length: 121 }, (_, i) => nonicAt(control, i / 120));
