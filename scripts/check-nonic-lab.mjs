@@ -36,9 +36,11 @@ try {
   check(first.length === 10, "ten control points are on the pad");
 
   const pad = await page.locator("#ql-pad").boundingBox();
-  const [x, y] = first[1];
-  const sx = pad.x + (x / 1024) * pad.width;
-  const sy = pad.y + (y / 729) * pad.height;
+  const boxOf = async (selector, index) => {
+    const box = await page.locator(selector).nth(index).boundingBox();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  const [sx, sy] = await boxOf("#ql-points circle", 1);
 
   await page.mouse.move(sx, sy);
   await page.mouse.down();
@@ -78,7 +80,8 @@ try {
   await page.waitForTimeout(400);
   const beforeSelect = await dotsNow();
   const middle = beforeSelect[4];
-  await page.mouse.click(padBox.x + (middle[0] / 1024) * padBox.width, padBox.y + (middle[1] / 729) * padBox.height);
+  const middleAt = await boxOf("#ql-points circle", 4);
+  await page.mouse.click(middleAt[0], middleAt[1]);
   await page.waitForTimeout(400);
   const stem = await stemNow();
   const window = await page.evaluate(() => (document.querySelector("#ql-influences path")?.getAttribute("d") || "").length);
@@ -88,25 +91,41 @@ try {
   check(afterSelect.length === 10 && afterSelect.every((p, i) => p.join() === beforeSelect[i].join()),
     "selecting a point does not move the ten points");
 
-  // choosing a second point keeps the first one's lines
+  // choosing a second point keeps the first one's lines (fresh page: deterministic counts)
+  await page.goto(URL, { waitUntil: "networkidle" });
+  await page.selectOption("#ql-chosen", "c-0022");
+  await page.waitForTimeout(800);
+  const padBox2 = await page.locator("#ql-pad").boundingBox();
+  await page.mouse.click(padBox2.x + 500, padBox2.y + 640);
+  await page.waitForTimeout(300);
+  const firstAt = await boxOf("#ql-points circle", 4);
+  await page.mouse.click(firstAt[0], firstAt[1]);
+  await page.waitForTimeout(300);
   const second = beforeSelect[2];
-  await page.mouse.click(padBox.x + (second[0] / 1024) * padBox.width, padBox.y + (second[1] / 729) * padBox.height);
+  const secondAt = await boxOf("#ql-points circle", 2);
+  await page.mouse.click(secondAt[0], secondAt[1]);
   await page.waitForTimeout(400);
   const kept = await page.evaluate(() => ({
     stems: document.querySelectorAll("#ql-stems line").length,
     windows: document.querySelectorAll("#ql-influences path").length,
   }));
-  check(kept.stems === 2 && kept.windows === 2, `choosing another point keeps both lines (${kept.stems} stems, ${kept.windows} windows)`);
+  // every point has a thin stem by default (8 interior points), and each chosen one
+  // adds a thick window; two chosen points means two windows over the same eight stems
+  check(kept.windows === 2 && kept.stems >= 8, `choosing another point keeps both windows (${kept.stems} stems, ${kept.windows} windows)`);
 
   // two points on one spot: the underneath one is drawn bigger, so both are seen
+  // (fresh page again, so the two dots are far apart and the click cannot miss)
+  await page.goto(URL, { waitUntil: "networkidle" });
+  await page.selectOption("#ql-chosen", "c-0001");
+  await page.waitForTimeout(800);
   const gridBox = await page.locator("#ql-grid63").boundingBox();
   const gridDot = (i) => page.evaluate((i) => {
     const c = document.querySelectorAll("#ql-grid63-points circle")[i];
     return [Number(c.getAttribute("cx")), Number(c.getAttribute("cy"))];
   }, i);
   const clickGrid = async (i) => {
-    const [x, y] = await gridDot(i);
-    await page.mouse.click(gridBox.x + ((x - -28) / 658) * gridBox.width, gridBox.y + (y / 344) * gridBox.height);
+    const box = await page.locator("#ql-grid63-points circle").nth(i).boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await page.waitForTimeout(300);
   };
   await clickGrid(0);
@@ -128,10 +147,10 @@ try {
   // undo puts a move back
   const beforeUndo = await page.evaluate(() =>
     [...document.querySelectorAll("#ql-points circle")].map((c) => [Math.round(Number(c.getAttribute("cx"))), Math.round(Number(c.getAttribute("cy")))]));
-  const [ux, uy] = beforeUndo[3];
-  await page.mouse.move(padBox.x + (ux / 1024) * padBox.width, padBox.y + (uy / 729) * padBox.height);
+  const [uxu, uyu] = await boxOf("#ql-points circle", 3);
+  await page.mouse.move(uxu, uyu);
   await page.mouse.down();
-  await page.mouse.move(padBox.x + (ux / 1024) * padBox.width + 40, padBox.y + (uy / 729) * padBox.height + 15, { steps: 5 });
+  await page.mouse.move(uxu + 40, uyu + 15, { steps: 5 });
   await page.mouse.up();
   await page.waitForTimeout(400);
   const movedNow = await page.evaluate(() =>
@@ -143,12 +162,26 @@ try {
   check(movedNow[3].join() !== beforeUndo[3].join(), "a drag moves a point");
   check(undone[3].join() === beforeUndo[3].join(), "undo puts the point back");
 
+  // clicking an empty place in the 63 grid adds a point and drops the first
+  const gridBefore = await page.evaluate(() =>
+    [...document.querySelectorAll("#ql-grid63-points circle")].map((c) => [Number(c.getAttribute("cx")).toFixed(1), Number(c.getAttribute("cy")).toFixed(1)]));
+  const gridAdd = await page.locator("#ql-grid63").boundingBox();
+  await page.mouse.click(gridAdd.x + ((31.5 * 10 - -28) / 658) * gridAdd.width, gridAdd.y + ((320 - 16 * 10) / 344) * gridAdd.height);
+  await page.waitForTimeout(500);
+  const gridAfterAdd = await page.evaluate(() =>
+    [...document.querySelectorAll("#ql-grid63-points circle")].map((c) => [Number(c.getAttribute("cx")).toFixed(1), Number(c.getAttribute("cy")).toFixed(1)]));
+  check(gridAfterAdd.length === 10, "adding an eleventh point keeps ten");
+  check(gridAfterAdd[0].join() === gridBefore[1].join(), "the first point is dropped when one is added");
+  await page.click("#ql-undo");
+  await page.waitForTimeout(400);
+
   await page.mouse.click(padBox.x + 500, padBox.y + 640);
   await page.waitForTimeout(500);
   const afterEmpty = await dotsNow();
   const stemAfter = await stemNow();
   check(afterEmpty.length === 10, "a bare click on empty space keeps the curve");
-  check(stemAfter[0] === 0 && stemAfter[1] === 0, "a bare click on empty space clears the stem");
+  const windowsAfter = await page.evaluate(() => document.querySelectorAll("#ql-influences path").length);
+  check(windowsAfter === 0, "a bare click on empty space clears the chosen windows");
 } finally {
   await browser.close();
 }

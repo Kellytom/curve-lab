@@ -72,6 +72,16 @@
         return;
       }
       status.textContent = `saved ${body.uid} (${body.name})`;
+      // the new record goes straight into the Saved list, so a page reload is not needed
+      const select = document.getElementById("ql-chosen") as HTMLSelectElement | null;
+      const group = document.getElementById("ql-chosen-saved");
+      if (select && group && body.uid) {
+        const option = document.createElement("option");
+        option.value = `uid:${body.uid}`;
+        option.textContent = `${body.uid} · ${body.name}`;
+        group.append(option);
+        select.value = option.value;
+      }
       const link = document.createElement("a");
       link.href = `/plates/?uid=${body.uid}`;
       link.textContent = " see it on /plates";

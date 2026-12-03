@@ -22,6 +22,9 @@ export function parentOf(curve, byUid) {
 
 // kept: rated at least MIN_STARS, or a variant of a kept curve
 export function isKept(curve, byUid) {
+  // A suppressed curve is "possibly good, not pursued"; a rejected one is out. Neither is
+  // on the plates, whatever its stars (operator, 2026-12-01).
+  if (curve?.status === "suppressed" || curve?.status === "rejected") return false;
   if (starsOf(curve) >= MIN_STARS) return true;
   const parent = parentOf(curve, byUid);
   return Boolean(parent && starsOf(parent) >= MIN_STARS);

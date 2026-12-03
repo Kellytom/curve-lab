@@ -54,6 +54,47 @@ const apply = async (stars) => {
   }
 };
 
+// Suppress or restore: a status, not a rating. The curve keeps its row and its plate.
+const setStatus = async (status) => {
+  const chosen = picks().filter((pick) => pick.checked);
+  if (!chosen.length) {
+    say("select a curve first", true);
+    return;
+  }
+  const uids = chosen.map((pick) => pick.value);
+  const buttons = [...document.querySelectorAll("#review-bar button")];
+  buttons.forEach((button) => { button.disabled = true; });
+  say(`${status === "suppressed" ? "suppressing" : "restoring"} ${uids.length}…`);
+  try {
+    const response = await fetch("/api/curve-status", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ uids, status }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || `save failed: ${response.status}`);
+    for (const pick of chosen) {
+      const card = pick.closest(".review-card");
+      if (!card) continue;
+      card.dataset.status = status;
+      card.classList.toggle("suppressed", status === "suppressed");
+      const line = card.querySelector("[data-label]");
+      if (line) {
+        const stars = Number(card.dataset.stars || 0);
+        line.textContent = `${labelOf(stars)}${status !== "kept" ? ` · ${status}` : ""}`;
+      }
+    }
+    say(`${status === "suppressed" ? "suppressed" : "restored"} ${body.changed} curve(s) — reload to re-filter`);
+  } catch (error) {
+    say(`not saved: ${error.message}`, true);
+  } finally {
+    buttons.forEach((button) => { button.disabled = false; });
+  }
+};
+
+el("review-suppress")?.addEventListener("click", () => setStatus("suppressed"));
+el("review-restore")?.addEventListener("click", () => setStatus("kept"));
+
 for (const button of document.querySelectorAll("#review-bar button[data-stars]")) {
   button.addEventListener("click", () => apply(Number(button.dataset.stars)));
 }

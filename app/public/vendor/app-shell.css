@@ -260,11 +260,21 @@ main, main.container {
    writing its own colour.
    --------------------------------------------------------------------------- */
 button,
+[type="button"],
+[type="submit"],
+[type="reset"],
+[role="button"],
 input[type="submit"],
 input[type="button"],
 input[type="reset"],
 .btn {
-  color: var(--pico-color, #2e2413);
+  /* The literal, not --pico-color: pico sets that variable to white ON the button itself,
+     and its selector carries the attribute (`[type="button"]`), which outranks a bare
+     `button`. So the shell repeats the attribute selectors — equal weight, later in the
+     cascade — and reads --control-ink, which no page sets and which therefore falls back
+     to the ink. (operator, 2026-12-01: "white text on a light tan background for some
+     buttons"). */
+  color: var(--control-ink, #2e2413);
 }
 
 button:not(.stars button),
@@ -282,7 +292,7 @@ button:not(.stars button):hover,
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 select,
 textarea {
-  color: var(--pico-color, #2e2413);
+  color: var(--control-ink, #2e2413);
   background-color: #fff;
 }
 
@@ -294,7 +304,7 @@ textarea {
   border: 1px solid var(--pico-muted-border-color, #cfc8b8);
   border-radius: 999px;
   background: #fff;
-  color: var(--pico-color, #2e2413);
+  color: var(--control-ink, #2e2413);
   font: inherit;
   cursor: pointer;
 }

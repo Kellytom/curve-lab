@@ -243,6 +243,38 @@ let autoControl: Point[] | null = null;
 let baseControl: Point[] | null = null;
 let baseUid = "";
 /** Show the curve on the pad in a box the operator can copy. */
+/**
+ * Fit the DRAWN curve into the pad, not its handles.
+ *
+ * Operator, 2026-12-01: "please fix c-0028 through 87 that are all like a flat line or
+ * flat group of dots."  `fitControl` fits the ten handles, and a lace's handles spread
+ * ten times wider than its curve, so the curve was drawn as a flat band a few pixels
+ * tall. The curve is fitted here; a handle that lands far outside is pulled back to
+ * the pad's edge rather than shrinking the picture to nothing (register row 83).
+ */
+function fitCurveControl(control: Point[], width: number, height: number, margin = 60): Point[] {
+  const samples = Array.from({ length: 121 }, (_, i) => nonicAt(control, i / 120));
+  const xs = samples.map((p) => p[0]);
+  const ys = samples.map((p) => p[1]);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const spanX = Math.max(maxX - minX, 1e-9);
+  const spanY = Math.max(maxY - minY, 1e-9);
+  let scale = Math.min((width - 2 * margin) / spanX, (height - 2 * margin) / spanY);
+  const centreX = (minX + maxX) / 2;
+  const centreY = (minY + maxY) / 2;
+  const at = (p: Point, k: number): Point => [
+    width / 2 + (p[0] - centreX) * k,
+    height / 2 + (p[1] - centreY) * k,
+  ];
+
+  // The handles are left where they fall: pulling them in would shrink the curve back
+  // to the flat band this fit exists to fix. A handle off the pad is still a handle.
+  return control.map((p) => at(p, scale));
+}
+
 function showChosenName(uid: string, name: string): void {
   const box = document.getElementById("ql-chosen-name") as HTMLInputElement | null;
   if (!box) return;
@@ -256,6 +288,11 @@ let labName = "sandbox draft";
 let savedFormula: LabFormula | null = null;
 /** When the heavy distillation last ran, so a drag does not pay for it every frame. */
 let lastHeavy = 0;
+/** The pad's mode: adjust the points (the default) or draw a new curve on purpose. */
+let padMode: "adjust" | "draw" = "adjust";
+/** Pan mode: a drag moves the view instead of the points. */
+let panMode = false;
+
 /** Every point whose influence is shown, in the order they were chosen. */
 let influencePoints: number[] = [];
 /** The last chosen one: its window is drawn thick and it owns the ghost. */
@@ -1035,7 +1072,7 @@ function influenceWindow(k: number, n: number): [number, number] {
  * where B_k is at least half its peak.
  */
 function drawInfluence(controls: Point[][]): void {
-  const on = els.showInfluence.checked && influencePoints.length > 0 && controls.length > 0;
+  const on = els.showInfluence.checked && controls.length > 0;
   if (!on || !els.influences || !els.stems) {
     els.influences?.replaceChildren();
     els.stems?.replaceChildren();
@@ -1048,6 +1085,27 @@ function drawInfluence(controls: Point[][]): void {
 
   const windows: SVGElement[] = [];
   const stems: SVGElement[] = [];
+
+  // every point gets a thin line to the place it moves most: on by default, because a
+  // handle with no line is a dot with no meaning (operator, 2026-12-02)
+  control.forEach((_p, index) => {
+    if (index === 0 || index === n) return; // the ends are their own points: no line to draw
+    const hue = hues[index % hues.length];
+    const foot = nonicAt(control, index / n);
+    const [ax, ay] = pageXY(control[index]);
+    const [bx, by] = pageXY(foot);
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", String(ax));
+    line.setAttribute("y1", String(ay));
+    line.setAttribute("x2", String(bx));
+    line.setAttribute("y2", String(by));
+    line.setAttribute("stroke", `hsl(${hue} 62% 44%)`);
+    line.setAttribute("stroke-width", "0.9");
+    line.setAttribute("stroke-dasharray", "4 4");
+    line.setAttribute("stroke-opacity", "0.5");
+    stems.push(line);
+  });
+
   for (const index of influencePoints) {
     if (index < 0 || index > n) continue;
     const [t0, t1] = influenceWindow(index, n);
@@ -1111,8 +1169,19 @@ let fitPending = false;
 pad.addEventListener("pointerdown", (event) => {
   event.preventDefault();
   pad.setPointerCapture(event.pointerId);
-  if (event.shiftKey || event.button === 1) {
+  if (panMode || event.shiftKey || event.button === 1) {
     panStart = padPoint(event);
+    pad.style.cursor = "grabbing";
+    return;
+  }
+  if (padMode === "draw") {
+    // a click places a point; a drag draws through them
+    const p = pointerPoint(event);
+    rawStroke = rawStroke.length ? [...rawStroke, p] : [p];
+    drawing = true;
+    strokeBeforePress = null;
+    compose();
+    schedule();
     return;
   }
   const grabbed = controlAt(pointerPoint(event));
@@ -1131,18 +1200,8 @@ pad.addEventListener("pointerdown", (event) => {
     schedule();
     return;
   }
-  influencePoints = [];
-  influenceSelected = null;
-  drawing = true;
-  strokeBeforePress = autoControl
-    ? autoControl.map(([x, y]) => [x, y] as Point)
-    : stroke.length >= 4
-      ? stroke.map(([x, y]) => [x, y] as Point)
-      : null;
-  leaveBase();
-  rawStroke = [pointerPoint(event)];
-  compose();
-  schedule();
+  // adjust mode: a press that misses every point does nothing at all
+  event.preventDefault();
 });
 
 pad.addEventListener("pointermove", (event) => {
@@ -1183,6 +1242,7 @@ const stop = (event: PointerEvent): void => {
   if (panStart) {
     panStart = null;
     release(event);
+    pad.style.cursor = panMode ? "grab" : "";
     return;
   }
   // A dragged control point ends here. Without this branch the point kept following
@@ -1252,10 +1312,15 @@ document.getElementById("ql-copy-chosen")?.addEventListener("click", async () =>
 });
 
 els.fit.addEventListener("click", () => {
-  view.s = 1;
-  view.tx = 0;
-  view.ty = 0;
-  applyView();
+  // centre the drawn curve in the pad, which is also what loading does
+  const controls = currentControl ? [currentControl] : [];
+  if (controls.length) fitView(controls);
+  else {
+    view.s = 1;
+    view.tx = 0;
+    view.ty = 0;
+    applyView();
+  }
 });
 pad.addEventListener("pointercancel", stop);
 pad.addEventListener("pointerleave", (event) => {
@@ -1316,8 +1381,16 @@ function leaveBase(): void {
   setReductionEnabled(true);
 }
 
-els.chosen.addEventListener("change", () => {
-  const entry = NONIC_CHOSEN.find((one) => one.uid === els.chosen.value);
+els.chosen.addEventListener("change", async () => {
+  const value = els.chosen.value;
+  if (value.startsWith("uid:")) {
+    // a curve saved from this lab: it is a record, so it opens by uid
+    const uid = value.slice(4);
+    const loaded = await loadSavedNonic(uid);
+    if (!loaded) els.readout.textContent = `${uid} could not be opened: no ten points in its record`;
+    return;
+  }
+  const entry = NONIC_CHOSEN.find((one) => one.uid === value);
   if (!entry) return;
   showChosenName(entry.uid, entry.name);
   if (entry.points.length !== 10) {
@@ -1329,9 +1402,11 @@ els.chosen.addEventListener("change", () => {
     return;
   }
   leaveBase();
-  const control = fitControl(entry.points as Point[], WIDTH, HEIGHT);
+  const control = fitCurveControl(entry.points as Point[], WIDTH, HEIGHT);
   autoControl = control;
   currentControl = control.map(([x, y]) => [x, y] as Point);
+  // the drawn curve is centred and scaled into the pad, never left in a corner
+  fitPending = true;
   // the dashed red is the curve as loaded: without this it kept the demo stroke
   stroke = Array.from({ length: 121 }, (_, i) => nonicAt(control, i / 120));
   influencePoints = [];
@@ -1742,6 +1817,36 @@ window.addEventListener("nonic:control", (event) => {
   autoControl = control;
   stroke = control.map(([x, y]) => [x, y] as Point);
   schedule();
+});
+
+/** Draw mode: an empty pad whose clicks place points; adjust mode: the curve's points. */
+function setPadMode(mode: "adjust" | "draw"): void {
+  padMode = mode;
+  const select = document.getElementById("ql-pad-mode") as HTMLSelectElement | null;
+  if (select && select.value !== mode) select.value = mode;
+  select?.classList.toggle("drawing", mode === "draw");
+  if (mode === "draw") {
+    // deliberately empty: clicks are the only thing that makes a curve here
+    rawStroke = [];
+    stroke = [];
+    autoControl = null;
+    currentControl = null;
+    influencePoints = [];
+    influenceSelected = null;
+    clearHistory();
+    window.dispatchEvent(new CustomEvent("nonic:show", { detail: [] }));
+    els.readout.textContent = "draw mode: click to place points, drag to draw; rejoin adjust to keep the curve";
+    schedule();
+  }
+}
+document.getElementById("ql-pad-mode")?.addEventListener("change", (event) => {
+  setPadMode((event.target as HTMLSelectElement).value === "draw" ? "draw" : "adjust");
+});
+document.getElementById("ql-pan")?.addEventListener("click", () => {
+  panMode = !panMode;
+  const button = document.getElementById("ql-pan");
+  button?.setAttribute("aria-pressed", String(panMode));
+  pad.style.cursor = panMode ? "grab" : "";
 });
 
 /** Put the points back as they were before the last move, and redraw every view. */

@@ -34,15 +34,18 @@ export async function loadRegistry(base?: string): Promise<Registry> {
   const registry: Registry = JSON.parse(readFileSync(path.join(root, "workbench", "curve-registry.json"), "utf8"));
   const [notes, curves] = await Promise.all([
     prisma.note.findMany(),
-    prisma.curve.findMany({ select: { uid: true, candidate: true } }),
+    prisma.curve.findMany({ select: { uid: true, candidate: true, status: true } }),
   ]);
   const byUid = new Map(notes.map((note: any) => [note.uid, note]));
   const candidateOf = new Map<string, boolean>(curves.map((curve: any) => [curve.uid, curve.candidate]));
+  // the status is where "kept", "suppressed" and "rejected" live: the database owns it
+  const statusOf = new Map<string, string>(curves.map((curve: any) => [curve.uid, curve.status]));
 
   for (const record of registry.curves) {
     // A curve moved to the notes pool is a row in the database: the seed does
     // not know about it, so the database decides.
     if (candidateOf.has(record.uid)) record.candidate = candidateOf.get(record.uid);
+    if (statusOf.has(record.uid)) record.status = statusOf.get(record.uid);
     const note: any = byUid.get(record.uid);
     if (!note) continue;
     if (note.name && note.name !== record.name) {

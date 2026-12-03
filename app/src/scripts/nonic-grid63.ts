@@ -260,10 +260,20 @@ import { remember as rememberMove } from "./nonic-history.ts";
     const [u, v] = atPointer(event);
     const hit = nearest(u, v);
     if (hit === null) {
-      selected = null;
+      // Clicking an empty place adds a point there. A nonic holds ten, so an
+      // eleventh drops the first (operator, 2026-12-01: "let me click to add a new
+      // point in the lower hud as well, dropping the first point").
+      rememberMove(control);
+      control.push(toModel(u, v));
+      while (control.length > 10) control.shift();
+      selected = control.length - 1;
+      dragging = selected;
+      svg.setPointerCapture(event.pointerId);
       draw();
       showInputs();
-      window.dispatchEvent(new CustomEvent("nonic:select", { detail: null }));
+      window.dispatchEvent(new CustomEvent("nonic:select", { detail: selected }));
+      publish();
+      event.preventDefault();
       return;
     }
     selected = hit;

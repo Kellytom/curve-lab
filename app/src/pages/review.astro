@@ -8,11 +8,14 @@ import { isKept, provenanceFor, starsLabel } from "../lib/provenance.js";
 
 const registry = await loadRegistry();
 const byUid = new Map(registry.curves.map((curve) => [curve.uid, curve]));
-const kept = registry.curves.filter((curve) => isKept(curve, byUid));
-const unrated = registry.curves.filter((curve) => Number(curve.stars || 0) < 2);
+const active = registry.curves.filter((curve) => curve.status !== "suppressed" && curve.status !== "rejected");
+const suppressed = registry.curves.filter((curve) => curve.status === "suppressed");
+const kept = active.filter((curve) => isKept(curve, byUid));
+const unrated = active.filter((curve) => Number(curve.stars || 0) < 2);
 const q = Astro.url.searchParams;
-const scope = ["plates", "unrated", "all"].includes(q.get("scope")) ? q.get("scope") : "plates";
-const chosen = scope === "plates" ? kept : scope === "unrated" ? unrated : registry.curves;
+const scope = ["plates", "unrated", "all", "suppressed"].includes(q.get("scope")) ? q.get("scope") : "unrated";
+const chosen = scope === "plates" ? kept : scope === "unrated" ? unrated
+  : scope === "suppressed" ? suppressed : registry.curves;
 const rows = chosen
   .slice()
   .sort((a, b) => (Number(b.stars || 0) - Number(a.stars || 0)) || a.uid.localeCompare(b.uid))
@@ -20,12 +23,14 @@ const rows = chosen
     uid: curve.uid,
     name: curve.name,
     stars: Number(curve.stars || 0),
+    status: String(curve.status || "kept"),
     plate: `/api/print-plate/${curve.uid}?format=svg`,
     provenance: provenanceFor(curve, byUid),
   }));
 const scopes = [
-  ["plates", "the plates", kept.length],
   ["unrated", "unrated (under 2)", unrated.length],
+  ["plates", "the plates", kept.length],
+  ["suppressed", "suppressed", suppressed.length],
   ["all", "every curve", registry.curves.length],
 ];
 ---
@@ -48,6 +53,8 @@ const scopes = [
     <button type="button" data-stars="2">stars 2</button>
     <button type="button" data-stars="1">demote 1</button>
     <button type="button" data-stars="0">clear</button>
+    <button type="button" id="review-suppress" title="not pursued: keep the row, leave every list">suppress</button>
+    <button type="button" id="review-restore" title="back on the lists">restore</button>
     <label class="review-set">set
       <input id="review-stars" type="number" min="0" max="10" step="1" value="2" />
       <button type="button" id="review-apply">apply</button>
@@ -58,14 +65,15 @@ const scopes = [
 
   <div class="review-grid">
     {rows.map((row) => (
-      <article class="review-card" data-stars={row.stars}>
+      <article class="review-card" data-stars={row.stars} data-status={row.status}
+               class:list={["review-card", { suppressed: row.status === "suppressed" }]}>
         <label class="review-pick"><input type="checkbox" class="pick" value={row.uid} />
           <code>{row.uid}</code></label>
         <a href={`/tune/${row.uid}`} title="open the tuning page">
           <img src={row.plate} alt={row.name} loading="lazy" />
         </a>
         <p class="review-name">{row.name}</p>
-        <p class="review-stars" data-label>{starsLabel(row.stars)}</p>
+        <p class="review-stars" data-label>{starsLabel(row.stars)}{row.status !== "kept" ? ` · ${row.status}` : ""}</p>
         <p class="review-prov">{row.provenance}</p>
       </article>
     ))}
@@ -92,6 +100,7 @@ const scopes = [
   #review-status { color: #7a6a55; }
   .review-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
   .review-card { margin: 0; padding: 10px; background: #fffef9; border: 1px solid #eee3d3; }
+  .review-card.suppressed { opacity: 0.55; border-style: dashed; }
   .review-card img { display: block; width: 100%; height: 220px; object-fit: contain; background: #fff; }
   .review-pick { display: flex; align-items: center; gap: 8px; font: 12px/1.4 ui-monospace, Menlo, monospace; }
   .review-pick input { margin: 0; }
