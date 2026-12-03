@@ -1358,6 +1358,7 @@ const stop = (event: PointerEvent): void => {
   if (draggingPoint !== null) {
     draggingPoint = null;
     release(event);
+    rememberCurve();
     schedule();
     return;
   }
@@ -1573,6 +1574,11 @@ type DeskState = {
   join: "g1" | "g3";
   tolerance: number;
   spans: number;
+  /** The ten points of the curve being worked on, so a reload brings it back. */
+  points?: Array<[number, number]>;
+  /** The name and uid of what is on the pad, so the copy box is right after a reload. */
+  uid?: string;
+  name?: string;
 };
 
 const deskState: DeskState = {
@@ -1597,9 +1603,21 @@ function readDesk(): void {
     if (saved.join === "g1" || saved.join === "g3") deskState.join = saved.join;
     if (Number.isFinite(saved.tolerance)) deskState.tolerance = Number(saved.tolerance);
     if (Number.isFinite(saved.spans)) deskState.spans = Number(saved.spans);
+    if (Array.isArray(saved.points) && saved.points.length === 10) deskState.points = saved.points;
+    if (typeof saved.uid === "string") deskState.uid = saved.uid;
+    if (typeof saved.name === "string") deskState.name = saved.name;
   } catch {
     // a damaged desk file is not a reason to stop: the defaults stand
   }
+}
+
+/** Keep the ten points on the pad in the desk, so a reload brings the same curve back. */
+function rememberCurve(): void {
+  if (!currentControl || currentControl.length !== 10) return;
+  deskState.points = currentControl.map(([x, y]) => [x, y] as [number, number]);
+  deskState.uid = labUid;
+  deskState.name = labName;
+  saveDesk();
 }
 
 function saveDesk(): void {
@@ -1883,6 +1901,7 @@ async function loadSavedNonic(uid: string): Promise<boolean> {
     clearHistory();
     fitPending = true;
     schedule();
+    setTimeout(() => rememberCurve(), 0);
     return true;
   } catch {
     return false;
@@ -1896,7 +1915,20 @@ async function bootAutodraw(): Promise<boolean> {
     if (loaded) return true;
   }
   if (!params.has("sheet") && !params.has("autodraw")) {
-    // no URL: reopen the curve the last session was on, if the desk remembers one
+    // no URL: bring back the exact curve last worked on, ten points and all
+    if (Array.isArray(deskState.points) && deskState.points.length === 10) {
+      const control = deskState.points.map(([x, y]) => [x, y] as Point);
+      labUid = deskState.uid || "q9-lab-draft";
+      labName = deskState.name || "sandbox draft";
+      showChosenName(labUid, labName);
+      autoControl = control;
+      currentControl = control.map(([x, y]) => [x, y] as Point);
+      stroke = control.map(([x, y]) => [x, y] as Point);
+      fitPending = true;
+      schedule();
+      return true;
+    }
+    // otherwise the curve the last session was on, if the desk remembers one
     if (deskState.index > 0) {
       try {
         await showAutoCurve(deskState.index);
@@ -2080,6 +2112,7 @@ window.addEventListener("nonic:select", (event) => {
 window.addEventListener("nonic:points", (event) => {
   const points = (event as CustomEvent<Point[]>).detail;
   if (!Array.isArray(points) || points.length !== 10) return;
+  setTimeout(() => rememberCurve(), 0);
   autoControl = points.map(([x, y]) => [x, y] as Point);
   currentControl = autoControl;
   baseGuide = null;
