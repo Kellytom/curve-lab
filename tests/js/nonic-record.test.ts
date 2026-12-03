@@ -65,12 +65,22 @@ test("a nonic is ten points and no fewer", () => {
   assert.match((plan as { error: string }).error, /ten points/);
 });
 
-test("a point off the pad is refused", () => {
+test("a point outside the pad is accepted, because a handle can be off it", () => {
   const points = POINTS.map((p) => [...p] as Point);
-  points[3] = [1200, 415];
+  points[3] = [1200, -40];
   const plan = planNonic({ points, name: "x", baseUid: "c-0022", taken: new Map(), uids: new Set() });
+  assert.equal(plan.ok, true, "a handle past the pad edge is still a point");
+});
+
+test("a missing or absurd point is refused", () => {
+  const points = POINTS.map((p) => [...p] as Point);
+  points[3] = [Number.NaN, 415];
+  const bad = planNonic({ points, name: "x", baseUid: "c-0022", taken: new Map(), uids: new Set() });
+  assert.equal(bad.ok, false);
+  assert.equal((bad as { status: number }).status, 400);
+  const huge = POINTS.map((p, i) => (i === 3 ? [1e6, 415] as Point : p));
+  const plan = planNonic({ points: huge, name: "x", baseUid: "c-0022", taken: new Map(), uids: new Set() });
   assert.equal(plan.ok, false);
-  assert.equal((plan as { status: number }).status, 400);
 });
 
 test("a taken name is refused and names its owner", () => {

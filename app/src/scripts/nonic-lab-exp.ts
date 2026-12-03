@@ -1974,6 +1974,48 @@ function setPadMode(mode: "adjust" | "draw"): void {
 document.getElementById("ql-pad-mode")?.addEventListener("change", (event) => {
   setPadMode((event.target as HTMLSelectElement).value === "draw" ? "draw" : "adjust");
 });
+/** Cluster values within a tolerance and return each value's cluster mean. */
+function lattice(values: number[], tolerance: number): number[] {
+  const order = values.map((v, i) => [v, i] as [number, number]).sort((a, b) => a[0] - b[0]);
+  const groups: number[][] = [];
+  let current: number[] = [order[0][1]];
+  for (let k = 1; k < order.length; k += 1) {
+    if (order[k][0] - order[k - 1][0] <= tolerance) current.push(order[k][1]);
+    else { groups.push(current); current = [order[k][1]]; }
+  }
+  groups.push(current);
+  const out = [...values];
+  for (const group of groups) {
+    const mean = Math.round(group.reduce((sum, i) => sum + values[i], 0) / group.length);
+    for (const i of group) out[i] = mean;
+  }
+  return out;
+}
+
+document.getElementById("ql-tidy")?.addEventListener("click", () => {
+  if (!currentControl) return;
+  const before = currentControl.map(([x, y]) => [x, y] as Point);
+  const xs = lattice(before.map((p) => p[0]), 20);
+  const ys = lattice(before.map((p) => p[1]), 20);
+  const tidy = before.map(([,], i) => [xs[i], ys[i]] as Point);
+  let worst = 0;
+  for (let k = 0; k <= 200; k += 1) {
+    const t = k / 200;
+    const a = nonicAt(before, t);
+    const b = nonicAt(tidy, t);
+    worst = Math.max(worst, Math.hypot(a[0] - b[0], a[1] - b[1]));
+  }
+  const same = tidy.filter((p, i) => before.some((q, j) => j !== i && q[0] === p[0] && q[1] === p[1])).length;
+  rememberMove(before);
+  autoControl = tidy.map(([x, y]) => [x, y] as Point);
+  currentControl = tidy.map(([x, y]) => [x, y] as Point);
+  stroke = tidy.map(([x, y]) => [x, y] as Point);
+  window.dispatchEvent(new CustomEvent("nonic:show", { detail: currentControl }));
+  schedule();
+  const status = document.getElementById("ql-undo-note");
+  if (status) status.textContent = `tidy: the curve moves ${worst.toFixed(1)} px at most; ${same} points sit on another point`;
+});
+
 document.getElementById("ql-pan")?.addEventListener("click", () => {
   panMode = !panMode;
   const button = document.getElementById("ql-pan");

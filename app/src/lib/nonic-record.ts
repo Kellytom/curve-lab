@@ -232,12 +232,13 @@ export function planNonic({ points, name, baseUid, baseName, taken, uids }: Plan
   if (!Array.isArray(points) || points.length !== 10) {
     return { ok: false, status: 400, error: "a nonic needs exactly ten points" };
   }
-  if (
-    points.some(
-      ([x, y]) => !Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x > 1024 || y > 729,
-    )
-  ) {
-    return { ok: false, status: 400, error: "every point must sit on the pad, 0 to 1024 by 0 to 729" };
+  // A control point may sit outside the pad: the view can be fitted to the handles, and a
+  // handle can be dragged past the edge. What it may not be is missing or absurd
+  // (operator, 2026-12-03: "it says every point must sit on the pad" — for a curve whose
+  // handles were outside it). The record's axes.extent says where the points are.
+  const SANE = 100_000;
+  if (points.some(([x, y]) => !Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > SANE || Math.abs(y) > SANE)) {
+    return { ok: false, status: 400, error: "every point must be a finite number; a coordinate over 100,000 is refused" };
   }
   const chosen = safeName(name);
   if (!chosen) return { ok: false, status: 400, error: "a new curve needs a name; type one in the name box" };
