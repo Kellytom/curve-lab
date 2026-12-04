@@ -115,7 +115,14 @@ export const POST = async ({ request }: { request: Request }): Promise<Response>
             grid: null,
             stationRule: null,
             algorithm: "nonic",
-            conversion: null,
+            // the slot every record reserves (register row 71): what it is, and where
+            // it would go next if it were converted to another format
+            conversion: JSON.stringify({
+              algorithm: "nonic",
+              status: "native",
+              target: "nonic",
+              formulaNext: null,
+            }),
             transform: JSON.stringify(library.transform),
             note: String(library.note || ""),
             chosen: false,

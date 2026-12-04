@@ -2,7 +2,7 @@
  "format": "curve-lab.marginalia/1",
  "note": "One soft-stroke ornament per curve (overlapping dots, no Béziers). Displayed at a quarter of the text width; the SVGs are generated and gitignored, the manifest is the record.",
  "scale": 0.25,
- "count": 412,
+ "count": 427,
  "curves": [
   {
    "uid": "c-0001",
@@ -3711,6 +3711,141 @@
    "file": "/ornaments/c-0058a.svg",
    "width": 652,
    "height": 241.9061
+  },
+  {
+   "uid": "c-0010b",
+   "name": "pringle",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0010b.svg",
+   "width": 485.8047,
+   "height": 652
+  },
+  {
+   "uid": "c-0012a",
+   "name": "squiggle",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0012a.svg",
+   "width": 606.1583,
+   "height": 652
+  },
+  {
+   "uid": "c-0012b",
+   "name": "squiggle2",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0012b.svg",
+   "width": 589.5081,
+   "height": 652
+  },
+  {
+   "uid": "c-0012c",
+   "name": "squiggle3",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0012c.svg",
+   "width": 652,
+   "height": 210.4275
+  },
+  {
+   "uid": "q9-lab-drafta",
+   "name": "leaf-a",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/q9-lab-drafta.svg",
+   "width": 652,
+   "height": 317.3526
+  },
+  {
+   "uid": "c-0022b",
+   "name": "zz-offpad-test",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0022b.svg",
+   "width": 652,
+   "height": 307.3586
+  },
+  {
+   "uid": "c-0022c",
+   "name": "wave3-nonic",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0022c.svg",
+   "width": 652,
+   "height": 307.3586
+  },
+  {
+   "uid": "c-0022d",
+   "name": "wave3-nonic-test",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0022d.svg",
+   "width": 652,
+   "height": 307.3586
+  },
+  {
+   "uid": "c-0022e",
+   "name": "wave3-simple",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0022e.svg",
+   "width": 652,
+   "height": 289.166
+  },
+  {
+   "uid": "c-0022f",
+   "name": "wave3-simple-2",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0022f.svg",
+   "width": 652,
+   "height": 293.1367
+  },
+  {
+   "uid": "c-0022g",
+   "name": "wave-900x450",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0022g.svg",
+   "width": 652,
+   "height": 331.8398
+  },
+  {
+   "uid": "q9-lab-draftb",
+   "name": "simple-knot",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/q9-lab-draftb.svg",
+   "width": 652,
+   "height": 336.8368
+  },
+  {
+   "uid": "c-0022h",
+   "name": "wave-centred",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0022h.svg",
+   "width": 652,
+   "height": 331.8398
+  },
+  {
+   "uid": "c-0022i",
+   "name": "wave-12x12",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0022i.svg",
+   "width": 652,
+   "height": 333.3849
+  },
+  {
+   "uid": "c-0022j",
+   "name": "wave-1200",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0022j.svg",
+   "width": 652,
+   "height": 333.3849
   }
  ]
 }

@@ -567,6 +567,32 @@ MPL-2.0, and the optional wheel is MIT. See `LICENSE` and `ATTRIBUTION.md`.
 > writing; older files by other agents still carry them and are swept separately.
 
 
+## Reason from the formula
+
+The operator, 2026-12-01: "when i say dont fall back on statistics and data
+collection, find a way to focus your thinking on higher things; the formulae that
+makes data. anyone can crunch data." And: "harness yourself without blocking
+yourself."
+
+A curve here is **two formulae and an origin**. `x(t)` and `y(t)` are the curve.
+The stored coefficient rows are those formulae written out, the control points are
+the formulae's derivatives at a chosen `t`, a drawn dot is the formulae evaluated
+at one `t`, and a database row is a place a formula was written down. None of those
+is the curve, and none of them answers a question about the curve. So:
+
+- **Answer with the formula first.** When a curve comes up, write `x(t)` and `y(t)`
+  (or the rational form) and its origin, then the numbers that follow from them.
+- **Data is evidence, never the subject.** Measure and count only to test a claim
+  that came from reading the formula. A pattern found by crunching rows is a guess
+  *about* the formula; prove it on the formula.
+- **Reason, then check.** The reasoning is the work; a check confirms it cheaply.
+  A session that starts with a search and ends with a table has not done the work.
+- **Harness yourself without blocking yourself.** This rule is kept by judgement,
+  not by a new gate. A rule that must fail a command is for behaviour that must not
+  regress; a habit of thought is kept by thinking. Turning every instruction into a
+  script that has to pass adds one more thing that stops the work instead of
+  starting it.
+
 Instructions accumulate. The operator's latest message is authoritative, and a
 new emphasis adds to the work rather than replacing what came before. Read what
 the work needs, not only what the handoff names.
@@ -617,6 +643,15 @@ optional; `/fhandon` is the same opening for a focused `/fstart` session.
   2026-11-30: "make sure memory reflect and think are not crippled slash commands
   because they dont use ai and just 'search'" — a command that only greps cannot
   be wrong, which is the failure it exists to prevent.
+- **Every custom slash command is in the register.** `state/COMMANDS-int.md`
+  lists all of them with their project file and global doorway; it is written by
+  `scripts/restore_commands.py --write`, never by hand. The project copy in
+  `.opencode/commands/` is the truth because git keeps it; the doorway in
+  `~/.config/opencode/commands/` is a byte copy outside git, and
+  `scripts/restore_commands.py` rewrites every doorway from the project.
+  Operator, 2026-12-01: "keep a log of custome slash commands so if they get lost
+  we can reconstruct them". `tests/test_command_register.py` fails when a command
+  has no closed front matter or is missing from the register.
 - **Every change to the memory commands is logged.** `mem-refl-think/LOG.md`
   records each change to `/memory`, `/reflect`, `/ltreflect` and `/think`, newest
   first, with its commit. The doorways in `~/.config/opencode/commands/` are
@@ -1021,6 +1056,9 @@ node --test tests/test_regressions.ts               # the fixed-bug register, ~5
 .venv/bin/python scripts/said_checklist.py --write   # merge new /said/ messages into the roll
 .venv/bin/python scripts/said_checklist.py           # the roll: every message a row, every done proved
 .venv/bin/python scripts/check_command_log.py        # a command change with no line in mem-refl-think/LOG.md
+.venv/bin/python scripts/restore_commands.py --check  # every custom slash command has its global doorway
+.venv/bin/python scripts/restore_commands.py        # rewrite the doorways from the project copies
+.venv/bin/python scripts/restore_commands.py --write  # regenerate state/COMMANDS-int.md
 .venv/bin/python scripts/dev.py status               # what Dev would do next, one screen
 .venv/bin/python scripts/dev.py next                 # choose one action, write state/DEV-NEXT-int.md
 .venv/bin/python scripts/dev.py check                # every command has one home and one stub
@@ -5257,6 +5295,54 @@ The 18 exponent curves stay out of the record: a rational curve is not a polynom
 the contract forbids the `weights` a rational span would need. They are named in the
 report rather than approximated silently.
 
+## 2026-12-01 — the even–odd split: symmetry halves the degree, and the steps are linear conditions
+
+The operator's correction that produced this: "WE DEAL IN ALGORITHMS AND FORMULA NOT
+POINTS AND SPEEDS AND DATA", and "i assume it is better to use nonics because we can
+divide them exactly in half".
+
+- **The identity.** With `w = 2t − 1` and `u = w²`, every polynomial is
+  `p(t) = E(u) + w·O(u)`, with `deg E ≤ ⌊n/2⌋` and `deg O ≤ ⌊(n−1)/2⌋`. It is a
+  change of variable: `E` and `O` rebuild `p` coefficient for coefficient.
+- **The test.** The curve is its own mirror image about `x = c` exactly when `E_x` is
+  constant and `O_y = 0`; about `y = d` when `E_y` is constant and `O_x` is the odd
+  part. Either condition can hold alone: `c-0010` m-arch has `E_x = −4/15` constant
+  and `O_y` of degree 1, so it is not mirrored.
+- **The step.** Degree at most 9 is `E, O` at most degree 4; degree at most 7 is
+  `E, O` at most degree 3. So 9 → 7 is two linear conditions (the `u⁴` coefficient of
+  each part is zero), and a nonic meeting them is the same curve as a septic. Going
+  down is choosing a member of a linear sub-family, never fitting samples.
+- **The reason it matters.** The old work lowered degree by conversion and measured
+  the deviation, which is why a small number could pass for success. The split makes
+  the exact cases exact and names the inexact ones.
+- **Where it is proved.** `tests/test_split.py` (exact `Fraction` arithmetic) and
+  `redo.md` §3–§5.
+
+
+## 2026-12-01 — the store grid is a ruler, not the curve's arithmetic
+
+**The question (operator):** if the ten control points sit at simple large numbers (500,000;
+400,000; 150,000) and the curve's points then fall on rational places because of the large grid,
+the grid is worth keeping for offsets later. If the numbers are never used, throw them away.
+
+**Decision.** Keep the control points on the store grid (72,900 units to the pad pixel, 74,649,600
+across) as the design record. Do not rely on that grid for exact curve points or exact offsets:
+neither follows from it, and no grid size delivers them.
+
+**Why, from the formula.** With integer control points the power-basis coefficients are integers
+too (`a_k = C(9,k)·Σ ± C(k,j)·P_j`), so the record is exact and cheap; that is the part worth
+keeping. But a point at `t = p/q` has denominator dividing `q⁹`, so it is rational, not whole —
+on the worked example `y(1/2) = 1,017,775,125/32` even where the curve is symmetric. An offset
+needs the unit normal, `(y′, −x′)/√(x′²+y′²)`, and that root is irrational unless `x′²+y′²` is
+the square of a polynomial — a **Pythagorean-hodograph** curve. Checked on the same curve: at
+`t = 1/3`, `2/5` and `3/7` the squared speed is not a perfect square, so its offsets are
+irrational at those points and no rescaling of the grid changes that. 500,000 store units is
+6.86 px: the large numbers are the ruler, not evidence of exactness.
+
+**What follows.** A curve whose rails must be exact has to be PH by construction (the p-triple
+machinery, `curve_lab/ph_*.py`); a general nonic's rails are approximations and its record says
+so. Keep the points; do not build offset work on them.
+
 
 <!-- source: state/REGRESSIONS-int.md -->
 
@@ -5428,6 +5514,10 @@ in `sidechat.json` is never read" is V1: in V2 it is read, which is what caused 
 | 86 | 2026-11-30 | a background `scripts/sync-data.sh` ran a plain `git commit`, which commits the whole index: four staged renames landed in a commit called `data: sync` and were pushed. No one saw the staged work leave. | `git commit --only` with its own five paths, and a path-limited `git diff --cached --quiet` guard | staged work is no longer swept into a data commit; `SyncDataTest` reads the script |
 | 87 | 2026-11-30 | "please fix finder so it does not come up in photo reduced with no side panel so i cant actually look for a folder", then "finder is broken" — macOS Finder opened every window with no side panel: `defaults read com.apple.finder ShowSidebar` was **0**, and on top of that `~/Pictures/photo-reduced/.DS_Store` had saved a small frame for that one folder, so the window he needed opened reduced | `scripts/finder_check.py` (exits 1 unless `ShowSidebar`, `ShowPathbar` and `ShowStatusBar` are all 1 and the photo folder carries no saved frame; `--fix` sets them, moves the old `.DS_Store` aside and relaunches Finder) | the sidebar, path bar and status bar are on for every window; a saved frame is moved beside the folder, never deleted; Finder is relaunched because a running Finder keeps the old flags in memory |
 | 88 | 2026-11-30 | "please fix the silly margins: put a +- button in every astro css so wiwiwig what i want is what i get: 1/2 margins and type that gets bigger or smaller depending on my needs. ok? see margins.png in docs" — the seen margin on `/ponder` was a third of the window, not half an inch: `main` carried a 1180 px ceiling with `margin-inline: auto` (178 px of empty page each side at 1536), `.doc` added `max-width: 65ch; margin: 0 auto` (a second centred column), and there was no in-page type control at all | `app/scripts/check-pages.mjs` (every route has the three buttons; rendered margin `padding-left × zoom` is 3.125vw), `tests/js/type-scale.test.ts` (the 70-200% steps and the stored-value guard), `state/SPEC-css-int.md` §The page margin | `main` fills the window (`max-width: none; margin-inline: 0`) with `--margin: max(12px, 3.125vw)`; the header's `A− / 100% / A+` sets `--type-scale` and `main` divides its padding by it, so the type grows and the margin stays; `.doc` no longer narrows or centres |
+| 89 | 2026-12-01 | "give me the / commands back" — two new slash commands were written with the file tool and came back with the front matter flattened: the opening `---` stayed, `description:` became a `## description:` heading and the closing `---` disappeared, so the commands existed on disk with no description and no working front matter. The probe `.probe-frontmatter.md` reproduced it byte for byte | `tests/test_command_register.py` (every command opens and closes its front matter and carries a description; every command is named in `state/COMMANDS-int.md`; no row names a command with no file) | command files are written with a shell heredoc, never the file tool; the register is generated by `scripts/restore_commands.py --write` and the doorways are rewritten from it |
+| 91 | 2026-12-01 | "clicking on a point in the main display causes havoc because in the macbook touchpad, it never lets go... the point keeps following the cursor no matter what" — `stop()` returned before clearing `draggingPoint`, because `drawing` is false while a control point is dragged, so the point followed the pointer for ever | `scripts/check-nonic-lab.mjs` (a drag must move the point while the button is down, and the point must stay put when the pointer moves after release; the hud and the grid must show ten points) | every drag ends: pointerup, pointercancel, pointerleave with no buttons, and window blur all clear the drag |
+| 92 | 2026-12-01 | found while adding the influence stem: clicking a control point on the pad **moved every point** — `leaveBase()` clears `autoControl`, so the pad recomposed the curve from the pen stroke instead of keeping the ten points the click was supposed to edit | `scripts/check-nonic-lab.mjs` ("selecting a point does not move the ten points", compared dot for dot) | taking hold of a point keeps the points: the ten are copied back into `autoControl` after the base is left |
+| 93 | 2026-12-01 | the same test found a bare click on empty space **wiped the curve**: a press starts a stroke of one point, `render()` clears everything under four points, and the ten points were gone with no way back | `scripts/check-nonic-lab.mjs` ("a bare click on empty space keeps the curve", and the stem is cleared) | a press that never moves is a click, not a stroke: the curve is put back on release |
 
 
 <!-- source: state/DATA-int.md -->
@@ -5540,6 +5630,7 @@ Rows are counted by `data_audit.py` (2026-11-17).
 | `root-candidates.json` | `curve-lab.rootcandidates/1` | cache | `scripts/root_search.ts` | the root search report |
 | `operator-list.json` | `curve-lab.operator-list/1` | record | `scripts/operator_list.py` | the lab's seed list, `tests/test_operator_list.py` |
 | `picks-analysis.json` | `picks-analysis/1` | record | `scripts/picks_analysis.py` | the `/picks` page: the operator's ** marks measured exactly |
+| `picks-formulae.json` | `curve-lab.picks-formulae/1` | record | `python -m curve_lab.split --write-page` | the `/picks` page and `scripts/record_formulae.py`: every picks curve's printed formula, its centred form and the offset |
 | `ph-11th-fitted-curves.json` | `curve-lab.ph-fitted/1` | cache | `scripts/ph_11th_sandbox2.py` | part 2 of the sandbox |
 | `ph-fitted-curves.json` | `curve-lab.ph-fitted/1` | cache | `scripts/ph_fit_showcase.py` | `scripts/ph_nth_sandbox2.py` |
 | `ph-quintic-presets.json` | `curve-lab.ph-quintic-presets/1` | cache | `scripts/ph_quintic_gallery.py` | the quintic gallery |

@@ -21,7 +21,7 @@ the exporter overwrites the file from the database.
 Every file is an object with `format`, `note`, `count` and `rows`. `rows` is an
 array (or, for `jobs.json`, an object with `sessions` and `jobs`).
 
-### `curves.json` — 412 rows — `curve-lab.data.curves/1`
+### `curves.json` — 427 rows — `curve-lab.data.curves/1`
 
 One object per curve: the `Curve` row, its `Note`, its `CurveSet` and its
 `CurveMetric`, with the formula. The speed rows and polyline stations come from
@@ -141,7 +141,7 @@ The measurements, one row per measured curve, produced by
 
 Lost without it: no comparison between curves, and the pages must re-measure.
 
-### `jobs.json` — 2 rows (1 session, 2 jobs) — `curve-lab.data.jobs/1`
+### `jobs.json` — 3 rows (1 session, 2 jobs) — `curve-lab.data.jobs/1`
 
 `sessions`: `id`, `role`, `model`, `state` (`idle`/`working`), `job`, `lastSeen`.
 `jobs`: `id`, `owner`, `files` (JSON array of paths), `state` (`queued`,

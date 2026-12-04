@@ -4637,3 +4637,36 @@ failures, all one cause: `workbench/picks-formulae.json` was on disk but not reg
 `tests/test_formulae_record.py` OK. Local `http://127.0.0.1:4321/nonic-lab/` 200. Remote is
 carried, not checked (2026-12-01, the tunnel was up with a 502 while the app restarted).
 
+
+## 2026-12-03 — the nonic lab works end to end, and the 1200 series starts
+
+**What landed.** The nonic lab now opens any curve by uid (`/api/nonic-points` builds the
+ten points from a lab record or from the curve's PH rows), shows the gold curve through the
+control points, draws a stem from every point to the place it moves most (`B_k(t)`, peaks at
+`t = k/n`), lets points drag along the normal, tidies them onto one orthogonal lattice, and
+undoes any move. The grid's 0 0 is the centre of the display and stays centred when a
+handle widens it. The save is a real record: name, uid, collisions refused, formula in both
+forms, the whole-number points, a stored path for every reader, and a detached render.
+
+**The 1200 series.** A curve's tile is now the 12 × 12 lattice of its control box, scaled to
+1200 wide: `wave-1200` (c-0022j) has a design box 1200 × 360, cell 100 × 30, legs 500 apart
+(5 cells), rows at 0/6/12. Its curve is 500 × 251, centred on (0, 0), and a quarter turn is
+the integer step `(x, y) → (−y, x)`. Curves already above degree 9 do **not** regularise by a
+ten-point fit — a least-squares nonic distorts a looped curve badly (measured: 400+ px of
+1200), so the 56 fitted records made that way were removed; only curves that are genuinely
+nonic-able (degree ≤ 9, or already ten-point records) may be added to the series.
+
+**Suppress.** `/review/` gained a status: suppressed curves keep their row, plate and formula
+and leave every list; a `?scope=suppressed` tab lists them. A shell CSS fault (white text on
+a cream button, because pico's `[type="button"]` outranked a bare `button`) is fixed.
+
+**Open.** `scripts/check-nonic-lab.mjs` is red on four checks — the coordinates it reads are
+model attributes while a fitted view draws them transformed; the page works by hand but the
+check needs its measuring brought up to date. `tests/test_catalogue_quintic.py` reads
+`rungs`, and the catalogue file now carries `spans` (DeepSeek2's migration, mid-flight).
+The newest mailbox entry is 249 lines and `test_mailbox` wants under 120.
+
+**Verified.** `/nonic-lab/?uid=c-0022j` opens with ten points; `?uid=c-0022` too; save
+refuses a taken name (409, owner named) and accepts a handle outside the pad; tidy keeps the
+curve within 3 px; undo restores to the pixel. `npm --prefix app run check` 0 errors, 12 unit
+tests pass.
