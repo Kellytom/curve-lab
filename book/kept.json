@@ -1,8 +1,8 @@
 {
  "format": "curve-lab kept set 1",
- "generated": "2026-11-26T01:31:32.253Z",
+ "generated": "2026-12-04T15:04:51.484Z",
  "rule": "kept when rated 2 or more, or a variant of a kept parent",
- "count": 203,
+ "count": 228,
  "missing": [],
  "rows": [
   {
@@ -35,6 +35,196 @@
     "printSvg": "book/print/c-0022a.svg",
     "webPng": "app/public/plates-web/c-0022a-1600-grey.png",
     "figurePng": "app/public/figures/c-0022a.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0022b",
+   "name": "wave3-balance-500r",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0022 (wave3, 10/10) · nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0022b-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0022b.svg",
+    "webPng": "app/public/plates-web/c-0022b-1600-grey.png",
+    "figurePng": "app/public/figures/c-0022b.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0022c",
+   "name": "wave3-nonic",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0022 (wave3, 10/10) · nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0022c-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0022c.svg",
+    "webPng": "app/public/plates-web/c-0022c-1600-grey.png",
+    "figurePng": "app/public/figures/c-0022c.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0022d",
+   "name": "wave3-nonic-test",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0022 (wave3, 10/10) · nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0022d-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0022d.svg",
+    "webPng": "app/public/plates-web/c-0022d-1600-grey.png",
+    "figurePng": "app/public/figures/c-0022d.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0022e",
+   "name": "wave3-simple",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0022 (wave3, 10/10) · nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0022e-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0022e.svg",
+    "webPng": "app/public/plates-web/c-0022e-1600-grey.png",
+    "figurePng": "app/public/figures/c-0022e.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0022f",
+   "name": "wave3-simple-2",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0022 (wave3, 10/10) · nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0022f-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0022f.svg",
+    "webPng": "app/public/plates-web/c-0022f-1600-grey.png",
+    "figurePng": "app/public/figures/c-0022f.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0022g",
+   "name": "wave-900x450",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0022 (wave3, 10/10) · nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0022g-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0022g.svg",
+    "webPng": "app/public/plates-web/c-0022g-1600-grey.png",
+    "figurePng": "app/public/figures/c-0022g.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0022h",
+   "name": "wave-centred",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0022 (wave3, 10/10) · nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0022h-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0022h.svg",
+    "webPng": "app/public/plates-web/c-0022h-1600-grey.png",
+    "figurePng": "app/public/figures/c-0022h.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0022i",
+   "name": "wave-12x12",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0022 (wave3, 10/10) · nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0022i-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0022i.svg",
+    "webPng": "app/public/plates-web/c-0022i-1600-grey.png",
+    "figurePng": "app/public/figures/c-0022i.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0022j",
+   "name": "wave-1200",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0022 (wave3, 10/10) · nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0022j-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0022j.svg",
+    "webPng": "app/public/plates-web/c-0022j-1600-grey.png",
+    "figurePng": "app/public/figures/c-0022j.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0022k",
+   "name": "wave3-balance-1200",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0022 (wave3, 10/10) · nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0022k-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0022k.svg",
+    "webPng": "app/public/plates-web/c-0022k-1600-grey.png",
+    "figurePng": "app/public/figures/c-0022k.png"
    },
    "present": {
     "printPng": true,
@@ -2799,6 +2989,63 @@
    }
   },
   {
+   "uid": "c-0001b",
+   "name": "amper-1200",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0001 (amper, 5/10) · nonic of c-0001 (amper): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0001b-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0001b.svg",
+    "webPng": "app/public/plates-web/c-0001b-1600-grey.png",
+    "figurePng": "app/public/figures/c-0001b.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0001c",
+   "name": "amper-500r",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0001 (amper, 5/10) · nonic of c-0001 (amper): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0001c-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0001c.svg",
+    "webPng": "app/public/plates-web/c-0001c-1600-grey.png",
+    "figurePng": "app/public/figures/c-0001c.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0001d",
+   "name": "tri-arch-500",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0001 (amper, 5/10) · nonic of c-0001 (amper): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0001d-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0001d.svg",
+    "webPng": "app/public/plates-web/c-0001d-1600-grey.png",
+    "figurePng": "app/public/figures/c-0001d.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
    "uid": "c-0041",
    "name": "wave-1of3-5",
    "stars": 5,
@@ -3027,6 +3274,63 @@
    }
   },
   {
+   "uid": "c-0010b",
+   "name": "pringle",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0010 (m-arch, 4/10) · nonic of c-0010 (m-arch): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0010b-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0010b.svg",
+    "webPng": "app/public/plates-web/c-0010b-1600-grey.png",
+    "figurePng": "app/public/figures/c-0010b.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0010c",
+   "name": "m-arch-line-1200",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0010 (m-arch, 4/10) · nonic of c-0010 (m-arch): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0010c-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0010c.svg",
+    "webPng": "app/public/plates-web/c-0010c-1600-grey.png",
+    "figurePng": "app/public/figures/c-0010c.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0010d",
+   "name": "m-arch-line-500r",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0010 (m-arch, 4/10) · nonic of c-0010 (m-arch): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0010d-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0010d.svg",
+    "webPng": "app/public/plates-web/c-0010d-1600-grey.png",
+    "figurePng": "app/public/figures/c-0010d.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
    "uid": "c-0027",
    "name": "new-symmetric",
    "stars": 4,
@@ -3208,6 +3512,101 @@
     "printSvg": "book/print/c-0012.svg",
     "webPng": "app/public/plates-web/c-0012-1600-grey.png",
     "figurePng": "app/public/figures/c-0012.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0012a",
+   "name": "squiggle",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0012 (m-coarse, 3/10) · nonic of c-0012 (m-coarse): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0012a-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0012a.svg",
+    "webPng": "app/public/plates-web/c-0012a-1600-grey.png",
+    "figurePng": "app/public/figures/c-0012a.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0012b",
+   "name": "squiggle2",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0012 (m-coarse, 3/10) · nonic of c-0012 (m-coarse): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0012b-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0012b.svg",
+    "webPng": "app/public/plates-web/c-0012b-1600-grey.png",
+    "figurePng": "app/public/figures/c-0012b.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0012c",
+   "name": "squiggle3",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0012 (m-coarse, 3/10) · nonic of c-0012 (m-coarse): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0012c-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0012c.svg",
+    "webPng": "app/public/plates-web/c-0012c-1600-grey.png",
+    "figurePng": "app/public/figures/c-0012c.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0012d",
+   "name": "m-side-wave-1200",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0012 (m-coarse, 3/10) · nonic of c-0012 (m-coarse): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0012d-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0012d.svg",
+    "webPng": "app/public/plates-web/c-0012d-1600-grey.png",
+    "figurePng": "app/public/figures/c-0012d.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0012e",
+   "name": "m-side-wave-500r",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0012 (m-coarse, 3/10) · nonic of c-0012 (m-coarse): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0012e-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0012e.svg",
+    "webPng": "app/public/plates-web/c-0012e-1600-grey.png",
+    "figurePng": "app/public/figures/c-0012e.png"
    },
    "present": {
     "printPng": true,
@@ -3578,6 +3977,44 @@
    }
   },
   {
+   "uid": "c-0019a",
+   "name": "knot-loop-6-1200",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0019 (knot-6, 2/10) · nonic of c-0019 (knot-6): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0019a-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0019a.svg",
+    "webPng": "app/public/plates-web/c-0019a-1600-grey.png",
+    "figurePng": "app/public/figures/c-0019a.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0019b",
+   "name": "knot-loop-6-500r",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0019 (knot-6, 2/10) · nonic of c-0019 (knot-6): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0019b-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0019b.svg",
+    "webPng": "app/public/plates-web/c-0019b-1600-grey.png",
+    "figurePng": "app/public/figures/c-0019b.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
    "uid": "c-0020",
    "name": "knot-7",
    "stars": 2,
@@ -3664,6 +4101,44 @@
     "printSvg": "book/print/c-0026.svg",
     "webPng": "app/public/plates-web/c-0026-1600-grey.png",
     "figurePng": "app/public/figures/c-0026.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0026a",
+   "name": "w-arch-knot-big-1200",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0026 (w-arch, 2/10) · nonic of c-0026 (w-arch): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0026a-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0026a.svg",
+    "webPng": "app/public/plates-web/c-0026a-1600-grey.png",
+    "figurePng": "app/public/figures/c-0026a.png"
+   },
+   "present": {
+    "printPng": true,
+    "printSvg": true,
+    "webPng": true,
+    "figurePng": true
+   }
+  },
+  {
+   "uid": "c-0026b",
+   "name": "w-arch-knot-big-500r",
+   "stars": 0,
+   "family": "nonic",
+   "provenance": "Variant of c-0026 (w-arch, 2/10) · nonic of c-0026 (w-arch): ten control points, exact formula on the store grid; the path is sampled from them.",
+   "files": {
+    "printPng": "book/print/c-0026b-3000-grey-300dpi.png",
+    "printSvg": "book/print/c-0026b.svg",
+    "webPng": "app/public/plates-web/c-0026b-1600-grey.png",
+    "figurePng": "app/public/figures/c-0026b.png"
    },
    "present": {
     "printPng": true,
