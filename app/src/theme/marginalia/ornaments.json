@@ -2,7 +2,7 @@
  "format": "curve-lab.marginalia/1",
  "note": "One soft-stroke ornament per curve (overlapping dots, no Béziers). Displayed at a quarter of the text width; the SVGs are generated and gitignored, the manifest is the record.",
  "scale": 0.25,
- "count": 427,
+ "count": 433,
  "curves": [
   {
    "uid": "c-0001",
@@ -3846,6 +3846,60 @@
    "file": "/ornaments/c-0022j.svg",
    "width": 652,
    "height": 333.3849
+  },
+  {
+   "uid": "c-0001b",
+   "name": "amper-1200",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0001b.svg",
+   "width": 652,
+   "height": 600.4912
+  },
+  {
+   "uid": "c-0010c",
+   "name": "m-arch-line-1200",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0010c.svg",
+   "width": 509.7312,
+   "height": 652
+  },
+  {
+   "uid": "c-0012d",
+   "name": "m-side-wave-1200",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0012d.svg",
+   "width": 652,
+   "height": 603.3599
+  },
+  {
+   "uid": "c-0019a",
+   "name": "knot-loop-6-1200",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0019a.svg",
+   "width": 570.3954,
+   "height": 652
+  },
+  {
+   "uid": "c-0022k",
+   "name": "wave3-balance-1200",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0022k.svg",
+   "width": 652,
+   "height": 286.7124
+  },
+  {
+   "uid": "c-0026a",
+   "name": "w-arch-knot-big-1200",
+   "family": "nonic",
+   "stars": 0,
+   "file": "/ornaments/c-0026a.svg",
+   "width": 509.7312,
+   "height": 652
   }
  ]
 }
