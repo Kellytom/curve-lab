@@ -1285,3 +1285,9 @@ points, got 11"; the page now names the count and refuses to open it.
       (DeepSeek2's migration). Decide the reading and amend the test with the reason.
 - [ ] **A tile's leg distance is per curve** (500/600/750). Decide whether the series wants one
       number (500) — it costs 17 % on amper and 33 % on knot-loop-6. Rule: `state/LACE-int.md`.
+
+## Open — the mixed border print — 2026-12-04
+
+- [ ] **The live `/rotator-mixed/` border**: a print-size control and an SVG/PNG export at the
+      stated text width; the joins 120° (60°), 150° (30°) and 135°/150° (15°) printed beside the
+      figure. Rule and state: `state/SPEC-rotator-mixed-int.md`, `state/HANDOFF-int.md`.

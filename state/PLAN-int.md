@@ -1,9 +1,18 @@
-## 2026-12-03 — the lace ring (next)
+## 2026-12-04 — the mixed border print (next)
+
+Make the live end-to-end `/rotator-mixed/` border printable at a stated text width: a print-size
+control and an SVG/PNG export, with the joins 120° (60°), 150° (30°) and 135°/150° (15°) printed
+beside the figure. Proves: the page writes an SVG/PNG border at the stated width; the joins are
+printed and continuous; `node app/scripts/check-rotator-mixed.mjs` and
+`node app/scripts/check-pages.mjs /rotator-mixed/` pass.
+
+## 2026-12-03 — the lace ring (parked: the rotator and mixed work first)
 
 Build `/lace-lab/`: a 1200 tile drawn four times, turned 90° about 0 0 with the integer step
 `(x, y) → (−y, x)`, the legs of neighbouring copies meeting. Proves: each copy's points are the
 exact turn of the previous copy, compared not drawn; the page opens with the ring; `npm --prefix
 app run check` is 0 errors. Entry point: `/lace/` lists the 19 nonic-able curves and their tiles.
+The operator, 2026-12-03: "we will do lace-lab later" — parked behind the rotator/mixed work.
 
 # PLAN-int — the next few sessions
 

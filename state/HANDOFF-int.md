@@ -4670,3 +4670,33 @@ The newest mailbox entry is 249 lines and `test_mailbox` wants under 120.
 refuses a taken name (409, owner named) and accepts a handle outside the pad; tidy keeps the
 curve within 3 px; undo restores to the pixel. `npm --prefix app run check` 0 errors, 12 unit
 tests pass.
+
+## 2026-12-04 — the mixed lab is end to end; the sheared version is the experiment
+
+**What landed.** `/rotator-mixed/` now places the copies by the chain, **end to end**:
+
+- **60°** stable: six equal copies; the joins are 120°.
+- **30°** expand + contract: twelve copies at 30°; the joins are 150°; the pair's sizes
+  alternate ×√3 and ×1.
+- **15°**: the square 45° layer (8) and the triangular 30° layer (12); the joins are 135° and
+  150°; the 15° is the difference of the two layer turns.
+
+The **individual-curves table** lists the copies (6 / 12 / 20) with the letter, layer and base,
+editable name, measured face, copy angle, size and S/E; reversing a copy redraws it. The
+**30°/15° sheared** versions (`90° − 30E − 30C` twelve equal; `90° − 45° − 30°` twenty equal;
+the collapsed spirograph) are frozen at `/rotator-mixed-exp/` (`app/src/lib/mixed-exp.ts`).
+
+**Checks.** `tests/js/mixed.test.ts` (60/30/15, the end-to-end joins, the sizes),
+`tests/js/mixed-exp.test.ts` (the sheared), `node app/scripts/check-rotator-mixed.mjs` (6/12/20
+paths, the table, the S/E, the experiment), `node app/scripts/check-pages.mjs /rotator-mixed/
+/rotator-mixed-exp/` (2 pages), `npm --prefix app run check` 0 errors.
+
+**Next.** The border print: a stated text width, an SVG/PNG export, and the 120°/150°/135°
+joins printed beside the figure.
+
+**Tried and rejected.** The sheared 30°/15° in the live page — a collapsed spirograph, not a
+border; kept at `/rotator-mixed-exp/`. The 2:1 isometric reading — a chosen squash, not the
+triangular isometry.
+
+**Other session's work.** `state/PONDER-ARCHIVE-int.md` is modified and left; it is not this
+session's.
