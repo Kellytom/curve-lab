@@ -203,6 +203,8 @@ def main():
     ap.add_argument("--md", action="store_true")
     ap.add_argument("--push", action="store_true",
                     help="write data/said.json for the Astro page at /said/")
+    ap.add_argument("--json", action="store_true",
+                    help="print the messages as JSON, for the page to read live")
     ap.add_argument("--who", choices=["me", "deep2"], default="me",
                     help="me (default) or the side chat with DeepSeek2")
     ap.add_argument("--all", action="store_true", help="every project and helper chat")
@@ -214,6 +216,10 @@ def main():
         items, total = deep2_rows(max(1, args.count))
     else:
         items, total = rows(max(1, args.count), args.session, args.all)
+    if args.json:
+        print(json.dumps({"format": "curve-lab.said/1", "count": len(items),
+                          "messages": items}, ensure_ascii=False))
+        return 0
     if args.push:
         name = "said-deep2.json" if args.who == "deep2" else "said.json"
         target = Path(os.environ.get("CURVE_LAB_ROOT", os.getcwd())) / "data" / name

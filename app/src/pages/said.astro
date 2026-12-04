@@ -4,26 +4,54 @@
 // Spec: state/SPEC-said-int.md.
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { readFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { renderMarkdown } from "../lib/markdown.js";
 
-const FILE = fileURLToPath(new URL("../../../data/said.json", import.meta.url));
-const said = existsSync(FILE)
-  ? JSON.parse(readFileSync(FILE, "utf8"))
-  : { messages: [], note: "" };
-const messages = (said.messages || []).slice().reverse();
-const when = (iso) => iso;
+const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
+const FILE = path.join(ROOT, "data", "said.json");
+const asked = Number(Astro.url.searchParams.get("n")) || 100;
+const count = Math.max(1, Math.min(500, Math.floor(asked)));
+
+// Read live, so the page is the last `count` messages and never a snapshot of a
+// push made yesterday. If the script or the local database is absent (a deployed
+// build), fall back to the pushed file.
+function readMessages(limit: number): { messages: any[]; source: "live" | "file" } {
+  try {
+    const out = execFileSync("python3", [path.join(ROOT, "scripts", "said.py"), "--json", String(limit)], {
+      cwd: ROOT,
+      timeout: 15000,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    const parsed = JSON.parse(out);
+    if (Array.isArray(parsed.messages)) return { messages: parsed.messages, source: "live" };
+  } catch {
+    // no python, no database, or a timeout: use the file below
+  }
+  const said = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : { messages: [] };
+  return { messages: said.messages || [], source: "file" };
+}
+
+const { messages: oldestFirst, source } = readMessages(count);
+const messages = oldestFirst.slice().reverse();
+const readAt = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 ---
 
 <BaseLayout title="said" pageTitle="My recent messages">
-  <p class="lead">Your own messages, newest first. Each has a copy button, so one can go
-    straight into a new chat. Regenerate with <code>said --push 40</code>; the page reads the
-    file on every request, so a reload shows the newest list.</p>
+  <p class="lead">Your own messages, newest first, each with a copy button so one can go
+    straight into a new chat. This is the last {count} messages, read at {readAt}
+    {source === "live" ? "from the session record" : "from the last pushed file"}.
+    Change the number with <code>?n=250</code> in the address.</p>
 
   {messages.length === 0 && (
     <p class="note">No list yet. Run <code>said --push</code> once; it writes
       <code>data/said.json</code> and this page picks it up.</p>
+  )}
+  {source === "file" && (
+    <p class="note">The live read failed, so this is the file written by the last
+      <code>said --push</code>. Run it to refresh.</p>
   )}
 
   <ol class="said">
