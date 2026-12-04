@@ -4140,16 +4140,6 @@
    "tooWide": false
   },
   {
-   "uid": "c-0022b",
-   "name": "zz-offpad-test",
-   "family": "nonic",
-   "perSide": 9,
-   "marginPercent": 25,
-   "failed": false,
-   "reason": null,
-   "tooWide": false
-  },
-  {
    "uid": "c-0022c",
    "name": "wave3-nonic",
    "family": "nonic",
@@ -4282,6 +4272,16 @@
   {
    "uid": "c-0022k",
    "name": "wave3-balance-1200",
+   "family": "nonic",
+   "perSide": 9,
+   "marginPercent": 25,
+   "failed": false,
+   "reason": null,
+   "tooWide": false
+  },
+  {
+   "uid": "c-0010ba",
+   "name": "pringle-1200",
    "family": "nonic",
    "perSide": 9,
    "marginPercent": 25,

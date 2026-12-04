@@ -1,7 +1,7 @@
 {
  "format": "curve-lab.data.curves/1",
  "note": "One object per curve: the Curve row, its Note, its CurveSet, its metric and its formula.",
- "count": 432,
+ "count": 433,
  "rows": [
   {
    "uid": "c-0001",
@@ -1025,6 +1025,57 @@
     "note": "nonic of c-0010 (m-arch): ten control points, exact formula on the store grid; the path is sampled from them",
     "chosen": false,
     "updatedAt": "2026-12-02T02:34:54.638Z"
+   },
+   "set": null,
+   "metric": null
+  },
+  {
+   "uid": "c-0010ba",
+   "name": "pringle-1200",
+   "family": "nonic",
+   "lists": "[\"nonic\"]",
+   "aliases": "[]",
+   "starred": false,
+   "candidate": false,
+   "status": "kept",
+   "pngIgnored": true,
+   "createdAt": "2026-12-04T02:54:56.239Z",
+   "stars": null,
+   "formula": {
+    "plain": "polyline through 361 stations, (50, -267.84) to (-50, 267.84)",
+    "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
+    "parameter": "k = 0 … station count − 1",
+    "search": "polyline 361 stations from (50, -267.84) to (-50, 267.84); no metric yet",
+    "use": "no metric yet"
+   },
+   "note": {
+    "uid": "c-0010ba",
+    "name": "pringle-1200",
+    "importance": 0,
+    "rotation": 0,
+    "pieces": 1,
+    "borderUid": null,
+    "perSide": 9,
+    "borderTurn": 0,
+    "offsets": 0,
+    "widthPct": 1,
+    "plus": 2,
+    "minus": 0,
+    "profile": "bow",
+    "formula": "{\"format\":\"curve-lab.nonic-formula/1\",\"plain\":\"x(t) = 3645000 −426465000t +2886840000t^2 −7348320000t^3 +8266860000t^4 −4133430000t^5 +2143260000t^6 −2493180000t^7 +1410615000t^8 −313470000t^9;  y(t) = −19525536 +380747952t −937199484t^2 +273173796t^3 +820623636t^4 −1231027308t^5 +1641063564t^6 −1523569176t^7 +791020404t^8 −175782312t^9\",\"centred\":\"x(t) = 3645000 −426465000t +2886840000t^2 −7348320000t^3 +8266860000t^4 −4133430000t^5 +2143260000t^6 −2493180000t^7 +1410615000t^8 −313470000t^9;  y(t) = −19525536 +380747952t −937199484t^2 +273173796t^3 +820623636t^4 −1231027308t^5 +1641063564t^6 −1523569176t^7 +791020404t^8 −175782312t^9\",\"offset\":[\"0\",\"0\"],\"origin\":[\"3645000\",\"-19525536\"],\"source\":\"nonic lab, ten control points on the store grid\"}",
+    "originX": "3645000",
+    "originY": "-19525536",
+    "midX": "0",
+    "midY": "0",
+    "params": "{\"parent\":\"c-0010b\",\"parentName\":\"pringle\",\"variantOf\":\"c-0010b\",\"nonic\":{\"degree\":9,\"points\":[[3645000,-19525536],[-43740000,22779792],[-10935000,39051801],[14580000,32542560],[10935000,13017024],[-10935000,-13017024],[-14580000,-32542560],[10935000,-39051801],[43740000,-22779792],[-3645000,19525536]],\"grid\":729,\"whole\":[[5000,-26784],[-60000,31248],[-15000,53569],[20000,44640],[15000,17856],[-15000,-17856],[-20000,-44640],[15000,-53569],[60000,-31248],[-5000,26784]],\"sampled\":true,\"source\":\"ten control points on the store grid\"}}",
+    "grid": null,
+    "stationRule": null,
+    "algorithm": "nonic",
+    "conversion": "{\"algorithm\":\"nonic\",\"status\":\"native\",\"target\":\"nonic\",\"formulaNext\":null}",
+    "transform": "{\"degrees\":0,\"matrix\":[[1,0],[0,1]],\"exact\":true}",
+    "note": "nonic of c-0010b (pringle): ten control points, exact formula on the store grid; the path is sampled from them",
+    "chosen": false,
+    "updatedAt": "2026-12-04T02:54:56.239Z"
    },
    "set": null,
    "metric": null
