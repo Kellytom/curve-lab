@@ -35,49 +35,31 @@ Focused handon for curve-lab. Work in
    (`PATH="$HOME/node24/bin:$PATH" npm --prefix app exec astro dev stop`), start
    it again with the block above, and check the health line once.
 
-3. Read the register before touching anything — it is the only guard against
-   undoing a fix that took hours.
+3. The reading belongs to `/focus` and was done there: the register
+   (`state/REGRESSIONS-int.md`), Tier 0 from `state/READING-int.md`, the page's
+   `state/SPEC-<name>-int.md` and `state/PROBLEMS-<name>-int.md`, and the docs
+   the handoff's first line names. If this session did not open with `/focus`,
+   say so in one line and read them now — do not start a cold action.
 
-   `state/REGRESSIONS-int.md` lists each row: what the fault looked like to the
-   operator, and the test that still guards it. If the action you are about to
-   take would change a behaviour listed there, stop and say so rather than
-   changing it quietly. Do not run the unit tests as part of focus; they run at
-   the work gate.
 3b. Check the database against the registry: `node app/scripts/check-db.mjs`.
-   Expect 262 curves, 262 notes, 262 sets. A mismatch is a defect to name before
-   the action, not a detail to discover later.
+   The counts it prints should agree; a mismatch is a defect to name before the
+   action, not a detail to discover later.
 
-4. Read `state/READING-int.md` **first**. It is the authoritative list of what
-   to load, in order, with line costs and the never-load list. Follow its
-   Tier 0 exactly. Do not
-   invent a reading order, and do not skip a Tier 0 file because the action
-   looks small. Its first row is `senior-dev.md`: twelve rules, one page, read
-   it before the action every time.
-5. Tier 0 includes `LTMemory-int.md` (the map and invariants), `goals.md` (the
-   plant-form → ornament-form arc), `TODO.md` (the checklist) and
-   `state/HANDOFF-int.md` (current truth — its **tail**, not the whole file; the
-   count is in `READING-int.md`).
-   Read them in the order `READING-int.md` gives.
-6. Add **Tier 1** — `SPEC.md`, `app/src/content/docs/docs/project.md`, `goals.md`,
-   `app/src/content/docs/docs/philosophy.md` — whenever the action changes direction, adds a page or
-   module, claims a result, or touches a grade. Scope is otherwise one line, and
-   it is at the foot of the Tier 1 section.
-7. `next-fhandoff-int.md`'s first line names the docs to read. Read them, in
-   order, and stop reading when they tell you to.
-8. Its second line is the single focused action. Do that action, and only that
+4. Read `next-fhandoff-int.md`. Its second line is the single focused action. Do
+   that action, and only that
    action. Its third line, `Proves:`, is the finish line — do the action until
    that is true, then stop; do not stop short of it and do not keep going past
    it. If `Proves:` cannot be satisfied, stop and say why instead of widening
    the action.
-9. Keep `state/HANDOFF-int.md` current as you work, so a freeze costs one step and
+5. Keep `state/HANDOFF-int.md` current as you work, so a freeze costs one step and
    not the session. One line of failure beats a silent retry: record what you
    rejected and why.
-10. **Commit the action's own work** once `Proves:` is satisfied. Stage only the
+6. **Commit the action's own work** once `Proves:` is satisfied. Stage only the
    paths the action touched — generator, page, module, test, doc — and write a
    message that names the action. Do not bundle the handoff record; that is
    `/fhandoff`'s job. A finished action left uncommitted is the one thing a
    reboot, a crash or a `git checkout` can still destroy.
-11. Where a browser check or a screenshot is needed, run Node under the same
+7. Where a browser check or a screenshot is needed, run Node under the same
     `~/node24` path, and use **Playwright** via
     `node scripts/shot.mjs <url> <out.png> [w] [h] [full|viewport]`. It launches
     its own browser, so nothing has to be running first. Do not use the Review
@@ -85,7 +67,7 @@ Focused handon for curve-lab. Work in
     looked at when it is under 450 KB and 3000 px on the long side; check with
     `sips -g pixelWidth -g pixelHeight` and `ls -l`, and downscale with
     `sips -Z 2400` only when a limit is actually broken.
-12. Do the focused action to its `Proves:` line, commit it, and report in one
+8. Do the focused action to its `Proves:` line, commit it, and report in one
     line. Then the session may take the next unlanded row of `state/PLAN-int.md`,
     one action at a time, committing each — **how many is the operator's call.**
     Stop when they say stop, when a row is blocked, or when a `Proves:` line needs

@@ -28,7 +28,7 @@ A lab for turning one or two 1200 tiles into a ring, and for seeing exactly what
     negated: the turn adds no rounding. Four copies close.
   - **45° expand:** `(x, y) → (x − y, x + y)`. This is `(1 + i)`, which is exact whole-number
     arithmetic. Eight steps return the direction but multiply the size by `16`, so this mode
-    is **open** and says so; it is the spiral, not a closed eight-fold ring.
+    is **open** and says so; it is the spiral, not a closed eight-copy ring.
   - **No 30°/60° turn** is offered: a square-lattice point has no exact 60° rotation, and a
     triangular lattice would rewrite every coordinate in a new basis (LACE §2).
 - **The legs can be placed together.** With the box ticked, the first copy is translated so its
