@@ -263,17 +263,19 @@ float check; the arithmetic of the steps is integer. Do not let a readout become
 
 `/rotator-mixed/` and `app/src/lib/mixed.ts` implement the steps:
 
-- **60°** — one triangular stable row, six copies at 1:1.
-- **30°** — the 30° expand + 30° contract pair, six repeats, twelve copies; the pair nets 60° at
-  1:1 and the copies alternate ×√3 and ×1. The 30° is the copy angle; the pair is the size.
-- **15°** — two layers: the square 45° pair (8 copies) and the triangular 30° pair (12); the two
-  generate the 24-wedge grid. No single-lattice 15° step.
+- **60°** — one triangular stable row, six equal copies at 1:1.
+- **30°** — `90° − 30E − 30C`: the 90° square step, then the triangular 30° expand and 30°
+  contract. The net is `[[1, 0], [1, 1]]`, a shear at 1:1; the base is sheared once and the
+  twelve 30° copies are the same size.
+- **15°** — `90° − 45° − 30°`: the 90° square, the −45° square, the −30° triangular. The net is
+  `[[2, 0], [1, 3]]`, a shear at ×√6; the base is sheared and scaled once and the twenty 15°
+  copies are the same size. Twenty copies at 15° cover 300°, so the arc is open; 24 close.
 
-The ordinary square curve is read in the triangular layer as `(a, b)` and drawn with the
-triangular projection; the square layer uses the square projection. Every copy is an integer
-point in its layer's basis; the page prints the net matrix over its divisor. The rotations are
-**calculated at draw time**; no rotation table is saved, because the formula is the record and
-a saved set would be a second copy that can drift. The page is static, for screen or print.
+The ordinary square curve is read as `(a, b)` and drawn with the triangular projection. The
+sheared bases keep whole-number points; the copies are equal-size screen rotations of the
+base. The page prints the net matrix over its divisor. The rotations are **calculated at draw
+time**; no rotation table is saved, because the formula is the record and a saved set would be
+a second copy that can drift. The page is static, for screen or print.
 
 ## What this does not claim
 

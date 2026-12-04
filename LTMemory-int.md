@@ -388,12 +388,13 @@ no sync. It does **not** restore a session; it opens one local page,
   square then −60 triangular is the shear `[[1,0],[1,1]]`; the p-triple pair is rational; the
   45/30 pairs are the integer special cases. Every step is an integer matrix over a divisor.
 - **The mixed display is 60/30/15 on the regularized tiles.** `app/src/lib/mixed.ts` and
-  `/rotator-mixed/`: 60° is one triangular stable row (6 equal copies); 30° is the 30°
-  expand+contract pair (12 copies, alternating ×√3/×1, the pair nets 60° at 1:1); 15° is two
-  layers (square 45° 8 copies + triangular 30° 12 copies; 15 = 45 − 30). The ordinary square
-  curve is read as `(a,b)` in the triangular layer and drawn in the triangular projection; the
-  square layer keeps the square projection. No rotation table is saved: calculate at draw time,
-  the formula is the record. The page prints the net matrix per layer.
+  `/rotator-mixed/`: 60° is one triangular stable row (6 equal copies); 30° is
+  `90° − 30E − 30C`, the shear `[[1,0],[1,1]]` at 1:1, with 12 equal-size copies of the
+  sheared base; 15° is `90° − 45° − 30°`, the shear `[[2,0],[1,3]]` at ×√6, with 20 equal-size
+  copies (20 × 15° = 300°, open; 24 close). The ordinary square curve is read as `(a,b)` and
+  drawn in the triangular projection; the sheared bases keep whole points; the copies are
+  equal-size screen rotations. No rotation table is saved: calculate at draw time, the formula
+  is the record. The page prints the net matrix.
 - A PH curve's offset is exact and rational: `O = C + d·(−y', x')/σ`, in
   `curve_lab/ph_offset.py`. On `integer-105` the first interior lattice hit is
   **grid 3360 at t = 1/2** (32× the pitch 105); the rails share that grid only

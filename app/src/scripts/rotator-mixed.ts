@@ -150,22 +150,41 @@ async function draw(): Promise<void> {
   try {
     const points = await loadPoints(curve.uid);
     const mixed = mixedOf(points, step);
-    const screens = mixed.layers.map((layer) => layer.copies.map((copy) => copy.map((p) => project(p, layer))));
+
+    // A sheared step exposes one base curve; its copies are the same-size 30° rotations.
+    // The layered steps expose one or two chains of copies in their own bases.
+    let screens: Point[][][];
+    let layerNames: string[];
+    if (mixed.sheared) {
+      const sheared = mixed.sheared;
+      const base = sheared.base.map(([a, b]) => [a - b / 2, (Math.sqrt(3) / 2) * b] as Point);
+      screens = [
+        Array.from({ length: sheared.copies }, (_, k) => {
+          const angle = (k * sheared.degrees * Math.PI) / 180;
+          const c = Math.cos(angle);
+          const s = Math.sin(angle);
+          return base.map(([x, y]) => [x * c - y * s, x * s + y * c] as Point);
+        }),
+      ];
+      layerNames = ["triangle"];
+    } else {
+      screens = mixed.layers.map((layer) => layer.copies.map((copy) => copy.map((p) => project(p, layer))));
+      layerNames = mixed.layers.map((layer) => layer.name);
+    }
     const plot = fit(screens);
 
     const ring = $<SVGGElement>("mix-ring");
     ring.replaceChildren();
-    mixed.layers.forEach((layer, layerIndex) => {
-      const colour = layer.name === "square" ? "#1f3a5f" : "#7a3b00";
-      layer.copies.forEach((copy, copyIndex) => {
-        const screen = screens[layerIndex][copyIndex];
+    screens.forEach((copies, layerIndex) => {
+      const colour = layerNames[layerIndex] === "square" ? "#1f3a5f" : "#7a3b00";
+      copies.forEach((screen, copyIndex) => {
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
         path.setAttribute("d", chainPathData(screen, 9, plot));
         path.setAttribute("fill", "none");
         path.setAttribute("stroke", colour);
         path.setAttribute("stroke-width", layerIndex === 0 ? "1.6" : "1.3");
-        path.setAttribute("stroke-opacity", String(0.45 + 0.55 * (1 - copyIndex / Math.max(1, layer.copies.length))));
-        path.setAttribute("stroke-dasharray", layer.name === "square" ? "5 4" : "");
+        path.setAttribute("stroke-opacity", String(0.45 + 0.55 * (1 - copyIndex / Math.max(1, copies.length))));
+        path.setAttribute("stroke-dasharray", layerNames[layerIndex] === "square" ? "5 4" : "");
         path.setAttribute("class", "mix-copy");
         ring.appendChild(path);
       });
@@ -181,8 +200,14 @@ async function draw(): Promise<void> {
     title.setAttribute("font-family", "Helvetica, Arial, sans-serif");
     title.setAttribute("font-size", "16");
     title.setAttribute("fill", "#222");
-    const copies = mixed.layers.reduce((n, layer) => n + layer.copies.length, 0);
-    title.textContent = `Fig. M1 — ${step}° · ${curve.name} · ${copies} copies${mixed.layers.length > 1 ? " · two layers" : ""}`;
+    const copies = screens.reduce((n, layer) => n + layer.length, 0);
+    const suffix =
+      step === "30"
+        ? " · 90° − 30E − 30C · equal size"
+        : step === "15"
+          ? " · 90° − 45° − 30° · equal size"
+          : " · equal";
+    title.textContent = `Fig. M1 — ${step}° · ${curve.name} · ${copies} copies${suffix}`;
     labels.appendChild(title);
     const legend = document.createElementNS("http://www.w3.org/2000/svg", "text");
     legend.setAttribute("x", "16");
@@ -191,27 +216,32 @@ async function draw(): Promise<void> {
     legend.setAttribute("font-size", "15");
     legend.setAttribute("fill", "#555");
     legend.textContent =
-      mixed.layers.length > 1
-        ? "blue dashed: square 45° layer · brown: triangular 30° layer · 15° = 45° − 30°"
-        : `brown: triangular ${step}° layer · every copy is the integer matrix at its step`;
+      step === "30"
+        ? "brown: the sheared 30° base at 30° intervals · 12 equal copies · 90° − 30E − 30C"
+        : step === "15"
+          ? "brown: the sheared 15° base at 15° intervals · 20 equal copies · 90° − 45° − 30°"
+          : "brown: triangular 60° layer · six equal copies";
     labels.appendChild(legend);
 
     $("mix-step-note").textContent =
       step === "60"
         ? `60° stable · 6 copies · 1:1`
         : step === "30"
-          ? `30° expand + contract · 12 copies · alternate ×√3 and ×1`
-          : `15° = 45° − 30° · 8 square + 12 triangular copies`;
-    $("mix-layers").textContent = mixed.layers
-      .map(
-        (layer) =>
-          `${layer.name}: ${layer.copies.length} copies · ${fmt(layer.angle)}° ×${fmt(layer.scale, 4)} · [${layer.matrix[0]}, ${layer.matrix[1]}; ${layer.matrix[2]}, ${layer.matrix[3]}] / ${layer.divisor}`,
-      )
-      .join(" · ");
-    const exact = mixed.layers.every((layer) => layer.exact);
-    $("mix-exact").textContent = exact
-      ? "every copy is a whole-number point"
-      : "rational points: a contract needs its expand";
+          ? `30° = 90° − 30E − 30C · 12 equal copies · the base is sheared`
+          : `15° = 90° − 45° − 30° · 20 equal copies · the base is sheared and ×√6`;
+    $("mix-layers").textContent = mixed.sheared
+      ? `sheared: ${mixed.sheared.copies} copies at ${mixed.sheared.degrees}° · [${mixed.sheared.matrix[0]}, ${mixed.sheared.matrix[1]}; ${mixed.sheared.matrix[2]}, ${mixed.sheared.matrix[3]}] / ${mixed.sheared.divisor} · ${step === "30" ? "90° − 30E − 30C" : "90° − 45° − 30°"}`
+      : mixed.layers
+          .map(
+            (layer) =>
+              `${layer.name}: ${layer.copies.length} copies · ${fmt(layer.angle)}° ×${fmt(layer.scale, 4)} · [${layer.matrix[0]}, ${layer.matrix[1]}; ${layer.matrix[2]}, ${layer.matrix[3]}] / ${layer.divisor}`,
+          )
+          .join(" · ");
+    $("mix-exact").textContent = mixed.sheared
+      ? `the base is whole-number; the ${mixed.sheared.copies} copies are equal-size rotations`
+      : mixed.layers.every((layer) => layer.exact)
+        ? "every copy is a whole-number point"
+        : "rational points: a contract needs its expand";
     $("mix-note").textContent = mixed.note;
     status.textContent = "";
   } catch (error) {

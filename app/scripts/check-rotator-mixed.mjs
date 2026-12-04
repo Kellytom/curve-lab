@@ -32,15 +32,15 @@ check(/whole-number/.test((await page.locator("#mix-exact").textContent()) || ""
 await page.selectOption("#mix-step", "30");
 await page.waitForFunction(() => document.querySelectorAll("#mix-ring path").length === 12, { timeout: 20000 });
 check(/30/.test((await page.locator("#mix-step-note").textContent()) || ""), "the step reads 30°");
-check((await page.locator("#mix-ring path").count()) === 12, "30° draws twelve copies");
-check(/×√3/.test((await page.locator("#mix-step-note").textContent()) || ""), "30° states the alternating size");
+check((await page.locator("#mix-ring path").count()) === 12, "30° draws the twelve equal sheared copies");
+check(/equal/.test((await page.locator("#mix-step-note").textContent()) || ""), "30° states the equal copies");
+check(/sheared/.test((await page.locator("#mix-layers").textContent()) || ""), "the 30° is the sheared base");
 
 await page.selectOption("#mix-step", "15");
 await page.waitForFunction(() => document.querySelectorAll("#mix-ring path").length === 20, { timeout: 20000 });
 check(/15/.test((await page.locator("#mix-step-note").textContent()) || ""), "the step reads 15°");
 check((await page.locator("#mix-ring path").count()) === 20, "15° draws the two layers");
-check(/square/.test((await page.locator("#mix-layers").textContent()) || ""), "the square layer is named");
-check(/triangle/.test((await page.locator("#mix-layers").textContent()) || ""), "the triangular layer is named");
+check(/sheared/.test((await page.locator("#mix-layers").textContent()) || ""), "the 15° is the sheared base");
 
 check(errors.length === 0, `no page error (${errors.join("; ")})`);
 await browser.close();
@@ -49,4 +49,4 @@ if (failures.length) {
   for (const failure of failures) console.error(`  - ${failure}`);
   process.exit(1);
 }
-console.log("ok   mixed lab: 60° six copies, 30° twelve, 15° two layers, all whole-number");
+console.log("ok   mixed lab: 60° six equal, 30° twelve sheared, 15° twenty sheared, all whole-number bases");

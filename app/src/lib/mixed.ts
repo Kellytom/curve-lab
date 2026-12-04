@@ -21,7 +21,9 @@
 
 import {
   allInteger,
+  applyMatrix,
   buildChain,
+  mul,
   closureOf,
   repeatChain,
   type Chain,
@@ -52,9 +54,22 @@ export type MixedLayer = {
   scale: number;
 };
 
+export type Sheared = {
+  /** The curve after the 90° − 30E − 30C net; the shear leaves it at 1:1. */
+  base: Point[];
+  matrix: Matrix;
+  divisor: number;
+  copies: number;
+  /** The angle between copies: 30 for the 30° step, 15 for the 15° step. */
+  degrees: number;
+  note: string;
+};
+
 export type Mixed = {
   step: MixedStep;
   layers: MixedLayer[];
+  /** Present on the 30° step: the sheared base, copied at 30° intervals. */
+  sheared?: Sheared;
   note: string;
 };
 
@@ -101,18 +116,44 @@ export function mixedOf(points: Point[], step: MixedStep): Mixed {
     };
   }
   if (step === "30") {
+    // +90° (square) then −30° expand and −30° contract (triangular). The pair nets −60°
+    // at 1:1, so the whole net is +30° at 1:1 — a shear, not a similarity. The shear is
+    // accepted here: the base curve is sheared once, then copied at 30° intervals, so
+    // every copy is the same size.
+    const shear: Matrix = [1, 0, 1, 1];
+    const base = points.map((point) => applyMatrix(shear, point, 1));
     return {
       step,
-      layers: [layer("triangle", "triangle", "triangle", [row(points, 30, "expand"), row(points, 30, "contract")])],
-      note: "30°: a 30° expand + 30° contract pair nets 60° at 1:1; the twelve copies alternate ×√3 and ×1.",
+      layers: [],
+      sheared: {
+        base,
+        matrix: shear,
+        divisor: 1,
+        copies: 12,
+        degrees: 30,
+        note: "the 90° − 30E − 30C net is [[1, 0], [1, 1]]: a shear, size 1; the twelve copies are the same-size 30° rotations of the sheared base.",
+      },
+      note: "30° = 90° − 30E − 30C: the base curve is sheared once (size 1); the twelve copies are the same size.",
     };
   }
+  // 15° by three rotations: +90° (square), −45° (square), −30° (triangular).
+  // The three similarity factors multiply to ×√6; the net is a shear at that scale.
+  const quarter: Matrix = [0, -1, 1, 0];
+  const minus45: Matrix = [1, 1, -1, 1];
+  const minus30: Matrix = [1, 1, -1, 2];
+  const net = mul(mul(minus30, minus45), quarter);
+  const base = points.map((point) => applyMatrix(net, point, 1));
   return {
     step: "15",
-    layers: [
-      layer("square", "identity", "square", [row(points, 45, "expand"), row(points, 45, "contract")]),
-      layer("triangle", "triangle", "triangle", [row(points, 30, "expand"), row(points, 30, "contract")]),
-    ],
-    note: "15° = 45° − 30°: a square 45° layer and a triangular 30° layer; together they give the 24-wedge grid.",
+    layers: [],
+    sheared: {
+      base,
+      matrix: net,
+      divisor: 1,
+      copies: 20,
+      degrees: 15,
+      note: "15° = 90° − 45° − 30°: the three similarities multiply to ×√6; the base is sheared and scaled once, and the twenty copies are all the same size.",
+    },
+    note: "15° = 90° − 45° − 30°: the base curve is sheared and scaled ×√6; the twenty 15° copies are equal size.",
   };
 }

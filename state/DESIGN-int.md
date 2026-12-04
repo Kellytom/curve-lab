@@ -1901,19 +1901,20 @@ tested counterexamples: `state/ROTATION-INTEGER-int.md`.
 `/rotator-mixed/` is the third display, built on `app/src/lib/mixed.ts` over `chain.ts`:
 
 - **60°** — one triangular stable row `[[1, −1], [1, 0]] / 1`; six equal copies at 1:1.
-- **30°** — the 30° expand `[[2, −1], [1, 1]] / 1` and 30° contract `/ 3` as one pair; six
-  repeats, twelve copies; the pair nets 60° at 1:1 and the copies alternate ×√3 and ×1. The
-  30° is the copy angle; the pair is the size. A 30° stable does not exist.
-- **15°** — `45° − 30°`, two layers: the square 45° pair (8 copies) and the triangular 30°
-  pair (12); the two generate the 24-wedge grid. Not a single-lattice step.
+- **30°** — `90° − 30E − 30C`: the 90° square step, the triangular 30° expand and 30° contract;
+  the net `[[1, 0], [1, 1]]` is a shear at 1:1. The base is sheared once; the twelve 30° copies
+  are equal size.
+- **15°** — `90° − 45° − 30°`: the 90° square, the −45° square, the −30° triangular; the net
+  `[[2, 0], [1, 3]]` is a shear at ×√6. The base is sheared and scaled once; the twenty 15°
+  copies are equal size. Twenty copies at 15° cover 300° (open); 24 would close.
 
 The ordinary square curve is read in the triangular layer as `(a, b)` and drawn with the
-triangular projection; the square layer uses the square projection. Every copy is an integer
-point in its layer's basis. The page prints the net matrix over its divisor.
+triangular projection. The sheared bases keep whole-number points; the copies are equal-size
+screen rotations. The page prints the net matrix over its divisor.
 
 **No saved rotation table.** The rotations are calculated at draw time; the formula is the
 record and a saved set would be a second copy that can drift. The page is static, for screen
 and print. The seven regularized `-500r` tiles and `tri-arch-500` are the curve menu.
 
-The 15° display is 8 + 12 copies, not 24 separate wedges; the 24 is the grid the two layers
-generate. A saved mixed record is not built; the page is the preview.
+The operator's "the sheared curves will be the same size" is the design: the shear is accepted
+once, then the copies are equal. A saved mixed record is not built; the page is the preview.

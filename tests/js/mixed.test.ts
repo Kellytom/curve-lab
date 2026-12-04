@@ -33,41 +33,54 @@ test("60°: six equal copies, exact, closed", () => {
   for (const value of chords) assert.ok(Math.abs(value - chords[0]) < 1e-9);
 });
 
-test("30°: twelve copies, exact, closed, alternating size", () => {
+test("30° = 90° − 30E − 30C: the sheared base at 1:1, twelve equal copies", () => {
   const mixed = mixedOf(tri, "30");
-  assert.equal(mixed.layers.length, 1);
-  const layer = mixed.layers[0];
-  assert.equal(layer.repeats, 6);
-  assert.equal(layer.copies.length, 12);
-  assert.equal(layer.closed, true);
-  assert.equal(layer.exact, true);
-  const chords = layer.copies.map((curve) => chord(curve, project));
-  assert.ok(Math.abs(chords[1] / chords[0] - Math.sqrt(3)) < 1e-9);
-  assert.ok(Math.abs(chords[2] / chords[0] - 1) < 1e-9);
-  for (let k = 0; k < layer.copies.length; k += 1) {
-    for (const [x, y] of layer.copies[k]) {
-      assert.ok(Number.isInteger(x) && Number.isInteger(y), `copy ${k} is not integer`);
-    }
-  }
+  assert.equal(mixed.layers.length, 0);
+  assert.ok(mixed.sheared);
+  const sheared = mixed.sheared;
+  assert.deepEqual(sheared.matrix, [1, 0, 1, 1]);
+  assert.equal(sheared.copies, 12);
+  assert.ok(sheared.base.flat().every(Number.isInteger));
+  const projected = sheared.base.map(project);
+  const rotated = (k: number) => {
+    const angle = (k * Math.PI) / 6;
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    return projected.map(([x, y]) => [x * c - y * s, x * s + y * c] as [number, number]);
+  };
+  const chords = Array.from({ length: 12 }, (_, k) => {
+    const copy = rotated(k);
+    return distance(copy[0], copy[copy.length - 1]);
+  });
+  for (const value of chords) assert.ok(Math.abs(value - chords[0]) < 1e-9);
+  assert.match(mixed.note, /same size/);
+  // the base is sheared: it is not the original points, though this chord happens to keep 500
+  assert.notDeepEqual(sheared.base, tri);
+  assert.notDeepEqual(sheared.base[4], tri[4]);
 });
 
-test("15°: two layers, square 45° and triangle 30°, both exact and closed", () => {
+test("15° = 90° − 45° − 30°: the sheared base at ×√6, twenty equal copies", () => {
   const mixed = mixedOf(tri, "15");
-  assert.equal(mixed.layers.length, 2);
-  const [square, triangle] = mixed.layers;
-  assert.equal(square.name, "square");
-  assert.equal(square.projection, "identity");
-  assert.equal(square.repeats, 4);
-  assert.equal(square.copies.length, 8);
-  assert.equal(triangle.name, "triangle");
-  assert.equal(triangle.projection, "triangle");
-  assert.equal(triangle.repeats, 6);
-  assert.equal(triangle.copies.length, 12);
-  assert.equal(square.exact, true);
-  assert.equal(triangle.exact, true);
-  assert.equal(square.closed, true);
-  assert.equal(triangle.closed, true);
-  assert.match(mixed.note, /45° − 30°/);
+  assert.equal(mixed.layers.length, 0);
+  assert.ok(mixed.sheared);
+  const sheared = mixed.sheared;
+  assert.equal(sheared.copies, 20);
+  assert.equal(sheared.degrees, 15);
+  assert.ok(sheared.base.flat().every(Number.isInteger));
+  const projected = sheared.base.map(project);
+  const rotated = (k: number) => {
+    const angle = (k * 15 * Math.PI) / 180;
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    return projected.map(([x, y]) => [x * c - y * s, x * s + y * c] as [number, number]);
+  };
+  const chords = Array.from({ length: 20 }, (_, k) => {
+    const copy = rotated(k);
+    return distance(copy[0], copy[copy.length - 1]);
+  });
+  for (const value of chords) assert.ok(Math.abs(value - chords[0]) < 1e-9);
+  assert.notDeepEqual(sheared.base, tri);
+  assert.match(mixed.note, /twenty 15° copies/);
 });
 
 test("an ordinary regular tile keeps every copy whole in both layers", () => {
@@ -76,6 +89,12 @@ test("an ordinary regular tile keeps every copy whole in both layers", () => {
   ];
   for (const step of ["60", "30", "15"] as const) {
     const mixed = mixedOf(regular, step);
+    if (mixed.sheared) {
+      for (const [x, y] of mixed.sheared.base) {
+        assert.ok(Number.isInteger(x) && Number.isInteger(y), `${step} sheared base not integer`);
+      }
+      continue;
+    }
     for (const layer of mixed.layers) {
       assert.equal(layer.exact, true, `${step} ${layer.name} exact`);
       for (const curve of layer.copies) {
