@@ -50,14 +50,18 @@ import { remember as rememberMove } from "./nonic-history.ts";
 
   if (!svg || !gridLines || !pointLayer) return;
 
-  /** Model space (the pad's box) to grid units, and back. Fixed, whatever the window. */
+  // (0, 0) is the CENTRE of the pad: the operator's rule, 2026-12-03, "the centre of
+  // the display x y is 0 0". A curve centred on the pad therefore reads symmetric
+  // numbers, which is what a rotation needs.
+  const HALF_U = DEFAULT_U / 2;
+  const HALF_V = DEFAULT_V / 2;
   const toUnits = (x: number, y: number): [number, number] => [
-    (x / WIDTH) * DEFAULT_U,
-    (y / HEIGHT) * DEFAULT_V,
+    (x / WIDTH) * DEFAULT_U - HALF_U,
+    (y / HEIGHT) * DEFAULT_V - HALF_V,
   ];
   const toModel = (u: number, v: number): [number, number] => [
-    (u / DEFAULT_U) * WIDTH,
-    (v / DEFAULT_V) * HEIGHT,
+    ((u + HALF_U) / DEFAULT_U) * WIDTH,
+    ((v + HALF_V) / DEFAULT_V) * HEIGHT,
   ];
 
   let control: Array<[number, number]> | null = null; // model space, as the pad holds it
@@ -65,19 +69,19 @@ import { remember as rememberMove } from "./nonic-history.ts";
   let dragging: number | null = null;
 
   type Window = { loU: number; hiU: number; loV: number; hiV: number; s: number };
-  let win: Window = { loU: 0, hiU: DEFAULT_U, loV: 0, hiV: DEFAULT_V, s: BOX_W / DEFAULT_U };
+  let win: Window = { loU: -HALF_U, hiU: HALF_U, loV: -HALF_V, hiV: HALF_V, s: BOX_W / DEFAULT_U };
 
   /** The window: the default box, grown in proportion to hold every point. */
   const windowFor = (points: Array<[number, number]> | null): Window => {
-    let loU = 0;
-    let hiU = DEFAULT_U;
-    let loV = 0;
-    let hiV = DEFAULT_V;
+    let loU = -HALF_U;
+    let hiU = HALF_U;
+    let loV = -HALF_V;
+    let hiV = HALF_V;
     let outside = false;
     if (points) {
       for (const [x, y] of points) {
         const [u, v] = toUnits(x, y);
-        if (u < 0 || u > DEFAULT_U || v < 0 || v > DEFAULT_V) outside = true;
+        if (u < -HALF_U || u > HALF_U || v < -HALF_V || v > HALF_V) outside = true;
         loU = Math.min(loU, Math.floor(u));
         hiU = Math.max(hiU, Math.ceil(u));
         loV = Math.min(loV, Math.floor(v));
@@ -86,13 +90,20 @@ import { remember as rememberMove } from "./nonic-history.ts";
     }
     // the default box while every point fits; only a point outside grows it
     if (!outside) {
-      return { loU: 0, hiU: DEFAULT_U, loV: 0, hiV: DEFAULT_V, s: BOX_W / DEFAULT_U };
+      return { loU: -HALF_U, hiU: HALF_U, loV: -HALF_V, hiV: HALF_V, s: BOX_W / DEFAULT_U };
     }
-    // whole units of margin, then the same proportion as the default box
+    // whole units of margin, then the same proportion as the default box, and always
+    // symmetric about 0 0: the centre of the grid must not drift when a handle is wide
     loU -= MARGIN;
     loV -= MARGIN;
     hiU += MARGIN;
     hiV += MARGIN;
+    const halfU = Math.max(Math.abs(loU), Math.abs(hiU));
+    const halfV = Math.max(Math.abs(loV), Math.abs(hiV));
+    loU = -halfU;
+    hiU = halfU;
+    loV = -halfV;
+    hiV = halfV;
     let spanU = hiU - loU;
     let spanV = hiV - loV;
     const ratio = DEFAULT_U / DEFAULT_V; // 63 : 32
@@ -103,7 +114,13 @@ import { remember as rememberMove } from "./nonic-history.ts";
     }
     spanU = Math.ceil(spanU);
     spanV = Math.ceil(spanV);
-    return { loU, hiU: loU + spanU, loV, hiV: loV + spanV, s: BOX_W / spanU };
+    return {
+      loU: -spanU / 2,
+      hiU: spanU / 2,
+      loV: -spanV / 2,
+      hiV: spanV / 2,
+      s: BOX_W / spanU,
+    };
   };
 
   const place = (u: number, v: number): [number, number] => [
@@ -194,7 +211,7 @@ import { remember as rememberMove } from "./nonic-history.ts";
       const grown = win.hiU - win.loU > DEFAULT_U || win.hiV - win.loV > DEFAULT_V;
       note.textContent = grown
         ? `grid ${win.loU} … ${win.hiU} by ${win.loV} … ${win.hiV} — grown to hold all ten points; dashed dots sit on the edge`
-        : `grid 0 … ${DEFAULT_U} by 0 … ${DEFAULT_V} (the default); click a point to type its x and y`;
+        : `grid −${HALF_U} … ${HALF_U} by −${HALF_V} … ${HALF_V} (the default, centred on 0 0); click a point to type its x and y`;
     }
     if (inputX) {
       inputX.min = String(win.loU);
