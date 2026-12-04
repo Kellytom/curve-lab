@@ -39,8 +39,11 @@ def main() -> int:
     for r in db.execute("select uid, name, params from Note where params like '%nonic%'"):
         params = json.loads(r["params"] or "{}")
         parent = (params.get("nonic") or {}).get("parent") or params.get("parent")
-        if parent and r["name"].endswith("-1200"):
-            tiles[parent] = {"uid": r["uid"], "name": r["name"]}
+        if parent and (r["name"].endswith("-1200") or r["name"].endswith("-500r")):
+            entry = {"uid": r["uid"], "name": r["name"], "regular": r["name"].endswith("-500r")}
+            # prefer the regularized tile; the /lace/ page still lists the parent curve
+            if parent not in tiles or entry["regular"]:
+                tiles[parent] = entry
 
     out = []
     for r in rows:

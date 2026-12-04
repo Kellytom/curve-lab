@@ -1,19 +1,19 @@
-// The rotator lab in a real browser: draw the ring, read the numbers, change the turn.
+// The rotator lab in a real browser: the lettered chain draws, repeats and switches lattice.
 //
 //   node app/scripts/check-rotator-lab.mjs
 //
-// The point-by-point proof is repeated here, from window.rotatorState(), so the
-// page's own claim is not the evidence. The Astro server must be up on :4321.
+// The point of the check is that the page's own state is read back and measured:
+// the chain closes, the repeat count is the one it reports, and the triangle
+// display uses its own lattice. A page error or a failed assertion exits 1.
 
 import { chromium } from "playwright-core";
-import { turnPoint } from "../src/lib/rotator.ts";
 import { gotoStable } from "./lib/navigate.mjs";
 
 const EXE = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const URL = process.env.ROTATOR_LAB_URL || "http://127.0.0.1:4321/rotator-lab/";
 
 const browser = await chromium.launch({ executablePath: EXE });
-const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
 const errors = [];
 page.on("pageerror", (error) => errors.push(`pageerror: ${error}`));
 page.on("console", (message) => {
@@ -26,43 +26,60 @@ const check = (ok, what) => {
 };
 
 await gotoStable(page, URL);
-await page.waitForFunction(() => document.querySelectorAll("#rot-ring path").length >= 4, { timeout: 20000 });
+await page.waitForFunction(() => document.querySelectorAll("#rot-ring path").length >= 8, { timeout: 20000 });
 
-const state = await page.evaluate(() => {
-  const fn = window.rotatorState;
-  return fn ? fn() : null;
-});
+const readState = async () =>
+  page.evaluate(() => {
+    const fn = window.rotatorState;
+    return fn ? fn() : null;
+  });
 
-check(Boolean(state), "the page exposes its ring state");
-check((await page.locator("#rot-ring path").count()) === 4, "four copies are drawn at 90°");
-check(((await page.locator("#rot-ring path").first().getAttribute("d")) || "").includes("C "), "a copy is a cubic chain, not a polyline");
-check(/closed: yes/.test((await page.locator("#rot-closure").textContent()) || ""), "the readout says the ring closes");
-check(/whole numbers|not whole/.test((await page.locator("#rot-place-note").textContent()) || ""), "the placement is printed");
+const square = await readState();
+check(Boolean(square), "the page exposes its chain state");
+check((await page.locator("#rot-chain-body tr").count()) === 2, "the table has two rows, A and B");
+check((await page.locator("#rot-chain-body .rot-letter").allTextContents()).join("") === "AB", "the letters are A and B");
+check((await page.locator("#rot-ring path").count()) === 8, "four repeats of two curves are drawn");
+check(/closed/.test((await page.locator("#rot-repeats").textContent()) || ""), "the readout says the chain closes");
+check(/90\.000/.test((await page.locator("#rot-net").textContent()) || ""), "the net turn is 90°");
+check(/A wave/.test((await page.locator("#rot-chain-text").textContent()) || ""), "the chain text names A's curve");
 
-if (state) {
-  check(state.copies.length === 4, `${state.copies.length} copies in the state`);
-  check(state.turn === "quarter", `the turn is ${state.turn}`);
-  let worst = 0;
-  for (let k = 0; k + 1 < state.copies.length; k += 1) {
-    const next = state.copies[k].map((p) => turnPoint(p, state.turn));
-    for (let i = 0; i < next.length; i += 1) {
-      worst = Math.max(worst, Math.hypot(next[i][0] - state.copies[k + 1][i][0], next[i][1] - state.copies[k + 1][i][1]));
-    }
-  }
-  check(worst < 1e-9, `copy k+1 is the turn of copy k, point by point (worst ${worst})`);
-  check(state.joins.every((gap) => gap < 1e-9), `every join is closed (${state.joins.join(", ")})`);
+if (square) {
+  check(square.rows.length === 2, `${square.rows.length} rows in the state`);
+  check(square.repeats === 4, `${square.repeats} repeats`);
+  check(square.closed === true, "the chain is closed");
+  check(square.screens.length === 8, `${square.screens.length} placed curves`);
 }
 
-// two curves: the pair is drawn as two parts per copy
-await page.selectOption("#rot-curve-b", { index: 2 });
-await page.waitForFunction(() => document.querySelectorAll("#rot-ring path").length === 8, { timeout: 20000 });
-check(/ \+ /.test((await page.locator("#rot-count-note").textContent()) || ""), "the readout names both curves");
+// the triangle display maps the pair 45 expand / 45 contract to 30 expand / 30 contract
+await page.click('[data-lattice="triangle"]');
+await page.waitForFunction(() => document.querySelectorAll("#rot-ring path").length === 12, { timeout: 20000 });
+const triangle = await readState();
+check(Boolean(triangle), "the triangle state is exposed");
+if (triangle) {
+  check(triangle.lattice === "triangle", `the lattice is ${triangle.lattice}`);
+  check(triangle.rows[0].turn === 30, `row A's turn is ${triangle.rows[0].turn}`);
+  check(triangle.repeats === 6, `${triangle.repeats} repeats`);
+  check(triangle.closed === true, "the triangle chain is closed");
+  check(Math.abs(triangle.angle - 60) < 1e-6, `the net turn is ${triangle.angle}`);
+}
+check(/triangle/.test((await page.locator("#rot-lattice-note").textContent()) || ""), "the triangle note is shown");
 
-// the 45° turn: eight copies and an open ring
-await page.selectOption("#rot-turn", "half");
-await page.waitForFunction(() => document.querySelectorAll("#rot-ring path").length === 16, { timeout: 20000 });
-check(/open:/.test((await page.locator("#rot-closure").textContent()) || ""), "45° says it is open");
-check(/cannot close/.test((await page.locator("#rot-closure").textContent()) || ""), "45° says the walk cannot close");
+// a third row is added and the chain still draws
+await page.click("#rot-add");
+await page.waitForFunction(() => document.querySelectorAll("#rot-chain-body tr").length === 3, { timeout: 10000 });
+await page.waitForFunction(() => document.querySelectorAll("#rot-ring path").length >= 3, { timeout: 20000 });
+check((await page.locator("#rot-ring path").count()) >= 3, "a third curve is drawn");
+
+// an open chain is a serious option: it is drawn and indicated, not refused
+await page.locator("#rot-chain-body tr").nth(1).locator("select").nth(3).selectOption("expand");
+await page.waitForFunction(() => /open/.test(document.getElementById("rot-repeats")?.textContent || ""), { timeout: 20000 });
+const open = await readState();
+check(open !== null && open.closed === false, "the open chain is not claimed as closed");
+check(/\bopen\b/.test((await page.locator("#rot-repeats").textContent()) || ""), "the readout says open");
+check(/open/.test((await page.locator("#rot-labels text").first().textContent()) || ""), "the figure title says open");
+await page.selectOption("#rot-repeat-count", "3");
+await page.waitForFunction(() => document.querySelectorAll("#rot-ring path").length === 9, { timeout: 20000 });
+check(/showing 3 repeats · open/.test((await page.locator("#rot-repeats").textContent()) || ""), "three repeats of an open chain are drawn and stated");
 
 check(errors.length === 0, `no page error (${errors.join("; ")})`);
 
@@ -72,4 +89,4 @@ if (failures.length) {
   for (const failure of failures) console.error(`  - ${failure}`);
   process.exit(1);
 }
-console.log("ok   rotator lab: four exact quarter turns, the pair draws, 45° is open");
+console.log("ok   rotator lab: A/B chain closes, triangle uses 30°/60°, an open chain is drawn and indicated");

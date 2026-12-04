@@ -1,20 +1,24 @@
 /**
- * rotator-record.ts — a turned ring, from the page's copies to a saveable record.
+ * rotator-record.ts — a lettered chain, from the page's placed curves to a record.
  *
  * The desk standard is `state/DESK-STANDARD-int.md`; the name and uid rules are
  * the nonic lab's, imported rather than copied so there is one sanitizer and one
  * uid mint. Everything here is pure: no file, no database, no network. The route
  * `app/src/pages/api/rotator-lab.ts` writes the answer.
  *
- * A ring is not one polynomial, so the record says so plainly:
+ * A chain is not one polynomial, so the record says so plainly:
  *
- * - `path` / `branches` are the drawing — each copy sampled from its ten points;
- * - `params.rotator.rings` are the exact ten points of every copy, on the store
- *   grid, so a later reader can rebuild the turn without re-deriving it;
- * - `formula.plain` is the construction in words, and `centred` is null because a
- *   ring has no single centre form to print.
+ * - `path` / `branches` are the drawing — each placed curve sampled from its ten points;
+ * - `params.rotator.rings` are the screen points of every placed curve, on the store grid;
+ * - `params.rotator.latticeRings` are the same curves in the lattice's own basis
+ *   (square (x, y), triangle (a, b)), so the exact turn can be re-checked;
+ * - `params.rotator.chain` is the table: each row's uid, name, turn, mode, reverse
+ *   and facing;
+ * - `formula.plain` is the construction in words; `centred` is null because a chain
+ *   has no single centre form to print.
  */
 
+import { letterOf } from "./chain.ts";
 import {
   nextUid,
   safeName,
@@ -24,67 +28,88 @@ import {
   type Point,
   type Taken,
 } from "./nonic-record.ts";
-import { TURN_LABEL, type Turn } from "./rotator.ts";
+
+export type ChainEntry = {
+  uid: string;
+  name: string;
+  turn: number;
+  mode: string;
+  reverse: boolean;
+  orientation: string;
+};
 
 export type RotatorPlanInput = {
-  /** One entry per copy: ten points, or twenty when two curves are chained. */
+  /** The placed curves as drawn, ten points each, one entry per repeat per row. */
   rings: Point[][];
-  /** The first curve's ten points; a pair is twenty and branches at 10. */
-  splitAt: number;
+  /** The same curves in the lattice basis; optional, kept when sent. */
+  latticeRings?: Point[][];
+  /** The table: one entry per row, in letter order. */
+  chain: ChainEntry[];
+  lattice: "square" | "triangle";
+  repeats: number;
+  angle: number;
+  scale: number;
+  closed: boolean;
   name: string;
   baseUid: string;
   baseName: string;
-  secondUid?: string;
-  secondName?: string;
-  turn: Turn;
-  place: boolean;
-  translation: Point;
-  exactPlacement: boolean;
   taken: Taken;
   uids: Set<string>;
 };
 
 export type RotatorPlan =
-  | { ok: true; uid: string; name: string; record: { library: Record<string, unknown>; formula: Record<string, unknown> } }
+  | {
+      ok: true;
+      uid: string;
+      name: string;
+      record: { library: Record<string, unknown>; formula: Record<string, unknown> };
+    }
   | { ok: false; status: number; error: string };
 
 const SANE = 100_000;
+const MAX_RINGS = 96;
 
-const turnText = (turn: Turn): string =>
-  turn === "quarter"
-    ? "R(x, y) = (-y, x), a quarter turn: four copies close and the size is unchanged"
-    : "R(x, y) = (x - y, x + y), a 45° expand: eight copies return the direction but are 16 times larger, so the ring is open";
+const MODES = ["expand", "contract", "stable"];
 
 export function planRotator(input: RotatorPlanInput): RotatorPlan {
   const {
     rings,
-    splitAt,
-    turn,
+    latticeRings,
+    chain,
+    lattice,
+    repeats,
+    angle,
+    scale,
+    closed,
     name,
     baseUid,
     baseName,
-    secondUid,
-    secondName,
-    place,
-    translation,
-    exactPlacement,
     taken,
     uids,
   } = input;
 
-  if (!Array.isArray(rings) || rings.length < 1 || rings.length > 12) {
-    return { ok: false, status: 400, error: "a ring needs between 1 and 12 copies" };
-  }
-  if (splitAt !== 10) {
-    return { ok: false, status: 400, error: "the first curve is ten points; a pair is twenty" };
+  if (!Array.isArray(rings) || rings.length < 1 || rings.length > MAX_RINGS) {
+    return { ok: false, status: 400, error: `a chain needs between 1 and ${MAX_RINGS} placed curves` };
   }
   for (const ring of rings) {
-    if (!Array.isArray(ring) || (ring.length !== 10 && ring.length !== 20)) {
-      return { ok: false, status: 400, error: "every copy is ten points for one curve or twenty for two" };
+    if (!Array.isArray(ring) || ring.length !== 10) {
+      return { ok: false, status: 400, error: "every placed curve is ten points" };
     }
     if (ring.some(([x, y]) => !Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > SANE || Math.abs(y) > SANE)) {
       return { ok: false, status: 400, error: "every point must be a finite number; a coordinate over 100,000 is refused" };
     }
+  }
+  if (!Array.isArray(chain) || chain.length < 1 || chain.length > 52) {
+    return { ok: false, status: 400, error: "the table needs between 1 and 52 rows" };
+  }
+  if (rings.length % chain.length !== 0) {
+    return { ok: false, status: 400, error: `the ${rings.length} placed curves do not divide into ${chain.length} rows` };
+  }
+  if (chain.some((entry) => !entry.uid || !entry.mode || !MODES.includes(entry.mode) || !Number.isFinite(Number(entry.turn)))) {
+    return { ok: false, status: 400, error: "every row needs a curve, a turn and a mode" };
+  }
+  if (latticeRings && (!Array.isArray(latticeRings) || latticeRings.length !== rings.length)) {
+    return { ok: false, status: 400, error: "the lattice points must be one set for every placed curve" };
   }
 
   const chosen = safeName(name);
@@ -102,13 +127,10 @@ export function planRotator(input: RotatorPlanInput): RotatorPlan {
   const root = String(baseUid || "").trim() || "c-0001";
   const uid = nextUid(root, uids);
   const storeRings = rings.map(toStore);
+  const storeLattice = latticeRings?.map(toStore);
 
-  // the drawing: each part of each copy, sampled from its own ten points
   const branches: Point[][] = [];
-  for (const ring of storeRings) {
-    branches.push(samplePath(ring.slice(0, 10), 240));
-    if (ring.length > 10) branches.push(samplePath(ring.slice(10), 240));
-  }
+  for (const ring of storeRings) branches.push(samplePath(ring, 240));
   const path = branches.flat();
 
   const extent = [
@@ -118,12 +140,14 @@ export function planRotator(input: RotatorPlanInput): RotatorPlan {
     Math.max(...path.map((p) => p[1])),
   ];
 
-  const bases = [{ uid: baseUid, name: baseName }];
-  if (secondUid) bases.push({ uid: secondUid, name: secondName || secondUid });
+  const letters = chain.map((_entry, index) => letterOf(index));
+  const construction = chain
+    .map((entry, index) => `${letters[index]} ${entry.name} ${entry.turn}° ${entry.mode}${entry.reverse ? " (S/E reversed)" : ""}`)
+    .join("; ");
 
-  const note = `a ring of ${rings.length} ${TURN_LABEL[turn]} ${rings.length === 1 ? "copy" : "copies"} of ${baseName}${
-    secondUid ? ` and ${secondName || secondUid}` : ""
-  }; each copy is the exact turn of the one before`;
+  const note = `${lattice} chain of ${chain.length}: ${construction}; ${repeats} repeat${repeats === 1 ? "" : "s"} at ${angle.toFixed(3)}° and ×${scale.toFixed(4)}${
+    closed ? ", closed" : ", open"
+  }`;
 
   const library = {
     uid,
@@ -157,41 +181,33 @@ export function planRotator(input: RotatorPlanInput): RotatorPlan {
       parentName: baseName,
       variantOf: baseUid,
       rotator: {
-        format: "curve-lab.rotator/1",
-        turn,
-        copies: rings.length,
-        place: place,
-        translation: translation.map((value) => Math.round(value * STORE_PER_PX)),
-        exactPlacement: exactPlacement,
-        splitAt,
+        format: "curve-lab.rotator/2",
+        lattice,
+        repeats,
+        angle,
+        scale,
+        closed,
+        chain,
         extent,
-        bases,
         rings: storeRings,
+        ...(storeLattice ? { latticeRings: storeLattice } : {}),
         sampled: true,
-        source: "each copy is the exact turn of the one before; the path is sampled from its ten points",
+        source: "each curve is the exact turn of the chain; the path is sampled from its ten points",
       },
     },
     note,
   };
 
   const formula = {
-    format: "curve-lab.rotator/1",
-    plain: `ring of ${rings.length}: R^k(P(t)), k = 0..${rings.length - 1}, where ${turnText(turn)}; P is the nonic of ${
-      baseName
-    }${secondUid ? ` chained with ${secondName || secondUid}` : ""}`,
+    format: "curve-lab.rotator/2",
+    plain: `chain of ${chain.length} on the ${lattice} lattice: ${construction}; ${repeats} repeat${
+      repeats === 1 ? "" : "s"
+    }, net ${angle.toFixed(3)}° and ×${scale.toFixed(4)}${closed ? ", closed" : ", open"}`,
     centred: null,
     offset: ["0", "0"],
     origin: ["0", "0"],
-    source: "rotator lab; a ring has no single polynomial",
+    source: "rotator lab; a chain has no single polynomial",
   };
 
-  return {
-    ok: true,
-    uid,
-    name: chosen,
-    record: {
-      library,
-      formula,
-    },
-  };
+  return { ok: true, uid, name: chosen, record: { library, formula } };
 }

@@ -23,7 +23,15 @@ const json = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 export const POST = async ({ request }: { request: Request }): Promise<Response> => {
-  let raw: { points?: Point[]; name?: string; base?: string; baseName?: string };
+  let raw: {
+    points?: Point[];
+    name?: string;
+    base?: string;
+    baseName?: string;
+    original?: Point[];
+    regular?: Record<string, unknown>;
+    transform?: Record<string, unknown>;
+  };
   try {
     raw = (await request.json()) as typeof raw;
   } catch {
@@ -63,7 +71,17 @@ export const POST = async ({ request }: { request: Request }): Promise<Response>
     const baseCurve = registry.curves.find((curve) => curve.uid === base);
     const baseName = String((baseCurve?.name as string) || raw.baseName || base);
 
-    const plan = planNonic({ points, name: String(raw.name || ""), baseUid: base, baseName, taken, uids });
+    const plan = planNonic({
+      points,
+      name: String(raw.name || ""),
+      baseUid: base,
+      baseName,
+      original: Array.isArray(raw.original) ? raw.original : undefined,
+      regular: raw.regular && typeof raw.regular === "object" ? raw.regular : undefined,
+      transform: raw.transform && typeof raw.transform === "object" ? raw.transform : undefined,
+      taken,
+      uids,
+    });
     if (!plan.ok) return json({ error: plan.error }, plan.status);
 
     const { uid, name, record } = plan;

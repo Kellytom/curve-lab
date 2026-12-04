@@ -1,105 +1,120 @@
 # SPEC — the rotator lab (`/rotator-lab/`)
 
-**Status, 2026-12-03:** first slice, built from `state/LACE-int.md` §1–§5. The 1200 series
-is the input; this page is the turning that file said was not built.
+**Status, 2026-12-03:** the chain table, the square and triangle displays, and the save are
+built. The 1200 tiles are the input; the seven regularized `-500r` tiles are the default.
 
-**The operator:** "we are going to start rotating and chaining curves together. there will be
-either 1 curve or 2 curves in sequence eg 1 2 1 2 1 2 rotating and linking together. i suppose
-the effect will be of lace or a doily. ... make it a separate lab 'Rotator Lab'."
+**The operator:** "we are going to start rotating and chaining curves together... make it a
+separate lab 'Rotator Lab'." Then: "Each curve gets a letter, and over 26 gets 2 letters. There
+is a table with the ability to input essential information on each curve relative to the
+others." And: "dont worry if they dont close... that is a serious option, and just has to be
+indicated." And: "some of the curves will have to be rotated to conform to the x axis... use
+best practice to keep track of the rotation and the original."
 
-**The pages:** `app/src/pages/rotator-lab.astro`.
-**The maths:** `app/src/lib/rotator.ts` (pure, Node-tested).
-**The script:** `app/src/scripts/rotator-lab.ts`.
-**The test:** `tests/js/rotator.test.ts`; the live check is `app/scripts/check-rotator-lab.mjs`.
-**The check:** `app/scripts/check-pages.mjs /rotator-lab/`.
-**The data:** `workbench/lace-list.json` (the seven 1200 tiles); the points come from
-`/api/nonic-points/<uid>`, the same route `/nonic-lab/` uses.
+**The page:** `app/src/pages/rotator-lab.astro`.
+**The maths:** `app/src/lib/chain.ts` (the letters, the steps, the walk, the closure).
+**The regularizer:** `app/src/lib/regularize.ts` (level the feet, 500 apart, keep the original).
+**The record plan:** `app/src/lib/rotator-record.ts`; the route `app/src/pages/api/rotator-lab.ts`.
+**The test:** `tests/js/chain.test.ts`, `tests/js/regularize.test.ts`,
+`tests/js/rotator-record.test.ts`; the live check `app/scripts/check-rotator-lab.mjs`.
 
-## What it is
+## The table
 
-A lab for turning one or two 1200 tiles into a ring, and for seeing exactly what the turn did.
+One row per curve, lettered by position: A, B, … Z, AA, AB. Each row holds:
 
-- **One curve or two.** Curve 2 is `none` by default. With two curves, curve 2 is moved so its
-  first point sits on curve 1's last point: the pair is a chain `1 2`, and each copy is the
-  turn of the whole pair. The two chord lengths are reported separately and as a sum, because
-  the operator's rule for two curves is an **additive** leg distance.
-- **The turn is exact integer arithmetic.**
-  - **90° quarter turn:** `(x, y) → (−y, x)`. Every new coordinate is an old coordinate,
-    negated: the turn adds no rounding. Four copies close.
-  - **45° expand:** `(x, y) → (x − y, x + y)`. This is `(1 + i)`, which is exact whole-number
-    arithmetic. Eight steps return the direction but multiply the size by `16`, so this mode
-    is **open** and says so; it is the spiral, not a closed eight-copy ring.
-  - **No 30°/60° turn** is offered: a square-lattice point has no exact 60° rotation, and a
-    triangular lattice would rewrite every coordinate in a new basis (LACE §2).
-- **The legs can be placed together.** With the box ticked, the first copy is translated so its
-  last point is exactly the turn of its first point; then the next copy starts where this one
-  ended, and every join is exact. With the box clear, the copies turn about the origin and the
-  page prints the gap at each join instead of claiming a ring.
-- **The placement is reported.** For 90° the translation is
-  `T = ((dx − dy)/2, (dx + dy)/2)` with `(dx, dy) = R(start) − end`. When the ends are whole
-  numbers an odd difference lands on a half cell; a tile with hundredths lands on a finer
-  fraction of its own grid. The page prints the translation and says whether it is whole
-  numbers, so a finer placement is visible and never silently rounded.
-- **The leg distance is checked against 5.** Each chord is printed as a number of `5` steps and
-  a remainder. The single-curve turn is exact when the chord is a multiple of 5; a pair is
-  exact when the sum is. A remainder is printed, not hidden. The **chord is the straight
-  distance between the feet**, not the design box's across-distance: when the feet sit on
-  different rows it is longer (`m-arch-line-1200` is 500 across and 625 up, chord 800.391).
-  For a pair, the **sum** of the two chords (the additive distance) and the pair's **outer
-  span** are both printed, because the sum is what a Machin pair divides and the outer span
-  is what the placement closes.
-- **The figure fits the ring.** Every copy's drawn curve and the origin are in the fit, so the
-  whole ring is inside the frame at any turn or copy count. y points up: the script flips it
-  once, in `plot()`.
-- **The drawing is a cubic chain.** The nonic is drawn through `chainPathData` (nine cubic
-  spans), not a polyline through samples. The steady black curve of each copy is the shaped
-  curve, not a zigzag.
+| field | meaning |
+|---|---|
+| **curve** | one of the 1200 tiles, by uid and name |
+| **faces** | right or left: the side the curve is convex toward, against its own chord |
+| **change** | the turn **after** this curve: 45° or 90° on the square display, 30° or 60° on the triangle |
+| **size** | expand, contract or stable |
+| **S/E** | reverse the start and the end |
 
-## The controls
+The row's step is the step **after** that curve: A's 45° expand carries the pen into B. The
+chain is walked once, then repeated by its **net transform** until it closes; the number of
+repeats is chosen in the `repeats` menu (`auto` uses the closing count, or 1–12).
 
-| control | id | what it does |
+**Facing is measured, not guessed.** `orientationOf` takes the point of the sampled curve
+furthest from its own chord and asks which side it is on. The table prints the measured face
+beside the one asked for. Choosing a face sets the reverse so the curve matches it; a manual
+reverse can override it and the mismatch is then shown.
+
+## The two displays
+
+**Square.** 45° and 90°, as Gaussian maps:
+
+| step | map | size |
 |---|---|---|
-| curve 1 | `rot-curve-a` | the first tile, from the seven 1200 records |
-| curve 2 | `rot-curve-b` | `none`, or a second tile joined end to end |
-| turn | `rot-turn` | `quarter` (90°) or `half` (45° expand) |
-| copies | `rot-copies` | 1–12; 4 at 90°, 8 at 45° by default |
-| place the legs together | `rot-place` | the exact placement above; on by default |
-| draw | `rot-draw` | recompute and redraw |
+| 45° expand | `(x, y) → (x − y, x + y)` | ×√2 |
+| 45° contract | the same, divided by 2 | ×1/√2 |
+| 90° stable | `(x, y) → (−y, x)` | ×1 |
+| 90° expand / contract | the quarter turn ×2 / ÷2 | ×2 / ×0.5 |
+
+A 45° turn that keeps the size is **not** offered: it is not a whole-number map.
+
+**Triangle.** 30° and 60° in Eisenstein coordinates `(a, b)`, with `ω² = −1 − ω`:
+
+| step | map | size |
+|---|---|---|
+| 60° stable | `(a, b) → (a − b, a)` | ×1 |
+| 60° expand / contract | ×2 / ÷2 of the same map | ×2 / ×0.5 |
+| 30° expand | `(a, b) → (2a − b, a + b)` | ×√3 |
+| 30° contract | the same, divided by 3 | ×1/√3 |
+
+A 30° turn that keeps the size is **not** offered: it is not a whole-number map. The triangle
+tab reads each tile's numbers as `(a, b)` and draws the triangular projection (the √3 appears
+once, at the drawing). **15° is the third display** — a 45° square step combined with a 30°
+triangular step, 24 wedges — and is not built yet.
+
+## The walk and the closure
+
+- The first curve starts at the origin. Each later curve's start meets the previous curve's
+  end after the previous row's turn and scale.
+- The net transform after the walk is a similarity `A`. The chain repeats by `A`; it closes
+  when `A^k` is the identity for some `k ≤ 12`.
+- **Open is a first-class result.** The page draws the repeats asked for and states the net
+  turn, the scale and whether those repeats close. It never forces a ring. `closed` in the
+  record means the **drawn** repeats form a ring; a chain that can close at 6 but is drawn 3
+  times is stored as open.
+- The readout prints the net angle, the net scale, the repeats and the percentage of joins
+  that meet.
+
+## The input tiles, and the unfinished 12 × 12 work
+
+The seven `-500r` tiles are the regularized series: each was rotated so its chord is level,
+scaled so the straight distance between the feet is 500, and snapped to the half-cell grid
+(50). The rotation and the original ten points are kept on the tile record:
+
+- `params.nonic.original` — the ten points before the rotation;
+- `params.nonic.regular` — the chord, the angle, the matrix, the leg, the grid and the snap move;
+- `library.transform` — **identity**: the rotation is provenance, not a display turn.
+
+The **12 × 12 control-point redesign** (redefining the curves so they fit the grid by changing
+the control points) is unfinished. The current regularizer levels and scales the existing
+tiles; it does not redesign them. That is the next curve-side job.
 
 ## Rules, each with a check
 
-- [x] The turn is `(x, y) → (−y, x)` at 90° and `(x, y) → (x − y, x + y)` at 45°, with no
-      `cos`, `sin` or square root. Check: `tests/js/rotator.test.ts` reads the functions and
-      compares the points; a `cos` or `sin` in the file is a test failure by inspection.
-- [x] Four quarter turns return every point exactly. Check: the test applies `turnPoint` four
-      times and compares with `deepEqual`.
-- [x] The copies agree with the turn point by point. Check: the test compares
-      `copies[k + 1]` with `turnPoints(copies[k])` at every point, and the live check repeats
-      the comparison from `window.rotatorState()`.
-- [x] The placed ring's joins are zero, and the unplaced ring's joins are printed. Check: the
-      test asserts `maxJoinGap < 1e-9` with placement and `> 0` without for a chosen tile.
-- [x] Two curves join end to start, and the reported leg sum is the sum of the two chords.
-      Check: the test builds a pair from two known tiles and compares the joint with the first
-      curve's last point.
-- [x] A half-cell placement is named. Check: a fixture whose ends differ by an odd number
-      returns `exact: false` and a translation with a `.5` component.
-- [x] 45° is open and says so. Check: the test asserts the ratio of the last copy's size to the
-      first is `16` and the page's readout contains "open".
-- [x] The page draws on load, has one `<main>` and no page error. Check:
-      `app/scripts/check-rotator-lab.mjs` (four paths at 90°, the readout says "closed", the
-      point comparison holds) and `app/scripts/check-pages.mjs /rotator-lab/`.
+- [x] Letters are A…Z then AA, AB. Check: `chain.test.ts` (`letterOf`).
+- [x] The square steps are the exact Gaussian maps; the triangle steps are the exact Eisenstein
+      maps. Check: `chain.test.ts` compares the points.
+- [x] A 45° or 30° size-keeping turn is refused with its reason; 15° is refused as a mixed step.
+      Check: `chain.test.ts`.
+- [x] A 45° expand followed by a 45° contract is 90° at ×1 and closes in 4 repeats. Check:
+      `chain.test.ts`; the live check reads the page's state (2 rows, 4 repeats, 8 curves).
+- [x] The triangle display maps the pair to 30° expand / 30° contract, nets 60° and closes in 6.
+      Check: `check-rotator-lab.mjs`.
+- [x] An open chain is drawn and indicated, not refused. Check: `check-rotator-lab.mjs` makes
+      the chain open, reads "open", draws 3 repeats and counts 9 paths.
+- [x] Every tile's two feet are level, 500 apart and on 50. Check: `regularize.test.ts` and the
+      seven `-500r` records' `regular` block.
+- [x] The save keeps the table, the screen rings and the lattice rings; the name is a key.
+      Check: `rotator-record.test.ts`; a dry POST returns the record.
+- [x] The page has one `<main>`, the half-inch margin and no page error. Check:
+      `check-pages.mjs /rotator-lab/`.
 
 ## What is not built
 
-- The alternating 45° pair (`expand` then `contract`) that closes at constant size: it needs
-  two different curve shapes, one per step, and is the next piece of work after this page.
-- The triangular lattice (30°/60°), which needs its own coordinate basis.
-- Saving a ring as a record. This page draws and measures; it does not write.
-
-## Inherited rules
-
-From `state/SPEC-quintic-lab-int.md` and `state/SPEC-nonic-lab-int.md`: one page carries no
-rules (logic in `src/lib`, wiring in `src/scripts`), the figure fits its own frame, a legend
-stays readable at full width, and a drawn curve between exact stations is a cubic chain.
-From `state/SPEC-css-int.md`: half-inch margins and the three type buttons come from the shell;
-the page declares no margin of its own.
+- The 15°/24-fold **third display** (square and triangle combined).
+- The **12 × 12 control-point redesign** of the tiles.
+- Loading a saved chain **by uid into the table** uses the embedded saved list; a chain saved
+  after the page was built needs one reload, which the dev server does on the next request.

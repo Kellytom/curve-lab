@@ -1,21 +1,71 @@
 # PROBLEMS — the rotator lab (`/rotator-lab/`)
 
 Every fault this page has had, in the operator's words where there are any, with the fix and
-the guard. The clean description is `state/SPEC-rotator-lab-int.md`; this file is the history
-of what went wrong, so the spec does not have to carry it.
+the guard. The clean description is `state/SPEC-rotator-lab-int.md`.
 
-## None yet
+## 1 · The tiles were not regularized
 
-The first slice was built 2026-12-03. No operator fault has been reported against it.
+The operator, 2026-12-03: "the first adjustment we need to make is regularize all the curves. i
+thought that had been done. check the work we did to use a 1200 point grid and something like 500
+between legs..."
 
-Three facts were checked while building rather than discovered later, and each has a guard:
+**What was wrong.** The `/lace/` button scaled the control box to 1200, centred the **drawn
+curve**, and snapped x to 50 and y to half a row. It never levelled the feet or fixed the chord.
+Measured on the seven tiles: only the two wave tiles were level at 500; the others had chords of
+623.8, 800.4, 1097.6 and 1396.6, and three had their chord midpoint off 0 (`m-side-wave` by 200,
+`knot-loop-6` by 125). The lab's table then showed "legs" that were not equal, which is exactly
+what the operator saw.
 
-1. **A 45° turn does not close.** Eight copies return the direction but are `16×` larger, so
-   the page must say "open" and must not draw a join dot as if the ring met. Guard: the test
-   checks the ratio, the readout contains "open".
-2. **A placement can need a half cell.** `T = ((dx − dy)/2, (dx + dy)/2)` is whole only when
-   `dx − dy` and `dx + dy` are even. The page prints the translation and whether it is whole.
-   Guard: a fixture with an odd difference returns `exact: false`.
-3. **The figure must fit the ring, not one curve.** Four copies of amper reach about 2,400
-   units across; fitting one copy would push the other three outside the frame. Guard: the fit
-   takes every copy and the origin, and the live check reads the frame against the drawn paths.
+**The fix.** `app/src/lib/regularize.ts` writes the similarity without trigonometry: with the
+chord `d = E − S`, `L2 = d·d` and midpoint `m`, `q = p − m`, `x' = (500/L2)(dx·qx + dy·qy)`,
+`y' = (500/L2)(−dy·qx + dx·qy)`. It sends S to `(−250, 0)` and E to `(250, 0)` exactly, snaps
+to 50, and forces the two ends to the exact targets. Seven `-500r` tiles were saved through
+`/api/nonic-lab`; each keeps `params.nonic.original`, `params.nonic.regular` (chord, angle,
+matrix, leg, grid, snap move), and an **identity** `transform` — the rotation is provenance,
+not a display turn.
+
+**Guard.** `tests/js/regularize.test.ts` checks the feet, the 500 chord, the 50 grid, the kept
+original and the recorded matrix; `scripts/lace_list.py` prefers a `-500r` tile.
+
+**Still unfinished.** The 12 × 12 control-point redesign, which redefines the curves rather
+than transforming them. The operator: "that is unfinished but we can start on the rotator code
+with what we have."
+
+## 2 · Two elements shared the id `rot-repeats`
+
+Found while adding the repeats menu: the new `<select>` and the readout `<span>` were both
+`id="rot-repeats"`. `getElementById` returned the select, so the readout wrote into the menu and
+the browser check waited on an element with no text.
+
+**Fix.** The select is `rot-repeat-count`; the readout keeps `rot-repeats`.
+**Guard.** `check-rotator-lab.mjs` reads the menu and the readout by their separate ids.
+
+## 3 · The face control did nothing
+
+The first table stored the desired face but the drawing never changed with it; only the S/E
+checkbox moved the curve.
+
+**Fix.** Choosing a face measures the curve and sets the reverse so the curve matches; the
+readout still prints the measured face beside the asked one, so a manual override is visible.
+**Guard.** The readout (`#rot-facing`) names a mismatch; the browser check exercises the table.
+
+## 4 · The 45° repeat count was described one step too high
+
+The first note said eight 45° **copies** are ×16. Eight copies are `(√2)^7 = 8√2 ≈ 11.31`; eight
+**turns** are ×16.
+
+**Fix.** The page says each copy is √2 larger and states the ratio it measured; the old
+single-turn note is corrected in `chain.test.ts`.
+**Guard.** `chain.test.ts` asserts `8√2` for eight copies and `16` for nine.
+
+## 5 · Open was treated as the failure case
+
+The operator, 2026-12-03: "dont worry if they dont close... that is a serious option, and just
+has to be indicated." The first version drew one copy for an open chain and made "closed" sound
+like the only success.
+
+**Fix.** A `repeats` menu (auto, 1–12) draws any number of repeats; the readout, the figure title
+and the saved record say **open** with the net turn and scale. `closed` means the drawn repeats
+form a ring, not that the chain could never close.
+**Guard.** `check-rotator-lab.mjs` makes the chain open, reads "open", draws three repeats and
+counts nine paths.

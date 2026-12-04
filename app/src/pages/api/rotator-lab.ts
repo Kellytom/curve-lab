@@ -1,8 +1,8 @@
-// POST /api/rotator-lab — save a turned ring as one record.
+// POST /api/rotator-lab — save a lettered chain as one record.
 //
-//   { rings: [[[x, y], …], …], splitAt: 10, name: "wave-ring",
-//     base: "c-0022k", baseName: "wave3-balance-1200", turn: "quarter",
-//     copies: 4, place: true, translation: [0, 124], exactPlacement: true }
+//   { rings: [[[x, y], …], …], latticeRings: […], chain: [ { uid, name, turn, mode,
+//     reverse, orientation } ], lattice: "square", repeats: 4, angle: 90,
+//     scale: 1, closed: true, name: "wave-chain", base: "c-0022k", … }
 //
 // To the standard in state/DESK-STANDARD-int.md: the name is a key and a collision
 // is refused with its owner named; the uid is minted beside the parent; the registry
@@ -15,8 +15,8 @@ import { copyFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from
 import path from "node:path";
 import { prisma } from "../../lib/db.js";
 import { exportTable } from "../../lib/data-export.js";
-import { planRotator, type RotatorPlanInput } from "../../lib/rotator-record.ts";
-import type { Point, Turn } from "../../lib/rotator.ts";
+import { planRotator, type ChainEntry, type RotatorPlanInput } from "../../lib/rotator-record.ts";
+import type { Point } from "../../lib/rotator.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..", "..", "..");
 const REGISTRY = path.join(ROOT, "workbench", "curve-registry.json");
@@ -27,16 +27,16 @@ const json = (body: unknown, status = 200): Response =>
 
 type Body = {
   rings?: Point[][];
-  splitAt?: number;
+  latticeRings?: Point[][];
+  chain?: ChainEntry[];
+  lattice?: string;
+  repeats?: number;
+  angle?: number;
+  scale?: number;
+  closed?: boolean;
   name?: string;
   base?: string;
   baseName?: string;
-  second?: string;
-  secondName?: string;
-  turn?: Turn;
-  place?: boolean;
-  translation?: Point;
-  exactPlacement?: boolean;
   /** Test the plan and return the record without writing anything. */
   dry?: boolean;
 };
@@ -49,9 +49,9 @@ export const POST = async ({ request }: { request: Request }): Promise<Response>
     return json({ error: "the save needs a JSON body" }, 400);
   }
 
-  const turn: Turn = raw.turn === "half" ? "half" : "quarter";
+  const lattice: "square" | "triangle" = raw.lattice === "triangle" ? "triangle" : "square";
   const rings = Array.isArray(raw.rings) ? raw.rings : [];
-  const splitAt = 10;
+  const chain = Array.isArray(raw.chain) ? raw.chain : [];
   const base = String(raw.base || "").trim();
 
   try {
@@ -87,16 +87,16 @@ export const POST = async ({ request }: { request: Request }): Promise<Response>
 
     const plan = planRotator({
       rings,
-      splitAt,
+      latticeRings: Array.isArray(raw.latticeRings) ? raw.latticeRings : undefined,
+      chain,
+      lattice,
+      repeats: Number.isFinite(Number(raw.repeats)) ? Number(raw.repeats) : 1,
+      angle: Number.isFinite(Number(raw.angle)) ? Number(raw.angle) : 0,
+      scale: Number.isFinite(Number(raw.scale)) ? Number(raw.scale) : 1,
+      closed: raw.closed === true,
       name: String(raw.name || ""),
       baseUid: base,
       baseName,
-      secondUid: raw.second ? String(raw.second) : undefined,
-      secondName: raw.secondName ? String(raw.secondName) : undefined,
-      turn,
-      place: raw.place !== false,
-      translation: Array.isArray(raw.translation) ? (raw.translation as Point) : ([0, 0] as Point),
-      exactPlacement: raw.exactPlacement !== false,
       taken,
       uids,
     } satisfies RotatorPlanInput);
@@ -221,7 +221,7 @@ export const POST = async ({ request }: { request: Request }): Promise<Response>
       return json({ uid, name, base, url: "/rotator-lab/", warning: "the plate did not start rendering" });
     }
 
-    return json({ uid, name, base, url: `/rotator-lab/?uid=${uid}` });
+    return json({ uid, name, base, url: `/rotator-lab/?chain=${uid}` });
   } catch (error) {
     return json({ error: String((error as Error).message || error) }, 500);
   }

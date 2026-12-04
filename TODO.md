@@ -1264,12 +1264,18 @@ points, got 11"; the page now names the count and refuses to open it.
 
 ## Open — the rotator lab and the two red checks — 2026-12-03
 
-- [x] **The rotator lab (`/rotator-lab/`)** — built: one or two 1200 tiles, the 90° ring
-      (four copies, legs together), the open 45° walk, the leg/chord readout and a save.
-      Proof: `tests/js/rotator.test.ts` (15 pass) and `app/scripts/check-rotator-lab.mjs`
-      (four exact quarter turns, the pair draws, 45° is open). The save route is the nonic
-      route's transaction; its plan is tested and a dry POST returned the record, but a live
-      write was not run, to leave the registry clean.
+- [x] **The rotator lab (`/rotator-lab/`)** — the lettered chain table: A, B, C…, each with a
+      curve, a face, the turn after it, expand/contract/stable and a reverse; the square (45°/90°)
+      and triangle (30°/60°) displays; open chains drawn and indicated; the save keeps the table,
+      the screen rings and the lattice rings. Proof: `tests/js/chain.test.ts`,
+      `regularize.test.ts`, `rotator-record.test.ts` (all pass) and
+      `app/scripts/check-rotator-lab.mjs`.
+- [ ] **The 12 × 12 control-point redesign** — the unfinished curve work the operator named:
+      redefine the curves to fit the grid by changing the control points. The current `-500r`
+      tiles are a similarity (rotate to level, scale the chord to 500, snap to 50), not a
+      redesign. Rule and record: `state/LACE-int.md` §3.
+- [ ] **The 15° / 24-fold third display** — 45° square step combined with 30° triangular step;
+      neither single-lattice display offers it.
 - [ ] **`scripts/check-nonic-lab.mjs`** is red on four checks: it reads dots' model attributes
       while a fitted view draws them transformed. Fix the measuring, not the page.
 - [ ] **`tests/test_catalogue_quintic.py`** reads `rungs`; the catalogue file carries `spans`

@@ -220,6 +220,12 @@ export type PlanInput = {
   name: string;
   baseUid: string;
   baseName?: string;
+  /** A tile rotated to a standard frame: the points before the rotation. */
+  original?: Point[];
+  /** How the rotation was made: leg, grid, chord, angle, matrix, snap move. */
+  regular?: Record<string, unknown>;
+  /** The display rotation, when the curve is not stored as drawn. */
+  transform?: Record<string, unknown>;
   taken: Taken;
   uids: Set<string>;
 };
@@ -228,7 +234,7 @@ export type Plan =
   | { ok: true; uid: string; name: string; record: Record<string, unknown> }
   | { ok: false; status: number; error: string };
 
-export function planNonic({ points, name, baseUid, baseName, taken, uids }: PlanInput): Plan {
+export function planNonic({ points, name, baseUid, baseName, original, regular, transform, taken, uids }: PlanInput): Plan {
   if (!Array.isArray(points) || points.length !== 10) {
     return { ok: false, status: 400, error: "a nonic needs exactly ten points" };
   }
@@ -345,6 +351,8 @@ export function planNonic({ points, name, baseUid, baseName, taken, uids }: Plan
           whole: whole.points,
           sampled: true,
           source: "ten control points on the store grid",
+          ...(original ? { original: toStore(original) } : {}),
+          ...(regular ? { regular } : {}),
         },
       },
       note: `nonic of ${root}${baseName ? ` (${baseName})` : ""}: ten control points, exact formula on the store grid; the path is sampled from them`,

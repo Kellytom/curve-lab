@@ -1,7 +1,7 @@
 {
  "format": "curve-lab.lace-list/1",
  "note": "curves a nonic can hold exactly (position degree 9 or less), with their 1200 tiles",
- "count": 19,
+ "count": 26,
  "curves": [
   {
    "uid": "c-0022",
@@ -15,8 +15,9 @@
    ],
    "legs": 1.505,
    "tile": {
-    "uid": "c-0022k",
-    "name": "wave3-balance-1200"
+    "uid": "c-0022b",
+    "name": "wave3-balance-500r",
+    "regular": true
    },
    "lab": false
   },
@@ -32,8 +33,9 @@
    ],
    "legs": 1.371,
    "tile": {
-    "uid": "c-0001b",
-    "name": "amper-1200"
+    "uid": "c-0001c",
+    "name": "amper-500r",
+    "regular": true
    },
    "lab": false
   },
@@ -49,8 +51,9 @@
    ],
    "legs": 0.533,
    "tile": {
-    "uid": "c-0010c",
-    "name": "m-arch-line-1200"
+    "uid": "c-0010d",
+    "name": "m-arch-line-500r",
+    "regular": true
    },
    "lab": false
   },
@@ -66,8 +69,9 @@
    ],
    "legs": 2.0,
    "tile": {
-    "uid": "c-0012d",
-    "name": "m-side-wave-1200"
+    "uid": "c-0012e",
+    "name": "m-side-wave-500r",
+    "regular": true
    },
    "lab": false
   },
@@ -83,8 +87,9 @@
    ],
    "legs": 3.086,
    "tile": {
-    "uid": "c-0019a",
-    "name": "knot-loop-6-1200"
+    "uid": "c-0019b",
+    "name": "knot-loop-6-500r",
+    "regular": true
    },
    "lab": false
   },
@@ -100,10 +105,25 @@
    ],
    "legs": 0.533,
    "tile": {
-    "uid": "c-0026a",
-    "name": "w-arch-knot-big-1200"
+    "uid": "c-0026b",
+    "name": "w-arch-knot-big-500r",
+    "regular": true
    },
    "lab": false
+  },
+  {
+   "uid": "c-0001c",
+   "name": "amper-500r",
+   "degree": 9,
+   "chosen": false,
+   "stars": 0,
+   "box": [
+    950.0,
+    1200.0
+   ],
+   "legs": 500.0,
+   "tile": null,
+   "lab": true
   },
   {
    "uid": "c-0010b",
@@ -117,9 +137,38 @@
    ],
    "legs": 48.07,
    "tile": {
-    "uid": "c-0010ba",
-    "name": "pringle-1200"
+    "uid": "c-0010bb",
+    "name": "pringle-500r",
+    "regular": true
    },
+   "lab": true
+  },
+  {
+   "uid": "c-0010bb",
+   "name": "pringle-500r",
+   "degree": 9,
+   "chosen": false,
+   "stars": 0,
+   "box": [
+    1000.0,
+    1000.0
+   ],
+   "legs": 500.0,
+   "tile": null,
+   "lab": true
+  },
+  {
+   "uid": "c-0010d",
+   "name": "m-arch-line-500r",
+   "degree": 9,
+   "chosen": false,
+   "stars": 0,
+   "box": [
+    800.0,
+    500.0
+   ],
+   "legs": 500.0,
+   "tile": null,
    "lab": true
   },
   {
@@ -161,6 +210,48 @@
     612.05
    ],
    "legs": 661.035,
+   "tile": null,
+   "lab": true
+  },
+  {
+   "uid": "c-0012e",
+   "name": "m-side-wave-500r",
+   "degree": 9,
+   "chosen": false,
+   "stars": 0,
+   "box": [
+    550.0,
+    350.0
+   ],
+   "legs": 500.0,
+   "tile": null,
+   "lab": true
+  },
+  {
+   "uid": "c-0019b",
+   "name": "knot-loop-6-500r",
+   "degree": 9,
+   "chosen": false,
+   "stars": 0,
+   "box": [
+    500.0,
+    300.0
+   ],
+   "legs": 500.0,
+   "tile": null,
+   "lab": true
+  },
+  {
+   "uid": "c-0022b",
+   "name": "wave3-balance-500r",
+   "degree": 9,
+   "chosen": false,
+   "stars": 0,
+   "box": [
+    1200.0,
+    400.0
+   ],
+   "legs": 500.0,
    "tile": null,
    "lab": true
   },
@@ -259,6 +350,20 @@
     648.0
    ],
    "legs": 900.0,
+   "tile": null,
+   "lab": true
+  },
+  {
+   "uid": "c-0026b",
+   "name": "w-arch-knot-big-500r",
+   "degree": 9,
+   "chosen": false,
+   "stars": 0,
+   "box": [
+    800.0,
+    500.0
+   ],
+   "legs": 500.0,
    "tile": null,
    "lab": true
   },

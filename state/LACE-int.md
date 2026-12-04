@@ -84,11 +84,32 @@ is 500 across and 625 up, so its chord is **800.391**, and its pair sums are not
 5. The 5-grid rule belongs to the chord a Machin pair will carry; the 90° turn needs no
 division and is exact for every tile. See `state/SPEC-rotator-lab-int.md`.
 
+**The regularized series, 2026-12-03.** The seven tiles were re-placed so every chord is
+**level and exactly 500**, centred on 0 0, and snapped to 50 (half a 100 cell). The map is a
+similarity written without trigonometry: `x' = (500/L2)(dx·qx + dy·qy)`,
+`y' = (500/L2)(−dy·qx + dx·qy)` with `d = E − S`, `L2 = d·d` and `q = p − midpoint`. Each new
+record keeps `params.nonic.original` (the ten points before), `params.nonic.regular` (the
+chord, the angle, the matrix, the leg, the grid and the snap move) and an **identity**
+`transform`: the rotation is provenance, not a display turn. The largest snap was 30.4 units.
+
+| uid | name | turned | snapped |
+|---|---|---|---|
+| c-0022b | wave3-balance-500r | −180.00° | 18.9 |
+| c-0001c | amper-500r | −15.89° | 26.3 |
+| c-0010d | m-arch-line-500r | −128.66° | 24.7 |
+| c-0012e | m-side-wave-500r | +123.14° | 30.4 |
+| c-0019b | knot-loop-6-500r | +122.48° | 27.1 |
+| c-0026b | w-arch-knot-big-500r | +128.66° | 24.7 |
+| c-0010bb | pringle-500r | −100.57° | 20.9 |
+
+`/lace/` prefers a `-500r` tile for its parent curve. The old 1200 tiles are kept: they are
+the "before" of the rotation and the source of every `original` block.
+
 ## 4 · The decisions that could change, and what each would cost
 
 | decision | why it might change | the cost if it does |
 |---|---|---|
-| **leg distance per curve (500/600/750)** | a lace where every petal is identical wants one number | forcing 500 stretches amper's legs by 17 % and knot-loop-6's by 33 % |
+| **leg distance per curve (500/600/750)** | **superseded 2026-12-03**: the regularized series scales the whole curve so every chord is 500 (a similarity, so no stretch), at the cost of rotating each curve and snapping it | the old tiles remain; the new ones are 500 for all |
 | **the tile is the control box** | a reader may want the tile to be the *curve's* box | the handles then leave the cells, which is the whole point of the lattice |
 | **1200 wide** | 600 halves everything if the numbers feel large | every leg distance halves; the ratios are unchanged |
 | **halves allowed on rows** | a stricter lattice wants whole cells only | the middle row moves off the exact half; each curve changes by a few px |
@@ -98,21 +119,23 @@ division and is exact for every tile. See `state/SPEC-rotator-lab-int.md`.
 
 ## 5 · What is built, and what is not proved yet
 
-- **The rotation is built: `/rotator-lab/`** (2026-12-03). It turns one or two of the
-  seven tiles and prints the chord of each curve, the sum for a pair, the placement, the
-  join gaps and whether the ring closes. The maths is `app/src/lib/rotator.ts`; the save
-  plan is `app/src/lib/rotator-record.ts`; the clean description is
+- **The rotation is built: `/rotator-lab/`** (2026-12-03). It is now a **lettered chain
+  table**: A, B, C…, each with a curve, a face, the turn after it, expand/contract/stable
+  and a reverse. The chain is walked once and repeated by its net transform; open is a
+  first-class result and is stated. The maths is `app/src/lib/chain.ts`; the save plan is
+  `app/src/lib/rotator-record.ts`; the clean description is
   `state/SPEC-rotator-lab-int.md`.
-- **The proof is point by point.** `tests/js/rotator.test.ts` applies the turn to every
-  point of every copy and compares it with the next copy; four quarter turns return every
-  point exactly. `app/scripts/check-rotator-lab.mjs` repeats the comparison in a browser
-  from the page's own state, so the page's claim is not the evidence.
-- **The two-curve additive join is exercised**, not only stated: the lab chains curve 2
-  to curve 1's last point and reports `chord A + chord B` as the sum. No pair has been
-  saved as a record yet.
-- **45° is open, by arithmetic.** A copy turned by `(1 + i)` is √2 larger; eight copies
-  end at `(√2)^7 = 8√2 ≈ 11.31 ×` the first, and eight *steps* would be `16 ×`. The lab
-  says "cannot close" and draws the spiral; the alternating expand/contract pair that
-  closes at constant size is the next piece of work.
+- **Two displays.** Square holds 45°/90° (Gaussian); triangle holds 30°/60° (Eisenstein).
+  The 15° wedge is the third display, combining a 45° square step and a 30° triangular
+  step (24 wedges), and is not built yet.
+- **The proof is point by point.** `tests/js/chain.test.ts` applies the step matrices and
+  checks the net angle/scale and the closure; `regularize.test.ts` checks the feet, the
+  500 chord and the kept original. `app/scripts/check-rotator-lab.mjs` reads the page's
+  own state in a browser: the A/B chain closes at 90° in four repeats, the triangle maps
+  to 30°/30° and closes in six, and an open chain is drawn and indicated.
+- **The curves are regularized** (see §3): every `-500r` chord is level and 500, with the
+  original and the rotation stored. The **12 × 12 control-point redesign** is still
+  unfinished; the operator: "that is unfinished but we can start on the rotator code with
+  what we have."
 - `scripts/check-nonic-lab.mjs` is still red on four checks: it measures dots by their
   model attributes while a fitted view draws them transformed. The page is right by hand.
