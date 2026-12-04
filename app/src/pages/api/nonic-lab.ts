@@ -35,6 +35,7 @@ export const POST = async ({ request }: { request: Request }): Promise<Response>
   try {
     const registry = JSON.parse(readFileSync(REGISTRY, "utf8")) as {
       curves: Record<string, unknown>[];
+      sets?: Record<string, unknown>[];
     };
     const deskRows: { name: string }[] = await prisma.sandboxCurve.findMany().catch(() => []);
 

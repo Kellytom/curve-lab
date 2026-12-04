@@ -76,9 +76,13 @@ six or eight do not. A six-fold lace needs the triangular lattice (Eisenstein in
 | c-0012d | m-side-wave-1200 | 1200 × 919 | **600** | 0/6/12 | 15.2 px |
 | c-0019a | knot-loop-6-1200 | 1200 × 1178 | **750** | 0/6/12 | 16.8 px |
 
-All seven open from their uid with ten points and no page errors. Every leg distance is a
-multiple of 5 (100, 120, 150), so every single-curve turn is exact, and any pair whose legs
-sum to a multiple of 5 joins exactly (500 + 600 = 1100, 600 + 750 = 1350, 500 + 750 = 1250).
+All seven open from their uid with ten points and no page errors. The column's **leg
+distance is the design box's across-distance** (500, 600 or 750), and it is a multiple of 5,
+so a 3-4-5 turn on that vector stays whole. The **straight chord between the feet** is longer
+when the feet sit on different rows, and the rotator lab prints that chord: `m-arch-line-1200`
+is 500 across and 625 up, so its chord is **800.391**, and its pair sums are not multiples of
+5. The 5-grid rule belongs to the chord a Machin pair will carry; the 90° turn needs no
+division and is exact for every tile. See `state/SPEC-rotator-lab-int.md`.
 
 ## 4 · The decisions that could change, and what each would cost
 
@@ -92,10 +96,23 @@ sum to a multiple of 5 joins exactly (500 + 600 = 1100, 600 + 750 = 1350, 500 + 
 | **curves above degree 9 stay out** | a lace may want a 11- or 15-degree curve | needs a higher-degree lab (11, 13, 15 points), a real build |
 | **the curve is centred, not the design box** | a rotation about the design's centre instead | the curve then sits off-centre inside each petal |
 
-## 5 · What is not proved yet
+## 5 · What is built, and what is not proved yet
 
-- `scripts/check-nonic-lab.mjs` is red on four checks: it measures dots by their model
-  attributes while a fitted view draws them transformed. The page is right by hand.
-- The rotation itself is not built: `/lace-lab/` is the next action, and its proof is that
-  each copy is the exact integer turn of the one before.
-- The two-curve additive join has a rule (§1) but no tile has been tested against it yet.
+- **The rotation is built: `/rotator-lab/`** (2026-12-03). It turns one or two of the
+  seven tiles and prints the chord of each curve, the sum for a pair, the placement, the
+  join gaps and whether the ring closes. The maths is `app/src/lib/rotator.ts`; the save
+  plan is `app/src/lib/rotator-record.ts`; the clean description is
+  `state/SPEC-rotator-lab-int.md`.
+- **The proof is point by point.** `tests/js/rotator.test.ts` applies the turn to every
+  point of every copy and compares it with the next copy; four quarter turns return every
+  point exactly. `app/scripts/check-rotator-lab.mjs` repeats the comparison in a browser
+  from the page's own state, so the page's claim is not the evidence.
+- **The two-curve additive join is exercised**, not only stated: the lab chains curve 2
+  to curve 1's last point and reports `chord A + chord B` as the sum. No pair has been
+  saved as a record yet.
+- **45° is open, by arithmetic.** A copy turned by `(1 + i)` is √2 larger; eight copies
+  end at `(√2)^7 = 8√2 ≈ 11.31 ×` the first, and eight *steps* would be `16 ×`. The lab
+  says "cannot close" and draws the spiral; the alternating expand/contract pair that
+  closes at constant size is the next piece of work.
+- `scripts/check-nonic-lab.mjs` is still red on four checks: it measures dots by their
+  model attributes while a fitted view draws them transformed. The page is right by hand.

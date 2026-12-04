@@ -1,0 +1,204 @@
+---
+// /rotator-lab/ — turn one or two 1200 tiles into a ring, and keep it.
+//
+// The operator, 2026-12-03: "we are going to start rotating and chaining curves
+// together... make it a separate lab 'Rotator Lab'." The tiles and the exact-turn
+// rule are recorded in state/LACE-int.md; the clean description of this page is
+// state/SPEC-rotator-lab-int.md.
+//
+// The maths is app/src/lib/rotator.ts, the record plan app/src/lib/rotator-record.ts,
+// the wiring app/src/scripts/rotator-lab.ts. This page carries no rules.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { repoRoot } from "../lib/gallery.js";
+
+const lace = JSON.parse(readFileSync(path.join(repoRoot(), "workbench", "lace-list.json"), "utf8")) as {
+  curves: Array<{ uid: string; name: string; tile: { uid: string; name: string } | null }>;
+};
+const tiles = lace.curves
+  .filter((curve) => curve.tile)
+  .map((curve) => ({ uid: curve.tile!.uid, name: curve.tile!.name, base: curve.name }));
+
+const registry = JSON.parse(readFileSync(path.join(repoRoot(), "workbench", "curve-registry.json"), "utf8")) as {
+  curves: Array<{ uid: string; name: string; params?: { rotator?: { turn?: string; copies?: number } } }>;
+};
+const saved = registry.curves
+  .filter((curve) => curve.params?.rotator)
+  .map((curve) => ({
+    uid: curve.uid,
+    name: curve.name,
+    turn: curve.params?.rotator?.turn || "quarter",
+    copies: curve.params?.rotator?.copies || 0,
+  }));
+---
+
+<BaseLayout title="Rotator Lab">
+  <h1>Rotator Lab</h1>
+
+  <p class="rot-lede">
+    One curve, or two joined end to end, turned and repeated. The 90° turn is
+    <code>(x, y) → (−y, x)</code>: every new coordinate is an old one, negated, so the turn
+    adds no rounding and four copies close. The 45° turn is <code>(x, y) → (x − y, x + y)</code>,
+    which is exact whole-number arithmetic but grows by √2 each step, so eight copies return
+    the direction and stay open. There is no 30° or 60° turn here: a square-lattice point has
+    no exact 60°, and the triangular lattice is a different piece of work.
+  </p>
+  <p class="rot-lede">
+    The seven tiles come from <a href="/lace/">the 1200 series</a>. With the box ticked, the
+    first copy is moved so its last point is exactly the turn of its first; every later copy
+    starts where the one before ended, so every join is exact. The readout prints the two leg
+    distances, their sum, the placement, the gap at the joins and whether the ring closes.
+  </p>
+
+  <div class="rot-one">
+    <div class="rot-figure">
+      <svg id="rot-pad" viewBox="0 0 1024 729" role="img"
+           aria-label="The ring: each copy is the exact turn of the one before">
+        <rect width="1024" height="729" fill="#fffef9" stroke="#e6dccb" />
+        <g id="rot-grid"></g>
+        <g id="rot-axes"></g>
+        <g id="rot-ring"></g>
+        <g id="rot-joins"></g>
+        <g id="rot-labels"></g>
+      </svg>
+      <p class="rot-pad-status" id="rot-pad-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <aside class="rot-desk" aria-label="Rotator desk">
+      <h2>Desk</h2>
+      <label class="rot-field">Curve 1
+        <select id="rot-curve-a"></select>
+      </label>
+      <label class="rot-field">Curve 2
+        <select id="rot-curve-b"></select>
+      </label>
+      <label class="rot-field">Turn
+        <select id="rot-turn">
+          <option value="quarter">90° quarter turn — four copies close</option>
+          <option value="half">45° expand — eight copies, open</option>
+        </select>
+      </label>
+      <label class="rot-field">Copies
+        <input id="rot-copies" type="number" min="1" max="12" step="1" value="4" />
+      </label>
+      <label class="rot-check">
+        <input id="rot-place" type="checkbox" checked />
+        place the legs together
+      </label>
+      <button id="rot-draw" type="button" class="rot-draw">draw</button>
+
+      <div class="rot-readout" id="rot-readout" role="status" aria-live="polite">
+        <p><b>leg 1</b> <span id="rot-leg-a">—</span></p>
+        <p><b>leg 2</b> <span id="rot-leg-b">—</span></p>
+        <p><b>sum</b> <span id="rot-leg-sum">—</span></p>
+        <p><b>outer span</b> <span id="rot-outer">—</span></p>
+        <p><b>turn</b> <span id="rot-turn-note">—</span></p>
+        <p><b>turn error</b> <span id="rot-error">—</span></p>
+        <p><b>placement</b> <span id="rot-place-note">—</span></p>
+        <p><b>join gap</b> <span id="rot-join-note">—</span></p>
+        <p class="rot-closure"><b>closure</b> <span id="rot-closure">—</span></p>
+        <p><b>copies</b> <span id="rot-count-note">—</span></p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="rot-save-lab" aria-label="Save the ring as a new curve">
+    <label for="rot-save-name">name</label>
+    <input id="rot-save-name" type="text" spellcheck="false" value="" />
+    <button id="rot-save" type="button">save as new curve</button>
+    <p id="rot-save-status" role="status" aria-live="polite"></p>
+  </section>
+
+  {saved.length > 0 && (
+    <section class="rot-saved" aria-label="Rings saved from this lab">
+      <h2>Saved from this lab</h2>
+      <ul>
+        {saved.map((one) => (
+          <li>
+            <a href={`/curves/${one.uid}`}>{one.uid} · {one.name}</a>
+            <span>{one.copies} {one.turn === "half" ? "45°" : "90°"} copies</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <p class="rot-note">
+    <strong>Why the legs matter.</strong> The design box says a tile is 500, 600 or 750 across,
+    but that is the <em>across</em> distance. When the two feet sit on different rows the straight
+    chord between them is longer: <code>m-arch-line-1200</code> is 500 across and 625 up, so its
+    chord is 800.391. The readout prints the real chord, and the remainder against the house
+    5-grid, rather than rounding it away. For two curves the readout prints the <em>sum</em> of the
+    two chords — the additive distance — and the pair's outer span separately, because the outer
+    span is what the placement closes and the sum is what a Machin pair would divide by 5.
+  </p>
+  <p class="rot-note">
+    <strong>Why the placement is printed.</strong> With the legs together the first copy is
+    translated by <code>T = ((dx − dy)/2, (dx + dy)/2)</code>, where
+    <code>(dx, dy) = R(start) − end</code>. If the two ends differ by an odd number, that
+    translation lands on a half cell. The page says so; it never rounds a placement and calls
+    it exact.
+  </p>
+  <p class="rot-note">
+    <strong>The record.</strong> A ring is not one polynomial, so the save stores the drawing
+    as separate branches and the exact ten points of every copy in <code>params.rotator</code>.
+    The name is a key: a taken name is refused with its owner named, and the uid is minted
+    beside the tile it came from. The save is the server's; the plate and figure render after
+    the browser has the answer.
+  </p>
+
+  <script type="application/json" id="rot-tiles" set:html={JSON.stringify(tiles)}></script>
+</BaseLayout>
+
+<script>
+  import "../scripts/rotator-lab.ts";
+</script>
+
+<style is:global>
+  .rot-lede { max-width: 84ch; line-height: 1.55; margin: 0 0 12px; }
+  .rot-one {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+    gap: 20px;
+    align-items: start;
+    margin: 18px 0 4px;
+  }
+  .rot-figure { margin: 0; }
+  .rot-figure svg { display: block; width: 100%; height: auto; background: #fffef9; }
+  .rot-pad-status { margin: 4px 0 0; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #9b2c2c; }
+  .rot-desk {
+    margin: 0;
+    padding: 14px 16px 16px;
+    background: #fffdf7;
+    border: 1px solid #e6dccb;
+  }
+  .rot-desk h2 { margin: 0 0 10px; font-size: 1.02rem; }
+  .rot-field { display: block; margin: 0 0 10px; font-size: 13px; color: #6b5d49; }
+  .rot-field select,
+  .rot-field input { display: block; width: 100%; margin-top: 3px; font: inherit; padding: 4px 6px; border: 1px solid #d9c9a8; background: #fff; color: #222; }
+  .rot-check { display: flex; gap: 8px; align-items: center; margin: 4px 0 12px; font-size: 13px; color: #4c4132; }
+  .rot-check input { margin: 0; }
+  .rot-draw { font: inherit; padding: 5px 14px; border: 1px solid #7a3b00; background: #fff8ea; color: #5a2c00; cursor: pointer; }
+  .rot-draw:hover { background: #f7edd8; }
+  .rot-readout { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #eee3d3; }
+  .rot-readout p { margin: 0 0 6px; font: 12px/1.45 ui-monospace, Menlo, monospace; color: #4c4132; }
+  .rot-readout b { display: inline-block; min-width: 9ch; color: #7a3b00; font-weight: 600; }
+  .rot-readout .rot-closure span { color: #0f6b6b; }
+  .rot-save-lab { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 18px 0 0; }
+  .rot-save-lab label { font-size: 13px; color: #6b5d49; }
+  .rot-save-lab input { width: 240px; font: inherit; padding: 4px 6px; border: 1px solid #d9c9a8; }
+  .rot-save-lab button { font: inherit; padding: 4px 10px; border: 1px solid #7a3b00; background: #fff8ea; color: #5a2c00; cursor: pointer; }
+  .rot-save-lab button:disabled { opacity: 0.55; cursor: default; }
+  .rot-save-lab p { margin: 0; font: 12px/1.4 ui-monospace, Menlo, monospace; color: #7a3b00; }
+  .rot-save-lab p a { color: #0f6b6b; }
+  .rot-saved { margin: 22px 0 0; }
+  .rot-saved h2 { font-size: 1.02rem; margin: 0 0 6px; }
+  .rot-saved ul { margin: 0; padding: 0; list-style: none; }
+  .rot-saved li { margin: 0 0 4px; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #6b5d49; }
+  .rot-saved li span { margin-left: 10px; color: #9a8f7c; }
+  .rot-note { max-width: 84ch; font-size: 0.9rem; line-height: 1.55; color: #4c4132; }
+  @media (max-width: 940px) {
+    .rot-one { grid-template-columns: 1fr; }
+  }
+</style>

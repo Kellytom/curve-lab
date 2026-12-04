@@ -1262,10 +1262,14 @@ points, got 11"; the page now names the count and refuses to open it.
 - Proof: every entry in `NONIC_CHOSEN` has exactly ten points, or the generator prints the
   ones it refuses and the reason.
 
-## Open — the lace lab and the two red checks — 2026-12-03
+## Open — the rotator lab and the two red checks — 2026-12-03
 
-- [ ] **The rotation lab (`/lace-lab/`)** — the next action: four copies of a 1200 tile turned
-      90° about 0 0 with `(x, y) → (−y, x)`. `/lace/` is the list; this is the ring.
+- [x] **The rotator lab (`/rotator-lab/`)** — built: one or two 1200 tiles, the 90° ring
+      (four copies, legs together), the open 45° walk, the leg/chord readout and a save.
+      Proof: `tests/js/rotator.test.ts` (15 pass) and `app/scripts/check-rotator-lab.mjs`
+      (four exact quarter turns, the pair draws, 45° is open). The save route is the nonic
+      route's transaction; its plan is tested and a dry POST returned the record, but a live
+      write was not run, to leave the registry clean.
 - [ ] **`scripts/check-nonic-lab.mjs`** is red on four checks: it reads dots' model attributes
       while a fitted view draws them transformed. Fix the measuring, not the page.
 - [ ] **`tests/test_catalogue_quintic.py`** reads `rungs`; the catalogue file carries `spans`
