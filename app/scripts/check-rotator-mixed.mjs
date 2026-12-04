@@ -35,17 +35,19 @@ await page.selectOption("#mix-step", "30");
 await page.waitForFunction(() => document.querySelectorAll("#mix-ring path").length === 12, { timeout: 20000 });
 check(/30/.test((await page.locator("#mix-step-note").textContent()) || ""), "the step reads 30°");
 check((await page.locator("#mix-ring path").count()) === 12, "30° draws the twelve equal sheared copies");
-check(/equal/.test((await page.locator("#mix-step-note").textContent()) || ""), "30° states the equal copies");
-check(/sheared/.test((await page.locator("#mix-layers").textContent()) || ""), "the 30° is the sheared base");
+check(/alternate/.test((await page.locator("#mix-step-note").textContent()) || ""), "30° states the alternating sizes");
+check(/triangle/.test((await page.locator("#mix-layers").textContent()) || ""), "the 30° is the triangular layer");
 check((await page.locator("#mix-curves-body tr").count()) === 12, "the table has the twelve 30° copies");
+check(/150/.test((await page.locator("#mix-step-note").textContent()) || ""), "30° states the 150° join");
 
 await page.selectOption("#mix-step", "15");
 await page.waitForFunction(() => document.querySelectorAll("#mix-ring path").length === 20, { timeout: 20000 });
 check(/15/.test((await page.locator("#mix-step-note").textContent()) || ""), "the step reads 15°");
 check((await page.locator("#mix-ring path").count()) === 20, "15° draws the two layers");
-check(/sheared/.test((await page.locator("#mix-layers").textContent()) || ""), "the 15° is the sheared base");
+check(/square/.test((await page.locator("#mix-layers").textContent()) || ""), "the 15° square layer is named");
+check(/triangle/.test((await page.locator("#mix-layers").textContent()) || ""), "the 15° triangular layer is named");
 check((await page.locator("#mix-curves-body tr").count()) === 20, "the table has the twenty 15° copies");
-check(/×√6/.test((await page.locator("#mix-curves-body tr").first().textContent()) || ""), "the 15° table says the base is ×√6");
+check(/135/.test((await page.locator("#mix-step-note").textContent()) || ""), "15° states the 135°/150° joins");
 const first = page.locator("#mix-ring path").first();
 const before = await first.getAttribute("d");
 await page.locator("#mix-curves-body tr").first().locator('input[type="checkbox"]').check();
@@ -67,4 +69,4 @@ if (failures.length) {
   for (const failure of failures) console.error(`  - ${failure}`);
   process.exit(1);
 }
-console.log("ok   mixed lab: 6/12/20 copies, the individual table, the reverse, the frozen experiment");
+console.log("ok   mixed lab: 60/30/15 end to end, the individual table, the reverse, the frozen experiment");

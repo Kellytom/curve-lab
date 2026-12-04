@@ -1,8 +1,8 @@
-// The third display: 60°, 30° and 15° steps for the ordinary curves.
+// The live mixed display: 60° stable, 30° expand/contract, 15° two layers, all end to end.
 //
-// A 60° step is one triangular stable matrix; a 30° step is the expand/contract pair that
-// nets 60° at 1:1; a 15° step is the square 45° and triangular 30° two-layer pattern.
-// Every copy is a whole-number point in its layer's basis.
+// The copies are placed by the chain, so each copy's end meets the next copy's start. The
+// 30° and 15° half-steps expand and contract, so their copy sizes alternate; the joins are
+// 150° (the 30° turn), 135° and 150° (the 45°/30° layers).
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -15,12 +15,13 @@ const tri: Array<[number, number]> = [
   [160, 220], [190, 180], [210, 120], [230, 60], [250, 0],
 ];
 
-// the triangular layer's drawing uses (a, b) -> (a - b/2, sqrt(3)/2 b); the square layer is the identity
-const project = ([a, b]: [number, number]): [number, number] => [a - b / 2, (Math.sqrt(3) / 2) * b];
-const chord = (curve: Array<[number, number]>, projection: (p: [number, number]) => [number, number]) =>
-  distance(projection(curve[0]), projection(curve[curve.length - 1]));
+const project = (p: [number, number], layer: { projection: string }): [number, number] =>
+  layer.projection === "triangle" ? [p[0] - p[1] / 2, (Math.sqrt(3) / 2) * p[1]] : p;
 
-test("60°: six equal copies, exact, closed", () => {
+const chord = (curve: Array<[number, number]>, layer: { projection: string }) =>
+  distance(project(curve[0], layer), project(curve[curve.length - 1], layer));
+
+test("60°: six equal copies, end to end, joins 120°", () => {
   const mixed = mixedOf(tri, "60");
   assert.equal(mixed.layers.length, 1);
   const layer = mixed.layers[0];
@@ -29,76 +30,56 @@ test("60°: six equal copies, exact, closed", () => {
   assert.equal(layer.copies.length, 6);
   assert.equal(layer.closed, true);
   assert.equal(layer.exact, true);
-  const chords = layer.copies.map((curve) => chord(curve, project));
-  for (const value of chords) assert.ok(Math.abs(value - chords[0]) < 1e-9);
+  for (const copy of layer.copies) assert.ok(Math.abs(chord(copy, layer) - chord(layer.copies[0], layer)) < 1e-9);
+  assert.match(mixed.note, /120°/);
 });
 
-test("30° = 90° − 30E − 30C: the sheared base at 1:1, twelve equal copies", () => {
+test("30°: twelve copies end to end, joins 150°, the pair’s sizes alternate", () => {
   const mixed = mixedOf(tri, "30");
-  assert.equal(mixed.layers.length, 0);
-  assert.ok(mixed.sheared);
-  const sheared = mixed.sheared;
-  assert.deepEqual(sheared.matrix, [1, 0, 1, 1]);
-  assert.equal(sheared.copies, 12);
-  assert.ok(sheared.base.flat().every(Number.isInteger));
-  const projected = sheared.base.map(project);
-  const rotated = (k: number) => {
-    const angle = (k * Math.PI) / 6;
-    const c = Math.cos(angle);
-    const s = Math.sin(angle);
-    return projected.map(([x, y]) => [x * c - y * s, x * s + y * c] as [number, number]);
-  };
-  const chords = Array.from({ length: 12 }, (_, k) => {
-    const copy = rotated(k);
-    return distance(copy[0], copy[copy.length - 1]);
-  });
-  for (const value of chords) assert.ok(Math.abs(value - chords[0]) < 1e-9);
-  assert.match(mixed.note, /same size/);
-  // the base is sheared: it is not the original points, though this chord happens to keep 500
-  assert.notDeepEqual(sheared.base, tri);
-  assert.notDeepEqual(sheared.base[4], tri[4]);
+  assert.equal(mixed.layers.length, 1);
+  const layer = mixed.layers[0];
+  assert.equal(layer.copies.length, 12);
+  assert.equal(layer.closed, true);
+  assert.equal(layer.exact, true);
+  assert.equal(layer.step, 30);
+  const chords = layer.copies.map((copy) => chord(copy, layer));
+  assert.ok(Math.abs(chords[1] / chords[0] - Math.sqrt(3)) < 1e-9);
+  assert.ok(Math.abs(chords[2] / chords[0] - 1) < 1e-9);
+  for (let k = 0; k < layer.copies.length; k += 1) {
+    for (const [x, y] of layer.copies[k]) assert.ok(Number.isInteger(x) && Number.isInteger(y));
+  }
+  assert.match(mixed.note, /150°/);
 });
 
-test("15° = 90° − 45° − 30°: the sheared base at ×√6, twenty equal copies", () => {
+test("15°: the square 45° and triangular 30° layers, end to end", () => {
   const mixed = mixedOf(tri, "15");
-  assert.equal(mixed.layers.length, 0);
-  assert.ok(mixed.sheared);
-  const sheared = mixed.sheared;
-  assert.equal(sheared.copies, 20);
-  assert.equal(sheared.degrees, 15);
-  assert.ok(sheared.base.flat().every(Number.isInteger));
-  const projected = sheared.base.map(project);
-  const rotated = (k: number) => {
-    const angle = (k * 15 * Math.PI) / 180;
-    const c = Math.cos(angle);
-    const s = Math.sin(angle);
-    return projected.map(([x, y]) => [x * c - y * s, x * s + y * c] as [number, number]);
-  };
-  const chords = Array.from({ length: 20 }, (_, k) => {
-    const copy = rotated(k);
-    return distance(copy[0], copy[copy.length - 1]);
-  });
-  for (const value of chords) assert.ok(Math.abs(value - chords[0]) < 1e-9);
-  assert.notDeepEqual(sheared.base, tri);
-  assert.match(mixed.note, /twenty 15° copies/);
+  assert.equal(mixed.layers.length, 2);
+  const [square, triangle] = mixed.layers;
+  assert.equal(square.name, "square");
+  assert.equal(square.copies.length, 8);
+  assert.equal(square.repeats, 4);
+  assert.equal(square.step, 45);
+  assert.equal(triangle.name, "triangle");
+  assert.equal(triangle.copies.length, 12);
+  assert.equal(triangle.repeats, 6);
+  assert.equal(triangle.step, 30);
+  assert.equal(square.exact, true);
+  assert.equal(triangle.exact, true);
+  assert.ok(Math.abs(chord(square.copies[1], square) / chord(square.copies[0], square) - Math.SQRT2) < 1e-9);
+  assert.ok(Math.abs(chord(triangle.copies[1], triangle) / chord(triangle.copies[0], triangle) - Math.sqrt(3)) < 1e-9);
+  assert.match(mixed.note, /135° and 150°/);
 });
 
-test("an ordinary regular tile keeps every copy whole in both layers", () => {
-  const regular: Array<[number, number]> = [
-    [250, 0], [-60, 23], [60, -23], [25, 0], [-35, 14], [35, 14], [25, 0], [-55, -19], [60, -23], [-250, 0],
-  ];
+test("every layer is a continuous chain: each copy’s end meets the next start", () => {
   for (const step of ["60", "30", "15"] as const) {
-    const mixed = mixedOf(regular, step);
-    if (mixed.sheared) {
-      for (const [x, y] of mixed.sheared.base) {
-        assert.ok(Number.isInteger(x) && Number.isInteger(y), `${step} sheared base not integer`);
-      }
-      continue;
-    }
+    const mixed = mixedOf(tri, step);
     for (const layer of mixed.layers) {
-      assert.equal(layer.exact, true, `${step} ${layer.name} exact`);
-      for (const curve of layer.copies) {
-        for (const [x, y] of curve) assert.ok(Number.isInteger(x) && Number.isInteger(y), `${step} ${layer.name} not integer`);
+      const copies = layer.copies;
+      for (let k = 0; k < copies.length; k += 1) {
+        const next = copies[(k + 1) % copies.length];
+        const end = project(copies[k][copies[k].length - 1], layer);
+        const start = project(next[0], layer);
+        assert.ok(distance(end, start) < 1e-9, `${step} ${layer.name} join ${k}`);
       }
     }
   }

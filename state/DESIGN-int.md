@@ -1896,28 +1896,27 @@ says "a contract needs its expand" and the save is refused. The route refuses ra
 `latticeRings`. The readout prints the net matrix over its divisor. The full arithmetic and the
 tested counterexamples: `state/ROTATION-INTEGER-int.md`.
 
-## 2026-12-04 — the mixed display: 60°, 30° and 15°
+## 2026-12-04 — the mixed display: 60°, 30° and 15° end to end
 
 `/rotator-mixed/` is the third display, built on `app/src/lib/mixed.ts` over `chain.ts`:
 
-- **60°** — one triangular stable row `[[1, −1], [1, 0]] / 1`; six equal copies at 1:1.
-- **30°** — `90° − 30E − 30C`: the 90° square step, the triangular 30° expand and 30° contract;
-  the net `[[1, 0], [1, 1]]` is a shear at 1:1. The base is sheared once; the twelve 30° copies
-  are equal size.
-- **15°** — `90° − 45° − 30°`: the 90° square, the −45° square, the −30° triangular; the net
-  `[[2, 0], [1, 3]]` is a shear at ×√6. The base is sheared and scaled once; the twenty 15°
-  copies are equal size. Twenty copies at 15° cover 300° (open); 24 would close.
+- **60°** — one triangular stable row `[[1, −1], [1, 0]] / 1`; six equal copies end to end at
+  1:1; the joins are 120°.
+- **30°** — the 30° expand + 30° contract pair; twelve copies end to end at 30°; the joins are
+  150° (180 − 30); the pair's sizes alternate ×√3 and ×1.
+- **15°** — the square 45° layer (8) and the triangular 30° layer (12), each end to end; the
+  joins are 135° (180 − 45) and 150° (180 − 30); the 15° is the difference of the two layer
+  turns. A one-layer 15° turn would join at 165° (180 − 15), but no single-lattice 15° step
+  exists.
 
-The ordinary square curve is read in the triangular layer as `(a, b)` and drawn with the
-triangular projection. The sheared bases keep whole-number points; the copies are equal-size
-screen rotations. The page prints the net matrix over its divisor.
+The **individual-curves table** lists every copy (6/12/20) with the letter, layer/base,
+editable name, measured face, copy angle, size and S/E reverse; the name, face and S/E are the
+operator's, the layer/angle/size are the step's. Reversing a copy redraws it.
+
+The **sheared versions** — `90° − 30E − 30C` (12 equal) and `90° − 45° − 30°` (20 equal), the
+collapsed spirograph — are frozen at `/rotator-mixed-exp/` (`app/src/lib/mixed-exp.ts`) for
+later use. The live page is the end-to-end border the operator asked for.
 
 **No saved rotation table.** The rotations are calculated at draw time; the formula is the
 record and a saved set would be a second copy that can drift. The page is static, for screen
 and print. The seven regularized `-500r` tiles and `tri-arch-500` are the curve menu.
-
-The operator's "the sheared curves will be the same size" is the design: the shear is accepted
-once, then the copies are equal. The live page now adds the **individual-curves table** — one
-row per copy with its letter, base, name, face, angle, size and S/E reverse; the frozen
-pre-2026-12-04 copy without the table is `/rotator-mixed-exp/`. A saved mixed record is not
-built; the page is the preview.

@@ -35,14 +35,15 @@ const curves = [
   </p>
   <ul class="mix-list">
     <li><strong>60°</strong> — the triangular stable matrix <code>[[1, −1], [1, 0]] / 1</code>;
-      six copies at 1:1.</li>
-    <li><strong>30°</strong> — <code>90° − 30E − 30C</code>: a 90° square step, then the
-      triangular 30° expand and 30° contract. The net is 30° at 1:1 — a shear. The base is
-      sheared once; the twelve 30° copies are all the same size.</li>
-    <li><strong>15°</strong> — <code>90° − 45° − 30°</code>: a 90° square step, a −45° square
-      step and a −30° triangular step. The three similarities multiply to ×√6; the base is
-      sheared and scaled once; the twenty 15° copies are the same size. Twenty copies at 15°
-      span 300°, so the arc is open; 24 would close the circle.</li>
+      six copies end to end at 1:1; the joins are 120°.</li>
+    <li><strong>30°</strong> — the 30° expand + 30° contract pair. The twelve copies are placed
+      <strong>end to end</strong> at 30°; the joins are 150° (180 − 30). The pair's expand and
+      contract make the sizes alternate ×√3 and ×1; the curves are the triangular shape, not a
+      sheared one.</li>
+    <li><strong>15°</strong> — the square 45° layer and the triangular 30° layer, each
+      <strong>end to end</strong>: 8 + 12 copies. The joins are 135° (180 − 45) and 150°
+      (180 − 30); the 15° is the difference of the two layer turns. A one-layer 15° turn would
+      join at 165° (180 − 15), but no single-lattice 15° step exists; the two layers give it.</li>
   </ul>
 
   <div class="mix-controls">
@@ -52,8 +53,8 @@ const curves = [
     <label>step
       <select id="mix-step">
         <option value="60">60° stable</option>
-        <option value="30">30° = 90 − 30E − 30C</option>
-        <option value="15">15° = 90 − 45 − 30</option>
+        <option value="30">30° expand + contract</option>
+        <option value="15">15° = 45 − 30 (two layers)</option>
       </select>
     </label>
     <button id="mix-draw" type="button">draw</button>
@@ -100,13 +101,13 @@ const curves = [
   </div>
 
   <p class="mix-note">
-    <strong>The sheared bases, and the triangular reading.</strong> The regularized square
-    curve's integer points are read as <code>(a, b)</code> and drawn with the triangular
-    projection <code>(a − b/2, √3/2 b)</code>. The 30° and 15° bases are the sheared nets of
-    the sequences above; the base is whole-number, then copied at 30° or 15° intervals in the
-    screen. The 60° step is the triangular stable and keeps the triangular shape; the 30°/15°
-    bases are sheared by construction, and their copies are equal size. A curve's shape is a
-    property of its basis.
+    <strong>The end-to-end chain.</strong> The copies are placed by the chain, not turned about
+    the origin: each copy's last point meets the next copy's first point, so the curves join
+    like the edges of a polygon. The regularized square curve's integer points are read as
+    <code>(a, b)</code> and drawn with the triangular projection <code>(a − b/2, √3/2 b)</code>
+    for the triangular layers. The 60° stable is six equal copies; the 30° pair and the two
+    15° layers expand and contract, so their sizes alternate. A curve's shape is a property of
+    its basis; the joins are the turns, not the shapes.
   </p>
   <p class="mix-note">
     <strong>No saved rotation table.</strong> The page calculates every copy from the matrices
@@ -115,11 +116,11 @@ const curves = [
     figure at any size.
   </p>
   <p class="mix-note">
-    <strong>What the shears are.</strong> A 30° stable and a 15° stable do not exist on one
-    lattice. The 30° step is the +90° square then −30° expand and −30° contract, the shear
-    <code>[[1, 0], [1, 1]]</code>; the 15° step is +90°, −45° and −30°, the shear
-    <code>[[2, 0], [1, 3]]</code>, scaled ×√6. Both are shown as one sheared base with
-    equal-size copies — that is the operator's "the sheared curves will be the same size".
+    <strong>The turns and the shears.</strong> A 30° stable and a 15° stable do not exist on one
+    lattice; the 30° is the expand/contract pair and the 15° is the two-layer difference. The
+    sheared bases — the <code>90 − 30E − 30C</code> and <code>90 − 45 − 30</code> versions that
+    collapse into a spirograph — are kept in the frozen
+    <a href="/rotator-mixed-exp/">experiment</a>. This page is the end-to-end border.
   </p>
 
   <p class="mix-link"><a href="/rotator-mixed-exp/">the frozen experiment</a> · <a href="/rotator-lab/">the rotator lab</a></p>

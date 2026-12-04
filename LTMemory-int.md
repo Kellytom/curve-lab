@@ -387,16 +387,14 @@ no sync. It does **not** restore a session; it opens one local page,
   lattice; the triangular map keeps the integer points but shears the square drawing. The +90
   square then −60 triangular is the shear `[[1,0],[1,1]]`; the p-triple pair is rational; the
   45/30 pairs are the integer special cases. Every step is an integer matrix over a divisor.
-- **The mixed display is 60/30/15 on the regularized tiles.** `app/src/lib/mixed.ts` and
-  `/rotator-mixed/`: 60° is one triangular stable row (6 equal copies); 30° is
-  `90° − 30E − 30C`, the shear `[[1,0],[1,1]]` at 1:1, with 12 equal-size copies of the
-  sheared base; 15° is `90° − 45° − 30°`, the shear `[[2,0],[1,3]]` at ×√6, with 20 equal-size
-  copies (20 × 15° = 300°, open; 24 close). The ordinary square curve is read as `(a,b)` and
-  drawn in the triangular projection; the sheared bases keep whole points; the copies are
-  equal-size screen rotations. The live page has the individual-curves table (one row per
-  copy: letter, base, name, face, angle, size, S/E); `/rotator-mixed-exp/` is the frozen copy
-  without it. No rotation table is saved: calculate at draw time, the formula is the record.
-  The page prints the net matrix.
+- **The mixed display is 60/30/15, end to end.** `app/src/lib/mixed.ts` and `/rotator-mixed/`:
+  60° is the triangular stable (6 equal, joins 120°); 30° is the expand/contract pair (12,
+  joins 150°, sizes alternating ×√3/×1); 15° is the square 45° layer (8) and the triangular
+  30° layer (12), joins 135°/150°, the 15° the difference. The copies are placed by the chain,
+  each end on the next start; the individual-curves table lists 6/12/20 with letter, layer,
+  name, face, angle, size and S/E. The sheared versions (90−30E−30C, 90−45−30; equal-size
+  spirograph) are frozen at `/rotator-mixed-exp/` (`mixed-exp.ts`). No rotation table is saved:
+  calculate at draw time, the formula is the record.
 - A PH curve's offset is exact and rational: `O = C + d·(−y', x')/σ`, in
   `curve_lab/ph_offset.py`. On `integer-105` the first interior lattice hit is
   **grid 3360 at t = 1/2** (32× the pitch 105); the rails share that grid only

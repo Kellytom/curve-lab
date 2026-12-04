@@ -8,7 +8,7 @@
  */
 
 import { chainPathData } from "../lib/nonic-geometry.ts";
-import { mixedOf, type MixedLayer, type MixedStep } from "../lib/mixed.ts";
+import { mixedOf, type MixedLayer, type MixedStep } from "../lib/mixed-exp.ts";
 import type { Point } from "../lib/chain.ts";
 
 type Curve = { uid: string; name: string };

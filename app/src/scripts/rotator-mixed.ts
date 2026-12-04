@@ -10,6 +10,7 @@
 import { chainPathData, nonicAt } from "../lib/nonic-geometry.ts";
 import { mixedOf, type MixedLayer, type MixedStep } from "../lib/mixed.ts";
 import { letterOf, orientationOf, type Point } from "../lib/chain.ts";
+import { distance } from "../lib/rotator.ts";
 
 type Curve = { uid: string; name: string };
 
@@ -32,7 +33,7 @@ const curves = (() => {
 const cache = new Map<string, Point[]>();
 const fmt = (value: number, places = 3): string => value.toFixed(places);
 
-type CopyRow = { index: number; angle: number; reverse: boolean; name: string };
+type CopyRow = { index: number; layer: string; angle: number; reverse: boolean; name: string; size: number };
 let copyRows: CopyRow[] = [];
 let copyKey = "";
 
@@ -56,10 +57,9 @@ function makeSelect(options: Array<{ value: string; text: string }>, value: stri
   return select;
 }
 
-function renderCurvesTable(copies: Point[][], curve: Curve, step: MixedStep): void {
+function renderCurvesTable(copies: Point[][], curve: Curve): void {
   const body = $<HTMLTableSectionElement>("mix-curves-body");
   body.replaceChildren();
-  const size = step === "15" ? "×√6" : "1";
   copies.forEach((screen, index) => {
     const row = copyRows[index];
     if (!row) return;
@@ -73,7 +73,7 @@ function renderCurvesTable(copies: Point[][], curve: Curve, step: MixedStep): vo
     tr.appendChild(letter);
 
     const base = cell();
-    base.textContent = `${curve.uid} · ${curve.name}`;
+    base.textContent = `${row.layer} · ${curve.uid} · ${curve.name}`;
     tr.appendChild(base);
 
     const named = cell();
@@ -97,7 +97,7 @@ function renderCurvesTable(copies: Point[][], curve: Curve, step: MixedStep): vo
         measured === "left" ? "left" : "right",
         (value) => {
           row.reverse = (measured === "left" ? "left" : "right") !== value;
-          renderCurvesTable(copies, curve, step);
+          renderCurvesTable(copies, curve);
           void draw();
         },
       ),
@@ -110,7 +110,7 @@ function renderCurvesTable(copies: Point[][], curve: Curve, step: MixedStep): vo
     tr.appendChild(turn);
 
     const sizeCell = cell();
-    sizeCell.textContent = size;
+    sizeCell.textContent = fmt(row.size, 3);
     tr.appendChild(sizeCell);
 
     const seam = cell();
@@ -120,7 +120,7 @@ function renderCurvesTable(copies: Point[][], curve: Curve, step: MixedStep): vo
     reverse.setAttribute("aria-label", `reverse curve ${letterOf(index)}`);
     reverse.addEventListener("change", () => {
       row.reverse = reverse.checked;
-      renderCurvesTable(copies, curve, step);
+      renderCurvesTable(copies, curve);
       void draw();
     });
     seam.appendChild(reverse);
@@ -128,7 +128,7 @@ function renderCurvesTable(copies: Point[][], curve: Curve, step: MixedStep): vo
 
     body.appendChild(tr);
   });
-  $("mix-curves-note").textContent = `${copies.length} curves · the base is ${curve.name}; the name, faces and S/E are editable.`;
+  $("mix-curves-note").textContent = `${copies.length} curves · the layer, turn and size are the step's; the name, faces and S/E are yours.`;
 }
 
 async function loadPoints(uid: string): Promise<Point[]> {
@@ -249,58 +249,45 @@ async function draw(): Promise<void> {
   try {
     const points = await loadPoints(curve.uid);
     const mixed = mixedOf(points, step);
-
-    // A sheared step exposes one base curve; its copies are the same-size 30° rotations.
-    // The layered steps expose one or two chains of copies in their own bases.
-    let screens: Point[][][];
-    let layerNames: string[];
-    if (mixed.sheared) {
-      const sheared = mixed.sheared;
-      const base = sheared.base.map(([a, b]) => [a - b / 2, (Math.sqrt(3) / 2) * b] as Point);
-      screens = [
-        Array.from({ length: sheared.copies }, (_, k) => {
-          const angle = (k * sheared.degrees * Math.PI) / 180;
-          const c = Math.cos(angle);
-          const s = Math.sin(angle);
-          return base.map(([x, y]) => [x * c - y * s, x * s + y * c] as Point);
-        }),
-      ];
-      layerNames = ["triangle"];
-    } else {
-      screens = mixed.layers.map((layer) => layer.copies.map((copy) => copy.map((p) => project(p, layer))));
-      layerNames = mixed.layers.map((layer) => layer.name);
-    }
+    const screens = mixed.layers.map((layer) => layer.copies.map((copy) => copy.map((p) => project(p, layer))));
+    const layerNames = mixed.layers.map((layer) => layer.name);
+    const flat = screens.flatMap((layerScreens, li) => layerScreens.map((screen, ci) => ({ screen, li, ci })));
     const plot = fit(screens);
-    const flatCopies = screens.flat();
     const key = `${step}:${curve.uid}`;
     if (key !== copyKey) {
       copyKey = key;
-      const angleStep = step === "60" ? 60 : step === "30" ? 30 : 15;
-      copyRows = flatCopies.map((_, index) => ({
-        index,
-        angle: index * angleStep,
-        reverse: false,
-        name: `${curve.name}-${letterOf(index)}`,
-      }));
+      copyRows = flat.map((item, index) => {
+        const layer = mixed.layers[item.li];
+        const base = points.map((p) => project(p, layer));
+        const baseChord = distance(base[0], base[base.length - 1]);
+        const copyChord = distance(item.screen[0], item.screen[item.screen.length - 1]);
+        return {
+          index,
+          layer: layer.name,
+          angle: item.ci * layer.step,
+          reverse: false,
+          name: `${curve.name}-${letterOf(index)}`,
+          size: copyChord / Math.max(1e-9, baseChord),
+        };
+      });
     }
 
     const ring = $<SVGGElement>("mix-ring");
     ring.replaceChildren();
-    screens.forEach((copies, layerIndex) => {
-      const colour = layerNames[layerIndex] === "square" ? "#1f3a5f" : "#7a3b00";
-      copies.forEach((screen, copyIndex) => {
-        const row = copyRows[copyIndex];
-        const ordered = row?.reverse ? [...screen].reverse() : screen;
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", chainPathData(ordered, 9, plot));
-        path.setAttribute("fill", "none");
-        path.setAttribute("stroke", colour);
-        path.setAttribute("stroke-width", layerIndex === 0 ? "1.6" : "1.3");
-        path.setAttribute("stroke-opacity", String(0.45 + 0.55 * (1 - copyIndex / Math.max(1, copies.length))));
-        path.setAttribute("stroke-dasharray", layerNames[layerIndex] === "square" ? "5 4" : "");
-        path.setAttribute("class", "mix-copy");
-        ring.appendChild(path);
-      });
+    flat.forEach((item, index) => {
+      const row = copyRows[index];
+      const ordered = row?.reverse ? [...item.screen].reverse() : item.screen;
+      const layer = mixed.layers[item.li];
+      const colour = layer.name === "square" ? "#1f3a5f" : "#7a3b00";
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", chainPathData(ordered, 9, plot));
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", colour);
+      path.setAttribute("stroke-width", item.li === 0 ? "1.6" : "1.3");
+      path.setAttribute("stroke-opacity", String(0.45 + 0.55 * (1 - item.ci / Math.max(1, screens[item.li].length))));
+      path.setAttribute("stroke-dasharray", layer.name === "square" ? "5 4" : "");
+      path.setAttribute("class", "mix-copy");
+      ring.appendChild(path);
     });
 
     drawAxes(plot, screens);
@@ -313,14 +300,9 @@ async function draw(): Promise<void> {
     title.setAttribute("font-family", "Helvetica, Arial, sans-serif");
     title.setAttribute("font-size", "16");
     title.setAttribute("fill", "#222");
-    const copies = screens.reduce((n, layer) => n + layer.length, 0);
-    const suffix =
-      step === "30"
-        ? " · 90° − 30E − 30C · equal size"
-        : step === "15"
-          ? " · 90° − 45° − 30° · equal size"
-          : " · equal";
-    title.textContent = `Fig. M1 — ${step}° · ${curve.name} · ${copies} copies${suffix}`;
+    title.textContent = `Fig. M1 — ${step}° · ${curve.name} · ${flat.length} copies · end to end${
+      step === "30" ? " · joins 150°" : step === "15" ? " · 45° / 30° layers" : " · joins 120°"
+    }`;
     labels.appendChild(title);
     const legend = document.createElementNS("http://www.w3.org/2000/svg", "text");
     legend.setAttribute("x", "16");
@@ -329,34 +311,30 @@ async function draw(): Promise<void> {
     legend.setAttribute("font-size", "15");
     legend.setAttribute("fill", "#555");
     legend.textContent =
-      step === "30"
-        ? "brown: the sheared 30° base at 30° intervals · 12 equal copies · 90° − 30E − 30C"
-        : step === "15"
-          ? "brown: the sheared 15° base at 15° intervals · 20 equal copies · 90° − 45° − 30°"
-          : "brown: triangular 60° layer · six equal copies";
+      step === "15"
+        ? "blue dashed: square 45° layer (8) · brown: triangular 30° layer (12) · 15 = 45 − 30"
+        : step === "30"
+          ? "brown: triangular 30° expand + contract (12) · end to end · joins 150°"
+          : "brown: triangular 60° stable (6) · end to end · joins 120°";
     labels.appendChild(legend);
 
     $("mix-step-note").textContent =
       step === "60"
-        ? `60° stable · 6 copies · 1:1`
+        ? `60° stable · 6 copies · end to end · joins 120°`
         : step === "30"
-          ? `30° = 90° − 30E − 30C · 12 equal copies · the base is sheared`
-          : `15° = 90° − 45° − 30° · 20 equal copies · the base is sheared and ×√6`;
-    $("mix-layers").textContent = mixed.sheared
-      ? `sheared: ${mixed.sheared.copies} copies at ${mixed.sheared.degrees}° · [${mixed.sheared.matrix[0]}, ${mixed.sheared.matrix[1]}; ${mixed.sheared.matrix[2]}, ${mixed.sheared.matrix[3]}] / ${mixed.sheared.divisor} · ${step === "30" ? "90° − 30E − 30C" : "90° − 45° − 30°"}`
-      : mixed.layers
-          .map(
-            (layer) =>
-              `${layer.name}: ${layer.copies.length} copies · ${fmt(layer.angle)}° ×${fmt(layer.scale, 4)} · [${layer.matrix[0]}, ${layer.matrix[1]}; ${layer.matrix[2]}, ${layer.matrix[3]}] / ${layer.divisor}`,
-          )
-          .join(" · ");
-    $("mix-exact").textContent = mixed.sheared
-      ? `the base is whole-number; the ${mixed.sheared.copies} copies are equal-size rotations`
-      : mixed.layers.every((layer) => layer.exact)
-        ? "every copy is a whole-number point"
-        : "rational points: a contract needs its expand";
+          ? `30° expand + contract · 12 copies · end to end · joins 150° · sizes alternate`
+          : `15° = 45° − 30° · 8 square + 12 triangular · end to end · joins 135° / 150°`;
+    $("mix-layers").textContent = mixed.layers
+      .map(
+        (layer) =>
+          `${layer.name}: ${layer.copies.length} copies · ${fmt(layer.angle)}° ×${fmt(layer.scale, 4)} · [${layer.matrix[0]}, ${layer.matrix[1]}; ${layer.matrix[2]}, ${layer.matrix[3]}] / ${layer.divisor}`,
+      )
+      .join(" · ");
+    $("mix-exact").textContent = mixed.layers.every((layer) => layer.exact)
+      ? "every copy is a whole-number point"
+      : "rational points: a contract needs its expand";
     $("mix-note").textContent = mixed.note;
-    renderCurvesTable(flatCopies, curve, step);
+    renderCurvesTable(flat.map((item) => item.screen), curve);
     status.textContent = "";
   } catch (error) {
     status.textContent = String((error as Error).message || error);

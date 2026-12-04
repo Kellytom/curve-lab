@@ -261,23 +261,15 @@ float check; the arithmetic of the steps is integer. Do not let a readout become
 
 ## The third display — built 2026-12-04
 
-`/rotator-mixed/` and `app/src/lib/mixed.ts` implement the steps:
+`/rotator-mixed/` and `app/src/lib/mixed.ts`:
 
-- **60°** — one triangular stable row, six equal copies at 1:1.
-- **30°** — `90° − 30E − 30C`: the 90° square step, then the triangular 30° expand and 30°
-  contract. The net is `[[1, 0], [1, 1]]`, a shear at 1:1; the base is sheared once and the
-  twelve 30° copies are the same size.
-- **15°** — `90° − 45° − 30°`: the 90° square, the −45° square, the −30° triangular. The net is
-  `[[2, 0], [1, 3]]`, a shear at ×√6; the base is sheared and scaled once and the twenty 15°
-  copies are the same size. Twenty copies at 15° cover 300°, so the arc is open; 24 close.
-
-The ordinary square curve is read as `(a, b)` and drawn with the triangular projection. The
-sheared bases keep whole-number points; the copies are equal-size screen rotations of the
-base. The live page has an **individual-curves table**: every copy with its letter, base, name,
-face, angle, size and S/E reverse. The frozen 2026-12-04 copy without the table is
-`/rotator-mixed-exp/`. The page prints the net matrix over its divisor. The rotations are **calculated at draw
-time**; no rotation table is saved, because the formula is the record and a saved set would be
-a second copy that can drift. The page is static, for screen or print.
+- **60°** — one triangular stable row; six equal copies end to end; the joins 120°.
+- **30°** — the 30° expand + 30° contract pair; twelve copies end to end at 30°; the joins 150°;
+  the sizes alternate ×√3 and ×1.
+- **15°** — the square 45° and triangular 30° layers, 8 + 12 copies end to end; the joins
+  135°/150°; the 15° is the difference of the layer turns.
+- The **individual-curves table** lists the copies; the **sheared** versions are frozen at
+  `/rotator-mixed-exp/`. The rotations are calculated at draw time; the formula is the record.
 
 ## What this does not claim
 
