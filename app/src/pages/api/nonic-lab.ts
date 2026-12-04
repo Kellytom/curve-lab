@@ -72,6 +72,18 @@ export const POST = async ({ request }: { request: Request }): Promise<Response>
     mkdirSync(path.dirname(BACKUP), { recursive: true });
     copyFileSync(REGISTRY, BACKUP);
     registry.curves.push(library);
+    // the seed keeps one set per record, as every other writer does
+    registry.sets = registry.sets || [];
+    registry.sets.push({
+      uid: `set-${uid}`,
+      name,
+      inner_uid: uid,
+      border_uid: uid,
+      rotation: 0,
+      pieces: 1,
+      perSide: 9,
+      importance: 0,
+    });
     const temp = `${REGISTRY}.tmp`;
     writeFileSync(temp, `${JSON.stringify(registry, null, 2)}\n`);
     renameSync(temp, REGISTRY);

@@ -1,3 +1,10 @@
+## 2026-12-03 — the lace ring (next)
+
+Build `/lace-lab/`: a 1200 tile drawn four times, turned 90° about 0 0 with the integer step
+`(x, y) → (−y, x)`, the legs of neighbouring copies meeting. Proves: each copy's points are the
+exact turn of the previous copy, compared not drawn; the page opens with the ring; `npm --prefix
+app run check` is 0 errors. Entry point: `/lace/` lists the 19 nonic-able curves and their tiles.
+
 # PLAN-int — the next few sessions
 
 **This is a rolling plan.** The top row that is not marked landed is the next

@@ -1261,3 +1261,14 @@ points, got 11"; the page now names the count and refuses to open it.
   may be impossible) or leave it out of the nonic list and say why.
 - Proof: every entry in `NONIC_CHOSEN` has exactly ten points, or the generator prints the
   ones it refuses and the reason.
+
+## Open — the lace lab and the two red checks — 2026-12-03
+
+- [ ] **The rotation lab (`/lace-lab/`)** — the next action: four copies of a 1200 tile turned
+      90° about 0 0 with `(x, y) → (−y, x)`. `/lace/` is the list; this is the ring.
+- [ ] **`scripts/check-nonic-lab.mjs`** is red on four checks: it reads dots' model attributes
+      while a fitted view draws them transformed. Fix the measuring, not the page.
+- [ ] **`tests/test_catalogue_quintic.py`** reads `rungs`; the catalogue file carries `spans`
+      (DeepSeek2's migration). Decide the reading and amend the test with the reason.
+- [ ] **A tile's leg distance is per curve** (500/600/750). Decide whether the series wants one
+      number (500) — it costs 17 % on amper and 33 % on knot-loop-6. Rule: `state/LACE-int.md`.

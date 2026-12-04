@@ -22,7 +22,7 @@ code{font:12px ui-monospace,Menlo,monospace;background:#f2ead8;padding:1px 4px}
 a{color:#8c6a21}
 .progress{background:#fffdf7;border:1px solid #d8ccae;padding:14px 16px;margin:0 0 22px}
 .bar{height:12px;background:#efe7d3;border:1px solid #d8ccae;margin:0 0 8px}
-.fill{height:100%;background:#8c6a21;width:66.8%}
+.fill{height:100%;background:#8c6a21;width:65.5%}
 .count{font:11px ui-monospace,Menlo,monospace;color:#7b6c4e}
 .tablewrap{overflow-x:auto;margin:0 0 18px}
 table{border-collapse:collapse;width:100%;font:11px/1.45 ui-monospace,Menlo,monospace}
@@ -35,7 +35,7 @@ tr:nth-child(even) td{background:#fcf8ee}
 <h1>Todo</h1>
 <div class="progress">
 <div class="bar"><div class="fill"></div></div>
-<div class="count">135 / 202 done · 67% · read-only twin of
+<div class="count">135 / 206 done · 66% · read-only twin of
 <a href="../TODO.md">TODO.md</a> · regenerate with <code>scripts/todo.py</code></div>
 </div>
 <h1>Focused todo</h1>
@@ -587,13 +587,83 @@ tr:nth-child(even) td{background:#fcf8ee}
 <h2>Deferred from the catalogue-to-Inkscape build — 2026-11-30</h2>
 <li><strong>The 209 curves not on <code>/plates</code> cannot be picked.</strong> The page shows the 203 kept</li>
 <p>curves; the other 209 have no <code>[ ]</code> button, so a mark cannot reach the database and the build cannot see them. Close it either way: send the uids (the record builder reads the registry by uid, so the page is not required), or change the filter to show all 412.</p>
-<li><strong>The 7 non-symmetric station curves are out of the first build.</strong> <code>amper</code>,</li>
-<p><code>curlicue</code>, <code>m-coarse</code>, <code>involute-fit</code>, <code>euler-fit</code>, <code>logspiral-fit</code>, <code>knot-6</code> — no vertical mirror and no half-turn, so the half cut does not apply to them. The first build covers the 33 symmetric station curves (30 mirrors, 3 half-turns). The 7 need their own pass, without the fold. <code>amper</code> and <code>knot-6</code> are also two of the 6 curves that convert exactly at degree 5, so they are worth doing early.</p>
+<li><strong>The 7 non-symmetric station curves are in the build after all.</strong> <code>amper</code>,</li>
+<p><code>curlicue</code>, <code>m-coarse</code>, <code>involute-fit</code>, <code>euler-fit</code>, <code>logspiral-fit</code>, <code>knot-6</code> have no vertical mirror and no half-turn, so the half cut does not apply — but the Hermite construction never needed a symmetry, only the cuts, so all 40 station curves are converted (<code>scripts/catalogue_quintic.py</code>). The symmetry is used as a check on the 33 that have one, not as a shortcut. <code>amper</code> and <code>knot-6</code> convert exactly at the quintic rung.</p>
 <li><strong>The 18 path curves are a second form, not a symmetry question.</strong></li>
-<p><code>x = C(t)^p</code>, <code>y = S(t)^q</code>; symmetric in the formula, but with no station form, so the station pipeline does not build them. They need the exponent emitter. Out of the first build; not forgotten.</p>
+<p><code>x = C(t)^p</code>, <code>y = S(t)^q</code>; symmetric in the formula, but with no station form, so the station pipeline does not build them. They need the exponent emitter. Out of the first build; not forgotten. The open decision: a rational span needs <code>weights</code>, and the contract pins <code>weights: null</code>, so either the contract opens weights on both sides or the record carries a measured polynomial chain with a <code>fitError</code>. That is the operator&#x27;s call (<code>state/PLAN-int.md</code>, 2026-11-30).</p>
 <h2>Deferred — the banned words in older files — 2026-11-30</h2>
 <li><code>ladder</code>, <code>descent</code> and <code>fold</code> are banned as names (both AGENTS files, 2026-11-30).</li>
 <p>New writing obeys. Older state files by other agents still carry them; a sweep is a separate action and must not rewrite another session&#x27;s record blind.</p>
 <li>The web idiom <strong>above the fold</strong> and the files <code>state/FOLD-int.md</code> /</li>
 <p><code>scripts/fold_report.mjs</code> are named after it. The idiom is standard web language, not the banned name; renaming the files is a code change with references.</p>
+<h2>Deferred — the mailbox read, 2026-11-30</h2>
+<li><code>scripts/mailbox.py --read 1</code> prints 249 lines, so <code>tests.test_mailbox</code> fails its</li>
+<p>&quot;the read is short&quot; check (120). <code>archive/notes/deep-to-side.md</code> lists its entries oldest first — 2026-11-20 at the top, 2026-11-27 further down — so the reader&#x27;s &quot;newest entry&quot; is the whole first block. Found while running the gate on the catalogue build; the file belongs to the other session, so the fix (order the file newest first, or make the reader pick by date) is theirs to choose.</p>
+<h2>Deferred — the slash commands that go missing, 2026-12-01</h2>
+<p>The operator: &quot;you lost / fhandon as well yesterday and had to remake it ... track down the bug that is doing these bad things.&quot; The register and the restore command now make a loss cheap to undo (<code>state/COMMANDS-int.md</code>, <code>scripts/restore_commands.py</code>); this row is the cause, which is still unknown.</p>
+<li><strong>Find what removes a command file from disk.</strong> One loss is explained: commit</li>
+<p><code>b209486b</code> (<code>data: sync</code>) committed a staged rename of four commands into <code>dev/commands/</code>, because <code>scripts/sync-data.sh</code> ran a plain <code>git commit</code> and took the whole index. It now commits with <code>--only</code> and named paths. The <code>/fhandon</code> loss of 2026-11-29 left no trace in git, so it happened on disk. Look for other writers: <code>grep -rn &quot;commands/&quot; scripts/ bin/</code> and the LaunchAgents in <code>~/Library/LaunchAgents</code>, and check <code>~/.local/share/opencode/log/opencode.log</code> for writes under <code>.config/opencode/commands</code> or <code>.opencode/commands</code>.</p>
+<li><strong>Prove the fix, do not assume it.</strong> A test that a command file survives a sync</li>
+<p>cycle: run <code>scripts/sync-data.sh</code> with a modified command and confirm it is not committed by the sync.</p>
+<h2>Deferred — the banned names in older text, 2026-12-01</h2>
+<p>The rule (operator): the three names in <code>AGENTS.md</code> §Words that are not allowed are banned in any file, at any time. My new writing is clean; the older files still carry them and are swept as their own action, not mixed into a feature commit.</p>
+<li><strong><code>state/DESIGN-int.md</code></strong>, the offset and rail sections, lines ~505, 511, 872, 895,</li>
+<p>943–944, 958, 977, 1097: &quot;fold&quot; as a name for a computed value and as a verb. Replace with &quot;cut off&quot;, &quot;loop through itself&quot;, &quot;the offset guard&quot;, &quot;the guard value&quot;.</p>
+<li><strong><code>LTMemory-int.md</code></strong>, lines ~343 and ~349: &quot;the rung ladder&quot; and &quot;the 3-4-5 ladder&quot;.</li>
+<p>Say &quot;the chain sizes&quot; and &quot;the p-triple steps&quot;.</p>
+<li><strong><code>workbench/ph-nth-sandbox.html</code></strong> and its generator: the sandbox titles the boxes</li>
+<p>with the banned word; rename in the generator, then rebuild.</p>
+<li>Method: one commit per file, a <code>grep -rn</code> proof that the file is clean, and no</li>
+<p>rewording of the maths while doing it.</p>
+<h2>The rows and the printed formula disagree, 2026-12-01</h2>
+<p>Found while putting the curves on <code>/picks/</code> by formula. For <strong>all 40</strong> polynomial curves, integrating the stored <code>speedX</code>/<code>speedY</code> rows does not reproduce the formula printed for that uid. <code>c-0022</code> is the clearest: the rows give <code>x = t</code> and a quartic <code>y</code>; the printed formula is a septic in <code>x</code> and a quartic in <code>y</code>, mirrored about <code>x = −79/105</code>.</p>
+<li>Decide which object each uid keeps (redo.md R7). The printed formula is treated as the</li>
+<p>curve for now, by the operator&#x27;s rule. Either regenerate the rows from the formula, or drop the rows and make the formula the record.</p>
+<li>The check to write: for each curve, integrate its rows and compare with its printed</li>
+<p>formula; the same script prints which uids still differ, so the fix cannot silently regress.</p>
+<h2>The page draws one curve and prints another, 2026-12-01</h2>
+<p><code>/picks/</code> now prints each curve&#x27;s formula (from <code>data/curves.json</code>) and, in the same page, draws the figures, cuts and chains from the stored rows. Those are two different curves for every one of the 40 uids, so the page contradicts itself.</p>
+<li>The figures come from <code>picked()</code> in <code>app/src/pages/picks.astro</code>: <code>source.speedX</code>,</li>
+<p><code>source.speedY</code> and the report&#x27;s <code>cuts</code>/<code>chains</code>, all row-derived.</p>
+<li>The Inkscape record (<code>quintic-from-catalogue.json</code>) is row-derived too, so the exported</li>
+<p>chains are the other curve.</p>
+<li>Fix after R7: derive the cuts and chains from the printed formula (the roots of its own</li>
+<p>derivative), then let the figures read the same formula the table prints.</p>
+<li>Until then the page says so in one line under the first figure, so a reader is not told a</li>
+<p>drawing is the formula&#x27;s curve when it is not.</p>
+<h2>Deferred from the nonic lab — 2026-12-01</h2>
+<li><strong>The hub is not the centre of the 72 grid yet.</strong> It is an independent point input; the</li>
+<p>operator asked for it to focus the centre 12×12 of the big grid, so a drag in either place moves the same control point. Cells 30..42 of the 72 grid are the hub&#x27;s range.</p>
+<li><strong>The export chain does not record its error.</strong> Eight six-point spans are written for</li>
+<p>Inkscape with a note saying how they were placed, not how far they are from the nonic.</p>
+<li><strong>The LaTeX is plain text with slashes</strong>, so KaTeX shows <code>1786/3</code> rather than a stacked</li>
+<p>fraction; it needs <code>\frac</code> and <code>^{}</code> if it is to be typeset rather than read.</p>
+<li><strong><code>kappa</code> is null</strong> on both end frames of a saved nonic; a reader that wants curvature at</li>
+<p>the ends gets nothing.</p>
+<li><strong>The 72 grid snaps</strong> a loaded chosen curve to whole cells; the rounding cost is not shown.</li>
+<p>If a design needs the curve exactly, that is the R7 question, not a grid setting.</p>
+<h2>Deferred — something in a control file blocks the ask — 2026-12-01 18:49</h2>
+<p><strong>pending.</strong> The operator, 2026-12-01 18:36:</p>
+<div class="note">&quot;there is someting blocking you in a control file; agents or something. you are forgetting to do what i ask, taking out good code, and hesitating to do what i ask.&quot;</div>
+<li>The fault seen in the session: an instruction to move a diagram was met by searching</li>
+<p><code>TODO.md</code> and the state files instead of moving the block; working code was replaced rather than kept beside the new code; and the ask waited on a check that had not been asked for.</p>
+<li>The work: find the line in the control files (<code>AGENTS.md</code>, the instructions under</li>
+<p><code>~/.config/opencode/</code>, or a command file) that produces that ordering, name the file and the line, and write the correction where the next session reads it.</p>
+<li>Proof it is fixed: a later session carries out the operator&#x27;s sentence straight away,</li>
+<p>keeps the working code beside the change, and does not search for a sentence it was given in the same conversation.</p>
+<h2>Deferred — chosen curves above degree 9 in the nonic list — 2026-12-01 20:40</h2>
+<p><strong>pending.</strong> <code>app/src/lib/nonic-chosen.ts</code> holds curves with 11 or more control points (c-0066, c-0068, c-0071, c-0072, c-0073, c-0074, c-0075, c-0078, c-0084, c-0085, c-0086 and others), because <code>scripts/nonic_chosen.py</code> elevates a curve *up* to degree 9 but never checks the ones already above it. Choosing one used to throw &quot;a quintic needs six control points, got 11&quot;; the page now names the count and refuses to open it.</p>
+<li>Decide per curve: reduce it to a nonic (exact only when the split conditions hold, so it</li>
+<p>may be impossible) or leave it out of the nonic list and say why.</p>
+<li>Proof: every entry in <code>NONIC_CHOSEN</code> has exactly ten points, or the generator prints the</li>
+<p>ones it refuses and the reason.</p>
+<h2>Open — the lace lab and the two red checks — 2026-12-03</h2>
+<label class="task"><input type="checkbox" disabled><span><strong>The rotation lab (<code>/lace-lab/</code>)</strong> — the next action: four copies of a 1200 tile turned</span></label>
+<p>90° about 0 0 with <code>(x, y) → (−y, x)</code>. <code>/lace/</code> is the list; this is the ring.</p>
+<label class="task"><input type="checkbox" disabled><span><strong><code>scripts/check-nonic-lab.mjs</code></strong> is red on four checks: it reads dots&#x27; model attributes</span></label>
+<p>while a fitted view draws them transformed. Fix the measuring, not the page.</p>
+<label class="task"><input type="checkbox" disabled><span><strong><code>tests/test_catalogue_quintic.py</code></strong> reads <code>rungs</code>; the catalogue file carries <code>spans</code></span></label>
+<p>(DeepSeek2&#x27;s migration). Decide the reading and amend the test with the reason.</p>
+<label class="task"><input type="checkbox" disabled><span><strong>A tile&#x27;s leg distance is per curve</strong> (500/600/750). Decide whether the series wants one</span></label>
+<p>number (500) — it costs 17 % on amper and 33 % on knot-loop-6. Rule: <code>state/LACE-int.md</code>.</p>
 </main></body></html>

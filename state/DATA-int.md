@@ -118,6 +118,7 @@ Rows are counted by `data_audit.py` (2026-11-17).
 | `quintic-connect.json` | `curve-lab.connect/1` | record | `scripts/quintic-connect.ts` | the stations and spans with their measured joins |
 | `quintic-from-catalogue.json` | `curve-lab.quintic/1` | record | `scripts/catalogue_quintic.py` | the 40 chosen station curves as quintic spans, exact at their own degree |
 | `quintic-from-catalogue-report.json` | `curve-lab.catalogue-chains/1` | record | `scripts/catalogue_quintic.py` | the same curves at all four rungs: cuts, nodes, exactness and miss |
+| `lace-list.json` | `curve-lab.lace-list/1` | record | `scripts/lace_list.py` | the `/lace/` page: the nonic-able curves and their 1200 tiles |
 | `grade-set.json` | `curve-lab.grade-set/1` | record | `scripts/grade_set.py` | ten catalogued curves at degrees 5, 7 and 9 for the operator's eye |
 | `real-curves.json` | `real-curves/1` | record | `scripts/real_curves.mjs` | the lab, the book, `plate_math.js` |
 | `root-family.json` | `curve-lab.root-family/1` | cache | `scripts/ph_root_search.py` | `scripts/ph_root_search.py` |

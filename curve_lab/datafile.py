@@ -70,6 +70,7 @@ FORMATS = {
     "quintic-from-catalogue-report.json": "curve-lab.catalogue-chains/1",
     "quintic-connect.json": "curve-lab.connect/1",
     "grade-set.json": "curve-lab.grade-set/1",
+    "lace-list.json": "curve-lab.lace-list/1",
     "real-curves.json": "real-curves/1",
     "root-family.json": "curve-lab.root-family/1",
     "sandbox-adders.json": "curve-lab.sandbox-adders/1",

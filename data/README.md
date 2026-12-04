@@ -21,7 +21,7 @@ the exporter overwrites the file from the database.
 Every file is an object with `format`, `note`, `count` and `rows`. `rows` is an
 array (or, for `jobs.json`, an object with `sessions` and `jobs`).
 
-### `curves.json` — 427 rows — `curve-lab.data.curves/1`
+### `curves.json` — 433 rows — `curve-lab.data.curves/1`
 
 One object per curve: the `Curve` row, its `Note`, its `CurveSet` and its
 `CurveMetric`, with the formula. The speed rows and polyline stations come from
