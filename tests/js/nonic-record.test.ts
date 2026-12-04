@@ -194,3 +194,31 @@ test("a name is sanitised the way every desk sanitises it", () => {
   assert.equal(safeName("Wave 3 / 4"), "wave-3of4");
   assert.equal(safeName("  Amper__thin  "), "amper-thin");
 });
+
+test("a triangular tile keeps (a, b) points and stores the projected path", () => {
+  const tri: Point[] = [
+    [-250, 0], [-170, 60], [-90, 120], [-10, 180], [60, 220],
+    [160, 220], [190, 180], [210, 120], [230, 60], [250, 0],
+  ];
+  const plan = planNonic({
+    points: tri,
+    name: "tri-test",
+    baseUid: "c-0001",
+    baseName: "amper",
+    lattice: "triangle",
+    taken: new Map(),
+    uids: new Set(),
+  });
+  assert.equal(plan.ok, true);
+  if (!plan.ok) return;
+  const library = plan.record.library as {
+    path: Point[];
+    params: { nonic: { lattice: string; points: Point[] } };
+  };
+  assert.equal(library.params.nonic.lattice, "triangle");
+  assert.deepEqual(library.params.nonic.points, toStore(tri));
+  const mid = library.path[Math.floor(library.path.length / 2)];
+  // the projection sends (a, b) to (a - b/2, sqrt3/2 b), so the symmetric arch is at x = 0
+  assert.ok(Math.abs(mid[0]) < 1e-6, `mid x ${mid[0]}`);
+  assert.ok(Math.abs(mid[1] - (Math.sqrt(3) / 2) * 220) < 30, `mid y ${mid[1]}`);
+});

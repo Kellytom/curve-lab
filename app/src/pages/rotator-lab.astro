@@ -33,6 +33,11 @@ const registry = JSON.parse(readFileSync(path.join(repoRoot(), "workbench", "cur
     };
   }>;
 };
+const triangleList = JSON.parse(readFileSync(path.join(repoRoot(), "workbench", "triangle-list.json"), "utf8")) as {
+  tiles: Array<{ uid: string; name: string }>;
+};
+const triangleTiles = triangleList.tiles;
+
 const saved = registry.curves
   .filter((curve) => curve.params?.rotator?.chain?.length)
   .map((curve) => ({
@@ -60,7 +65,9 @@ const saved = registry.curves
     Two displays, because the two sets of angles live on different lattices. <strong>Square</strong> holds 45° and 90°; a 45° step is <code>(x, y) → (x − y, x + y)</code>,
     which is exact but grows by √2, and its contract is the same map divided by 2.
     <strong>Triangle</strong> holds 30° and 60° in Eisenstein coordinates <code>(a, b)</code>;
-    its turns are exact whole numbers. The 15° wedge is a <strong>third display</strong>, not
+    its turns are exact whole numbers. It uses its own curve set — <code>tri-arch-500</code> is
+    designed in <code>(a, b)</code> — so the projection does not distort the curve. The square
+    tiles belong to the square display. The 15° wedge is a <strong>third display</strong>, not
     built yet: it combines a 45° square step with a 30° triangular step (45° − 30° = 15°),
     which divides the circle into 24 exact wedges.
   </p>
@@ -163,13 +170,14 @@ const saved = registry.curves
   </p>
   <p class="rot-note">
     <strong>What the save keeps.</strong> The drawing is stored as separate branches; the exact
-    ten points of every placed curve, the table's rows and the lattice are in
-    <code>params.rotator</code>. The name is a key: a taken name is refused with its owner named,
+    ten points of every placed curve in both the display frame and the lattice's own basis, the
+    table's rows and the lattice are in <code>params.rotator</code>. The name is a key: a taken name is refused with its owner named,
     and the uid is minted beside the first curve. Opening a saved chain from the list below puts
     its table back on the page.
   </p>
 
   <script type="application/json" id="rot-tiles" set:html={JSON.stringify(tiles)}></script>
+  <script type="application/json" id="rot-triangle-tiles" set:html={JSON.stringify(triangleTiles)}></script>
   <script type="application/json" id="rot-saved" set:html={JSON.stringify(saved)}></script>
 </BaseLayout>
 

@@ -12,6 +12,8 @@ best practice to keep track of the rotation and the original."
 
 **The page:** `app/src/pages/rotator-lab.astro`.
 **The maths:** `app/src/lib/chain.ts` (the letters, the steps, the walk, the closure).
+**The triangular tiles:** `workbench/triangle-list.json`, made by
+`app/scripts/make-triangle-tile.mjs`; the first is `c-0001d tri-arch-500`, ten `(a, b)` points.
 **The regularizer:** `app/src/lib/regularize.ts` (level the feet, 500 apart, keep the original).
 **The record plan:** `app/src/lib/rotator-record.ts`; the route `app/src/pages/api/rotator-lab.ts`.
 **The test:** `tests/js/chain.test.ts`, `tests/js/regularize.test.ts`,
@@ -68,9 +70,12 @@ A 45° turn that keeps the size is **not** offered: it is not a whole-number map
 | 30° contract | the same, divided by 3 | ×1/√3 |
 
 A 30° turn that keeps the size is **not** offered: it is not a whole-number map. The triangle
-tab reads each tile's numbers as `(a, b)` and draws the triangular projection (the √3 appears
-once, at the drawing). **15° is the third display** — a 45° square step combined with a 30°
-triangular step, 24 wedges — and is not built yet.
+tab has its **own curve set**, designed in `(a, b)`: `tri-arch-500` (uid `c-0001d`) is ten
+Eisenstein control points whose screen control points are a symmetric arch. The drawing applies
+`(a, b) → (a − b/2, √3/2 b)`, the isometry of the triangular lattice, so the curve is not
+distorted. The square tiles belong to the square display; they are not reinterpreted as
+triangular coordinates (that was the distortion). **15° is the third display** — a 45° square
+step combined with a 30° triangular step, 24 wedges — and is not built yet.
 
 ## The walk and the closure
 
@@ -98,6 +103,11 @@ scaled so the straight distance between the feet is 500, and snapped to the half
 - `params.nonic.regular` — the chord, the angle, the matrix, the leg, the grid and the snap move;
 - `library.transform` — **identity**: the rotation is provenance, not a display turn.
 
+A **triangular** tile is different in kind: its `params.nonic.points` are `(a, b)`, and its
+stored `path` is the projection `(a − b/2, √3/2 b)`, so `/plates` and `/figures` draw the
+same curve the lab draws. `params.nonic.lattice: "triangle"` says which basis the integers are
+in. The first is `c-0001d tri-arch-500`; `workbench/triangle-list.json` lists the set.
+
 The **12 × 12 control-point redesign** (redefining the curves so they fit the grid by changing
 the control points) is unfinished. The current regularizer levels and scales the existing
 tiles; it does not redesign them. That is the next curve-side job.
@@ -111,8 +121,9 @@ tiles; it does not redesign them. That is the next curve-side job.
       Check: `chain.test.ts`.
 - [x] A 45° expand followed by a 45° contract is 90° at ×1 and closes in 4 repeats. Check:
       `chain.test.ts`; the live check reads the page's state (2 rows, 4 repeats, 8 curves).
-- [x] The triangle display maps the pair to 30° expand / 30° contract, nets 60° and closes in 6.
-      Check: `check-rotator-lab.mjs`.
+- [x] The triangle display uses the triangular tile set and closes in three repeats: the eight
+      rows net −120°, not the square pair's 60°. Check: `check-rotator-lab.mjs` (24 paths, 3
+      repeats, −120°).
 - [x] An open chain is drawn and indicated, not refused. Check: `check-rotator-lab.mjs` makes
       the chain open, reads "open", draws 3 repeats and counts 9 paths.
 - [x] Every tile's two feet are level, 500 apart and on 50. Check: `regularize.test.ts` and the
@@ -125,6 +136,8 @@ tiles; it does not redesign them. That is the next curve-side job.
 ## What is not built
 
 - The 15°/24-fold **third display** (square and triangle combined).
+- More triangular tiles: only `tri-arch-500` exists; the table uses it eight times. The
+  triangular family needs the same design pass as the square tiles.
 - The **12 × 12 control-point redesign** of the tiles.
 - Loading a saved chain **by uid into the table** uses the embedded saved list; a chain saved
   after the page was built needs one reload, which the dev server does on the next request.

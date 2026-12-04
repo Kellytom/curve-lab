@@ -1,0 +1,11 @@
+{
+ "format": "curve-lab.triangle-list/1",
+ "note": "curves designed on the Eisenstein lattice (a, b); project with (a - b/2, sqrt(3)/2 b)",
+ "count": 1,
+ "tiles": [
+  {
+   "uid": "c-0001d",
+   "name": "tri-arch-500"
+  }
+ ]
+}

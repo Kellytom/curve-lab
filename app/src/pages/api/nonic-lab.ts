@@ -31,6 +31,7 @@ export const POST = async ({ request }: { request: Request }): Promise<Response>
     original?: Point[];
     regular?: Record<string, unknown>;
     transform?: Record<string, unknown>;
+    lattice?: string;
   };
   try {
     raw = (await request.json()) as typeof raw;
@@ -79,6 +80,7 @@ export const POST = async ({ request }: { request: Request }): Promise<Response>
       original: Array.isArray(raw.original) ? raw.original : undefined,
       regular: raw.regular && typeof raw.regular === "object" ? raw.regular : undefined,
       transform: raw.transform && typeof raw.transform === "object" ? raw.transform : undefined,
+      lattice: raw.lattice === "triangle" ? "triangle" : undefined,
       taken,
       uids,
     });

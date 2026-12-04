@@ -1,7 +1,7 @@
 {
  "format": "curve-lab.data.curves/1",
  "note": "One object per curve: the Curve row, its Note, its CurveSet, its metric and its formula.",
- "count": 440,
+ "count": 441,
  "rows": [
   {
    "uid": "c-0001",
@@ -255,6 +255,57 @@
     "note": "nonic of c-0001 (amper): ten control points, exact formula on the store grid; the path is sampled from them",
     "chosen": false,
     "updatedAt": "2026-12-04T04:50:33.857Z"
+   },
+   "set": null,
+   "metric": null
+  },
+  {
+   "uid": "c-0001d",
+   "name": "tri-arch-500",
+   "family": "nonic",
+   "lists": "[\"nonic\"]",
+   "aliases": "[]",
+   "starred": false,
+   "candidate": false,
+   "status": "kept",
+   "pngIgnored": true,
+   "createdAt": "2026-12-04T06:33:05.201Z",
+   "stars": null,
+   "formula": {
+    "plain": "polyline through 361 stations, (-250, 0) to (250, 0)",
+    "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
+    "parameter": "k = 0 … station count − 1",
+    "search": "polyline 361 stations from (-250, 0) to (250, 0); no metric yet",
+    "use": "no metric yet"
+   },
+   "note": {
+    "uid": "c-0001d",
+    "name": "tri-arch-500",
+    "importance": 0,
+    "rotation": 0,
+    "pieces": 1,
+    "borderUid": null,
+    "perSide": 9,
+    "borderTurn": 0,
+    "offsets": 0,
+    "widthPct": 1,
+    "plus": 2,
+    "minus": 0,
+    "profile": "bow",
+    "formula": "{\"format\":\"curve-lab.nonic-formula/1\",\"plain\":\"x(t) = −18225000 +52488000t −91854000t^4 +551124000t^5 −1530900000t^6 +1942056000t^7 −1141614000t^8 +255150000t^9;  y(t) = 39366000t −183708000t^4 +183708000t^5 −52488000t^7 +13122000t^8\",\"centred\":\"x(t) = −800533125/32 +52488000t −91854000t^4 +551124000t^5 −1530900000t^6 +1942056000t^7 −1141614000t^8 +255150000t^9;  y(t) = −217333125/16 +39366000t −183708000t^4 +183708000t^5 −52488000t^7 +13122000t^8\",\"offset\":[\"217333125/32\",\"217333125/16\"],\"origin\":[\"-18225000\",\"0\"],\"source\":\"nonic lab, ten control points on the store grid\"}",
+    "originX": "-18225000",
+    "originY": "0",
+    "midX": "217333125/32",
+    "midY": "217333125/16",
+    "params": "{\"parent\":\"c-0001\",\"parentName\":\"amper\",\"variantOf\":\"c-0001\",\"nonic\":{\"degree\":9,\"points\":[[-18225000,0],[-12393000,4374000],[-6561000,8748000],[-729000,13122000],[4374000,16038000],[11664000,16038000],[13851000,13122000],[15309000,8748000],[16767000,4374000],[18225000,0]],\"grid\":729000,\"whole\":[[-25,0],[-17,6],[-9,12],[-1,18],[6,22],[16,22],[19,18],[21,12],[23,6],[25,0]],\"sampled\":true,\"lattice\":\"triangle\",\"source\":\"ten Eisenstein control points (a, b); project with (a - b/2, sqrt(3)/2 b)\"}}",
+    "grid": null,
+    "stationRule": null,
+    "algorithm": "nonic",
+    "conversion": "{\"algorithm\":\"nonic\",\"status\":\"native\",\"target\":\"nonic\",\"formulaNext\":null}",
+    "transform": "{\"degrees\":0,\"matrix\":[[1,0],[0,1]],\"exact\":true}",
+    "note": "nonic of c-0001 (amper): ten control points, exact formula on the store grid; the path is sampled from them",
+    "chosen": false,
+    "updatedAt": "2026-12-04T06:33:05.201Z"
    },
    "set": null,
    "metric": null

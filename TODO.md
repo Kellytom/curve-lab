@@ -1277,6 +1277,8 @@ points, got 11"; the page now names the count and refuses to open it.
       redesign. Rule and record: `state/LACE-int.md` §3.
 - [ ] **The 15° / 24-fold third display** — 45° square step combined with 30° triangular step;
       neither single-lattice display offers it.
+- [ ] **More triangular tiles** — only `tri-arch-500` (`c-0001d`) exists; the triangle display
+      uses it eight times. The triangular family needs its own design pass, like the square one.
 - [ ] **`scripts/check-nonic-lab.mjs`** is red on four checks: it reads dots' model attributes
       while a fitted view draws them transformed. Fix the measuring, not the page.
 - [ ] **`tests/test_catalogue_quintic.py`** reads `rungs`; the catalogue file carries `spans`

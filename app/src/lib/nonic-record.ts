@@ -226,6 +226,8 @@ export type PlanInput = {
   regular?: Record<string, unknown>;
   /** The display rotation, when the curve is not stored as drawn. */
   transform?: Record<string, unknown>;
+  /** The coordinate lattice: "square" (x, y) or "triangle" (a, b). */
+  lattice?: string;
   taken: Taken;
   uids: Set<string>;
 };
@@ -234,7 +236,7 @@ export type Plan =
   | { ok: true; uid: string; name: string; record: Record<string, unknown> }
   | { ok: false; status: number; error: string };
 
-export function planNonic({ points, name, baseUid, baseName, original, regular, transform, taken, uids }: PlanInput): Plan {
+export function planNonic({ points, name, baseUid, baseName, original, regular, transform, lattice, taken, uids }: PlanInput): Plan {
   if (!Array.isArray(points) || points.length !== 10) {
     return { ok: false, status: 400, error: "a nonic needs exactly ten points" };
   }
@@ -262,7 +264,11 @@ export function planNonic({ points, name, baseUid, baseName, original, regular, 
   const store = toStore(points);
   const { speedX, speedY } = speedRows(store);
   const whole = wholeNumber(store);
-  const path = samplePath(points);
+  // a triangular tile's exact points are (a, b); its drawing is the projection
+  const display = lattice === "triangle"
+    ? points.map(([a, b]) => [a - b / 2, (Math.sqrt(3) / 2) * b] as Point)
+    : points;
+  const path = samplePath(display);
   const formula = formulaOf(store);
   const mid = middle(store);
 
@@ -350,7 +356,10 @@ export function planNonic({ points, name, baseUid, baseName, original, regular, 
           grid: whole.grid,
           whole: whole.points,
           sampled: true,
-          source: "ten control points on the store grid",
+          ...(lattice ? { lattice } : {}),
+          source: lattice === "triangle"
+            ? "ten Eisenstein control points (a, b); project with (a - b/2, sqrt(3)/2 b)"
+            : "ten control points on the store grid",
           ...(original ? { original: toStore(original) } : {}),
           ...(regular ? { regular } : {}),
         },
@@ -365,6 +374,8 @@ export function planNonic({ points, name, baseUid, baseName, original, regular, 
         "design points — ten control points, store grid (72,900 per pad pixel), y up",
       formula: "curve coefficients — the same curve in the power basis, store units, exact",
       "params.nonic.points": "design points — ten control points, store grid",
+      "params.nonic.lattice":
+        "square: points are (x, y) and the path is those points; triangle: points are (a, b) and the path is (a - b/2, sqrt(3)/2 b)",
       "params.nonic.whole": "whole-number points — the same ten divided by their common divisor",
       "library.speedX/speedY":
         "tangent rows — the derivative of the coefficients, store units, exact",

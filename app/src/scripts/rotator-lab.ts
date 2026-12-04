@@ -80,8 +80,12 @@ const readJson = <T,>(id: string, fallback: T): T => {
   }
 };
 
-const tiles = readJson<Tile[]>("rot-tiles", []);
+const squareTiles = readJson<Tile[]>("rot-tiles", []);
+const triangleTiles = readJson<Tile[]>("rot-triangle-tiles", []);
 const saved = readJson<SavedChain[]>("rot-saved", []);
+
+const tilesFor = (which: Lattice): Tile[] => (which === "triangle" ? triangleTiles : squareTiles);
+const rowsByLattice: Partial<Record<Lattice, RowState[]>> = {};
 
 let lattice: Lattice = "square";
 let rows: RowState[] = [];
@@ -111,13 +115,15 @@ async function loadPoints(uid: string): Promise<Point[]> {
 
 const defaultTurn = (): Turn => (lattice === "square" ? 45 : 60);
 
-const initialRows = (): RowState[] => {
+const initialRows = (which: Lattice = lattice): RowState[] => {
   // Eight rows: the four-pair ring, flattened so every curve can be tuned on its own.
   // Square: expand + contract is 90° a pair, four pairs close once. Triangle: 30° a
   // pair, eight rows net −120°, three repeats close.
+  const pool = tilesFor(which);
+  const second = which === "square" ? Math.min(2, Math.max(0, pool.length - 1)) : Math.min(1, Math.max(0, pool.length - 1));
   return Array.from({ length: 8 }, (_, index) => {
-    const row = defaultRow(index % 2 === 0 ? 0 : 2);
-    if (lattice === "square") {
+    const row = defaultRow(index % 2 === 0 ? 0 : second, which);
+    if (which === "square") {
       row.turn = 45;
       row.mode = index % 2 === 0 ? "expand" : "contract";
     } else {
@@ -128,10 +134,11 @@ const initialRows = (): RowState[] => {
   });
 };
 
-const defaultRow = (index: number): RowState => {
-  const tile = tiles[index % Math.max(1, tiles.length)] ?? { uid: "c-0022k", name: "wave3-balance-1200" };
+const defaultRow = (index: number, which: Lattice = lattice): RowState => {
+  const pool = tilesFor(which);
+  const tile = pool[index % Math.max(1, pool.length)] ?? { uid: "c-0022k", name: "wave3-balance-1200" };
   const turn = defaultTurn();
-  const modes = DISPLAYS[lattice].find((entry) => entry.turn === turn)?.modes ?? ["stable"];
+  const modes = DISPLAYS[which].find((entry) => entry.turn === turn)?.modes ?? ["stable"];
   return {
     uid: tile.uid,
     name: tile.name,
@@ -197,10 +204,10 @@ function renderTable(): void {
     const curve = cell();
     curve.appendChild(
       makeSelect(
-        tiles.map((tile) => ({ value: tile.uid, text: `${tile.uid} · ${tile.name}` })),
+        tilesFor(lattice).map((tile) => ({ value: tile.uid, text: `${tile.uid} · ${tile.name}` })),
         row.uid,
         (value) => {
-          const tile = tiles.find((one) => one.uid === value);
+          const tile = tilesFor(lattice).find((one) => one.uid === value);
           if (!tile) return;
           row.uid = tile.uid;
           row.name = tile.name;
@@ -517,7 +524,7 @@ async function draw(): Promise<void> {
       mode: row.mode,
       reverse: row.reverse,
     }));
-    const chain = buildChain(lattice, chainRows, lattice === "triangle");
+    const chain = buildChain(lattice, chainRows, false);
     const closure = closureOf(chain);
     const wanted = $<HTMLSelectElement>("rot-repeat-count").value;
     const repeats = wanted === "auto" ? (closure.closed ? closure.repeats : 1) : Math.max(1, Math.min(12, Number(wanted) || 1));
@@ -548,7 +555,7 @@ async function draw(): Promise<void> {
       .join(" · ");
     $("rot-lattice-note").textContent =
       lattice === "triangle"
-        ? "triangle: each tile's numbers are read as (a, b) and the picture is the triangular projection"
+        ? "triangle: the curve is designed in (a, b); the picture is (a − b/2, √3/2 b), the triangular isometry"
         : "";
 
     last = {
@@ -629,22 +636,22 @@ async function save(): Promise<void> {
 }
 
 function setLattice(next: Lattice): void {
+  if (next === lattice) return;
+  rowsByLattice[lattice] = rows;
   lattice = next;
-  const mapTurn = (turn: Turn): Turn => {
-    if (lattice === "triangle") {
-      if (turn === 45) return 30;
-      if (turn === 90) return 60;
-      return turn;
-    }
-    if (turn === 30) return 45;
-    if (turn === 60) return 90;
-    return turn;
-  };
-  for (const row of rows) row.turn = mapTurn(row.turn);
+  const kept = rowsByLattice[next];
+  if (kept) {
+    rows = kept;
+    facesSet = true;
+  } else {
+    rows = initialRows(next);
+    rowsByLattice[next] = rows;
+    facesSet = false;
+    orientationTouched = false;
+  }
   document.querySelectorAll<HTMLButtonElement>("[data-lattice]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.lattice === next));
   });
-  syncRows();
   renderTable();
   void draw();
 }
@@ -657,8 +664,9 @@ function loadSavedChain(uid: string): void {
   document.querySelectorAll<HTMLButtonElement>("[data-lattice]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.lattice === lattice));
   });
+  rowsByLattice[record.lattice] = rows;
   rows = record.chain.map((entry) => {
-    const tile = tiles.find((one) => one.uid === entry.uid);
+    const tile = tilesFor(lattice).find((one) => one.uid === entry.uid);
     return {
       uid: entry.uid,
       name: tile?.name || entry.name,
@@ -668,6 +676,7 @@ function loadSavedChain(uid: string): void {
       reverse: entry.reverse === true,
     };
   });
+  rowsByLattice[lattice] = rows;
   syncRows();
   nameTouched = true;
   $<HTMLInputElement>("rot-save-name").value = `${record.name}-new`;
@@ -680,7 +689,7 @@ document.addEventListener("DOMContentLoaded", () => {
     button.addEventListener("click", () => setLattice(button.dataset.lattice === "triangle" ? "triangle" : "square"));
   });
   $<HTMLButtonElement>("rot-add").addEventListener("click", () => {
-    rows.push(defaultRow(rows.length));
+    rows.push(defaultRow(rows.length, lattice));
     renderTable();
     void draw();
   });
@@ -691,11 +700,12 @@ document.addEventListener("DOMContentLoaded", () => {
     nameTouched = true;
   });
 
-  if (!tiles.length) {
-    $("rot-pad-status").textContent = "no 1200 tiles yet: build one from /lace/ first";
+  if (!squareTiles.length && !triangleTiles.length) {
+    $("rot-pad-status").textContent = "no tiles yet: build one from /lace/ first";
     return;
   }
-  rows = initialRows();
+  rows = initialRows("square");
+  rowsByLattice.square = rows;
   const wanted = new URLSearchParams(location.search).get("chain");
   if (wanted) loadSavedChain(wanted);
   else {

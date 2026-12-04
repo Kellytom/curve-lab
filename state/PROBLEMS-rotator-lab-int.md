@@ -76,7 +76,25 @@ the default closes in one repeat.
 **Guard.** `check-rotator-lab.mjs` counts eight rows, the letters A–H, eight paths and one
 repeat; the name boxes are in the table.
 
-## 6 · Open was treated as the failure case
+## 6 · The triangle display distorted the curves
+
+The operator, 2026-12-04: "is there any way to make 'Triangle holds 30° and 60° in Eisenstein
+coordinates (a, b); its turns are exact whole numbers' so that the curves are not distorted?"
+
+**What was wrong.** The triangle tab read a **square** tile's `(x, y)` as `(a, b)`. The two
+lattices have different metrics, so the same numbers are a different curve; the projection then
+looked like a distortion. The exact 30°/60° turns were real, but the curves were not triangular.
+
+**The fix.** The triangle tab has its own tile set designed in `(a, b)`. The first is
+`c-0001d tri-arch-500`: the screen control points are a symmetric arch, and the stored points
+are `a = x + b/2`, so they are whole Eisenstein coordinates. The drawing applies
+`(a, b) → (a − b/2, √3/2 b)`, the triangular isometry. No square tile is reinterpreted. The
+chain nets −120° and closes in three repeats.
+
+**Guard.** `check-rotator-lab.mjs` switches to the triangle and reads 8 rows, 24 paths, 3
+repeats, −120°, closed. The page names the curve `tri-arch-500`, not a square tile.
+
+## 7 · Open was treated as the failure case
 
 The operator, 2026-12-03: "dont worry if they dont close... that is a serious option, and just
 has to be indicated." The first version drew one copy for an open chain and made "closed" sound

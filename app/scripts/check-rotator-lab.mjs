@@ -88,7 +88,9 @@ await nameBox.blur();
 const named = await readState();
 check(named !== null && named.rows[0].name === "A-typed", "a typed name is kept on the row");
 const reversed = page.locator("#rot-chain-body tr").nth(1).locator('input[type="checkbox"]');
-await page.locator("#rot-chain-body tr").nth(1).locator("select").nth(1).selectOption("left");
+const faceSelect = page.locator("#rot-chain-body tr").nth(1).locator("select").nth(1);
+const currentFace = await faceSelect.inputValue();
+await faceSelect.selectOption(currentFace === "left" ? "right" : "left");
 await page.waitForFunction(
   () => document.querySelectorAll("#rot-chain-body tr")[1]?.querySelector('input[type="checkbox"]')?.checked === true,
   { timeout: 10000 },
