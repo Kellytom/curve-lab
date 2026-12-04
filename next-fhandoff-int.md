@@ -1,7 +1,6 @@
 ```text
-Read state/HANDOFF-int.md, and state/DESK-STANDARD-int.md for the save rules.
-Build /lace-lab/: open a 1200-series curve and draw four copies turned 90° about 0 0 with the integer turn (x, y) → (−y, x), then show where the legs of neighbouring copies meet.
-Proves: each point of copy n is the exact integer turn of copy n−1 (compared, not drawn); the four copies close; `npm --prefix app run check` is 0 errors and the page opens with the ring.
+Read state/HANDOFF-int.md. Read app/src/content/docs/docs/handover.md only for durable detail.
+Build /lace-lab/: draw one 1200 tile four times, each copy the 90° integer turn (x, y) → (−y, x) of the one before, and show the ring with the legs of neighbouring copies meeting.
+Proves: each copy's ten points are the exact integer turn of the previous copy (compared point by point, not drawn); the four copies close; `npm --prefix app run check` is 0 errors and the page opens with the ring.
 ```
-
-Source: state/HANDOFF-int.md, 2026-12-03.
+Source: state/HANDOFF-int.md · 2026-12-03 · the previous action (the rotation lab) did not land — `/lace/`, the list it needs, was built instead; this is that action, unchanged.
