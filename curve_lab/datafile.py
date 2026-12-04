@@ -57,6 +57,7 @@ FORMATS = {
     "near-zero.json": "curve-lab.near-zero/1",
     "operator-list.json": "curve-lab.operator-list/1",
     "picks-analysis.json": "picks-analysis/1",
+    "triangle-list.json": "curve-lab.triangle-list/1",
     "picks-formulae.json": "curve-lab.picks-formulae/1",
     "ph-11th-fitted-curves.json": "curve-lab.ph-fitted/1",
     "ph-fitted-curves.json": "curve-lab.ph-fitted/1",

@@ -22,7 +22,7 @@ code{font:12px ui-monospace,Menlo,monospace;background:#f2ead8;padding:1px 4px}
 a{color:#8c6a21}
 .progress{background:#fffdf7;border:1px solid #d8ccae;padding:14px 16px;margin:0 0 22px}
 .bar{height:12px;background:#efe7d3;border:1px solid #d8ccae;margin:0 0 8px}
-.fill{height:100%;background:#8c6a21;width:65.5%}
+.fill{height:100%;background:#8c6a21;width:65.1%}
 .count{font:11px ui-monospace,Menlo,monospace;color:#7b6c4e}
 .tablewrap{overflow-x:auto;margin:0 0 18px}
 table{border-collapse:collapse;width:100%;font:11px/1.45 ui-monospace,Menlo,monospace}
@@ -35,7 +35,7 @@ tr:nth-child(even) td{background:#fcf8ee}
 <h1>Todo</h1>
 <div class="progress">
 <div class="bar"><div class="fill"></div></div>
-<div class="count">135 / 206 done · 66% · read-only twin of
+<div class="count">136 / 209 done · 65% · read-only twin of
 <a href="../TODO.md">TODO.md</a> · regenerate with <code>scripts/todo.py</code></div>
 </div>
 <h1>Focused todo</h1>
@@ -657,9 +657,15 @@ tr:nth-child(even) td{background:#fcf8ee}
 <p>may be impossible) or leave it out of the nonic list and say why.</p>
 <li>Proof: every entry in <code>NONIC_CHOSEN</code> has exactly ten points, or the generator prints the</li>
 <p>ones it refuses and the reason.</p>
-<h2>Open — the lace lab and the two red checks — 2026-12-03</h2>
-<label class="task"><input type="checkbox" disabled><span><strong>The rotation lab (<code>/lace-lab/</code>)</strong> — the next action: four copies of a 1200 tile turned</span></label>
-<p>90° about 0 0 with <code>(x, y) → (−y, x)</code>. <code>/lace/</code> is the list; this is the ring.</p>
+<h2>Open — the rotator lab and the two red checks — 2026-12-03</h2>
+<label class="task"><input type="checkbox" checked disabled><span><strong>The rotator lab (<code>/rotator-lab/</code>)</strong> — the lettered chain table, opened with the eight</span></label>
+<p>curves of the ring (A–H): curve, editable name, face, the turn after it, expand/contract/stable and a reverse; the square (45°/90°) and triangle (30°/60°) displays; open chains drawn and indicated; the save keeps the table, the screen rings and the lattice rings. Proof: <code>tests/js/chain.test.ts</code>, <code>regularize.test.ts</code>, <code>rotator-record.test.ts</code> (all pass) and <code>app/scripts/check-rotator-lab.mjs</code>.</p>
+<label class="task"><input type="checkbox" disabled><span><strong>The 12 × 12 control-point redesign</strong> — the unfinished curve work the operator named:</span></label>
+<p>redefine the curves to fit the grid by changing the control points. The current <code>-500r</code> tiles are a similarity (rotate to level, scale the chord to 500, snap to 50), not a redesign. Rule and record: <code>state/LACE-int.md</code> §3.</p>
+<label class="task"><input type="checkbox" disabled><span><strong>The 15° / 24-fold third display</strong> — 45° square step combined with 30° triangular step;</span></label>
+<p>neither single-lattice display offers it.</p>
+<label class="task"><input type="checkbox" disabled><span><strong>More triangular tiles</strong> — only <code>tri-arch-500</code> (<code>c-0001d</code>) exists; the triangle display</span></label>
+<p>uses it eight times. The triangular family needs its own design pass, like the square one.</p>
 <label class="task"><input type="checkbox" disabled><span><strong><code>scripts/check-nonic-lab.mjs</code></strong> is red on four checks: it reads dots&#x27; model attributes</span></label>
 <p>while a fitted view draws them transformed. Fix the measuring, not the page.</p>
 <label class="task"><input type="checkbox" disabled><span><strong><code>tests/test_catalogue_quintic.py</code></strong> reads <code>rungs</code>; the catalogue file carries <code>spans</code></span></label>

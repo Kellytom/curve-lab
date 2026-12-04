@@ -106,6 +106,7 @@ Rows are counted by `data_audit.py` (2026-11-17).
 | `root-candidates.json` | `curve-lab.rootcandidates/1` | cache | `scripts/root_search.ts` | the root search report |
 | `operator-list.json` | `curve-lab.operator-list/1` | record | `scripts/operator_list.py` | the lab's seed list, `tests/test_operator_list.py` |
 | `picks-analysis.json` | `picks-analysis/1` | record | `scripts/picks_analysis.py` | the `/picks` page: the operator's ** marks measured exactly |
+| `triangle-list.json` | `curve-lab.triangle-list/1` | record | `app/scripts/make-triangle-tile.mjs` | the triangular tiles in `(a, b)` on the Eisenstein lattice |
 | `picks-formulae.json` | `curve-lab.picks-formulae/1` | record | `python -m curve_lab.split --write-page` | the `/picks` page and `scripts/record_formulae.py`: every picks curve's printed formula, its centred form and the offset |
 | `ph-11th-fitted-curves.json` | `curve-lab.ph-fitted/1` | cache | `scripts/ph_11th_sandbox2.py` | part 2 of the sandbox |
 | `ph-fitted-curves.json` | `curve-lab.ph-fitted/1` | cache | `scripts/ph_fit_showcase.py` | `scripts/ph_nth_sandbox2.py` |

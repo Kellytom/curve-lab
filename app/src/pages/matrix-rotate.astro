@@ -1,0 +1,123 @@
+---
+// /matrix-rotate/ — the 3-4-5 sandbox: one triangle multiplied by the Gaussian integer
+// 3 + 4i, and the arithmetic written out below it.
+//
+// The operator, 2026-12-04: "new sandbox: matrix-rotate.html astro with our color scheme.
+// set up a coordinate space d3js xy axis labelled to +-100. draw a triangle (6,0), (12,0),
+// (9,4) . Now rotate and expand by matrix multiplication to a second triangle using the
+// pythagorean triple 3,4,5 as the multiplier. put the matrix and the multiplier in i form
+// below."
+//
+// The maths is app/src/lib/matrix-rotate.ts; the figure is built at build time by
+// app/src/lib/matrix-rotate-figure.ts, so the page carries no rules and no client script.
+// The clean description is state/SPEC-matrix-rotate-int.md.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { TRIANGLE, applyAll, determinant, modulus, turn } from "../lib/matrix-rotate.ts";
+import { matrixRotateFigure } from "../lib/matrix-rotate-figure.ts";
+
+const IMAGE = applyAll(TRIANGLE);
+const figure = matrixRotateFigure();
+const turnRatios = turn();
+
+// one row per vertex: the two products, then the image point
+const rows = TRIANGLE.map((point, i) => ({
+  from: point,
+  first: 3 * point[0] - 4 * point[1],
+  second: 4 * point[0] + 3 * point[1],
+  to: IMAGE[i],
+}));
+---
+
+<BaseLayout title="the matrix rotate sandbox" pageTitle="Matrix rotate: a triangle times 3 + 4i">
+  <h1>Multiplying a triangle by 3 + 4i</h1>
+
+  <p class="mr-lede">A point written as <em>x</em> + <em>iy</em>, multiplied by
+    3 + 4<em>i</em>, becomes (3<em>x</em> − 4<em>y</em>) + <em>i</em>(4<em>x</em> + 3<em>y</em>).
+    That single rule turns the plane and stretches it at the same time: it turns by the angle
+    whose cosine is 3/5 and sine is 4/5, and it multiplies every length by 5. The triangle
+    below is drawn at its own coordinates, and its image is five times as far out because the
+    multiplier’s length is exactly five. Every coordinate on both triangles is a whole number,
+    which is the point of using 3, 4 and 5 rather than a decimal angle.</p>
+
+  <figure class="mr-figure">
+    <div id="mr-plot" class="mr-plot" set:html={figure} />
+    <figcaption>The dashed lines join each vertex to its image. Areas grow by the
+      determinant, 25; lengths grow by the multiplier’s length, 5.</figcaption>
+  </figure>
+
+  <section class="mr-form" aria-label="the multiplier and the matrix">
+    <div>
+      <h2>the multiplier, in <em>i</em> form</h2>
+      <p class="mr-iform">3 + 4<em>i</em></p>
+      <p class="mr-line">(3 + 4<em>i</em>)(<em>x</em> + <em>iy</em>) =
+        (3<em>x</em> − 4<em>y</em>) + <em>i</em>(4<em>x</em> + 3<em>y</em>)</p>
+      <p class="mr-line">|3 + 4<em>i</em>| = √(3² + 4²) = {modulus()}</p>
+      <p class="mr-line">tan θ = {turnRatios.tan.n}/{turnRatios.tan.d}, so the turn is the
+        3-4-5 angle: cosine {turnRatios.cos.n}/{turnRatios.cos.d}, sine{" "}
+        {turnRatios.sin.n}/{turnRatios.sin.d}.</p>
+    </div>
+
+    <div>
+      <h2>the same map as a matrix</h2>
+      <div class="mr-matrix" role="img" aria-label="the matrix: row one, 3 and minus 4; row two, 4 and 3">
+        <span>3</span><span>−4</span><span>4</span><span>3</span>
+      </div>
+      <p class="mr-line">det M = 3·3 − (−4)·4 = {determinant()}, so every area is
+        multiplied by {determinant()}.</p>
+      <p class="mr-line">The matrix of <em>i</em> itself is J = [0 −1; 1 0], and J² = −I.
+        The map above is therefore 3I + 4J: the same sentence as 3 + 4<em>i</em>, written
+        as a grid.</p>
+      <div class="mr-matrix" role="img" aria-label="the matrix J of i: zero, minus one; one, zero">
+        <span>0</span><span>−1</span><span>1</span><span>0</span>
+      </div>
+      <p class="mr-line">M = 3I + 4J</p>
+    </div>
+  </section>
+
+  <section class="mr-working" aria-label="the three points, worked">
+    <h2>the three points, worked</h2>
+    <p>Each row puts the point’s own coordinates through the two products. The last column
+      is the image the figure draws.</p>
+    <table>
+      <thead>
+        <tr><th>point</th><th>3x − 4y</th><th>4x + 3y</th><th>image</th></tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <td>({row.from[0]}, {row.from[1]})</td>
+            <td>{row.first}</td>
+            <td>{row.second}</td>
+            <td>({row.to[0]}, {row.to[1]})</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="mr-note">A turn by the same angle with no stretch would divide by 5:
+      (6, 0) would go to (18/5, 24/5), which has left the whole grid. The stretch is what
+      keeps the answer whole, and 5 is whole only because 3, 4, 5 is a Pythagorean
+      triple.</p>
+  </section>
+
+  <style>
+    .mr-lede { max-width: 78ch; }
+    .mr-figure { margin: 1.2rem 0 1.6rem; }
+    .mr-plot { max-width: 860px; margin: 0 auto; border: 1px solid var(--pico-muted-border-color); }
+    .mr-figure figcaption { max-width: 78ch; margin-top: 0.5rem; font-size: 0.9rem; color: var(--pico-muted-color); }
+    .mr-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1.4rem; margin: 0 0 1.6rem; }
+    .mr-form h2 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+    .mr-iform { font: 700 2rem/1.2 "Iowan Old Style", Georgia, serif; margin: 0.2rem 0 0.7rem; color: var(--pico-primary); }
+    .mr-line { margin: 0.35rem 0; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92rem; }
+    .mr-matrix { display: inline-grid; grid-template-columns: 3.2rem 3.2rem; gap: 0.1rem 0.6rem;
+      padding: 0.35rem 0.7rem; margin: 0.2rem 0 0.7rem; border-left: 2px solid var(--pico-color);
+      border-right: 2px solid var(--pico-color); font: 600 1.15rem/1.4 "SF Mono", Menlo, Consolas, monospace; }
+    .mr-matrix span { text-align: right; }
+    .mr-working h2 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+    .mr-working p { max-width: 78ch; }
+    .mr-working table { border-collapse: collapse; margin: 0.6rem 0 0.8rem; width: auto; min-width: 34rem; max-width: 100%; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92rem; }
+    .mr-working th, .mr-working td { border-bottom: 1px solid var(--pico-muted-border-color); padding: 0.35rem 0.9rem; text-align: right; }
+    .mr-working th:first-child, .mr-working td:first-child { text-align: left; }
+    .mr-working th { background: var(--pico-card-sectioning-background-color); }
+    .mr-note { color: var(--pico-muted-color); font-size: 0.9rem; }
+  </style>
+</BaseLayout>
