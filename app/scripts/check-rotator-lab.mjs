@@ -36,39 +36,39 @@ const readState = async () =>
 
 const square = await readState();
 check(Boolean(square), "the page exposes its chain state");
-check((await page.locator("#rot-chain-body tr").count()) === 2, "the table has two rows, A and B");
-check((await page.locator("#rot-chain-body .rot-letter").allTextContents()).join("") === "AB", "the letters are A and B");
-check((await page.locator("#rot-ring path").count()) === 8, "four repeats of two curves are drawn");
+check((await page.locator("#rot-chain-body tr").count()) === 8, "the table has the eight curves of the ring");
+check((await page.locator("#rot-chain-body .rot-letter").allTextContents()).join("") === "ABCDEFGH", "the letters are A to H");
+check((await page.locator("#rot-ring path").count()) === 8, "the eight-row ring is drawn once");
 check(/closed/.test((await page.locator("#rot-repeats").textContent()) || ""), "the readout says the chain closes");
-check(/90\.000/.test((await page.locator("#rot-net").textContent()) || ""), "the net turn is 90°");
+check(/0\.000/.test((await page.locator("#rot-net").textContent()) || ""), "the net turn is 0° after the eighth step");
 check(/A wave/.test((await page.locator("#rot-chain-text").textContent()) || ""), "the chain text names A's curve");
 
 if (square) {
-  check(square.rows.length === 2, `${square.rows.length} rows in the state`);
-  check(square.repeats === 4, `${square.repeats} repeats`);
+  check(square.rows.length === 8, `${square.rows.length} rows in the state`);
+  check(square.repeats === 1, `${square.repeats} repeat`);
   check(square.closed === true, "the chain is closed");
   check(square.screens.length === 8, `${square.screens.length} placed curves`);
 }
 
 // the triangle display maps the pair 45 expand / 45 contract to 30 expand / 30 contract
 await page.click('[data-lattice="triangle"]');
-await page.waitForFunction(() => document.querySelectorAll("#rot-ring path").length === 12, { timeout: 20000 });
+await page.waitForFunction(() => document.querySelectorAll("#rot-ring path").length === 24, { timeout: 20000 });
 const triangle = await readState();
 check(Boolean(triangle), "the triangle state is exposed");
 if (triangle) {
   check(triangle.lattice === "triangle", `the lattice is ${triangle.lattice}`);
   check(triangle.rows[0].turn === 30, `row A's turn is ${triangle.rows[0].turn}`);
-  check(triangle.repeats === 6, `${triangle.repeats} repeats`);
+  check(triangle.repeats === 3, `${triangle.repeats} repeats`);
   check(triangle.closed === true, "the triangle chain is closed");
-  check(Math.abs(triangle.angle - 60) < 1e-6, `the net turn is ${triangle.angle}`);
+  check(Math.abs(triangle.angle + 120) < 1e-6, `the net turn is ${triangle.angle}`);
 }
 check(/triangle/.test((await page.locator("#rot-lattice-note").textContent()) || ""), "the triangle note is shown");
 
 // a third row is added and the chain still draws
 await page.click("#rot-add");
-await page.waitForFunction(() => document.querySelectorAll("#rot-chain-body tr").length === 3, { timeout: 10000 });
+await page.waitForFunction(() => document.querySelectorAll("#rot-chain-body tr").length === 9, { timeout: 10000 });
 await page.waitForFunction(() => document.querySelectorAll("#rot-ring path").length >= 3, { timeout: 20000 });
-check((await page.locator("#rot-ring path").count()) >= 3, "a third curve is drawn");
+check((await page.locator("#rot-ring path").count()) >= 3, "a ninth curve is drawn");
 
 // an open chain is a serious option: it is drawn and indicated, not refused
 await page.locator("#rot-chain-body tr").nth(1).locator("select").nth(3).selectOption("expand");
@@ -78,8 +78,22 @@ check(open !== null && open.closed === false, "the open chain is not claimed as 
 check(/\bopen\b/.test((await page.locator("#rot-repeats").textContent()) || ""), "the readout says open");
 check(/open/.test((await page.locator("#rot-labels text").first().textContent()) || ""), "the figure title says open");
 await page.selectOption("#rot-repeat-count", "3");
-await page.waitForFunction(() => document.querySelectorAll("#rot-ring path").length === 9, { timeout: 20000 });
+await page.waitForFunction(() => document.querySelectorAll("#rot-ring path").length === 27, { timeout: 20000 });
 check(/showing 3 repeats · open/.test((await page.locator("#rot-repeats").textContent()) || ""), "three repeats of an open chain are drawn and stated");
+
+// the operator's two edits: a typed name is kept, and choosing the other face flips S/E
+const nameBox = page.locator("#rot-chain-body input.rot-name").first();
+await nameBox.fill("A-typed");
+await nameBox.blur();
+const named = await readState();
+check(named !== null && named.rows[0].name === "A-typed", "a typed name is kept on the row");
+const reversed = page.locator("#rot-chain-body tr").nth(1).locator('input[type="checkbox"]');
+await page.locator("#rot-chain-body tr").nth(1).locator("select").nth(1).selectOption("left");
+await page.waitForFunction(
+  () => document.querySelectorAll("#rot-chain-body tr")[1]?.querySelector('input[type="checkbox"]')?.checked === true,
+  { timeout: 10000 },
+);
+check(await reversed.isChecked(), "choosing the other face sets the S/E reverse");
 
 check(errors.length === 0, `no page error (${errors.join("; ")})`);
 
@@ -89,4 +103,4 @@ if (failures.length) {
   for (const failure of failures) console.error(`  - ${failure}`);
   process.exit(1);
 }
-console.log("ok   rotator lab: A/B chain closes, triangle uses 30°/60°, an open chain is drawn and indicated");
+console.log("ok   rotator lab: the eight-row ring closes, triangle uses 30°/60°, open is indicated, a name and a face are editable");

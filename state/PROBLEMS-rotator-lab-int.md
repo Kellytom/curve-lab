@@ -58,7 +58,25 @@ The first note said eight 45° **copies** are ×16. Eight copies are `(√2)^7 =
 single-turn note is corrected in `chain.test.ts`.
 **Guard.** `chain.test.ts` asserts `8√2` for eight copies and `16` for nine.
 
-## 5 · Open was treated as the failure case
+## 5 · The table listed the unit, not the eight curves of the ring
+
+The operator, 2026-12-03: "the list called 'The chain' should have 8 curves listed. the reason
+for now is so that i can change each curve from left to right or vv. but all the variables are
+important. The base name like wave3 balance can be set automatically at the beginning but
+manually changed by the user."
+
+**What was wrong.** The table held the two-row unit (A, B) that the page repeated four times,
+so the six repeated curves could not be touched. The name was the tile's name, not an editable
+field.
+
+**The fix.** The table opens with eight rows, A–H, the whole ring; each row has a name box
+prefilled from the tile and editable. The 8-row walk nets 0° at ×1 and ends at the origin, so
+the default closes in one repeat.
+
+**Guard.** `check-rotator-lab.mjs` counts eight rows, the letters A–H, eight paths and one
+repeat; the name boxes are in the table.
+
+## 6 · Open was treated as the failure case
 
 The operator, 2026-12-03: "dont worry if they dont close... that is a serious option, and just
 has to be indicated." The first version drew one copy for an open chain and made "closed" sound

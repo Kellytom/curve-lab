@@ -19,15 +19,22 @@ best practice to keep track of the rotation and the original."
 
 ## The table
 
-One row per curve, lettered by position: A, B, … Z, AA, AB. Each row holds:
+The table opens with the **eight curves of the four-pair ring**, one row per curve, so each
+can be flipped or retuned on its own. It is lettered by position: A, B, … Z, AA, AB. Each row
+holds:
 
 | field | meaning |
 |---|---|
-| **curve** | one of the 1200 tiles, by uid and name |
+| **curve** | one of the 1200 tiles, by uid |
+| **name** | the curve's own name, prefilled from the tile and editable |
 | **faces** | right or left: the side the curve is convex toward, against its own chord |
 | **change** | the turn **after** this curve: 45° or 90° on the square display, 30° or 60° on the triangle |
 | **size** | expand, contract or stable |
 | **S/E** | reverse the start and the end |
+
+The name is automatic at first and then the operator's: changing the curve refills it; typing
+in the name box keeps it, and the record stores the typed name. Every variable on the row is
+kept; a name is not a display label only.
 
 The row's step is the step **after** that curve: A's 45° expand carries the pen into B. The
 chain is walked once, then repeated by its **net transform** until it closes; the number of
@@ -69,6 +76,9 @@ triangular step, 24 wedges — and is not built yet.
 
 - The first curve starts at the origin. Each later curve's start meets the previous curve's
   end after the previous row's turn and scale.
+- The default eight rows alternate A/B: 45° expand then 45° contract is 90° a pair, so four
+  pairs make one turn, end at the origin, and close in **one repeat**. The triangle maps the
+  same eight rows to 30°/30°, nets −120°, and closes in **three repeats**.
 - The net transform after the walk is a similarity `A`. The chain repeats by `A`; it closes
   when `A^k` is the identity for some `k ≤ 12`.
 - **Open is a first-class result.** The page draws the repeats asked for and states the net

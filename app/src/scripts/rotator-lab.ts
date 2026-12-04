@@ -112,20 +112,20 @@ async function loadPoints(uid: string): Promise<Point[]> {
 const defaultTurn = (): Turn => (lattice === "square" ? 45 : 60);
 
 const initialRows = (): RowState[] => {
-  const a = defaultRow(0);
-  const b = defaultRow(2);
-  if (lattice === "square") {
-    a.turn = 45;
-    a.mode = "expand";
-    b.turn = 45;
-    b.mode = "contract";
-  } else {
-    a.turn = 30;
-    a.mode = "expand";
-    b.turn = 30;
-    b.mode = "contract";
-  }
-  return [a, b];
+  // Eight rows: the four-pair ring, flattened so every curve can be tuned on its own.
+  // Square: expand + contract is 90° a pair, four pairs close once. Triangle: 30° a
+  // pair, eight rows net −120°, three repeats close.
+  return Array.from({ length: 8 }, (_, index) => {
+    const row = defaultRow(index % 2 === 0 ? 0 : 2);
+    if (lattice === "square") {
+      row.turn = 45;
+      row.mode = index % 2 === 0 ? "expand" : "contract";
+    } else {
+      row.turn = 30;
+      row.mode = index % 2 === 0 ? "expand" : "contract";
+    }
+    return row;
+  });
 };
 
 const defaultRow = (index: number): RowState => {
@@ -214,6 +214,23 @@ function renderTable(): void {
     curve.querySelector("select")?.classList.add("rot-curve");
     tr.appendChild(curve);
 
+    const named = cell();
+    const nameBox = document.createElement("input");
+    nameBox.type = "text";
+    nameBox.value = row.name;
+    nameBox.className = "rot-name";
+    nameBox.setAttribute("aria-label", `name of curve ${letterOf(index)}`);
+    nameBox.addEventListener("input", () => {
+      row.name = nameBox.value;
+    });
+    nameBox.addEventListener("change", () => {
+      row.name = nameBox.value.trim() || row.name;
+      nameBox.value = row.name;
+      void draw();
+    });
+    named.appendChild(nameBox);
+    tr.appendChild(named);
+
     const face = cell();
     face.appendChild(
       makeSelect(
@@ -225,7 +242,10 @@ function renderTable(): void {
         (value) => {
           orientationTouched = true;
           row.orientation = value === "left" ? "left" : "right";
-          void applyFacing(row).then(() => void draw());
+          void applyFacing(row).then(() => {
+            renderTable();
+            void draw();
+          });
         },
       ),
     );
@@ -432,7 +452,7 @@ function renderFigure(screens: Point[][][], plot: (p: Point) => string, repeats:
   title.setAttribute("font-family", "Helvetica, Arial, sans-serif");
   title.setAttribute("font-size", "16");
   title.setAttribute("fill", "#222");
-  title.textContent = `Fig. C1 — chain ${rows.map((_, index) => letterOf(index)).join(", ")} on the ${lattice} lattice · ${repeats} repeats · ${ringClosed ? "closed" : "open"}`;
+  title.textContent = `Fig. C1 — chain ${rows.map((_, index) => letterOf(index)).join(", ")} on the ${lattice} lattice · ${repeats} repeat${repeats === 1 ? "" : "s"} · ${ringClosed ? "closed" : "open"}`;
   labels.appendChild(title);
   const legend = document.createElementNS("http://www.w3.org/2000/svg", "text");
   legend.setAttribute("x", "16");

@@ -1264,10 +1264,11 @@ points, got 11"; the page now names the count and refuses to open it.
 
 ## Open — the rotator lab and the two red checks — 2026-12-03
 
-- [x] **The rotator lab (`/rotator-lab/`)** — the lettered chain table: A, B, C…, each with a
-      curve, a face, the turn after it, expand/contract/stable and a reverse; the square (45°/90°)
-      and triangle (30°/60°) displays; open chains drawn and indicated; the save keeps the table,
-      the screen rings and the lattice rings. Proof: `tests/js/chain.test.ts`,
+- [x] **The rotator lab (`/rotator-lab/`)** — the lettered chain table, opened with the eight
+      curves of the ring (A–H): curve, editable name, face, the turn after it,
+      expand/contract/stable and a reverse; the square (45°/90°) and triangle (30°/60°) displays;
+      open chains drawn and indicated; the save keeps the table, the screen rings and the lattice
+      rings. Proof: `tests/js/chain.test.ts`,
       `regularize.test.ts`, `rotator-record.test.ts` (all pass) and
       `app/scripts/check-rotator-lab.mjs`.
 - [ ] **The 12 × 12 control-point redesign** — the unfinished curve work the operator named:
