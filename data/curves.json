@@ -1,7 +1,7 @@
 {
  "format": "curve-lab.data.curves/1",
  "note": "One object per curve: the Curve row, its Note, its CurveSet, its metric and its formula.",
- "count": 426,
+ "count": 427,
  "rows": [
   {
    "uid": "c-0001",
@@ -2536,6 +2536,57 @@
     "note": "nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them",
     "chosen": false,
     "updatedAt": "2026-12-04T00:59:19.788Z"
+   },
+   "set": null,
+   "metric": null
+  },
+  {
+   "uid": "c-0022j",
+   "name": "wave-1200",
+   "family": "nonic",
+   "lists": "[\"nonic\"]",
+   "aliases": "[]",
+   "starred": false,
+   "candidate": false,
+   "status": "kept",
+   "pngIgnored": true,
+   "createdAt": "2026-12-04T01:08:11.995Z",
+   "stars": null,
+   "formula": {
+    "plain": "polyline through 361 stations, (250, 126) to (-250, 126)",
+    "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
+    "parameter": "k = 0 … station count − 1",
+    "search": "polyline 361 stations from (250, 126) to (-250, 126); no metric yet",
+    "use": "no metric yet"
+   },
+   "note": {
+    "uid": "c-0022j",
+    "name": "wave-1200",
+    "importance": 0,
+    "rotation": 0,
+    "pieces": 1,
+    "borderUid": null,
+    "perSide": 9,
+    "borderTurn": 0,
+    "offsets": 0,
+    "widthPct": 1,
+    "plus": 2,
+    "minus": 0,
+    "profile": "bow",
+    "formula": "{\"format\":\"curve-lab.nonic-formula/1\",\"plain\":\"x(t) = 18225000 −557685000t +5380020000t^2 −25106760000t^3 +61082910000t^4 −74861010000t^5 +33679800000t^6 +14302980000t^7 −17944335000t^8 +3987630000t^9;  y(t) = 9185400 −236196000t +944784000t^2 −1102248000t^3 +1102248000t^6 −944784000t^7 +236196000t^8\",\"centred\":\"x(t) = 18225000 −557685000t +5380020000t^2 −25106760000t^3 +61082910000t^4 −74861010000t^5 +33679800000t^6 +14302980000t^7 −17944335000t^8 +3987630000t^9;  y(t) = 71350875/8 −236196000t +944784000t^2 −1102248000t^3 +1102248000t^6 −944784000t^7 +236196000t^8\",\"offset\":[\"0\",\"2132325/8\"],\"origin\":[\"18225000\",\"9185400\"],\"source\":\"nonic lab, ten control points on the store grid\"}",
+    "originX": "18225000",
+    "originY": "9185400",
+    "midX": "0",
+    "midY": "2132325/8",
+    "params": "{\"parent\":\"c-0022\",\"parentName\":\"wave3\",\"variantOf\":\"c-0022\",\"nonic\":{\"degree\":9,\"points\":[[18225000,9185400],[-43740000,-17058600],[43740000,-17058600],[-18225000,-3936600],[-43740000,9185400],[43740000,9185400],[18225000,-3936600],[-43740000,-17058600],[43740000,-17058600],[-18225000,9185400]],\"grid\":145800,\"whole\":[[125,63],[-300,-117],[300,-117],[-125,-27],[-300,63],[300,63],[125,-27],[-300,-117],[300,-117],[-125,63]],\"sampled\":true,\"source\":\"ten control points on the store grid\"}}",
+    "grid": null,
+    "stationRule": null,
+    "algorithm": "nonic",
+    "conversion": null,
+    "transform": "{\"degrees\":0,\"matrix\":[[1,0],[0,1]],\"exact\":true}",
+    "note": "nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them",
+    "chosen": false,
+    "updatedAt": "2026-12-04T01:08:11.995Z"
    },
    "set": null,
    "metric": null
