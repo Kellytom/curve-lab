@@ -175,10 +175,10 @@ const saved = (registry.curves || [])
           <circle id="ql-hud-cursor" cx="150" cy="86" r="7" fill="none" stroke="#7a3b00" stroke-width="2" />
         </svg>
         <label class="ql-zoom-field">zoom
-          <input id="ql-hud-zoom" type="range" min="3" max="21" step="1" value="13">
+          <input id="ql-hud-zoom" type="range" min="3" max="21" step="1" value="16">
         </label>
         <button id="ql-hud-fit" type="button" class="ql-hud-fit">adjust zoom</button>
-        <p class="ql-hud-note" id="ql-hud-zoom-note">13 × 13</p>
+        <p class="ql-hud-note" id="ql-hud-zoom-note">16 × 16</p>
         <p class="ql-hud-note" id="ql-hud-note">no points yet</p>
       </aside>
 
@@ -378,7 +378,7 @@ const saved = (registry.curves || [])
        controls sit beside it, and below 940 px the controls drop under the figure. */
     .ql-one {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 300px;
+      grid-template-columns: minmax(0, 1fr) 440px;
       grid-template-areas:
         "figure hud"
         "form form";

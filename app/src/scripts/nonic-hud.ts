@@ -29,7 +29,7 @@ const COUNT = 10; // a nonic holds ten points
 // isometric just like before ... just allow plain zoom (integer moves, eg 6x6,
 // 12x12, 15x15, etc)". So the number of cells across is a whole number set by
 // the slider, and the floor is scaled to fill the box at every size.
-let GRID = 13; // cells across; 13 is the size it opened at
+let GRID = 16; // cells across; 16 is the size it opens at (coarse enough to click)
 const OX = 150;
 const OY = 86;
 let A = 9.5; // half a cell along x
@@ -52,12 +52,24 @@ const edgeOf = (index: number): string => `hsl(${HUES[index % HUES.length]} 62% 
 
 // the floor onto the pad: 50 px a cell, both ways, centred. The size follows the
 // zoom, so these are functions of the current number of cells, never constants.
-const CELL = 50;
-const side = (): number => CELL * (GRID - 1);
+// The floor's cell size follows the curve: the ten points are spread over the floor at
+// every zoom, so a coarse floor has big cells and a fine one small cells (operator,
+// 2026-12-03: "21 × 21 is too fine to adjust in the HUD").
+let cellPx = 50;
+const cell = (): number => cellPx;
+const side = (): number => cell() * (GRID - 1);
 // The floor's centre, in the pad's own space. It opens on the pad's middle and the
 // "adjust zoom" button moves it to the middle of the ten points.
 let centreX = 512;
 let centreY = 364.5;
+/** The curve's spread, which the floor is laid over; the points are passed in. */
+const spread = (points: Array<[number, number]>): number => {
+  if (!points || points.length === 0) return 500;
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  return Math.max(120, Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 1.1);
+};
+
 const left = (): number => centreX - side() / 2;
 const top = (): number => centreY - side() / 2;
 
@@ -83,14 +95,15 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
 
   /** The cell a pad point sits on, plus whether it is off the floor. */
   const cellsFrom = (points: Array<[number, number]>): Array<[number, number]> => {
+    cellPx = spread(points) / (GRID - 1);
     outside = points.map(([x, y]) => {
-      const c = Math.round((x - left()) / CELL);
-      const r = Math.round((729 - y - top()) / CELL);
+      const c = Math.round((x - left()) / cell());
+      const r = Math.round((729 - y - top()) / cell());
       return c < 0 || c > GRID - 1 || r < 0 || r > GRID - 1;
     });
     return points.map(([x, y], i) => [
-      outside[i] ? Math.max(0, Math.min(GRID - 1, Math.round((x - left()) / CELL))) : Math.round((x - left()) / CELL),
-      outside[i] ? Math.max(0, Math.min(GRID - 1, Math.round((729 - y - top()) / CELL))) : Math.round((729 - y - top()) / CELL),
+      outside[i] ? Math.max(0, Math.min(GRID - 1, Math.round((x - left()) / cell()))) : Math.round((x - left()) / cell()),
+      outside[i] ? Math.max(0, Math.min(GRID - 1, Math.round((729 - y - top()) / cell()))) : Math.round((729 - y - top()) / cell()),
     ]);
   };
 
@@ -211,7 +224,7 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
   const send = () => {
     if (chosen.length < 2) return;
     // the floor collapses to the pad: x right, y down the page in the model's y-up frame
-    const points = chosen.map(([c, r]) => [left() + c * CELL, 729 - (top() + r * CELL)]);
+    const points = chosen.map(([c, r]) => [left() + c * cell(), 729 - (top() + r * cell())]);
     window.dispatchEvent(new CustomEvent("nonic:control", { detail: points }));
   };
 
@@ -379,9 +392,7 @@ if (svg && lines && chosenLayer && dotsLayer && cursor) {
     const hiY = Math.max(...ys);
     centreX = (loX + hiX) / 2;
     centreY = (loY + hiY) / 2;
-    const span = Math.max(hiX - loX, hiY - loY) + CELL; // one cell of margin
-    const wanted = Math.ceil(span / CELL) + 1;
-    resize(Math.max(3, Math.min(21, wanted)));
+    resize(16);
     if (zoom) zoom.value = String(GRID);
     if (zoomNote) zoomNote.textContent = `${GRID} × ${GRID}`;
     chosen.length = 0;
