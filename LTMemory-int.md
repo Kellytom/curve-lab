@@ -303,6 +303,13 @@ no sync. It does **not** restore a session; it opens one local page,
   made exact.
 - **One grid per curve** for now; the grid is a factorisation problem, not a
   size problem.
+- **A 30° turn is an integer map only on the triangular lattice.** The 30° expand
+  `(a, b) → (2a − b, a + b)` is integer everywhere and ×√3; the 30° contract
+  `((2a − b)/3, (a + b)/3)` is integer only on the sublattice where the coordinates divide by 3.
+  The **pair** expand then contract is `(a, b) → (a − b, a)`: 60° at scale 1, integer everywhere.
+  The √3 is in the drawing projection, never in the arithmetic. A square curve has no 30° integer
+  step (`cos 30°` is irrational); the square keeps 45/90/Pythagorean, and the 30° family is the
+  triangular curves. Full text: `state/ROTATION-INTEGER-int.md`.
 - **A complex step imports √5.** `2 + i` has length √5, so a walk by it carries a
   square root in every position for ever. The exact alternative is a p-triple,
   whose hypotenuse is whole: `(3, 4, 5)` changes a position by ratios only. This
@@ -367,6 +374,10 @@ no sync. It does **not** restore a session; it opens one local page,
   leaf, not a closed figure; 720° of travel is real, the closure is not.
 - The Euclid family chain is integer at scale 1 and C1 everywhere; its curvature
   exponent drifts to -4/3, so it is a generalised Euler spiral in the limit.
+- **A 30° turn is an integer map with an expansion/contraction, not a float rotation.** The pair
+  30° expand then 30° contract is the 60° stable map at scale 1 (`(1,1)→(1,2)→(0,1)`); the pair
+  is one copy's two-step transform, and the one-step net is the 60° stable. The contract alone is
+  exact only on the ÷3 sublattice. No 30° integer map exists on the square lattice.
 - A PH curve's offset is exact and rational: `O = C + d·(−y', x')/σ`, in
   `curve_lab/ph_offset.py`. On `integer-105` the first interior lattice hit is
   **grid 3360 at t = 1/2** (32× the pitch 105); the rails share that grid only

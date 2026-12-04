@@ -1833,3 +1833,37 @@ irrational at those points and no rescaling of the grid changes that. 500,000 st
 **What follows.** A curve whose rails must be exact has to be PH by construction (the p-triple
 machinery, `curve_lab/ph_*.py`); a general nonic's rails are approximations and its record says
 so. Keep the points; do not build offset work on them.
+
+## 2026-12-04 — a 30° turn is an integer map with an expansion, not a float rotation
+
+The operator:
+
+> "this is not simply a rotation 30 degrees but with an expansion or contraction, so an integer
+> point say (1,1) is transformed to another integer point. there is no floating point or
+> irrational number. the expansion and contraction trick is just to get rid of curve distortion."
+
+**Settled.** On the triangular lattice `(a, b) = a + bω`, `ω² = −1 − ω`:
+
+- 30° expand `2 + ω`: `(a, b) → (2a − b, a + b)`, length ×√3, integer for every point.
+- 30° contract `(2 + ω)/3`: `((2a − b)/3, (a + b)/3)`, length ×1/√3, integer only where the
+  coordinates divide by 3.
+- The pair **expand then contract** is `(a, b) → (a − b, a)`: 60° at scale 1, integer for every
+  point. Worked: `(1, 1) → (1, 2) → (0, 1)`.
+
+The `√3` is only in the drawing projection `(a − b/2, √3/2 b)`; it is never in the arithmetic.
+
+**Consequences.** The pair is a transform of **one copy**, not two petals; the 60° stable step is
+the same net in one step, and six of those make the six-fold ring. A contract **alone** is a
+rational half-step on a sublattice, so the lab's table must not treat it as an exact integer step
+without the expand. The square display has the analogue: 45° expand + 45° contract = 90° stable at
+×1; the current two-row square pair draws the middle copy at ×√2, which is an alternating-size
+design, not six equal copies. The 15° third display combines a 45° square step and a 30° triangular
+step, and its scale budget is a separate equation.
+
+**The limit.** There is no 30° integer similarity on the square lattice: `cos 30° = √3/2` is
+irrational, so no Gaussian integer gives it. The ordinary square curves keep the 45°/90° family;
+the 30° family belongs to the triangular curves. Reading square coordinates as `(a, b)` is the
+distortion, not the integer map.
+
+Full arithmetic, worked examples and the table-mode consequences:
+`state/ROTATION-INTEGER-int.md`.
