@@ -116,20 +116,22 @@ async function loadPoints(uid: string): Promise<Point[]> {
 const defaultTurn = (): Turn => (lattice === "square" ? 45 : 60);
 
 const initialRows = (which: Lattice = lattice): RowState[] => {
-  // Eight rows: the four-pair ring, flattened so every curve can be tuned on its own.
-  // Square: expand + contract is 90° a pair, four pairs close once. Triangle: 30° a
-  // pair, eight rows net −120°, three repeats close.
   const pool = tilesFor(which);
   const second = which === "square" ? Math.min(2, Math.max(0, pool.length - 1)) : Math.min(1, Math.max(0, pool.length - 1));
+  if (which === "triangle") {
+    // six copies at 60° stable: 60, 120, 180, 240, 300, 360; one repeat closes
+    return Array.from({ length: 6 }, (_, index) => {
+      const row = defaultRow(index % 2 === 0 ? 0 : second, which);
+      row.turn = 60;
+      row.mode = "stable";
+      return row;
+    });
+  }
+  // Square: eight rows, expand + contract is 90° a pair, four pairs close once.
   return Array.from({ length: 8 }, (_, index) => {
     const row = defaultRow(index % 2 === 0 ? 0 : second, which);
-    if (which === "square") {
-      row.turn = 45;
-      row.mode = index % 2 === 0 ? "expand" : "contract";
-    } else {
-      row.turn = 30;
-      row.mode = index % 2 === 0 ? "expand" : "contract";
-    }
+    row.turn = 45;
+    row.mode = index % 2 === 0 ? "expand" : "contract";
     return row;
   });
 };
@@ -193,7 +195,9 @@ function renderTable(): void {
   const note = $("rot-chain-note");
   note.textContent = letterNote(lattice);
 
+  let turned = 0;
   rows.forEach((row, index) => {
+    turned += row.turn;
     const tr = document.createElement("tr");
 
     const letter = cell();
@@ -279,6 +283,11 @@ function renderTable(): void {
     );
     tr.appendChild(change);
 
+    const cumulative = cell();
+    cumulative.className = "rot-turned";
+    cumulative.textContent = `${turned}°`;
+    tr.appendChild(cumulative);
+
     const size = cell();
     const modes = DISPLAYS[lattice].find((entry) => entry.turn === row.turn)?.modes ?? [];
     size.appendChild(
@@ -327,7 +336,7 @@ function renderTable(): void {
 
 const letterNote = (which: Lattice): string =>
   which === "triangle"
-    ? "30° and 60°. The 15° wedge is the third display: a 45° square step combined with a 30° triangular step (45° − 30° = 15°, 24 wedges)."
+    ? "60° steps: six copies close. 30° expand/contract is also there; the 15° wedge is the third display (45° − 30° = 15°, 24 wedges)."
     : "45° cannot keep its size on the square lattice; expand or contract. 90° can do all three.";
 
 function niceStep(span: number): number {

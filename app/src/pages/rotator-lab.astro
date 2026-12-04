@@ -54,8 +54,9 @@ const saved = registry.curves
   <h1>Rotator Lab</h1>
 
   <p class="rot-lede">
-    One chain, lettered A, B, C, … The table opens with the <strong>eight curves</strong> of
-    the four-pair ring, one row per curve, so each can be flipped or retuned on its own.
+    One chain, lettered A, B, C, … The square table opens with the <strong>eight curves</strong>
+    of its four-pair ring; the triangle opens with <strong>six copies at 60°</strong>
+    (60, 120, 180, 240, 300, 360). One row per curve, so each can be flipped or retuned on its own.
     Every row says what its curve is, what it is called, how far it turns after itself,
     whether it grows, shrinks or keeps its size, which way it faces, and whether its start
     and end are swapped. The chain is walked once and repeated by its own net turn until
@@ -102,6 +103,7 @@ const saved = registry.curves
             <th scope="col">name</th>
             <th scope="col">faces</th>
             <th scope="col">change</th>
+            <th scope="col">turned</th>
             <th scope="col">size</th>
             <th scope="col">S/E</th>
             <th scope="col"><span class="rot-sr">remove</span></th>
@@ -155,12 +157,14 @@ const saved = registry.curves
   )}
 
   <p class="rot-note">
-    <strong>The row's step is after that curve.</strong> A's 45° expand turns and grows the
-    frame that B is placed in; B's 45° contract brings it back. A 45° expand followed by a
-    45° contract is a net 90° at the same size, so four repeats close. One 45° expand alone
-    turns 45° and grows by √2 each repeat, so it never closes — and that is a serious design
-    option, not a fault. Choose the repeats you want; the page draws them and states the net
-    turn and scale. It indicates "open" and never forces a ring.
+    <strong>The row's step is after that curve, and the turned column adds them up.</strong>
+    On the square, A's 45° expand turns and grows the frame that B is placed in; B's 45°
+    contract brings it back. A 45° expand followed by a 45° contract is a net 90° at the same
+    size, so four repeats close. On the triangle, six 60° stable copies read
+    60, 120, 180, 240, 300, 360 and close in one repeat. One 45° expand alone turns 45° and
+    grows by √2 each repeat, so it never closes — and that is a serious design option, not a
+    fault. Choose the repeats you want; the page draws them and states the net turn and scale.
+    It indicates "open" and never forces a ring.
   </p>
   <p class="rot-note">
     <strong>Facing right is convex right.</strong> The face is measured from the side the curve
@@ -205,6 +209,7 @@ const saved = registry.curves
   .rot-chain select.rot-curve { min-width: 210px; }
   .rot-chain input.rot-name { min-width: 170px; }
   .rot-chain .rot-letter { font-size: 15px; font-weight: 600; color: #1f3a5f; }
+  .rot-chain .rot-turned { font-variant-numeric: tabular-nums; color: #1f3a5f; }
   .rot-chain .rot-remove { font: inherit; padding: 2px 8px; border: 1px solid #d9a3a0; background: #fff6f5; color: #9b2c2c; cursor: pointer; }
   .rot-chain .rot-face { min-width: 120px; }
   .rot-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

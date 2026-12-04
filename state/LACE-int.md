@@ -131,8 +131,9 @@ the "before" of the rotation and the source of every `original` block.
 - **The proof is point by point.** `tests/js/chain.test.ts` applies the step matrices and
   checks the net angle/scale and the closure; `regularize.test.ts` checks the feet, the
   500 chord and the kept original. `app/scripts/check-rotator-lab.mjs` reads the page's
-  own state in a browser: the A/B chain closes at 90° in four repeats, the triangle maps
-  to 30°/30° and closes in six, and an open chain is drawn and indicated.
+  own state in a browser: the square A/B chain closes at 90° in four repeats, the triangle
+  holds six 60° copies (60/120/180/240/300/360) and closes in one, and an open chain is drawn
+  and indicated.
 - **The curves are regularized** (see §3): every `-500r` chord is level and 500, with the
   original and the rotation stored. The **12 × 12 control-point redesign** is still
   unfinished; the operator: "that is unfinished but we can start on the rotator code with

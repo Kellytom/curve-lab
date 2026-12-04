@@ -91,8 +91,8 @@ are `a = x + b/2`, so they are whole Eisenstein coordinates. The drawing applies
 `(a, b) → (a − b/2, √3/2 b)`, the triangular isometry. No square tile is reinterpreted. The
 chain nets −120° and closes in three repeats.
 
-**Guard.** `check-rotator-lab.mjs` switches to the triangle and reads 8 rows, 24 paths, 3
-repeats, −120°, closed. The page names the curve `tri-arch-500`, not a square tile.
+**Guard.** `check-rotator-lab.mjs` switches to the triangle and reads 6 rows, 6 paths, 1
+repeat, 0°, closed. The page names the curve `tri-arch-500`, not a square tile.
 
 ## 7 · Open was treated as the failure case
 

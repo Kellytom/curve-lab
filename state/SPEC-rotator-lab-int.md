@@ -31,6 +31,7 @@ holds:
 | **name** | the curve's own name, prefilled from the tile and editable |
 | **faces** | right or left: the side the curve is convex toward, against its own chord |
 | **change** | the turn **after** this curve: 45° or 90° on the square display, 30° or 60° on the triangle |
+| **turned** | the cumulative turn after this row (60, 120, 180, 240, 300, 360 for the six 60° copies) |
 | **size** | expand, contract or stable |
 | **S/E** | reverse the start and the end |
 
@@ -81,9 +82,10 @@ step combined with a 30° triangular step, 24 wedges — and is not built yet.
 
 - The first curve starts at the origin. Each later curve's start meets the previous curve's
   end after the previous row's turn and scale.
-- The default eight rows alternate A/B: 45° expand then 45° contract is 90° a pair, so four
-  pairs make one turn, end at the origin, and close in **one repeat**. The triangle maps the
-  same eight rows to 30°/30°, nets −120°, and closes in **three repeats**.
+- The square default is eight rows alternating A/B: 45° expand then 45° contract is 90° a
+  pair, so four pairs make one turn, end at the origin, and close in **one repeat**. The
+  triangle default is **six copies at 60° stable**: the "turned" column reads 60, 120, 180,
+  240, 300, 360, the end is the origin, and it closes in **one repeat**.
 - The net transform after the walk is a similarity `A`. The chain repeats by `A`; it closes
   when `A^k` is the identity for some `k ≤ 12`.
 - **Open is a first-class result.** The page draws the repeats asked for and states the net
@@ -121,9 +123,9 @@ tiles; it does not redesign them. That is the next curve-side job.
       Check: `chain.test.ts`.
 - [x] A 45° expand followed by a 45° contract is 90° at ×1 and closes in 4 repeats. Check:
       `chain.test.ts`; the live check reads the page's state (2 rows, 4 repeats, 8 curves).
-- [x] The triangle display uses the triangular tile set and closes in three repeats: the eight
-      rows net −120°, not the square pair's 60°. Check: `check-rotator-lab.mjs` (24 paths, 3
-      repeats, −120°).
+- [x] The triangle display uses the triangular tile set and closes in one repeat: six 60°
+      stable copies of `tri-arch-500`, cumulative 60/120/180/240/300/360. Check:
+      `check-rotator-lab.mjs` (6 rows, 6 paths, 1 repeat, 0°).
 - [x] An open chain is drawn and indicated, not refused. Check: `check-rotator-lab.mjs` makes
       the chain open, reads "open", draws 3 repeats and counts 9 paths.
 - [x] Every tile's two feet are level, 500 apart and on 50. Check: `regularize.test.ts` and the
