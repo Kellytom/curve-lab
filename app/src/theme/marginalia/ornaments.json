@@ -2,7 +2,7 @@
  "format": "curve-lab.marginalia/1",
  "note": "One soft-stroke ornament per curve (overlapping dots, no Béziers). Displayed at a quarter of the text width; the SVGs are generated and gitignored, the manifest is the record.",
  "scale": 0.25,
- "count": 433,
+ "count": 432,
  "curves": [
   {
    "uid": "c-0001",
@@ -3756,15 +3756,6 @@
    "file": "/ornaments/q9-lab-drafta.svg",
    "width": 652,
    "height": 317.3526
-  },
-  {
-   "uid": "c-0022b",
-   "name": "zz-offpad-test",
-   "family": "nonic",
-   "stars": 0,
-   "file": "/ornaments/c-0022b.svg",
-   "width": 652,
-   "height": 307.3586
   },
   {
    "uid": "c-0022c",

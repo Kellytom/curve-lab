@@ -100,6 +100,7 @@ plant-forms that becomes the ornament grammar, not a gallery of drawings.
 | the side-curve partners sandbox | `docs/SIDE-CURVES.md`, `scripts/side_curves.mjs`, `workbench/side-curves.html`, `app/src/pages/api/d3js.js`, `app/src/lib/parallel-bezier.ts` |
 | the illustration border and its pillars | `state/SPEC-side-pillars-int.md`, `state/PROBLEMS-side-pillars-int.md`, `workbench/side_pillars.js`, `scripts/side_pillars.py`, `tests/test_side_pillars.py`, `tests/js/side-pillars.test.js` |
 | square and frame figures | `curve_lab/square_assembly.py`, `workbench/plate_math.js`, `workbench/square-frame.html`, `scripts/square_frame.py`, `scripts/square_try.py`, `tests/js/plates.test.js`, `tests/test_square_frame.py` |
+| the 1200 series, the lace tiles and their open decisions | `state/LACE-int.md` |
 | the prime mover: circle-driven parametrics, p-triple points, the closure fact | `state/PRIME-MOVER-int.md` |
 | future exploration (the pendulum mobile, Gaussian transforms, tails, the review) | `state/EXPLORATION-int.md` |
 | the gallery's clean-up and order | `scripts/moved_notes.py`, `workbench/moved-curves.json`, `workbench/curve-figures.html` |

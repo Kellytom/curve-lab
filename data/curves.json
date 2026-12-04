@@ -1,7 +1,7 @@
 {
  "format": "curve-lab.data.curves/1",
  "note": "One object per curve: the Curve row, its Note, its CurveSet, its metric and its formula.",
- "count": 433,
+ "count": 432,
  "rows": [
   {
    "uid": "c-0001",
@@ -2335,57 +2335,6 @@
     "computedAt": "2026-11-27T03:03:03.632Z",
     "updatedAt": "2026-11-27T03:03:03.632Z"
    }
-  },
-  {
-   "uid": "c-0022b",
-   "name": "zz-offpad-test",
-   "family": "nonic",
-   "lists": "[\"nonic\"]",
-   "aliases": "[]",
-   "starred": false,
-   "candidate": false,
-   "status": "kept",
-   "pngIgnored": true,
-   "createdAt": "2026-12-03T23:42:40.307Z",
-   "stars": null,
-   "formula": {
-    "plain": "polyline through 361 stations, (964, 573.0970464135276) to (60, 573.0970464135276)",
-    "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
-    "parameter": "k = 0 … station count − 1",
-    "search": "polyline 361 stations from (964, 573.0970464135276) to (60, 573.0970464135276); no metric yet",
-    "use": "no metric yet"
-   },
-   "note": {
-    "uid": "c-0022b",
-    "name": "zz-offpad-test",
-    "importance": 0,
-    "rotation": 0,
-    "pieces": 1,
-    "borderUid": null,
-    "perSide": 9,
-    "borderTurn": 0,
-    "offsets": 0,
-    "widthPct": 1,
-    "plus": 2,
-    "minus": 0,
-    "profile": "bow",
-    "formula": "{\"format\":\"curve-lab.nonic-formula/1\",\"plain\":\"x(t) = 70275600 −1051088814t +10072934460t^2 −46656664488t^3 +116670858066t^4 −160185934944t^5 +113517592020t^6 −32433598152t^7 +324t^8 −72t^9;  y(t) = 41778775 −437953671t +2014586892t^2 −3153266508t^3 +1576633464t^4 −378t^5 +336t^6 −180t^7 +45t^8\",\"centred\":\"x(t) = 32950800 −1051088814t +10072934460t^2 −46656664488t^3 +116670858066t^4 −160185934944t^5 +113517592020t^6 −32433598152t^7 +324t^8 −72t^9;  y(t) = 2802903627/256 −437953671t +2014586892t^2 −3153266508t^3 +1576633464t^4 −378t^5 +336t^6 −180t^7 +45t^8\",\"offset\":[\"37324800\",\"7892462773/256\"],\"origin\":[\"70275600\",\"41778775\"],\"source\":\"nonic lab, ten control points on the store grid\"}",
-    "originX": "70275600",
-    "originY": "41778775",
-    "midX": "37324800",
-    "midY": "7892462773/256",
-    "params": "{\"parent\":\"c-0022\",\"parentName\":\"wave3\",\"variantOf\":\"c-0022\",\"nonic\":{\"degree\":9,\"points\":[[70275600,41778775],[-46512046,-6882744],[116504043,416484],[3887385,26137572],[-13839311,45254597],[88488911,45254597],[70762215,26137572],[-41854443,416484],[121161646,-6882744],[4374000,41778775]],\"grid\":1,\"whole\":[[70275600,41778775],[-46512046,-6882744],[116504043,416484],[3887385,26137572],[-13839311,45254597],[88488911,45254597],[70762215,26137572],[-41854443,416484],[121161646,-6882744],[4374000,41778775]],\"sampled\":true,\"source\":\"ten control points on the store grid\"}}",
-    "grid": null,
-    "stationRule": null,
-    "algorithm": "nonic",
-    "conversion": "{\"algorithm\":\"nonic\",\"status\":\"native\",\"target\":\"nonic\",\"formulaNext\":null}",
-    "transform": "{\"degrees\":0,\"matrix\":[[1,0],[0,1]],\"exact\":true}",
-    "note": "nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them",
-    "chosen": false,
-    "updatedAt": "2026-12-03T23:42:40.307Z"
-   },
-   "set": null,
-   "metric": null
   },
   {
    "uid": "c-0022c",
