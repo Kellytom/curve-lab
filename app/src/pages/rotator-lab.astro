@@ -63,19 +63,29 @@ const saved = registry.curves
     it closes — or the page says it cannot.
   </p>
   <p class="rot-lede">
-    Two displays, because the two sets of angles live on different lattices. <strong>Square</strong> holds 45° and 90°; a 45° step is <code>(x, y) → (x − y, x + y)</code>,
-    which is exact but grows by √2, and its contract is the same map divided by 2.
-    <strong>Triangle</strong> holds 30° and 60° in Eisenstein coordinates <code>(a, b)</code>;
-    its turns are exact whole numbers. It uses its own curve set — <code>tri-arch-500</code> is
-    designed in <code>(a, b)</code> — so the projection does not distort the curve. The square
-    tiles belong to the square display. The 15° wedge is a <strong>third display</strong>, not
-    built yet: it combines a 45° square step with a 30° triangular step (45° − 30° = 15°),
-    which divides the circle into 24 exact wedges.
+    Two displays, because the two sets of angles live on different lattices. Every turn is a
+    <strong>2×2 integer matrix over a divisor</strong>, never a float rotation. The 90° is
+    <code>[[0, −1], [1, 0]] / 1</code>; the 45° expand is <code>[[1, −1], [1, 1]] / 1</code> and
+    its contract is the same matrix <code>/ 2</code>; the 30° expand is
+    <code>[[2, −1], [1, 1]] / 1</code> and its contract is <code>/ 3</code>; the 60° stable is
+    <code>[[1, −1], [1, 0]] / 1</code>. Each point is the matrix times the point, over the
+    divisor; the curve is drawn from that product. The √2, √3 and the degrees are labels; the
+    maps are whole numbers. The 45° pair is 90° at 1:1; the 30° pair is 60° at 1:1. A contract <em>alone</em> divides, so it is exact only where the
+    divisor divides; the expand then contract pair is exact everywhere. The triangle uses its own
+    curve set — <code>tri-arch-500</code> is designed in <code>(a, b)</code> — so its projection
+    does not distort the curve. The square tiles belong to the square display.
+  </p>
+  <p class="rot-lede">
+    The 15° wedge is a <strong>third display, not built yet</strong>. It is not a single-lattice
+    step: a +90° square step followed by a −30° expand and −30° contract is the matrix
+    <code>[[1, 0], [1, 1]]</code>, which sends <code>(1, 0) → (1, 1)</code> and
+    <code>(0, 1) → (0, 1)</code> — a right angle becomes 45°. The integer points survive, the
+    shape shears. The 15°/30° mixed pattern is therefore two layers, each exact in its own basis.
   </p>
 
   <div class="rot-displays" role="group" aria-label="Lattice">
     <button type="button" data-lattice="square" aria-pressed="true">Square · 45° 90°</button>
-    <button type="button" data-lattice="triangle" aria-pressed="false">Triangle · 15° 30° 60°</button>
+    <button type="button" data-lattice="triangle" aria-pressed="false">Triangle · 30° 60°</button>
     <span id="rot-lattice-note"></span>
   </div>
 
@@ -130,6 +140,7 @@ const saved = registry.curves
   <div class="rot-readout" id="rot-readout" role="status" aria-live="polite">
     <p><b>chain</b> <span id="rot-chain-text">—</span></p>
     <p><b>net</b> <span id="rot-net">—</span></p>
+    <p><b>matrix</b> <span id="rot-matrix">—</span></p>
     <p><b>repeats</b> <span id="rot-repeats">—</span></p>
     <p><b>facing</b> <span id="rot-facing">—</span></p>
     <p><b>joins</b> <span id="rot-join-note">—</span></p>
@@ -161,10 +172,21 @@ const saved = registry.curves
     On the square, A's 45° expand turns and grows the frame that B is placed in; B's 45°
     contract brings it back. A 45° expand followed by a 45° contract is a net 90° at the same
     size, so four repeats close. On the triangle, six 60° stable copies read
-    60, 120, 180, 240, 300, 360 and close in one repeat. One 45° expand alone turns 45° and
-    grows by √2 each repeat, so it never closes — and that is a serious design option, not a
-    fault. Choose the repeats you want; the page draws them and states the net turn and scale.
-    It indicates "open" and never forces a ring.
+    60, 120, 180, 240, 300, 360 and close in one repeat; a 30° expand + 30° contract is the
+    same net 60° in two steps. One 45° expand alone turns 45° and grows by √2 each repeat, so
+    it never closes — and that is a serious design option, not a fault. Choose the repeats you
+    want; the page draws them and states the net turn and scale. It indicates "open" and never
+    forces a ring.
+  </p>
+  <p class="rot-note">
+    <strong>What is not a single step.</strong> A 30° stable and a 15° stable do not exist on
+    either lattice. The +90°, −30° expand, −30° contract sequence is the shear above; it is
+    integer but not a similarity. A general Pythagorean expand such as 7/24 is an integer map of
+    the square (<code>(x, y) → (24x − 7y, 7x + 24y)</code>, ×25); the same-angle contract leaves
+    rational points — on <code>(1, 0)</code> the pair is <code>(527/625, 336/625)</code>, a unit
+    rotation at 32.52°, not integers. The 45° and 30° pairs are special because their double
+    angles (90°, 60°) are lattice symmetries and the divisor cancels. The 30°/15° mixed pattern
+    belongs to the two-layer third display, not to a single curve.
   </p>
   <p class="rot-note">
     <strong>Facing right is convex right.</strong> The face is measured from the side the curve

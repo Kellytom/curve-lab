@@ -307,9 +307,15 @@ no sync. It does **not** restore a session; it opens one local page,
   `(a, b) → (2a − b, a + b)` is integer everywhere and ×√3; the 30° contract
   `((2a − b)/3, (a + b)/3)` is integer only on the sublattice where the coordinates divide by 3.
   The **pair** expand then contract is `(a, b) → (a − b, a)`: 60° at scale 1, integer everywhere.
-  The √3 is in the drawing projection, never in the arithmetic. A square curve has no 30° integer
-  step (`cos 30°` is irrational); the square keeps 45/90/Pythagorean, and the 30° family is the
-  triangular curves. Full text: `state/ROTATION-INTEGER-int.md`.
+  The √3 is in the drawing projection, never in the arithmetic. A square curve has no **Euclidean**
+  30° integer similarity (`cos 30°` is irrational); the triangular maps do send its integer points
+  to integers, but the **square drawing shears** — the shape is a property of the basis. The square
+  keeps 45/90/Pythagorean; the 30° family is the triangular curves. Every step is a 2×2 integer
+  matrix over a divisor: 90 `[[0,−1],[1,0]]/1`, 45 `[[1,−1],[1,1]]/1` or `/2`, 30
+  `[[2,−1],[1,1]]/1` or `/3`, 60 `[[1,−1],[1,0]]/1`. The **+90 square then −60 triangular** is
+  `[[1,0],[1,1]]`, a shear (right angle → 45°); the 30° is the map's angle, not a similarity. The
+  p-triple 7/24 pair leaves rational points (`527/625, 336/625`); the 45/30 pairs are special. The
+  lab refuses rational points. Full text: `state/ROTATION-INTEGER-int.md`.
 - **A complex step imports √5.** `2 + i` has length √5, so a walk by it carries a
   square root in every position for ever. The exact alternative is a p-triple,
   whose hypotenuse is whole: `(3, 4, 5)` changes a position by ratios only. This
@@ -377,7 +383,10 @@ no sync. It does **not** restore a session; it opens one local page,
 - **A 30° turn is an integer map with an expansion/contraction, not a float rotation.** The pair
   30° expand then 30° contract is the 60° stable map at scale 1 (`(1,1)→(1,2)→(0,1)`); the pair
   is one copy's two-step transform, and the one-step net is the 60° stable. The contract alone is
-  exact only on the ÷3 sublattice. No 30° integer map exists on the square lattice.
+  exact only on the ÷3 sublattice. No 30° Euclidean integer similarity exists on the square
+  lattice; the triangular map keeps the integer points but shears the square drawing. The +90
+  square then −60 triangular is the shear `[[1,0],[1,1]]`; the p-triple pair is rational; the
+  45/30 pairs are the integer special cases. Every step is an integer matrix over a divisor.
 - A PH curve's offset is exact and rational: `O = C + d·(−y', x')/σ`, in
   `curve_lab/ph_offset.py`. On `integer-105` the first interior lattice hit is
   **grid 3360 at t = 1/2** (32× the pitch 105); the rails share that grid only

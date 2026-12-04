@@ -9,6 +9,7 @@
 import { chainPathData, nonicAt } from "../lib/nonic-geometry.ts";
 import {
   DISPLAYS,
+  allInteger,
   buildChain,
   closureOf,
   letterOf,
@@ -46,6 +47,7 @@ type Last = {
   closure: ReturnType<typeof closureOf>;
   repeats: number;
   closed: boolean;
+  exact: boolean;
 };
 
 const $ = <T extends Element>(id: string): T => document.getElementById(id) as unknown as T;
@@ -539,6 +541,7 @@ async function draw(): Promise<void> {
     const repeats = wanted === "auto" ? (closure.closed ? closure.repeats : 1) : Math.max(1, Math.min(12, Number(wanted) || 1));
     const ringClosed = closure.closed && repeats === closure.repeats;
     const repeated = repeatChain(chain, repeats);
+    const exact = allInteger(repeated.flat(2));
     const project = (p: Point): Point =>
       lattice === "triangle" ? [p[0] - p[1] / 2, (Math.sqrt(3) / 2) * p[1]] : p;
     const screens = repeated.map((repeat) => repeat.map((curve) => curve.map(project)));
@@ -551,6 +554,7 @@ async function draw(): Promise<void> {
       .map((row, index) => `${letterOf(index)} ${row.name} ${row.turn}° ${row.mode}${row.reverse ? " (S/E)" : ""}`)
       .join(" · ");
     $("rot-net").textContent = `${fmt(closure.angle)}° · ×${fmt(closure.scale, 4)}`;
+    $("rot-matrix").textContent = `[${chain.m[0]}, ${chain.m[1]}; ${chain.m[2]}, ${chain.m[3]}] / ${chain.d}`;
     $("rot-repeats").textContent = ringClosed
       ? `showing ${repeats} repeat${repeats === 1 ? "" : "s"} · closed`
       : closure.closed
@@ -574,6 +578,7 @@ async function draw(): Promise<void> {
       closure,
       repeats,
       closed: ringClosed,
+      exact,
     };
     window.rotatorState = () =>
       last
@@ -588,7 +593,9 @@ async function draw(): Promise<void> {
             scale: last.closure.scale,
           }
         : null;
-    status.textContent = "";
+    status.textContent = exact
+      ? ""
+      : "rational points: a contract needs its expand; use the pair (the full step).";
     if (!nameTouched) {
       $<HTMLInputElement>("rot-save-name").value = `${rows[0].name}-${lattice === "triangle" ? "tri" : "chain"}`;
     }
@@ -602,6 +609,10 @@ async function save(): Promise<void> {
   const status = $("rot-save-status");
   if (!last) {
     status.textContent = "draw a chain first";
+    return;
+  }
+  if (!last.exact) {
+    status.textContent = "not saved: the points are rational; use the pair (the full step)";
     return;
   }
   button.disabled = true;

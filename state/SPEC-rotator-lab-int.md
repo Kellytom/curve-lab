@@ -52,31 +52,42 @@ reverse can override it and the mismatch is then shown.
 
 **Square.** 45° and 90°, as Gaussian maps:
 
-| step | map | size |
-|---|---|---|
-| 45° expand | `(x, y) → (x − y, x + y)` | ×√2 |
-| 45° contract | the same, divided by 2 | ×1/√2 |
-| 90° stable | `(x, y) → (−y, x)` | ×1 |
-| 90° expand / contract | the quarter turn ×2 / ÷2 | ×2 / ×0.5 |
+| step | matrix / divisor | map | size |
+|---|---|---|---|
+| 45° expand | `[[1, −1], [1, 1]] / 1` | `(x, y) → (x − y, x + y)` | ×√2 |
+| 45° contract | `[[1, −1], [1, 1]] / 2` | the same, divided by 2 | ×1/√2 |
+| 90° stable | `[[0, −1], [1, 0]] / 1` | `(x, y) → (−y, x)` | ×1 |
+| 90° expand / contract | the quarter-turn matrix over 1 or 2 | ×2 / ÷2 | ×2 / ×0.5 |
 
-A 45° turn that keeps the size is **not** offered: it is not a whole-number map.
+The **90° matrix is orthogonal** (`MᵀM = I`, determinant 1), so it rotates the curve with no
+distortion. A 45° turn that keeps the size is **not** offered: it is not a whole-number map.
 
 **Triangle.** 30° and 60° in Eisenstein coordinates `(a, b)`, with `ω² = −1 − ω`:
 
-| step | map | size |
-|---|---|---|
-| 60° stable | `(a, b) → (a − b, a)` | ×1 |
-| 60° expand / contract | ×2 / ÷2 of the same map | ×2 / ×0.5 |
-| 30° expand | `(a, b) → (2a − b, a + b)` | ×√3 |
-| 30° contract | the same, divided by 3 | ×1/√3 |
+| step | matrix / divisor | map | size |
+|---|---|---|---|
+| 60° stable | `[[1, −1], [1, 0]] / 1` | `(a, b) → (a − b, a)` | ×1 |
+| 60° expand / contract | the same matrix over 1 or 2 | ×2 / ÷2 | ×2 / ×0.5 |
+| 30° expand | `[[2, −1], [1, 1]] / 1` | `(a, b) → (2a − b, a + b)` | ×√3 |
+| 30° contract | `[[2, −1], [1, 1]] / 3` | the same, divided by 3 | ×1/√3 |
+| −30° expand | `[[1, 1], [−1, 2]] / 1` | `(a, b) → (a + b, −a + 2b)` | ×√3 |
+| −30° contract | `[[1, 1], [−1, 2]] / 3` | the same, divided by 3 | ×1/√3 |
 
 A 30° turn that keeps the size is **not** offered: it is not a whole-number map. The triangle
 tab has its **own curve set**, designed in `(a, b)`: `tri-arch-500` (uid `c-0001d`) is ten
 Eisenstein control points whose screen control points are a symmetric arch. The drawing applies
 `(a, b) → (a − b/2, √3/2 b)`, the isometry of the triangular lattice, so the curve is not
 distorted. The square tiles belong to the square display; they are not reinterpreted as
-triangular coordinates (that was the distortion). **15° is the third display** — a 45° square
-step combined with a 30° triangular step, 24 wedges — and is not built yet.
+triangular coordinates (that was the distortion).
+
+**The mixed sequence is a shear, not a 30° rotation.** The +90° square matrix followed by the
+−30° expand and −30° contract (the −60° triangular stable) is
+`[[0, 1], [−1, 1]] · [[0, −1], [1, 0]] = [[1, 0], [1, 1]]`: `(1, 0) → (1, 1)`,
+`(0, 1) → (0, 1)`, a right angle becomes 45°. The integer points survive; the shape does not.
+The 15°/30° mixed pattern is therefore the **two-layer third display**, not a single curve's
+step. The p-triple 7/24 expand is an integer square map; its same-angle contract leaves rational
+points (`(1, 0) → (527/625, 336/625)`), a unit rotation at 32.52°, not integers. The 45° and 30°
+pairs are special: their double angles (90°, 60°) are lattice symmetries and the divisor cancels.
 
 ## The walk and the closure
 
@@ -92,8 +103,12 @@ step combined with a 30° triangular step, 24 wedges — and is not built yet.
   turn, the scale and whether those repeats close. It never forces a ring. `closed` in the
   record means the **drawn** repeats form a ring; a chain that can close at 6 but is drawn 3
   times is stored as open.
-- The readout prints the net angle, the net scale, the repeats and the percentage of joins
-  that meet.
+- The readout prints the net angle, the net scale, the **net matrix over its divisor**
+  (`[m0, m1; m2, m3] / d`), the repeats and the percentage of joins that meet.
+- **A chain whose repeated lattice points are not integers is refused.** The page checks
+  `allInteger`; a standalone contract can leave rational points (the pair is the exact step),
+  and the page says "rational points: a contract needs its expand" and will not save. The route
+  also refuses rational `latticeRings`.
 
 ## The input tiles, and the unfinished 12 × 12 work
 

@@ -105,3 +105,34 @@ and the saved record say **open** with the net turn and scale. `closed` means th
 form a ring, not that the chain could never close.
 **Guard.** `check-rotator-lab.mjs` makes the chain open, reads "open", draws three repeats and
 counts nine paths.
+
+## 8 · The table could save rational points
+
+The 30° contract used alone is exact only on the sublattice where `2a − b` and `a + b` divide by
+3. The tri-arch's foot `(−250, 0)` contracts to `(−500/3, −250/3)`; the save rounded those thirds
+into the store grid, so a chain could look exact and not be.
+
+**The fix.** `allInteger` checks every repeated lattice point. A chain with rational points says
+"rational points: a contract needs its expand; use the pair (the full step)" and the save is
+refused; the route also refuses rational `latticeRings`.
+**Guard.** `check-rotator-lab.mjs` sets a 30° contract on the triangle, waits for the rational
+message and reads it; `chain.test.ts` checks `allInteger`.
+
+## 9 · The wording mixed the half-step, the pair and the mixed sequence
+
+The operator corrected three statements: the 30/60 are **integer matrices**, not float rotations;
+the +90 then −30 expanded and −30 contracted is not a single −60; the p-triple pair and the
+ordinary square curves were described too broadly.
+
+**What the tests say.** The −30 expand + −30 contract is an exact −60 triangular step
+(`(1,0)→(1,−1)→(0,−1)`). The **+90 square then −60 triangular** is `[[1,0],[1,1]]`, a shear
+(right angle → 45°), so the 30° is the map's angle, not a similarity. The 7/24 pair on `(1,0)` is
+`(527/625, 336/625)`, a unit rotation at 32.52°, not integers. The ordinary square curves'
+**integer points survive** the triangular maps, but the **square drawing shears**; the shape is a
+property of the basis.
+
+**The fix.** `state/ROTATION-INTEGER-int.md`, `DESIGN-int.md`, `LTMemory-int.md`, the page's
+lede and notes, and the net-matrix readout say all of it. The 15°/30° mixed pattern is the
+two-layer third display, not a single-lattice step.
+**Guard.** `chain.test.ts` asserts the shear (`(1,0)→(1,1)`, `(0,1)→(0,1)`, 45° between them) and
+the −60 pair; the page prints the net matrix.

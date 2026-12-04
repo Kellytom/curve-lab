@@ -33,6 +33,8 @@ is the Eisenstein norm `a² − ab + b²`.
 | 60° contract | `(1 + ω)/2` | `((a − b)/2, a/2)` | ×1/2 | 60° |
 | **30° expand** | `2 + ω` | `(2a − b, a + b)` | ×√3 | 30° |
 | **30° contract** | `(2 + ω)/3` | `((2a − b)/3, (a + b)/3)` | ×1/√3 | 30° |
+| **−30° expand** | `1 − ω` | `(a + b, −a + 2b)` | ×√3 | −30° |
+| **−30° contract** | `(1 − ω)/3` | `((a + b)/3, (−a + 2b)/3)` | ×1/√3 | −30° |
 
 - **30° expand is integer for every integer point.** `2a − b` and `a + b` are whole numbers.
 - **30° contract is integer only where the coordinates divide by 3.** On an arbitrary point it
@@ -42,6 +44,22 @@ is the Eisenstein norm `a² − ab + b²`.
   `(a, b) → (2a − b, a + b) → ((2(2a − b) − (a + b))/3, ((2a − b) + (a + b))/3) = (a − b, a)`.
   The expand output always satisfies the contract's divisibility, so the composition is whole.
   This is why the pair, not the contract alone, is the safe exact operation.
+
+## The square maps
+
+The square steps are the same kind of object: a 2×2 integer matrix over a divisor.
+
+| operation | multiplier | matrix / divisor | length | angle |
+|---|---|---|---|---|
+| 90° stable | `i` | `[[0, −1], [1, 0]] / 1` | ×1 | 90° |
+| 45° expand | `1 + i` | `[[1, −1], [1, 1]] / 1` | ×√2 | 45° |
+| 45° contract | `(1 + i)/2` | `[[1, −1], [1, 1]] / 2` | ×1/√2 | 45° |
+| 90° expand / contract | `2i` / `i/2` | `[[0, −1], [1, 0]] / 1` or `/ 2` | ×2 / ×0.5 | 90° |
+
+The **90°** matrix is `[[0, −1], [1, 0]]`; applied to a point it is `(x, y) → (−y, x)`, with no
+division. It is orthogonal (`MᵀM = I`, determinant 1), so it rotates the curve with **no
+distortion**. The 45° expand and contract are the same non-orthogonal matrix over 1 or 2; their
+pair is the 90° stable. The `√2` is a label: the draw is the matrix product.
 
 ## Worked example
 
@@ -53,6 +71,9 @@ Start at the integer point `(1, 1)`:
 
 Every number is whole. Another: `(2, 1) → (3, 3) → (1, 2)`, norms 3 → 9 → 3, and
 `(1, 2) = (a − b, a)` is the 60° turn of `(2, 1)`.
+
+The **−30 pair** is the same with the conjugate: `(1, 0) → (1, −1) → (0, −1)`; it is the −60°
+stable step `[[0, 1], [−1, 1]]`. The +30 pair and the −30 pair are both exact integer maps.
 
 The `√3` appears only when the lattice point is **drawn**, in the projection
 
@@ -71,22 +92,110 @@ stay integers and the projection is the lattice isometry, the drawn curve is not
 stretched. The expansion is a change of the lattice coordinates (`× (2 + ω)`), not a float scaling
 of pixels.
 
-## The ordinary square curves — the limit
+## The ordinary square curves — what survives, and what does not
 
-A 30° integer similarity **does not exist on the square lattice**. A Gaussian integer `p + qi` has
-angle `atan2(q, p)`; a 30° angle needs `cos 30° = √3/2`, which is not rational, so no integer
-`p, q` gives it. The square lattice's exact integer turns are the 90° turn, the 45° expand/contract
-`(1 + i)` and `(1 + i)/2`, and Pythagorean rational rotations (`3-4-5`, `5-12-13`, …). There is no
-30° among them at any scale.
+A 30° **Euclidean** similarity with integer points does **not** exist on the square lattice: a
+Gaussian integer `p + qi` has angle `atan2(q, p)`, and 30° needs `cos 30° = √3/2`, which is
+irrational. The square's exact integer similarities are 90°, 45° expand/contract and Pythagorean
+rational rotations.
 
-Therefore:
+That is **not** the same as saying the integer points cannot be moved. The triangular 30° maps
+are integer matrices, so they send every square integer point to an integer point: the +30 pair
+sends `(1, 0) → (2, 1) → (1, 1)`. The points survive. What does **not** survive is the **square
+drawing's shape**: the triangular map is a similarity of the triangular lattice, not of the
+square one, so the square projection shears.
 
-- An **ordinary square curve** cannot take the 30° integer step and keep its shape. Reading its
-  `(x, y)` numbers as `(a, b)` changes the metric — that is the distortion. A float 30° rotation
-  keeps the shape, but it is not this integer map and its points leave the integer grid.
-- The 30° expand/contract pair belongs to **triangular-lattice curves**. The 45°/90° pair belongs
-  to square curves. The 15° third display will combine a 45° square step and a 30° triangular step
-  as two layers; that is a later piece.
+The precise statement:
+
+- **The integer points survive** any composition of the integer maps, when the divisions are
+  exact. This is the operator's point, and it is right.
+- **The shape is a property of the basis.** The same integers drawn in the square projection and
+  in the triangular projection are two different shapes. A map preserves the shape only of the
+  lattice it is a similarity of.
+- **The triangle display uses triangular curves** so that its drawing and its maps share a basis.
+  An ordinary square curve can be **redesigned** in `(a, b)` if it is wanted there; reading its
+  square points in the triangular basis is the distortion.
+
+My earlier sentence "the ordinary square curves cannot take the 30° integer step and keep their
+shape" was too broad. The integer step is possible; the **square** shape is not.
+
+## The operator's +90, −30 expanded, −30 contracted — tested
+
+The operator's clarification is right about the pair:
+
+- **−30 expanded** (triangular) is `(a, b) → (a + b, −a + 2b)`, length ×√3, angle −30°,
+  integer everywhere.
+- **−30 contracted** is the same map divided by 3, `((a + b)/3, (−a + 2b)/3)`, length ×1/√3,
+  angle −30°.
+- The **pair** is `(a, b) → (b, −a + b)` — a **−60° stable turn** at scale 1. On `(1, 0)`:
+  `(1, −1) → (0, −1)`. Every number is whole, and the pair is a **triangular similarity**: no
+  distortion in the triangular projection.
+
+The +90°, however, is a **square** similarity: `(x, y) → (−y, x)`. It is **not** a triangular
+similarity (90° is not a symmetry of the triangular lattice). The full sequence therefore mixes
+two bases, and the mixed composition is:
+
+    +90 (square) then −60 (triangular) = [[1, 0], [1, 1]]
+
+on `(1, 0) → (1, 1)` and `(0, 1) → (0, 1)`. The angle between those two images is **45°**, not
+90°; the map is a **shear**, not a similarity. The integer points survive, the shape does not.
+The "30°" is the angle of the linear map, not a 30° rotation of the curve.
+
+So the honest reading is:
+
+- The **−30 expanded + −30 contracted pair** is exact, integer and undistorted **on the
+  triangular lattice**.
+- The **+90** is exact, integer and undistorted **on the square lattice**.
+- The **composition** is a shear in both projections; it cannot be a single-curve 30° step.
+- A mixed 30°/15° pattern is the **third display**: a square layer and a triangular layer, each
+  transformed in its own basis and drawn in its own projection. The layers are exact; the
+  combination is a construction, not one curve's transform.
+
+## The p-triple — tested
+
+The same distinction settles the 7/24 example.
+
+- **Expand by 24 + 7i** is an integer square similarity: `(x, y) → (24x − 7y, 7x + 24y)`,
+  length ×25, angle 16.26°.
+- The **same-angle contract** with the reciprocal scale is that map divided by 625.
+- On `(1, 0)`: expand `(24, 7)`; the pair gives `(527/625, 336/625) = (0.8432, 0.5376)`. The
+  shape is a unit rotation at **32.52°** (slope `336/527`, not `14/24`), but the final points are
+  **rational**, not integers.
+- The **expand alone** is integer; the **pair** is a unit similarity with a denominator. It is
+  shape-exact but not an integer map for arbitrary points.
+
+Why 45° and 30° are special: their **double** angles (90° and 60°) are lattice symmetries, and
+the divisor cancels in the composed matrix (2 for the square, 3 for the triangular). A general
+p-triple's double angle is not a lattice symmetry, so its pair keeps the shape but not the
+integer points.
+
+## The lab guard
+
+The page checks every repeated lattice point with `allInteger`; a chain with rational points
+says so and refuses the save. The route also refuses rational `latticeRings`. This is the
+"no floating point" rule enforced where the table can produce a standalone contract: the pair
+(the full stable step) is exact everywhere; a contract alone is exact only on its sublattice.
+
+## What can be offered, without lying
+
+| display | exact steps at 1:1 | half-steps (scale) |
+|---|---|---|
+| square | 90° stable; 45 expand + 45 contract = 90 | 45° expand ×√2, 45° contract ×1/√2 |
+| triangle | 60° stable; 30 expand + 30 contract = 60 | 30° expand ×√3, 30° contract ×1/√3 |
+
+- **A 30° step at 1:1 is not a single-lattice similarity.** The 30° steps are half-steps with a
+  scale; their pair is the 60° stable. A 30° **stable** does not exist on either lattice.
+- **A 15° step at 1:1 is not a single-lattice similarity.** It is the difference of a 45° square
+  step and a 30° triangular step; the composition is a shear, and the 15° pattern is the
+  two-layer third display.
+- **A general p-triple expand** is a valid integer expand; its same-angle contract is rational,
+  not integer for arbitrary points. The 45/30 half-symmetries are the integer exceptions.
+- **A contract alone** is exact only on the sublattice where its divisor divides; the expand is
+  what puts the points there. The pair is exact everywhere.
+
+The dropdown can therefore offer, on the square display, 45 expand / 45 contract / 90 stable, and
+on the triangle display 30 expand / 30 contract / 60 stable — with the pair explained as the full
+step. It cannot honestly offer a 30° stable or a 15° stable on one curve.
 
 ## The ring
 

@@ -41,6 +41,7 @@ check((await page.locator("#rot-chain-body .rot-letter").allTextContents()).join
 check((await page.locator("#rot-ring path").count()) === 8, "the eight-row ring is drawn once");
 check(/closed/.test((await page.locator("#rot-repeats").textContent()) || ""), "the readout says the chain closes");
 check(/0\.000/.test((await page.locator("#rot-net").textContent()) || ""), "the net turn is 0° after the eighth step");
+check((await page.locator("#rot-matrix").textContent() || "").includes("/"), "the net matrix is printed over its divisor");
 check(/A wave/.test((await page.locator("#rot-chain-text").textContent()) || ""), "the chain text names A's curve");
 
 if (square) {
@@ -97,6 +98,15 @@ await page.waitForFunction(
 );
 check(await reversed.isChecked(), "choosing the other face sets the S/E reverse");
 
+// a standalone contract can leave rational points; the page says so and refuses the save
+await page.locator("#rot-chain-body tr").first().locator("select").nth(2).selectOption("30");
+await page.locator("#rot-chain-body tr").first().locator("select").nth(3).selectOption("contract");
+await page.waitForFunction(
+  () => /rational points/.test(document.getElementById("rot-pad-status")?.textContent || ""),
+  { timeout: 20000 },
+);
+check(/rational points/.test((await page.locator("#rot-pad-status").textContent()) || ""), "a standalone contract is flagged as rational");
+
 check(errors.length === 0, `no page error (${errors.join("; ")})`);
 
 await browser.close();
@@ -105,4 +115,4 @@ if (failures.length) {
   for (const failure of failures) console.error(`  - ${failure}`);
   process.exit(1);
 }
-console.log("ok   rotator lab: the square ring closes, the triangle's six 60° copies close, open is indicated, a name and a face are editable");
+console.log("ok   rotator lab: the square ring closes, the six 60° copies close, the matrix prints, open is indicated, a name and a face are editable, a rational contract is refused");

@@ -155,6 +155,10 @@ export function mul(a: Matrix, b: Matrix): Matrix {
   ];
 }
 
+/** True when every coordinate is a whole number: the shape of an exact step. */
+export const allInteger = (points: Point[]): boolean =>
+  points.every(([x, y]) => Number.isInteger(x) && Number.isInteger(y));
+
 export function applyMatrix(m: Matrix, p: Point, d = 1): Point {
   return [(m[0] * p[0] + m[1] * p[1]) / d, (m[2] * p[0] + m[3] * p[1]) / d];
 }

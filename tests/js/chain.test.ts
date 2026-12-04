@@ -19,7 +19,9 @@ import {
   repeatChain,
   signedArea,
   stepFor,
+  allInteger,
   type ChainRow,
+  type Matrix,
   type Point,
 } from "../../app/src/lib/chain.ts";
 
@@ -152,4 +154,26 @@ test("a square matrix product agrees with the angle and scale it reports", () =>
   assert.ok(close(net.angle, 90, 1e-7));
   assert.ok(close(net.scale, 1, 1e-7));
   assert.deepEqual(mul(IDENTITY, m), m);
+});
+
+test("the −30 pair is a −60 triangular step; +90 then −60 is a shear", () => {
+  const minus30: Matrix = [1, 1, -1, 2];
+  const pair = mul(minus30, minus30);
+  const stable = pair.map((value) => value / 3) as Matrix;
+  assert.deepEqual(applyMatrix(stable, [1, 0]), [0, -1]); // a −60 turn, integer
+  const quarter: Matrix = [0, -1, 1, 0];
+  const shear = mul(stable, quarter);
+  assert.deepEqual(shear, [1, 0, 1, 1]);
+  assert.deepEqual(applyMatrix(shear, [1, 0]), [1, 1]);
+  assert.deepEqual(applyMatrix(shear, [0, 1]), [0, 1]);
+  const a = applyMatrix(shear, [1, 0]);
+  const b = applyMatrix(shear, [0, 1]);
+  const cosine = (a[0] * b[0] + a[1] * b[1]) / (Math.hypot(...a) * Math.hypot(...b));
+  assert.ok(Math.abs((Math.acos(cosine) * 180) / Math.PI - 45) < 1e-9);
+});
+
+test("allInteger separates a whole step from a standalone contract", () => {
+  assert.equal(allInteger([[1, 2], [3, 4]]), true);
+  assert.equal(allInteger([[0.5, 2]]), false);
+  assert.equal(allInteger([[-250 / 3, -125 / 3]]), false);
 });

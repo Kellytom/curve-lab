@@ -111,6 +111,13 @@ export function planRotator(input: RotatorPlanInput): RotatorPlan {
   if (latticeRings && (!Array.isArray(latticeRings) || latticeRings.length !== rings.length)) {
     return { ok: false, status: 400, error: "the lattice points must be one set for every placed curve" };
   }
+  if (latticeRings && latticeRings.some((ring) => ring.some(([x, y]) => !Number.isInteger(x) || !Number.isInteger(y)))) {
+    return {
+      ok: false,
+      status: 400,
+      error: "the lattice points are rational; a contract needs its expand — use the pair (the full step)",
+    };
+  }
 
   const chosen = safeName(name);
   if (!chosen) return { ok: false, status: 400, error: "a new curve needs a name; type one in the name box" };

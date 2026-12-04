@@ -1867,3 +1867,31 @@ distortion, not the integer map.
 
 Full arithmetic, worked examples and the table-mode consequences:
 `state/ROTATION-INTEGER-int.md`.
+
+## 2026-12-04 — the matrix form, the shear, and the rational guard
+
+Every step is a **2×2 integer matrix over a divisor**; the curve is the product applied to its
+points, never a float rotation.
+
+| step | matrix / divisor |
+|---|---|
+| 90° square stable | `[[0, −1], [1, 0]] / 1` (orthogonal; no distortion) |
+| 45° square expand / contract | `[[1, −1], [1, 1]] / 1` or `/ 2` |
+| 30° triangle expand / contract | `[[2, −1], [1, 1]] / 1` or `/ 3` |
+| −30° triangle expand / contract | `[[1, 1], [−1, 2]] / 1` or `/ 3` |
+| 60° triangle stable | `[[1, −1], [1, 0]] / 1` |
+
+**Tested, 2026-12-04.** The −30 expand + −30 contract is the −60 stable `[[0, 1], [−1, 1]]`,
+integer and exact. The **+90 square then −60 triangular** is
+`[[1, 0], [1, 1]]`: a shear, a right angle becomes 45°; the 30° is the map's angle, not a
+similarity. The **p-triple** 7/24 expand is integer, but its same-angle contract on `(1, 0)`
+gives `(527/625, 336/625)` — a unit rotation at 32.52°, rational, not integer. The 45° and 30°
+pairs are special because their double angles (90°, 60°) are lattice symmetries and the divisor
+cancels. The **ordinary square curves' integer points survive** the triangular maps (the 30 pair
+sends `(1,0) → (2,1) → (1,1)`), but the **square drawing shears**; the shape is a property of the
+basis, and the triangle display uses its own triangular curves.
+
+**The lab guard.** `allInteger` checks every repeated lattice point; a chain with rational points
+says "a contract needs its expand" and the save is refused. The route refuses rational
+`latticeRings`. The readout prints the net matrix over its divisor. The full arithmetic and the
+tested counterexamples: `state/ROTATION-INTEGER-int.md`.
