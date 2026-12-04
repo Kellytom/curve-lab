@@ -71,6 +71,27 @@ const curves = [
     <p class="mix-status" id="mix-status" role="status" aria-live="polite"></p>
   </div>
 
+  <section class="mix-curves-panel" aria-label="The individual curves">
+    <h2>The individual curves</h2>
+    <div class="mix-curves-scroll">
+      <table class="mix-curves">
+        <thead>
+          <tr>
+            <th scope="col">letter</th>
+            <th scope="col">curve</th>
+            <th scope="col">name</th>
+            <th scope="col">faces</th>
+            <th scope="col">turn</th>
+            <th scope="col">size</th>
+            <th scope="col">S/E</th>
+          </tr>
+        </thead>
+        <tbody id="mix-curves-body"></tbody>
+      </table>
+    </div>
+    <p class="mix-curves-note" id="mix-curves-note"></p>
+  </section>
+
   <div class="mix-readout" role="status" aria-live="polite">
     <p><b>step</b> <span id="mix-step-note">—</span></p>
     <p><b>layers</b> <span id="mix-layers">—</span></p>
@@ -101,7 +122,7 @@ const curves = [
     equal-size copies — that is the operator's "the sheared curves will be the same size".
   </p>
 
-  <p class="mix-link"><a href="/rotator-lab/">back to the rotator lab: the lettered chain</a></p>
+  <p class="mix-link"><a href="/rotator-mixed-exp/">the frozen experiment</a> · <a href="/rotator-lab/">the rotator lab</a></p>
 
   <script type="application/json" id="mix-curves" set:html={JSON.stringify(curves)}></script>
 </BaseLayout>
@@ -121,6 +142,16 @@ const curves = [
   .mix-figure { margin: 0; }
   .mix-figure svg { display: block; width: 100%; height: auto; background: #fffef9; }
   .mix-status { margin: 4px 0 0; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #9b2c2c; }
+  .mix-curves-panel { margin: 18px 0 0; padding: 14px 16px 12px; background: #fffdf7; border: 1px solid #e6dccb; }
+  .mix-curves-panel h2 { margin: 0 0 8px; font-size: 1.02rem; }
+  .mix-curves-scroll { overflow-x: auto; }
+  .mix-curves { width: 100%; border-collapse: collapse; font: 12px/1.4 ui-monospace, Menlo, monospace; }
+  .mix-curves th { text-align: left; font-weight: 600; color: #7a3b00; padding: 2px 8px 6px 0; white-space: nowrap; }
+  .mix-curves td { padding: 3px 8px 3px 0; vertical-align: middle; }
+  .mix-curves input[type="text"], .mix-curves select { font: inherit; padding: 3px 5px; border: 1px solid #d9c9a8; background: #fff; color: #222; }
+  .mix-curves .mix-letter { font-size: 15px; font-weight: 600; color: #1f3a5f; }
+  .mix-curves .mix-angle { color: #1f3a5f; font-variant-numeric: tabular-nums; }
+  .mix-curves-note { margin: 8px 0 0; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #7a3b00; }
   .mix-readout { margin: 14px 0 0; }
   .mix-readout p { margin: 0 0 5px; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #4c4132; }
   .mix-readout b { display: inline-block; min-width: 7ch; color: #7a3b00; font-weight: 600; }

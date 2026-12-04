@@ -31,3 +31,15 @@ The 30° net `[[1, 0], [1, 1]]` and the 15° net `[[2, 0], [1, 3]]` are shears, 
 similarities. The operator's "sheared curves" is the accepted design: the base is sheared once,
 and the copies are equal size. The 60° step is the triangular stable and keeps the triangular
 shape. The page says which is which. **Guard:** the page's lede and notes; `mixed.test.ts`.
+
+## 4 · The individual curves were not listed
+
+The operator, 2026-12-04: "go back to /rotator-mixed/ and add the individual curves as you did
+for /rotator-lab." The page had one curve selected from a dropdown and no per-copy list.
+
+**The fix.** The live `/rotator-mixed/` has the **individual-curves table**: one row per copy
+(6/12/20), with the letter, base curve, editable name, measured face, copy angle, step size and
+S/E reverse. Reversing a copy redraws it. The frozen `/rotator-mixed-exp/` keeps the old single
+preview.
+**Guard.** `check-rotator-mixed.mjs` counts the rows, the letters A–F, the ×√6 size and the S/E
+path change, and checks the experiment has no table.

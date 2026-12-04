@@ -1917,4 +1917,7 @@ record and a saved set would be a second copy that can drift. The page is static
 and print. The seven regularized `-500r` tiles and `tri-arch-500` are the curve menu.
 
 The operator's "the sheared curves will be the same size" is the design: the shear is accepted
-once, then the copies are equal. A saved mixed record is not built; the page is the preview.
+once, then the copies are equal. The live page now adds the **individual-curves table** — one
+row per copy with its letter, base, name, face, angle, size and S/E reverse; the frozen
+pre-2026-12-04 copy without the table is `/rotator-mixed-exp/`. A saved mixed record is not
+built; the page is the preview.

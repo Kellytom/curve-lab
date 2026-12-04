@@ -7,9 +7,9 @@
  * no geometry.
  */
 
-import { chainPathData } from "../lib/nonic-geometry.ts";
+import { chainPathData, nonicAt } from "../lib/nonic-geometry.ts";
 import { mixedOf, type MixedLayer, type MixedStep } from "../lib/mixed.ts";
-import type { Point } from "../lib/chain.ts";
+import { letterOf, orientationOf, type Point } from "../lib/chain.ts";
 
 type Curve = { uid: string; name: string };
 
@@ -31,6 +31,105 @@ const curves = (() => {
 
 const cache = new Map<string, Point[]>();
 const fmt = (value: number, places = 3): string => value.toFixed(places);
+
+type CopyRow = { index: number; angle: number; reverse: boolean; name: string };
+let copyRows: CopyRow[] = [];
+let copyKey = "";
+
+const samplesOf = (points: Point[], n = 48): Point[] =>
+  Array.from({ length: n + 1 }, (_, k) => nonicAt(points, k / n));
+
+function cell(): HTMLTableCellElement {
+  return document.createElement("td");
+}
+
+function makeSelect(options: Array<{ value: string; text: string }>, value: string, onChange: (next: string) => void): HTMLSelectElement {
+  const select = document.createElement("select");
+  for (const option of options) {
+    const element = document.createElement("option");
+    element.value = option.value;
+    element.textContent = option.text;
+    if (option.value === value) element.selected = true;
+    select.appendChild(element);
+  }
+  select.addEventListener("change", () => onChange(select.value));
+  return select;
+}
+
+function renderCurvesTable(copies: Point[][], curve: Curve, step: MixedStep): void {
+  const body = $<HTMLTableSectionElement>("mix-curves-body");
+  body.replaceChildren();
+  const size = step === "15" ? "×√6" : "1";
+  copies.forEach((screen, index) => {
+    const row = copyRows[index];
+    if (!row) return;
+    const ordered = row.reverse ? [...screen].reverse() : screen;
+    const measured = orientationOf(samplesOf(ordered));
+    const tr = document.createElement("tr");
+
+    const letter = cell();
+    letter.className = "mix-letter";
+    letter.textContent = letterOf(index);
+    tr.appendChild(letter);
+
+    const base = cell();
+    base.textContent = `${curve.uid} · ${curve.name}`;
+    tr.appendChild(base);
+
+    const named = cell();
+    const nameBox = document.createElement("input");
+    nameBox.type = "text";
+    nameBox.value = row.name;
+    nameBox.setAttribute("aria-label", `name of curve ${letterOf(index)}`);
+    nameBox.addEventListener("input", () => {
+      row.name = nameBox.value;
+    });
+    named.appendChild(nameBox);
+    tr.appendChild(named);
+
+    const face = cell();
+    face.appendChild(
+      makeSelect(
+        [
+          { value: "right", text: "faces right" },
+          { value: "left", text: "faces left" },
+        ],
+        measured === "left" ? "left" : "right",
+        (value) => {
+          row.reverse = (measured === "left" ? "left" : "right") !== value;
+          renderCurvesTable(copies, curve, step);
+          void draw();
+        },
+      ),
+    );
+    tr.appendChild(face);
+
+    const turn = cell();
+    turn.className = "mix-angle";
+    turn.textContent = `${row.angle}°`;
+    tr.appendChild(turn);
+
+    const sizeCell = cell();
+    sizeCell.textContent = size;
+    tr.appendChild(sizeCell);
+
+    const seam = cell();
+    const reverse = document.createElement("input");
+    reverse.type = "checkbox";
+    reverse.checked = row.reverse;
+    reverse.setAttribute("aria-label", `reverse curve ${letterOf(index)}`);
+    reverse.addEventListener("change", () => {
+      row.reverse = reverse.checked;
+      renderCurvesTable(copies, curve, step);
+      void draw();
+    });
+    seam.appendChild(reverse);
+    tr.appendChild(seam);
+
+    body.appendChild(tr);
+  });
+  $("mix-curves-note").textContent = `${copies.length} curves · the base is ${curve.name}; the name, faces and S/E are editable.`;
+}
 
 async function loadPoints(uid: string): Promise<Point[]> {
   const cached = cache.get(uid);
@@ -172,14 +271,28 @@ async function draw(): Promise<void> {
       layerNames = mixed.layers.map((layer) => layer.name);
     }
     const plot = fit(screens);
+    const flatCopies = screens.flat();
+    const key = `${step}:${curve.uid}`;
+    if (key !== copyKey) {
+      copyKey = key;
+      const angleStep = step === "60" ? 60 : step === "30" ? 30 : 15;
+      copyRows = flatCopies.map((_, index) => ({
+        index,
+        angle: index * angleStep,
+        reverse: false,
+        name: `${curve.name}-${letterOf(index)}`,
+      }));
+    }
 
     const ring = $<SVGGElement>("mix-ring");
     ring.replaceChildren();
     screens.forEach((copies, layerIndex) => {
       const colour = layerNames[layerIndex] === "square" ? "#1f3a5f" : "#7a3b00";
       copies.forEach((screen, copyIndex) => {
+        const row = copyRows[copyIndex];
+        const ordered = row?.reverse ? [...screen].reverse() : screen;
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", chainPathData(screen, 9, plot));
+        path.setAttribute("d", chainPathData(ordered, 9, plot));
         path.setAttribute("fill", "none");
         path.setAttribute("stroke", colour);
         path.setAttribute("stroke-width", layerIndex === 0 ? "1.6" : "1.3");
@@ -243,6 +356,7 @@ async function draw(): Promise<void> {
         ? "every copy is a whole-number point"
         : "rational points: a contract needs its expand";
     $("mix-note").textContent = mixed.note;
+    renderCurvesTable(flatCopies, curve, step);
     status.textContent = "";
   } catch (error) {
     status.textContent = String((error as Error).message || error);

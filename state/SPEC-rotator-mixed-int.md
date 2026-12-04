@@ -25,6 +25,12 @@ A step dropdown and a curve dropdown, then the rotated copies:
 
 - **The curve dropdown** holds the seven regularized `-500r` tiles and `tri-arch-500`. Every
   base is whole-number.
+- **The individual-curves table** lists every copy of the current step — 6 at 60°, 12 at 30°,
+  20 at 15° — with its letter, the base curve, an editable name, the measured face, the copy
+  angle (0, 60, 120, …), the step's size (1 or ×√6) and an S/E reverse. The name, face and S/E
+  are the operator's; the angle and size are the step's. Reversing a copy redraws it.
+- **The frozen experiment**: `/rotator-mixed-exp/` is the 2026-12-04 copy before the table. It
+  keeps the single sheared-base preview; the live page is `/rotator-mixed/`.
 - **The 30° and 15° are sheared bases, not rotations.** The sequence of similarities is
   composed once into a shear; the base is the sheared curve; the copies are the same base
   rotated at 30° or 15° intervals in the screen, so every copy is the same size. That is the
@@ -46,6 +52,10 @@ A step dropdown and a curve dropdown, then the rotated copies:
   open, 24 would close. Check: `mixed.test.ts`.
 - [x] The page draws 6 paths at 60°, 12 at 30°, 20 at 15°, reads each step and the sheared
   base, with no page error. Check: `check-rotator-mixed.mjs`.
+- [x] The individual-curves table has 6, 12 and 20 rows, the letters A–F at 60°, and the S/E
+  reverses a copy (the path changes). Check: `check-rotator-mixed.mjs`.
+- [x] The experiment is the frozen copy without the table. Check: the same script at
+  `/rotator-mixed-exp/` (6 paths, no table rows).
 - [x] A regular tile and the tri-arch both keep every copy whole in every step. Check:
   `mixed.test.ts`.
 - [x] The page has one `<main>`, the half-inch margin, no self-link. Check:

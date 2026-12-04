@@ -28,6 +28,8 @@ await page.waitForFunction(() => document.querySelectorAll("#mix-ring path").len
 check(/60/.test((await page.locator("#mix-step-note").textContent()) || ""), "the default step is 60°");
 check((await page.locator("#mix-ring path").count()) === 6, "60° draws six copies");
 check(/whole-number/.test((await page.locator("#mix-exact").textContent()) || ""), "the copies are whole-number points");
+check((await page.locator("#mix-curves-body tr").count()) === 6, "the individual-curves table has the six copies");
+check((await page.locator("#mix-curves-body .mix-letter").allTextContents()).join("") === "ABCDEF", "the table letters are A–F");
 
 await page.selectOption("#mix-step", "30");
 await page.waitForFunction(() => document.querySelectorAll("#mix-ring path").length === 12, { timeout: 20000 });
@@ -35,13 +37,29 @@ check(/30/.test((await page.locator("#mix-step-note").textContent()) || ""), "th
 check((await page.locator("#mix-ring path").count()) === 12, "30° draws the twelve equal sheared copies");
 check(/equal/.test((await page.locator("#mix-step-note").textContent()) || ""), "30° states the equal copies");
 check(/sheared/.test((await page.locator("#mix-layers").textContent()) || ""), "the 30° is the sheared base");
+check((await page.locator("#mix-curves-body tr").count()) === 12, "the table has the twelve 30° copies");
 
 await page.selectOption("#mix-step", "15");
 await page.waitForFunction(() => document.querySelectorAll("#mix-ring path").length === 20, { timeout: 20000 });
 check(/15/.test((await page.locator("#mix-step-note").textContent()) || ""), "the step reads 15°");
 check((await page.locator("#mix-ring path").count()) === 20, "15° draws the two layers");
 check(/sheared/.test((await page.locator("#mix-layers").textContent()) || ""), "the 15° is the sheared base");
+check((await page.locator("#mix-curves-body tr").count()) === 20, "the table has the twenty 15° copies");
+check(/×√6/.test((await page.locator("#mix-curves-body tr").first().textContent()) || ""), "the 15° table says the base is ×√6");
+const first = page.locator("#mix-ring path").first();
+const before = await first.getAttribute("d");
+await page.locator("#mix-curves-body tr").first().locator('input[type="checkbox"]').check();
+await page.waitForFunction(
+  (previous) => document.querySelector("#mix-ring path")?.getAttribute("d") !== previous,
+  before,
+  { timeout: 10000 },
+);
+check((await first.getAttribute("d")) !== before, "the S/E checkbox reverses the copy");
 
+// the frozen experiment keeps the same page without the table
+await gotoStable(page, process.env.MIXED_EXP_URL || "http://127.0.0.1:4321/rotator-mixed-exp/");
+await page.waitForFunction(() => document.querySelectorAll("#mix-ring path").length === 6, { timeout: 20000 });
+check((await page.locator("#mix-curves-body tr").count()) === 0, "the experiment is the frozen copy without the table");
 check(errors.length === 0, `no page error (${errors.join("; ")})`);
 await browser.close();
 if (failures.length) {
@@ -49,4 +67,4 @@ if (failures.length) {
   for (const failure of failures) console.error(`  - ${failure}`);
   process.exit(1);
 }
-console.log("ok   mixed lab: 60° six equal, 30° twelve sheared, 15° twenty sheared, all whole-number bases");
+console.log("ok   mixed lab: 6/12/20 copies, the individual table, the reverse, the frozen experiment");

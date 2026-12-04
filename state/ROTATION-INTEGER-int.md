@@ -273,7 +273,9 @@ float check; the arithmetic of the steps is integer. Do not let a readout become
 
 The ordinary square curve is read as `(a, b)` and drawn with the triangular projection. The
 sheared bases keep whole-number points; the copies are equal-size screen rotations of the
-base. The page prints the net matrix over its divisor. The rotations are **calculated at draw
+base. The live page has an **individual-curves table**: every copy with its letter, base, name,
+face, angle, size and S/E reverse. The frozen 2026-12-04 copy without the table is
+`/rotator-mixed-exp/`. The page prints the net matrix over its divisor. The rotations are **calculated at draw
 time**; no rotation table is saved, because the formula is the record and a saved set would be
 a second copy that can drift. The page is static, for screen or print.
 

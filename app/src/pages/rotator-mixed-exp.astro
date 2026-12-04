@@ -1,0 +1,129 @@
+---
+// /rotator-mixed/ — the third display: 60°, 30° and 15° steps for the regularized curves.
+//
+// The operator, 2026-12-04: "implement fully the 60°, 30°, 15° steps in a dropdown, and
+// calculate the undistorted rotations for all the ordinary curves." For static display the
+// rotations are calculated at draw time from the matrices; no precomputed file is kept, so
+// there is one source (app/src/lib/mixed.ts) and not two.
+//
+// The maths is app/src/lib/mixed.ts over chain.ts; the wiring is app/src/scripts/rotator-mixed.ts.
+// This page carries no rules.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { repoRoot } from "../lib/gallery.js";
+
+const lace = JSON.parse(readFileSync(path.join(repoRoot(), "workbench", "lace-list.json"), "utf8")) as {
+  curves: Array<{ uid: string; name: string; tile: { uid: string; name: string } | null }>;
+};
+const triangle = JSON.parse(readFileSync(path.join(repoRoot(), "workbench", "triangle-list.json"), "utf8")) as {
+  tiles: Array<{ uid: string; name: string }>;
+};
+const curves = [
+  ...lace.curves.filter((curve) => curve.tile).map((curve) => ({ uid: curve.tile!.uid, name: curve.tile!.name })),
+  ...triangle.tiles,
+];
+---
+
+<BaseLayout title="Mixed rotation lab (experimental)">
+  <h1>Mixed rotation lab — the experiment</h1>
+
+  <p class="mix-lede">
+    The frozen 2026-12-04 experiment: the <strong>sheared bases</strong> for the 30° and 15°
+    steps and their equal-size copies. The live page now adds the individual-curve table; this
+    page keeps the version that froze the calculation.
+  </p>
+  <ul class="mix-list">
+    <li><strong>60°</strong> — the triangular stable matrix <code>[[1, −1], [1, 0]] / 1</code>;
+      six copies at 1:1.</li>
+    <li><strong>30°</strong> — <code>90° − 30E − 30C</code>: a 90° square step, then the
+      triangular 30° expand and 30° contract. The net is 30° at 1:1 — a shear. The base is
+      sheared once; the twelve 30° copies are all the same size.</li>
+    <li><strong>15°</strong> — <code>90° − 45° − 30°</code>: a 90° square step, a −45° square
+      step and a −30° triangular step. The three similarities multiply to ×√6; the base is
+      sheared and scaled once; the twenty 15° copies are the same size. Twenty copies at 15°
+      span 300°, so the arc is open; 24 would close the circle.</li>
+  </ul>
+
+  <div class="mix-controls">
+    <label>curve
+      <select id="mix-curve"></select>
+    </label>
+    <label>step
+      <select id="mix-step">
+        <option value="60">60° stable</option>
+        <option value="30">30° = 90 − 30E − 30C</option>
+        <option value="15">15° = 90 − 45 − 30</option>
+      </select>
+    </label>
+    <button id="mix-draw" type="button">draw</button>
+  </div>
+
+  <div class="mix-figure">
+    <svg id="mix-pad" viewBox="0 0 1024 729" role="img"
+         aria-label="The rotations of the selected curve for the selected step">
+      <rect width="1024" height="729" fill="#fffef9" stroke="#e6dccb" />
+      <g id="mix-grid"></g>
+      <g id="mix-axes"></g>
+      <g id="mix-ring"></g>
+      <g id="mix-labels"></g>
+    </svg>
+    <p class="mix-status" id="mix-status" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="mix-readout" role="status" aria-live="polite">
+    <p><b>step</b> <span id="mix-step-note">—</span></p>
+    <p><b>layers</b> <span id="mix-layers">—</span></p>
+    <p><b>exact</b> <span id="mix-exact">—</span></p>
+    <p><b>note</b> <span id="mix-note">—</span></p>
+  </div>
+
+  <p class="mix-note">
+    <strong>The sheared bases, and the triangular reading.</strong> The regularized square
+    curve's integer points are read as <code>(a, b)</code> and drawn with the triangular
+    projection <code>(a − b/2, √3/2 b)</code>. The 30° and 15° bases are the sheared nets of
+    the sequences above; the base is whole-number, then copied at 30° or 15° intervals in the
+    screen. The 60° step is the triangular stable and keeps the triangular shape; the 30°/15°
+    bases are sheared by construction, and their copies are equal size. A curve's shape is a
+    property of its basis.
+  </p>
+  <p class="mix-note">
+    <strong>No saved rotation table.</strong> The page calculates every copy from the matrices
+    at draw time. A saved file would be a second copy of the formula and could drift; for a
+    static page the formula is the record. The 60/30/15 ring can be printed from the page's
+    figure at any size.
+  </p>
+  <p class="mix-note">
+    <strong>What the shears are.</strong> A 30° stable and a 15° stable do not exist on one
+    lattice. The 30° step is the +90° square then −30° expand and −30° contract, the shear
+    <code>[[1, 0], [1, 1]]</code>; the 15° step is +90°, −45° and −30°, the shear
+    <code>[[2, 0], [1, 3]]</code>, scaled ×√6. Both are shown as one sheared base with
+    equal-size copies — that is the operator's "the sheared curves will be the same size".
+  </p>
+
+  <p class="mix-link"><a href="/rotator-mixed/">the live mixed display, with the individual curves</a> · <a href="/rotator-lab/">the rotator lab</a></p>
+
+  <script type="application/json" id="mix-curves" set:html={JSON.stringify(curves)}></script>
+</BaseLayout>
+
+<script>
+  import "../scripts/rotator-mixed-exp.ts";
+</script>
+
+<style is:global>
+  .mix-lede { max-width: 84ch; line-height: 1.55; margin: 0 0 10px; }
+  .mix-list { max-width: 84ch; line-height: 1.55; margin: 0 0 16px; padding-left: 22px; }
+  .mix-list li { margin: 0 0 5px; }
+  .mix-controls { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 16px 0 14px; }
+  .mix-controls label { font: 13px/1.5 ui-monospace, Menlo, monospace; color: #6b5d49; }
+  .mix-controls select { font: inherit; padding: 4px 6px; border: 1px solid #d9c9a8; background: #fff; color: #222; }
+  .mix-controls button { font: inherit; padding: 5px 14px; border: 1px solid #7a3b00; background: #fff8ea; color: #5a2c00; cursor: pointer; }
+  .mix-figure { margin: 0; }
+  .mix-figure svg { display: block; width: 100%; height: auto; background: #fffef9; }
+  .mix-status { margin: 4px 0 0; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #9b2c2c; }
+  .mix-readout { margin: 14px 0 0; }
+  .mix-readout p { margin: 0 0 5px; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #4c4132; }
+  .mix-readout b { display: inline-block; min-width: 7ch; color: #7a3b00; font-weight: 600; }
+  .mix-note { max-width: 84ch; font-size: 0.9rem; line-height: 1.55; color: #4c4132; }
+  .mix-link { font-size: 0.9rem; margin: 14px 0 0; }
+</style>

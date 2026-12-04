@@ -393,8 +393,10 @@ no sync. It does **not** restore a session; it opens one local page,
   sheared base; 15° is `90° − 45° − 30°`, the shear `[[2,0],[1,3]]` at ×√6, with 20 equal-size
   copies (20 × 15° = 300°, open; 24 close). The ordinary square curve is read as `(a,b)` and
   drawn in the triangular projection; the sheared bases keep whole points; the copies are
-  equal-size screen rotations. No rotation table is saved: calculate at draw time, the formula
-  is the record. The page prints the net matrix.
+  equal-size screen rotations. The live page has the individual-curves table (one row per
+  copy: letter, base, name, face, angle, size, S/E); `/rotator-mixed-exp/` is the frozen copy
+  without it. No rotation table is saved: calculate at draw time, the formula is the record.
+  The page prints the net matrix.
 - A PH curve's offset is exact and rational: `O = C + d·(−y', x')/σ`, in
   `curve_lab/ph_offset.py`. On `integer-105` the first interior lattice hit is
   **grid 3360 at t = 1/2** (32× the pitch 105); the rails share that grid only
