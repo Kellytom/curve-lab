@@ -20,6 +20,7 @@ const CHECKS = [
   "check-review.mjs",
   "check-autodraw.mjs",
   "check-rotator-lab.mjs",
+  "check-rotator-mixed.mjs",
 ];
 const extra = process.argv.slice(2);
 const results = [];

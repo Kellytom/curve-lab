@@ -1,0 +1,126 @@
+---
+// /rotator-mixed/ — the third display: 60°, 30° and 15° steps for the regularized curves.
+//
+// The operator, 2026-12-04: "implement fully the 60°, 30°, 15° steps in a dropdown, and
+// calculate the undistorted rotations for all the ordinary curves." For static display the
+// rotations are calculated at draw time from the matrices; no precomputed file is kept, so
+// there is one source (app/src/lib/mixed.ts) and not two.
+//
+// The maths is app/src/lib/mixed.ts over chain.ts; the wiring is app/src/scripts/rotator-mixed.ts.
+// This page carries no rules.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { repoRoot } from "../lib/gallery.js";
+
+const lace = JSON.parse(readFileSync(path.join(repoRoot(), "workbench", "lace-list.json"), "utf8")) as {
+  curves: Array<{ uid: string; name: string; tile: { uid: string; name: string } | null }>;
+};
+const triangle = JSON.parse(readFileSync(path.join(repoRoot(), "workbench", "triangle-list.json"), "utf8")) as {
+  tiles: Array<{ uid: string; name: string }>;
+};
+const curves = [
+  ...lace.curves.filter((curve) => curve.tile).map((curve) => ({ uid: curve.tile!.uid, name: curve.tile!.name })),
+  ...triangle.tiles,
+];
+---
+
+<BaseLayout title="Mixed rotation lab">
+  <h1>Mixed rotation lab</h1>
+
+  <p class="mix-lede">
+    The third display: <strong>60°</strong>, <strong>30°</strong> and <strong>15°</strong> steps
+    for the regularized curves. Every step is an integer matrix over a divisor; nothing is
+    rotated with floats.
+  </p>
+  <ul class="mix-list">
+    <li><strong>60°</strong> — the triangular stable matrix <code>[[1, −1], [1, 0]] / 1</code>;
+      six copies at 1:1.</li>
+    <li><strong>30°</strong> — the 30° expand <code>[[2, −1], [1, 1]] / 1</code> then the
+      30° contract <code>/ 3</code>; the pair nets 60° at 1:1, so the twelve copies alternate
+      ×√3 and ×1, and the ring closes after six pairs.</li>
+    <li><strong>15°</strong> — <code>45° − 30°</code>. It is not a single-lattice step: the
+      square 45° layer (8 copies) and the triangular 30° layer (12 copies) are drawn together;
+      the two layers give the 24-wedge grid.</li>
+  </ul>
+
+  <div class="mix-controls">
+    <label>curve
+      <select id="mix-curve"></select>
+    </label>
+    <label>step
+      <select id="mix-step">
+        <option value="60">60° stable</option>
+        <option value="30">30° expand + contract</option>
+        <option value="15">15° — two layers</option>
+      </select>
+    </label>
+    <button id="mix-draw" type="button">draw</button>
+  </div>
+
+  <div class="mix-figure">
+    <svg id="mix-pad" viewBox="0 0 1024 729" role="img"
+         aria-label="The rotations of the selected curve for the selected step">
+      <rect width="1024" height="729" fill="#fffef9" stroke="#e6dccb" />
+      <g id="mix-grid"></g>
+      <g id="mix-axes"></g>
+      <g id="mix-ring"></g>
+      <g id="mix-labels"></g>
+    </svg>
+    <p class="mix-status" id="mix-status" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="mix-readout" role="status" aria-live="polite">
+    <p><b>step</b> <span id="mix-step-note">—</span></p>
+    <p><b>layers</b> <span id="mix-layers">—</span></p>
+    <p><b>exact</b> <span id="mix-exact">—</span></p>
+    <p><b>note</b> <span id="mix-note">—</span></p>
+  </div>
+
+  <p class="mix-note">
+    <strong>The ordinary curves in the triangular layer.</strong> The regularized square
+    curve's integer points are read as <code>(a, b)</code> and drawn with the triangular
+    projection <code>(a − b/2, √3/2 b)</code>; that is the triangular drawing of the same
+    integers, so the 60° and 30° matrices are exact similarities there. The square layer in the
+    15° display draws the same points in the square projection. A curve's shape is a property of
+    its basis; each layer is undistorted in its own.
+  </p>
+  <p class="mix-note">
+    <strong>No saved rotation table.</strong> The page calculates every copy from the matrices
+    at draw time. A saved file would be a second copy of the formula and could drift; for a
+    static page the formula is the record. The 60/30/15 ring can be printed from the page's
+    figure at any size.
+  </p>
+  <p class="mix-note">
+    <strong>What is not a single step.</strong> The +90° square then −30° expand and −30°
+    contract is the shear <code>[[1, 0], [1, 1]]</code>; a 30° stable and a 15° stable do not
+    exist on one lattice. The 15° display is the two-layer construction above, not a single
+    curve's transform.
+  </p>
+
+  <p class="mix-link"><a href="/rotator-lab/">back to the rotator lab: the lettered chain</a></p>
+
+  <script type="application/json" id="mix-curves" set:html={JSON.stringify(curves)}></script>
+</BaseLayout>
+
+<script>
+  import "../scripts/rotator-mixed.ts";
+</script>
+
+<style is:global>
+  .mix-lede { max-width: 84ch; line-height: 1.55; margin: 0 0 10px; }
+  .mix-list { max-width: 84ch; line-height: 1.55; margin: 0 0 16px; padding-left: 22px; }
+  .mix-list li { margin: 0 0 5px; }
+  .mix-controls { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 16px 0 14px; }
+  .mix-controls label { font: 13px/1.5 ui-monospace, Menlo, monospace; color: #6b5d49; }
+  .mix-controls select { font: inherit; padding: 4px 6px; border: 1px solid #d9c9a8; background: #fff; color: #222; }
+  .mix-controls button { font: inherit; padding: 5px 14px; border: 1px solid #7a3b00; background: #fff8ea; color: #5a2c00; cursor: pointer; }
+  .mix-figure { margin: 0; }
+  .mix-figure svg { display: block; width: 100%; height: auto; background: #fffef9; }
+  .mix-status { margin: 4px 0 0; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #9b2c2c; }
+  .mix-readout { margin: 14px 0 0; }
+  .mix-readout p { margin: 0 0 5px; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #4c4132; }
+  .mix-readout b { display: inline-block; min-width: 7ch; color: #7a3b00; font-weight: 600; }
+  .mix-note { max-width: 84ch; font-size: 0.9rem; line-height: 1.55; color: #4c4132; }
+  .mix-link { font-size: 0.9rem; margin: 14px 0 0; }
+</style>

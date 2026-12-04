@@ -1895,3 +1895,25 @@ basis, and the triangle display uses its own triangular curves.
 says "a contract needs its expand" and the save is refused. The route refuses rational
 `latticeRings`. The readout prints the net matrix over its divisor. The full arithmetic and the
 tested counterexamples: `state/ROTATION-INTEGER-int.md`.
+
+## 2026-12-04 — the mixed display: 60°, 30° and 15°
+
+`/rotator-mixed/` is the third display, built on `app/src/lib/mixed.ts` over `chain.ts`:
+
+- **60°** — one triangular stable row `[[1, −1], [1, 0]] / 1`; six equal copies at 1:1.
+- **30°** — the 30° expand `[[2, −1], [1, 1]] / 1` and 30° contract `/ 3` as one pair; six
+  repeats, twelve copies; the pair nets 60° at 1:1 and the copies alternate ×√3 and ×1. The
+  30° is the copy angle; the pair is the size. A 30° stable does not exist.
+- **15°** — `45° − 30°`, two layers: the square 45° pair (8 copies) and the triangular 30°
+  pair (12); the two generate the 24-wedge grid. Not a single-lattice step.
+
+The ordinary square curve is read in the triangular layer as `(a, b)` and drawn with the
+triangular projection; the square layer uses the square projection. Every copy is an integer
+point in its layer's basis. The page prints the net matrix over its divisor.
+
+**No saved rotation table.** The rotations are calculated at draw time; the formula is the
+record and a saved set would be a second copy that can drift. The page is static, for screen
+and print. The seven regularized `-500r` tiles and `tri-arch-500` are the curve menu.
+
+The 15° display is 8 + 12 copies, not 24 separate wedges; the 24 is the grid the two layers
+generate. A saved mixed record is not built; the page is the preview.

@@ -86,6 +86,7 @@ const saved = registry.curves
   <div class="rot-displays" role="group" aria-label="Lattice">
     <button type="button" data-lattice="square" aria-pressed="true">Square · 45° 90°</button>
     <button type="button" data-lattice="triangle" aria-pressed="false">Triangle · 30° 60°</button>
+    <a class="rot-third" href="/rotator-mixed/">Mixed · 15° 30° 60° →</a>
     <span id="rot-lattice-note"></span>
   </div>
 
@@ -216,6 +217,8 @@ const saved = registry.curves
   .rot-displays { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 18px 0 14px; }
   .rot-displays button { font: inherit; padding: 6px 14px; border: 1px solid #c9b48d; background: #fffdf7; color: #5a4a34; cursor: pointer; }
   .rot-displays button[aria-pressed="true"] { border-color: #7a3b00; background: #fff3dd; color: #5a2c00; font-weight: 600; }
+  .rot-displays .rot-third { font: inherit; padding: 6px 14px; border: 1px solid #0f6b6b; background: #f1fbfa; color: #0b4f4f; text-decoration: none; }
+  .rot-displays .rot-third:hover { background: #e2f6f4; }
   .rot-displays span { font: 12px/1.5 ui-monospace, Menlo, monospace; color: #7a3b00; }
   .rot-figure { margin: 0; }
   .rot-figure svg { display: block; width: 100%; height: auto; background: #fffef9; }
