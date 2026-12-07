@@ -1,6 +1,6 @@
 ```text
 Read state/HANDOFF-int.md. Read app/src/content/docs/docs/handover.md only for durable detail.
-You are making the live end-to-end 60°/30°/15° border printable at a stated text width: add a print-size control and an SVG/PNG export, with the joins continuous.
-Proves: the page writes an SVG/PNG border at the stated width; the joins printed are 120° (60°), 150° (30°) and 135°/150° (15°); `node app/scripts/check-rotator-mixed.mjs` and `node app/scripts/check-pages.mjs /rotator-mixed/` pass.
+You are fixing the detail zooms on /exp/ so each frames the densest cluster of crossings instead of the bounding box of all of them, and using them to judge the composed Chebyshev family at the lowest degree that keeps its crossings.
+Proves: every rows curve's zoom shows a magnification above ×2 and every crossing of that curve lies inside its window; `node app/scripts/check-pages.mjs /exp/` and `npx astro check` pass.
 ```
-Source: state/HANDOFF-int.md · 2026-12-04 · commit ef6d82b3
+Source: state/HANDOFF-int.md · 2026-12-07 · commit a14c9d66
