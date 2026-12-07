@@ -1920,3 +1920,21 @@ later use. The live page is the end-to-end border the operator asked for.
 **No saved rotation table.** The rotations are calculated at draw time; the formula is the
 record and a saved set would be a second copy that can drift. The page is static, for screen
 and print. The seven regularized `-500r` tiles and `tri-arch-500` are the curve menu.
+
+## 2026-12-05 — the tangent drives the shape; roots are the phase, scale is the amplitude
+
+The operator: "what is it that gives it character?" and, of the sandbox's own
+suggestions, "most it produced something that look like a line".
+
+**Settled.** The drawn shape is the integral of the velocity's *direction*, not its
+length. For a PH curve `θ = 2·arg(p + iq)`, so the roots of `q` are horizontal
+tangents and the roots of `p` are backwards ones; `p² + q²` sets only the pace.
+Character is the accumulated (unsigned) turning, not the net turn. And roots alone
+do not make a knot: with `p = 1` a monic `q` gives a straight line, while the same
+roots scaled by 600–2,600 give 3–5 crossings (`c-0057` is ×2,592). Repeating a root
+adds degree and no crossings.
+
+**Consequence.** A design is driven by three things — the flat spots, the amplitude,
+and `p`'s degree — and the response is not monotone, so the survey measures rather
+than predicts. Full rules and the measured numbers: `LTMemory-int.md` §What drives a
+curve's character.

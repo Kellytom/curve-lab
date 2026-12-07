@@ -1,0 +1,275 @@
+---
+// /exp-notes/ — the trials, kept so they are not repeated.
+//
+// The operator: "put the trials ... in it so i can see". Text and numbers only; the
+// curves live on /exp/.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  chebyshevRows,
+  composeRat,
+  figure,
+  measure,
+  bendRows,
+  type Curve,
+} from "../lib/exp-family.ts";
+
+const T = (n: number) => chebyshevRows(n);
+const pair = (x: string[], y: string[]) => ({ uid: "n", name: "n", domain: [-1, 1] as [number, number], x, y });
+
+const make = (label: string, formula: string, x: string[], y: string[], domain: [number, number] = [-1, 1]) => {
+  const c: Curve = { uid: "n", name: "n", domain, x, y };
+  return { label, formula, f: figure(c, 280, 220, 18, true, 240), m: measure(c) };
+};
+
+const bend = (c: string) => bendRows(T(6), c, 1);
+const gpow = (c: number, k: number) => {
+  // g = (t + c t^k)/(1+c)
+  const g: string[] = Array.from({ length: k + 1 }, () => "0");
+  g[1] = `1/${1 + c}`;
+  g[k] = `${c}/${1 + c}`;
+  return composeRat(T(6), g);
+};
+const stretched = (A: number) => [composeRat(T(6), ["0", String(A)]), composeRat(T(7), ["0", String(A)])];
+
+// the position-first base, for the leaning and the destroyed trials
+const pastedX = ["0", "-2304", "0", "784", "0", "-56", "0", "1"];
+const pastedY = ["11025", "0", "-12916", "0", "1974", "0", "-84", "0", "1"];
+const leaningX = (() => {
+  const r = pastedX.slice();
+  r[2] = String(Number(r[2]) + 500);
+  return r;
+})();
+const destroyedY = (() => {
+  const r = T(7).slice();
+  while (r.length <= 8) r.push("0");
+  r[8] = "10";
+  return r;
+})();
+
+const rejectedFigures = [
+  make("fifth", "x = T6(g), g = (t + t⁵)/2", gpow(1, 5), T(7)),
+  make("seventh", "x = T6(g), g = (t + t⁷)/2", gpow(1, 7), T(7)),
+  make("leaning", "x = base + 500t², y = base", leaningX, pastedY, [-7, 7]),
+  make("destroyed", "x = T6(g), y = T7 + 10t⁸", bend("1"), destroyedY),
+];
+
+const figures = [
+  make("plain", "x = T6(t), y = T7(t)", T(6), T(7)),
+  make("bend", "x = T6(g), g = (t + t³)/2", bend("1"), T(7)),
+  make("fold", "x = T6(t²), y = T7(t)", composeRat(T(6), ["0", "0", "1"]), T(7)),
+
+  make("stretch", "g = 2t on both", stretched(2)[0], stretched(2)[1]),
+  make("compress", "g = t/2 on both", composeRat(T(6), ["0", "1/2"]), composeRat(T(7), ["0", "1/2"])),
+];
+---
+
+<BaseLayout title="the curve notes">
+  <h1>Notes from the trials</h1>
+
+  <p class="nt-lede">
+    Every map and every addition we tried on the curve families, with the measurement that
+    decided it. The curves themselves are on <a href="/exp/">the family page</a>; this page
+    records what worked, what did not, and why — so the next session does not repeat it.
+  </p>
+
+  <h2>The maps</h2>
+
+  <p class="nt-lede">
+    A map takes the parameter <code>t</code> and returns a new one before the polynomial sees it.
+    For the curve to stay in its square and run forwards, the map should send −1 to −1, 1 to 1,
+    and increase.
+  </p>
+
+  <table class="nt-table">
+    <thead><tr><th>map</th><th>what it does</th><th>verdict</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>(t + ct)/(1+c)</code></td>
+        <td>nothing: it simplifies to <code>t</code></td>
+        <td>the identity</td>
+      </tr>
+      <tr>
+        <td><code>(t + ct³)/(1+c)</code></td>
+        <td>slows the parameter near the ends, packing the turning there</td>
+        <td><strong>the one to use</strong> — 64% of the turning in the tightest tenth, against 42% for the plain pair</td>
+      </tr>
+      <tr>
+        <td><code>t²</code></td>
+        <td>sends both ends to the same place, so the curve folds and retraces</td>
+        <td><strong>the cheapest route</strong> — 17 crossings and 64% concentration at degree 14, where the cubic bend needs degree 21</td>
+      </tr>
+      <tr>
+        <td><code>At</code> (a stretch, A &gt; 1)</td>
+        <td>runs the curve past its own ends; the legs grow very fast</td>
+        <td>legs for 15 crossings and 99% concentration, but the legs dwarf the ornament (A = 2 gives 1,352 by 10,084)</td>
+      </tr>
+      <tr>
+        <td><code>t/A</code> (a compression)</td>
+        <td>shows only the central part of the curve, enlarged in the parameter</td>
+        <td>a zoom into the middle: one crossing at A = 2, and only 17% concentration</td>
+      </tr>
+      <tr>
+        <td><code>(t + ct³)/(1+c) + A·t³</code></td>
+        <td>bends, then runs past the ends</td>
+        <td>the legs curves in Section II</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="nt-lede">
+    <strong>So on the linear question:</strong> a linear map cannot bend — normalised to the
+    interval it is exactly the identity. But unnormalised it is useful in two other jobs: a
+    stretch <code>At</code> makes the legs, and a compression <code>t/A</code> is a magnifier on
+    the middle. Neither changes the shape; they change which part of the curve you see.
+  </p>
+
+  <h2>The same pair under each map</h2>
+
+  <p class="nt-lede">
+    One pair, <code>T6</code> and <code>T7</code>, under each map, so the formulas are not read
+    without the picture. Crossings and concentration are printed under each.
+  </p>
+
+  <div class="nt-grid">
+    {figures.map((fig) => (
+      <figure class="nt-fig">
+        <svg viewBox={`0 0 ${fig.f.width} ${fig.f.height}`} role="img" aria-label={`${fig.label}: ${fig.formula}`}>
+          <rect width={fig.f.width} height={fig.f.height} fill="#fffef9" stroke="#e6dccb" />
+          <text x="8" y="16" class="nt-svg-title">{fig.label}</text>
+          <path d={fig.f.path} fill="none" stroke="#2a2118" stroke-width="1.5" stroke-linejoin="round" />
+          {fig.f.dots.map((d) => <circle cx={d.x} cy={d.y} r="2.6" fill="#b03030" />)}
+        </svg>
+        <figcaption>
+          <span class="nt-formula">{fig.formula}</span>
+          <span class="nt-meta">{fig.m.crossings} crossings · degree {fig.m.degree}</span>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <p class="nt-lede">
+    The plain pair, the cubic bend and the fold are the three that work. The fifth and seventh
+    powers keep the crossings but their loops crowd near the ends; the stretch pulls the legs so
+    far out that the ornament becomes a speck in the middle, which is why the legs curves need a
+    zoom; the compression shows only the centre.
+  </p>
+
+  <h2>Rejected</h2>
+
+  <div class="nt-grid">
+    {rejectedFigures.map((fig) => (
+      <figure class="nt-fig">
+        <svg viewBox={`0 0 ${fig.f.width} ${fig.f.height}`} role="img" aria-label={`${fig.label}: ${fig.formula}`}>
+          <rect width={fig.f.width} height={fig.f.height} fill="#fffef9" stroke="#e6dccb" />
+          <text x="8" y="16" class="nt-svg-title">{fig.label}</text>
+          <path d={fig.f.path} fill="none" stroke="#2a2118" stroke-width="1.5" stroke-linejoin="round" />
+          {fig.f.dots.map((d) => <circle cx={d.x} cy={d.y} r="2.6" fill="#b03030" />)}
+        </svg>
+        <figcaption>
+          <span class="nt-formula">{fig.formula}</span>
+          <span class="nt-meta">{fig.m.crossings} crossings · degree {fig.m.degree}</span>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <p class="nt-lede">
+    The fifth and seventh powers add crossings but crowd them near the ends; the leaning curve
+    buys crossings by breaking the mirror; and adding <code>10t⁸</code> to a coordinate takes the
+    composed curve from seventeen crossings to four. These are the pictures behind the verdicts.
+  </p>
+
+  <p class="nt-lede">
+    <strong>Higher odd powers.</strong> "Higher odd powers are possible — <code>(t + c·t⁵)/(1+c)</code>
+    and so on — but they were measured and rejected: they bend only very near the ends, so they add
+    crossings while losing the concentration that makes a curve look drawn."
+  </p>
+
+  <table class="nt-table">
+    <thead><tr><th>bend on T6, T7</th><th>degree</th><th>crossings</th><th>concentration</th></tr></thead>
+    <tbody>
+      <tr><td>none</td><td>7</td><td>15</td><td>42%</td></tr>
+      <tr><td>cubic, <code>t³</code></td><td>18</td><td>17</td><td><strong>64%</strong></td></tr>
+      <tr><td>fifth, <code>t⁵</code></td><td>30</td><td>17</td><td>43%</td></tr>
+      <tr><td>seventh, <code>t⁷</code></td><td>42</td><td>21</td><td>43%</td></tr>
+      <tr><td>ninth, <code>t⁹</code></td><td>54</td><td>19</td><td>46%</td></tr>
+    </tbody>
+  </table>
+
+  <p class="nt-lede">
+    Mixing them does not rescue it: any amount of fifth power drops the concentration to the
+    mid-forties, because the high power dominates near the ends, which is exactly where the cubic
+    was doing its work.
+  </p>
+
+  <p class="nt-lede">
+    <strong>Even powers.</strong> "Even powers are not allowed at all, because they send both ends
+    to the same place (that is the fold)." <code>g(−1) = g(1)</code>, so the curve's two ends
+    coincide in that coordinate and the middle is traversed twice. The operator's note that
+    "even powers can be allowed with imaginary numbers" is not settled here: on the real line an
+    even map cannot be odd, and writing an even power with an <code>i</code> does not restore the
+    oddness of a real-valued curve. It is an open question, not a result.
+  </p>
+
+  <p class="nt-lede">
+    <strong>Adding a term to break parity.</strong> The lean is proportional to the added term:
+    12% at 500, 48% at 2000 on the pasted base. The extra crossings cannot be had without the
+    lean, so the leaning curve was removed. Adding the same term to the <em>other</em>
+    coordinate keeps the mirror exactly — but gives fewer crossings.
+  </p>
+
+  <p class="nt-lede">
+    <strong>Bending both coordinates at once.</strong> No change at all: it is a reparameterisation.
+    The image is identical and the crossings stay put. The bend must be on one coordinate only.
+  </p>
+
+  <p class="nt-lede">
+    <strong>Adding a high power to a whole coordinate</strong> (to make legs) destroys the
+    ornament: fifteen crossings became three, then none. Extending the ends has to be done by
+    the map, not by adding to the polynomial.
+  </p>
+
+  <h2>Accepted, and why</h2>
+
+  <p class="nt-lede">
+    <strong>The cubic bend on one coordinate</strong> — it concentrates the turning, which is the
+    measurable difference between a drawn-looking curve and a mechanical one.
+  </p>
+
+  <p class="nt-lede">
+    <strong>The fold <code>t²</code></strong> — the same concentration for two-thirds of the
+    degree, at the cost of distinct ends.
+  </p>
+
+  <p class="nt-lede">
+    <strong>The cubic stretch</strong> — legs that keep the crossings, used in Section II.
+  </p>
+
+  <p class="nt-lede">
+    <strong>Same-parity blends</strong> (<code>T4 + kT6</code>) for density, and
+    <strong>opposite-parity</strong> (<code>T4 + kT7</code>) for asymmetry without losing the loops.
+  </p>
+
+  <p class="nt-links">
+    the family page: <a href="/exp/">/exp/</a> ·
+    the desk: <a href="/exp-drive/">/exp-drive/</a> ·
+    the survey: <a href="/exp-survey/">/exp-survey/</a>
+  </p>
+</BaseLayout>
+
+<style is:global>
+  .nt-lede { max-width: 88ch; line-height: 1.55; margin: 0 0 12px; }
+  .nt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 10px 0 16px; max-width: 88ch; }
+  @media (max-width: 900px) { .nt-grid { grid-template-columns: 1fr; } }
+  .nt-fig { margin: 0; padding: 8px; background: #fffdf7; border: 1px solid #e6dccb; max-width: 50%; }
+  @media (max-width: 900px) { .nt-fig { max-width: 50%; } }
+  .nt-fig svg { display: block; width: 100%; height: auto; }
+  .nt-fig figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: 5px; font: 10px/1.5 ui-monospace, Menlo, monospace; color: #4c4132; }
+  .nt-formula { color: #2a2118; overflow-wrap: anywhere; }
+  .nt-meta { color: #9c8a6a; }
+  .nt-svg-title { font: 600 12px Georgia, serif; fill: #2a2118; }
+  .nt-table { border-collapse: collapse; font: 12px/1.5 ui-monospace, Menlo, monospace; margin: 8px 0 16px; max-width: 88ch; }
+  .nt-table th, .nt-table td { text-align: left; padding: 5px 14px 5px 0; border-bottom: 1px solid #e6dccb; vertical-align: top; }
+  .nt-table th { color: #7a3b00; font-weight: 600; }
+  .nt-links { margin: 20px 0 0; font: 12px/1.6 ui-monospace, Menlo, monospace; color: #6b5d49; }
+</style>

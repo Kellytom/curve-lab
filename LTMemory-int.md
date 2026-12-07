@@ -125,6 +125,7 @@ plan and its log: `redo.md`.
 | `founder/` | screenshots and notes, tracked on purpose so they are backed up |
 | `tests/` | the suite; `scripts/test.py` runs a fast subset by default |
 | `pythagorean-spiral/` | the exact spine layer: rational turns, no floating point |
+| `exp/`, `app/src/lib/exp-family.ts` | the curve survey: 3,675 root-built curves measured; `/exp-survey/` stars, `/exp-drive/` builds from the drivers, `/exp/` renders |
 
 ## Page ↔ generator
 
@@ -409,6 +410,88 @@ no sync. It does **not** restore a session; it opens one local page,
   x = s·X(s²), y = Y(s²): n + 1 free numbers, and reaching degree 5 costs n − 5 conditions, so exactly
   **6 stay free at every odd n** (4 to cubics). Exactly two quintics iff the s⁷ coefficient of x and the
   s⁶ coefficient of y are zero. Script: `node scripts/mirror-two-quintics.ts`.
+
+## What drives a curve's character — 2026-12-05
+
+The operator: "what is it that gives it character?" and, of the sandbox's own
+suggestions, "most it produced something that look like a line". The answers below
+were measured, not reasoned from a textbook. The one home for the maths is
+`app/src/lib/exp-family.ts`; the pages are `/exp/` (the clean one), `/exp-survey/`
+(the measured survey) and `/exp-drive/` (the desk: flat spots, amplitude, `p`, with the
+crossings and both turn counts live; a saved curve is its three drivers in
+`exp/driven.json`, and `/exp/` rebuilds it from them).
+
+- **The tangent carries the character; the speed does not.** For a PH curve the
+  tangent is `θ = 2·arg(p + iq)`, so `q(t) = 0` is a horizontal tangent at that `t`
+  (pointing +x) and `p(t) = 0` is a backwards one. The speed `p² + q²` sets only the
+  pace: scale it and the drawn shape does not change.
+- **Character is accumulated turning, not net turn.** A plane curve is fixed, up to
+  position and rotation, by how its tangent turns. The measure is the total
+  variation of `θ`, counting every reversal: `c-0022` nets 0.87 turns and
+  accumulates 1.89, while the pasted base nets 3.38 and accumulates 3.38 — a sweep,
+  not a snake. `angleFigure` computes both and every panel prints them.
+- **Roots are the phase; the row's scale is the amplitude.** With `p = 1` and the
+  monic `q` whose roots are 1/12, 1/3, 1/2, 2/3, 11/12, the curve is a **straight
+  line** — speed ratio 1.0, no crossings. Scaling that same `q` to ×600 gives 5
+  crossings, ×2,600 gives 3. `c-0057`'s `q` is that product scaled by **2,592**. A
+  line made from well-placed flat spots is an amplitude that never left the level,
+  not a mistake in the roots.
+- **The mechanical look is a distribution, not a shape.** Measure the share of the total
+  tangent turn that falls inside the tightest tenth of the curve's length. Chebyshev pairs:
+  **42–52%** — they turn everywhere at the same rate, which is what reads as machine made.
+  The good desk curves: **88–94%** — long straight stems, then a hard turn. Clustering the
+  roots of `q` does not help: it makes the loops turn the same way (`+ +`) and drops to one
+  crossing. A shear or taper leaves the distribution unchanged (52–58%). Composing one
+  coordinate with `t + t³` raises it to 97% but collapses that pair's loops to one. A scan
+  of the composed family (`exp/composed.ts`, 64 members) found the pair where both survive:
+  **`x = T5(g), y = T7` with `g = (t + 2t³)/3`** keeps four loops at **0.26, 0.35, 0.35,
+  0.26** — the most even four loops measured anywhere — with 82% concentration and fourteen
+  crossings. So the bend can give concentration and balanced loops; it depends on the pair.
+  `x = T4(t + t³), y = T7` and the two composed curves are on `/exp/`.
+- **Other formulae reach the same ornament.** A survey of 60 curves in four families
+  (`exp/formulae.ts`, `exp/FORMULAE.md`) measured the same way: speed-first, position-first,
+  Chebyshev pairs and the 40 catalogue picks. All four produce crossings and loops, so the
+  construction is not the ornament. The best-balanced three-loop curve found anywhere is the
+  classical **Chebyshev `T4, T7`** — loops 0.46, 0.71, 0.46, spread 0.46, nine crossings at
+  degree 7 — and `T6, T7` carries **fifteen** crossings at the same degree, with `T7, T8`
+  nineteen at degree 8, far above anything the desk produces. The speed-first family's
+  advantage is control: three numbers (flat spots, amplitude, `p`) rebuild the curve exactly.
+  Two equal loops mean nothing on their own — a symmetric curve always has them — so balance
+  is only worth comparing at three loops or more. `/exp/` shows the three Chebyshev curves
+  under "From other formulae", from `exp/rows.json`.
+- **The alternating coefficients are the fingerprint, and both rows need them.** With
+  `q` from five positive roots in (0,1) the coefficients alternate (−22, +431, −2457,
+  +5958, −6480, +2592) and the curve has 7 crossings. Mixed-sign roots break the pattern
+  and halve it to 3; roots outside (0,1) give coefficients that do not alternate and 0
+  crossings. Make `p` all positive instead and the same `q` yields **1** crossing. The
+  operator's word for it is right: the terms counterbalance, which is why `q` is small
+  between the flat spots and swings hard at the ends — the same fact as the 0.0085
+  product behind the amplitude rule.
+- **The amplitude is a ratio, not a number.** The tangent is `θ = 2·atan(q/p)`, and
+  `q = amplitude · Π(t − r)`, so `amplitude = tan(θ/2) · max|p| ÷ max|Π(t − r)|`.
+  For `c-0057`'s roots the product at the ends is only **0.00849**, which is why the
+  amplitude is in the thousands: `tan(72.5°) × 7 ÷ 0.00849 = 2,616`. The desk's
+  "balance" button applies this and reproduces `c-0057` from a 145° swing target.
+- **Copies of a root make the loops larger and rounder; they do not buy crossings.**
+  A loop is a run where the tangent turns about one turn; its radius is 1 / the mean
+  curvature there. At a balanced amplitude, 1/12, ½, 11/12 gives **three loops —
+  2.95, 0.05, 2.95** — while 1/12, ½×3, 11/12 gives **three loops — 1.82, 0.19,
+  1.82**. Same crossings (3), same speed ratio; the cubic pulls the extremes together,
+  shrinking the outer loops and growing the middle one, and the accumulated turn falls
+  from 2.68 to 2.16. `loopRuns()` reports it and the desk prints it. The loop count is
+  stable only with analytic derivatives and a run split that ignores noise; a finite
+  difference version reported 2 instead of 3 on the same curve, so that fix matters.
+- **Repeating a root buys degree, not crossings.** Three roots at ½ plus 1/9 and 8/9
+  gives 3 crossings at degree 11; the same three roots simple give 3 crossings at
+  degree 7. The sandbox's own preset calls ½×5 a "flat stroke".
+- **Crossings sit near the middle of the picture but are made by parameters at the
+  ends.** `c-0057`'s seven crossings all lie within about one unit of the centre,
+  from pairs such as t = 0.03 with t = 0.97. Removing the top turn throws the arms
+  out to x = 285 and −298 and all seven vanish, while the middle is numerically
+  unchanged — the same point and the same tangent at t = 0.5.
+- **Degree** is `2·max(deg p, deg q) + 1`; each new simple flat spot costs 2. The
+  response to amplitude is not monotone (0, 0, 0, 5, 3, 3, 5 while scaling), so a
+  design is measured, not predicted.
 
 ## Open
 

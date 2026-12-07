@@ -1,4 +1,38 @@
-## 2026-12-04 — the mixed border print (next)
+## 2026-12-07 — the zoom frames the crossing cluster (next)
+
+The previous action did not land: the detail zooms on `/exp/` frame the bounding box of all
+crossings, so several magnifications are ×1 and the "interesting part" is not framed. Frame the
+densest cluster of crossings instead, and use it to judge the composed family at the lowest degree
+that keeps its crossings.
+
+Proves: every rows curve's zoom shows a magnification above ×2 and every crossing of that curve
+lies inside its window; `node app/scripts/check-pages.mjs /exp/` and `npx astro check` pass.
+
+## 2026-12-05 — find the ornate set with the desk (landed: /exp/ sections V–VII)
+
+The operator: "the higher degree is needed for the full design". Use `/exp-drive/` to
+build the ornate families — clover, simple knots, bud, flower — by placing the flat
+spots and setting the amplitude, rather than by changing the degree and hoping. Star
+the ones worth keeping; they render on `/exp/`.
+
+Proves: at least six starred curves span three shapes (clover, knot, bud/flower); each
+shows its crossings and both turn counts on `/exp/`; `node app/scripts/check-pages.mjs
+/exp/ /exp-survey/ /exp-drive/` and `npx astro check` pass.
+
+## 2026-12-05 — the survey becomes the design surface (landed: /exp-drive/)
+
+The operator: "make the survey or best practice next action". The survey already
+lists 36 measured root-built curves and its stars feed `/exp/`. Add the amplitude
+dial — the scale on the `q` row — beside the flat spots, so a curve can be balanced
+after its roots are set, and show the crossings and the accumulated tangent turn
+live.
+
+Proves: `/exp-survey/` rebuilds a curve from its roots and a chosen amplitude; the
+readout shows crossings and the accumulated turn; a starred curve appears on
+`/exp/`; `node app/scripts/check-pages.mjs /exp/ /exp-survey/` and `npx astro check`
+pass.
+
+## 2026-12-04 — the mixed border print (queued)
 
 Make the live end-to-end `/rotator-mixed/` border printable at a stated text width: a print-size
 control and an SVG/PNG export, with the joins 120° (60°), 150° (30°) and 135°/150° (15°) printed

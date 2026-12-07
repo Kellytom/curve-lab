@@ -1,0 +1,888 @@
+[
+  {
+    "family": "A speed-first",
+    "name": "2 spots 1/12,11/12",
+    "degree": 5,
+    "crossings": 2,
+    "loops": 2,
+    "radii": [
+      4.05,
+      4.05
+    ],
+    "spread": 0,
+    "net": 0,
+    "total": 1.58,
+    "speed": 20
+  },
+  {
+    "family": "A speed-first",
+    "name": "3 spots 1/12,1/2,11/12",
+    "degree": 7,
+    "crossings": 3,
+    "loops": 3,
+    "radii": [
+      2.95,
+      0.05,
+      2.95
+    ],
+    "spread": 1.46218487394958,
+    "net": 0.81,
+    "total": 2.68,
+    "speed": 963
+  },
+  {
+    "family": "A speed-first",
+    "name": "4 spots 1/12,1/3,2/3,11/12",
+    "degree": 9,
+    "crossings": 4,
+    "loops": 4,
+    "radii": [
+      1.78,
+      0.19,
+      0.19,
+      1.78
+    ],
+    "spread": 1.614213197969543,
+    "net": 0,
+    "total": 3.21,
+    "speed": 264
+  },
+  {
+    "family": "A speed-first",
+    "name": "4 spots wide inner",
+    "degree": 9,
+    "crossings": 4,
+    "loops": 4,
+    "radii": [
+      1.48,
+      0.57,
+      0.57,
+      1.48
+    ],
+    "spread": 0.8878048780487806,
+    "net": 0,
+    "total": 2.96,
+    "speed": 103
+  },
+  {
+    "family": "A speed-first",
+    "name": "5 spots even",
+    "degree": 11,
+    "crossings": 7,
+    "loops": 2,
+    "radii": [
+      1.64,
+      1.64
+    ],
+    "spread": 0,
+    "net": 0.81,
+    "total": 2.88,
+    "speed": 964
+  },
+  {
+    "family": "A speed-first",
+    "name": "5 spots middle tripled",
+    "degree": 11,
+    "crossings": 3,
+    "loops": 3,
+    "radii": [
+      1.82,
+      0.19,
+      1.82
+    ],
+    "spread": 1.276762402088773,
+    "net": 0.81,
+    "total": 2.16,
+    "speed": 963
+  },
+  {
+    "family": "A speed-first",
+    "name": "6 spots",
+    "degree": 13,
+    "crossings": 0,
+    "loops": 0,
+    "radii": [],
+    "spread": null,
+    "net": 0,
+    "total": 2.4,
+    "speed": 326
+  },
+  {
+    "family": "B position-first",
+    "name": "2 spots 1/4,3/4",
+    "degree": 5,
+    "crossings": 0,
+    "loops": 2,
+    "radii": [
+      3.74,
+      3.74
+    ],
+    "spread": 0,
+    "net": 0,
+    "total": 1.82,
+    "speed": 48
+  },
+  {
+    "family": "B position-first",
+    "name": "3 spots 1/3,1/2,2/3",
+    "degree": 7,
+    "crossings": 3,
+    "loops": 2,
+    "radii": [
+      1.83,
+      1.83
+    ],
+    "spread": 0,
+    "net": 0,
+    "total": 2.92,
+    "speed": 228
+  },
+  {
+    "family": "B position-first",
+    "name": "4 spots 1/4..3/4",
+    "degree": 9,
+    "crossings": 12,
+    "loops": 2,
+    "radii": [
+      8.2,
+      8.2
+    ],
+    "spread": 0,
+    "net": 0,
+    "total": 3.96,
+    "speed": 4137
+  },
+  {
+    "family": "B position-first",
+    "name": "4 spots wide inner",
+    "degree": 9,
+    "crossings": 0,
+    "loops": 0,
+    "radii": [],
+    "spread": null,
+    "net": 0,
+    "total": 3.98,
+    "speed": 4362
+  },
+  {
+    "family": "B position-first",
+    "name": "5 spots 1/6..5/6",
+    "degree": 11,
+    "crossings": 6,
+    "loops": 4,
+    "radii": [
+      7514.93,
+      38.32,
+      38.32,
+      7514.93
+    ],
+    "spread": 1.979706748750538,
+    "net": 0,
+    "total": 4.98,
+    "speed": 37236
+  },
+  {
+    "family": "C Chebyshev",
+    "name": "T2, T3",
+    "degree": 3,
+    "crossings": 1,
+    "loops": 1,
+    "radii": [
+      0.91
+    ],
+    "spread": null,
+    "net": 0.87,
+    "total": 0.87,
+    "speed": 5
+  },
+  {
+    "family": "C Chebyshev",
+    "name": "T3, T4",
+    "degree": 4,
+    "crossings": 3,
+    "loops": 1,
+    "radii": [
+      0.84
+    ],
+    "spread": null,
+    "net": 1.34,
+    "total": 1.34,
+    "speed": 7
+  },
+  {
+    "family": "C Chebyshev",
+    "name": "T3, T5",
+    "degree": 5,
+    "crossings": 4,
+    "loops": 2,
+    "radii": [
+      0.64,
+      0.64
+    ],
+    "spread": 0,
+    "net": 0,
+    "total": 1.72,
+    "speed": 15
+  },
+  {
+    "family": "C Chebyshev",
+    "name": "T4, T5",
+    "degree": 5,
+    "crossings": 6,
+    "loops": 1,
+    "radii": [
+      0.81
+    ],
+    "spread": null,
+    "net": 1.82,
+    "total": 1.82,
+    "speed": 9
+  },
+  {
+    "family": "C Chebyshev",
+    "name": "T5, T6",
+    "degree": 6,
+    "crossings": 10,
+    "loops": 1,
+    "radii": [
+      0.78
+    ],
+    "spread": null,
+    "net": 2.31,
+    "total": 2.31,
+    "speed": 11
+  },
+  {
+    "family": "C Chebyshev",
+    "name": "T4, T7",
+    "degree": 7,
+    "crossings": 9,
+    "loops": 3,
+    "radii": [
+      0.46,
+      0.71,
+      0.46
+    ],
+    "spread": 0.46012269938650296,
+    "net": 0.9,
+    "total": 2.58,
+    "speed": 24
+  },
+  {
+    "family": "C Chebyshev",
+    "name": "T6, T7",
+    "degree": 7,
+    "crossings": 15,
+    "loops": 1,
+    "radii": [
+      0.76
+    ],
+    "spread": null,
+    "net": 2.8,
+    "total": 2.8,
+    "speed": 13
+  },
+  {
+    "family": "C Chebyshev",
+    "name": "T7, T8",
+    "degree": 8,
+    "crossings": 19,
+    "loops": 1,
+    "radii": [
+      0.75
+    ],
+    "spread": null,
+    "net": 3.29,
+    "total": 3.29,
+    "speed": 15
+  },
+  {
+    "family": "D catalogue",
+    "name": "amper (c-0001)",
+    "degree": 7,
+    "crossings": 1,
+    "loops": 1,
+    "radii": [
+      0.23
+    ],
+    "spread": null,
+    "net": -0.2,
+    "total": 1.14,
+    "speed": 15
+  },
+  {
+    "family": "D catalogue",
+    "name": "curlicue (c-0006)",
+    "degree": 11,
+    "crossings": 0,
+    "loops": 1,
+    "radii": [
+      8.64
+    ],
+    "spread": null,
+    "net": 0.8,
+    "total": 1.5,
+    "speed": 2
+  },
+  {
+    "family": "D catalogue",
+    "name": "m-arch (c-0010)",
+    "degree": 5,
+    "crossings": 4,
+    "loops": 2,
+    "radii": [
+      0.18,
+      0.18
+    ],
+    "spread": 0,
+    "net": 0,
+    "total": 1.3,
+    "speed": 10
+  },
+  {
+    "family": "D catalogue",
+    "name": "m-coarse (c-0012)",
+    "degree": 5,
+    "crossings": 0,
+    "loops": 0,
+    "radii": [],
+    "spread": null,
+    "net": 0.13,
+    "total": 1,
+    "speed": 19
+  },
+  {
+    "family": "D catalogue",
+    "name": "involute-fit (c-0015)",
+    "degree": 15,
+    "crossings": 0,
+    "loops": 1,
+    "radii": [
+      1.08
+    ],
+    "spread": null,
+    "net": 1.52,
+    "total": 1.52,
+    "speed": 236
+  },
+  {
+    "family": "D catalogue",
+    "name": "euler-fit (c-0017)",
+    "degree": 15,
+    "crossings": 0,
+    "loops": 1,
+    "radii": [
+      0.16
+    ],
+    "spread": null,
+    "net": 1,
+    "total": 1,
+    "speed": 1
+  },
+  {
+    "family": "D catalogue",
+    "name": "logspiral-fit (c-0018)",
+    "degree": 15,
+    "crossings": 0,
+    "loops": 1,
+    "radii": [
+      3.37
+    ],
+    "spread": null,
+    "net": 2,
+    "total": 2,
+    "speed": 23
+  },
+  {
+    "family": "D catalogue",
+    "name": "knot-6 (c-0019)",
+    "degree": 7,
+    "crossings": 1,
+    "loops": 1,
+    "radii": [
+      0.92
+    ],
+    "spread": null,
+    "net": 0.98,
+    "total": 0.98,
+    "speed": 9
+  },
+  {
+    "family": "D catalogue",
+    "name": "wave3 (c-0022)",
+    "degree": 7,
+    "crossings": 5,
+    "loops": 2,
+    "radii": [
+      0.11,
+      0.11
+    ],
+    "spread": 0,
+    "net": 0.87,
+    "total": 1.89,
+    "speed": 26
+  },
+  {
+    "family": "D catalogue",
+    "name": "w-arch (c-0026)",
+    "degree": 5,
+    "crossings": 4,
+    "loops": 2,
+    "radii": [
+      0.18,
+      0.18
+    ],
+    "spread": 0,
+    "net": 0,
+    "total": 1.3,
+    "speed": 10
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-2-eight-3 (c-0028)",
+    "degree": 11,
+    "crossings": 5,
+    "loops": 2,
+    "radii": [
+      0.05,
+      0.05
+    ],
+    "spread": 0,
+    "net": 0.91,
+    "total": 1.95,
+    "speed": 200
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-balloon-3 (c-0029)",
+    "degree": 11,
+    "crossings": 5,
+    "loops": 3,
+    "radii": [
+      0.09,
+      0.79,
+      0.09
+    ],
+    "spread": 2.1649484536082477,
+    "net": 0.94,
+    "total": 2.27,
+    "speed": 72
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of10-3 (c-0030)",
+    "degree": 11,
+    "crossings": 5,
+    "loops": 2,
+    "radii": [
+      0.09,
+      0.09
+    ],
+    "spread": 0,
+    "net": 0.93,
+    "total": 2.03,
+    "speed": 59
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of9-3 (c-0043)",
+    "degree": 11,
+    "crossings": 5,
+    "loops": 2,
+    "radii": [
+      0.07,
+      0.07
+    ],
+    "spread": 0,
+    "net": 0.92,
+    "total": 1.96,
+    "speed": 65
+  },
+  {
+    "family": "D catalogue",
+    "name": "wave-1of14-3 (c-0046)",
+    "degree": 11,
+    "crossings": 3,
+    "loops": 3,
+    "radii": [
+      0.08,
+      0.8,
+      0.08
+    ],
+    "spread": 2.25,
+    "net": 0.95,
+    "total": 2.5,
+    "speed": 106
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of10-4 (c-0055)",
+    "degree": 13,
+    "crossings": 2,
+    "loops": 2,
+    "radii": [
+      0.04,
+      0.04
+    ],
+    "spread": 0,
+    "net": 0,
+    "total": 2.13,
+    "speed": 328
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of12-1of3-1 (c-0057)",
+    "degree": 11,
+    "crossings": 7,
+    "loops": 2,
+    "radii": [
+      1.65,
+      1.65
+    ],
+    "spread": 0,
+    "net": 0.8,
+    "total": 2.86,
+    "speed": 948
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of10-1of4-1 (c-0058)",
+    "degree": 11,
+    "crossings": 7,
+    "loops": 2,
+    "radii": [
+      0.05,
+      0.05
+    ],
+    "spread": 0,
+    "net": 2.86,
+    "total": 3.99,
+    "speed": 1656
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of10-3-2 (c-0059)",
+    "degree": 11,
+    "crossings": 11,
+    "loops": 1,
+    "radii": [
+      0.08
+    ],
+    "spread": null,
+    "net": 2.8,
+    "total": 2.8,
+    "speed": 166
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-arch-x-1 (c-0060)",
+    "degree": 11,
+    "crossings": 5,
+    "loops": 2,
+    "radii": [
+      0,
+      0
+    ],
+    "spread": null,
+    "net": 0.87,
+    "total": 2.9,
+    "speed": 40606201
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of6-1of5-1 (c-0061)",
+    "degree": 11,
+    "crossings": 5,
+    "loops": 1,
+    "radii": [
+      0.05
+    ],
+    "spread": null,
+    "net": 0.91,
+    "total": 2.31,
+    "speed": 727
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of10-1of3-1 (c-0062)",
+    "degree": 11,
+    "crossings": 3,
+    "loops": 2,
+    "radii": [
+      0.22,
+      0.22
+    ],
+    "spread": 0,
+    "net": 2.83,
+    "total": 2.99,
+    "speed": 132
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of12-1of4-1 (c-0063)",
+    "degree": 11,
+    "crossings": 5,
+    "loops": 5,
+    "radii": [
+      1.39,
+      0.4,
+      0.04,
+      0.4,
+      1.39
+    ],
+    "spread": 1.8646408839779005,
+    "net": 0.87,
+    "total": 3.73,
+    "speed": 2023
+  },
+  {
+    "family": "D catalogue",
+    "name": "wave-1of10-1of5-1 (c-0064)",
+    "degree": 11,
+    "crossings": 1,
+    "loops": 5,
+    "radii": [
+      1.39,
+      0.77,
+      0.04,
+      0.77,
+      1.39
+    ],
+    "spread": 1.5481651376146786,
+    "net": 0.88,
+    "total": 3.32,
+    "speed": 2391
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of8-1of3-1 (c-0065)",
+    "degree": 11,
+    "crossings": 7,
+    "loops": 2,
+    "radii": [
+      0.02,
+      0.02
+    ],
+    "spread": 0,
+    "net": 2.87,
+    "total": 3.26,
+    "speed": 982
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of8-1of5-1 (c-0066)",
+    "degree": 11,
+    "crossings": 3,
+    "loops": 1,
+    "radii": [
+      0.04
+    ],
+    "spread": null,
+    "net": 0.84,
+    "total": 2.72,
+    "speed": 1481
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of8-1of4-1 (c-0067)",
+    "degree": 11,
+    "crossings": 8,
+    "loops": 5,
+    "radii": [
+      0.38,
+      0.04,
+      0,
+      0.04,
+      0.38
+    ],
+    "spread": 1.6190476190476193,
+    "net": -0.12,
+    "total": 2.59,
+    "speed": 7851200217088
+  },
+  {
+    "family": "D catalogue",
+    "name": "wave-1of8-1of6-1 (c-0068)",
+    "degree": 11,
+    "crossings": 1,
+    "loops": 1,
+    "radii": [
+      0.04
+    ],
+    "spread": null,
+    "net": 0.87,
+    "total": 2.78,
+    "speed": 2265
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of8-2of5-1 (c-0069)",
+    "degree": 11,
+    "crossings": 7,
+    "loops": 2,
+    "radii": [
+      1.39,
+      1.39
+    ],
+    "spread": 0,
+    "net": 0.89,
+    "total": 2.38,
+    "speed": 3223
+  },
+  {
+    "family": "D catalogue",
+    "name": "wave-1of10-1of4-3 (c-0071)",
+    "degree": 15,
+    "crossings": 1,
+    "loops": 0,
+    "radii": [],
+    "spread": null,
+    "net": 0.84,
+    "total": 1.48,
+    "speed": 1383
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of12-2x1of3-1 (c-0072)",
+    "degree": 15,
+    "crossings": 4,
+    "loops": 2,
+    "radii": [
+      1.38,
+      1.38
+    ],
+    "spread": 0,
+    "net": 0.9,
+    "total": 2.1,
+    "speed": 3529
+  },
+  {
+    "family": "D catalogue",
+    "name": "wave-1of10-1of3-3 (c-0073)",
+    "degree": 15,
+    "crossings": 3,
+    "loops": 2,
+    "radii": [
+      0.01,
+      0.01
+    ],
+    "spread": 0,
+    "net": 2.89,
+    "total": 2.94,
+    "speed": 4277
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of12-1of3-3 (c-0074)",
+    "degree": 15,
+    "crossings": 7,
+    "loops": 2,
+    "radii": [
+      0.43,
+      0.43
+    ],
+    "spread": 0,
+    "net": -0.11,
+    "total": 12.2,
+    "speed": 1360108166320
+  },
+  {
+    "family": "D catalogue",
+    "name": "wave-1of12-1of4-3 (c-0075)",
+    "degree": 15,
+    "crossings": 1,
+    "loops": 2,
+    "radii": [
+      1.48,
+      1.48
+    ],
+    "spread": 0,
+    "net": 0.87,
+    "total": 1.96,
+    "speed": 2023
+  },
+  {
+    "family": "D catalogue",
+    "name": "wave-1of10-2x1of3-1 (c-0077)",
+    "degree": 15,
+    "crossings": 1,
+    "loops": 0,
+    "radii": [],
+    "spread": null,
+    "net": 0.88,
+    "total": 1.62,
+    "speed": 2391
+  },
+  {
+    "family": "D catalogue",
+    "name": "wave-1of12-1of5-3 (c-0078)",
+    "degree": 15,
+    "crossings": 1,
+    "loops": 2,
+    "radii": [
+      1.37,
+      1.37
+    ],
+    "spread": 0,
+    "net": 0.9,
+    "total": 2.52,
+    "speed": 3529
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of10-1of5-3 (c-0084)",
+    "degree": 15,
+    "crossings": 5,
+    "loops": 1,
+    "radii": [
+      0
+    ],
+    "spread": null,
+    "net": -1.11,
+    "total": 3.36,
+    "speed": 55508
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of8-1of6-3 (c-0085)",
+    "degree": 15,
+    "crossings": 3,
+    "loops": 1,
+    "radii": [
+      0.04
+    ],
+    "spread": null,
+    "net": -1.11,
+    "total": 3.04,
+    "speed": 3887
+  },
+  {
+    "family": "D catalogue",
+    "name": "lace-1of8-1of3-3 (c-0086)",
+    "degree": 15,
+    "crossings": 3,
+    "loops": 2,
+    "radii": [
+      0,
+      0
+    ],
+    "spread": null,
+    "net": 2.87,
+    "total": 2.89,
+    "speed": 6611
+  },
+  {
+    "family": "D catalogue",
+    "name": "wide-knot-x20 (c-0087)",
+    "degree": 11,
+    "crossings": 5,
+    "loops": 1,
+    "radii": [
+      0.07
+    ],
+    "spread": null,
+    "net": 2.73,
+    "total": 2.73,
+    "speed": 225
+  }
+]

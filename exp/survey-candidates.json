@@ -1,0 +1,952 @@
+[
+  {
+    "uid": "s-x2-3-5-y1-2-3-10",
+    "name": "10 crossings, 6 lobes — x t·(t²−4)(t²−9)(t²−25) / y (t²−1)(t²−4)(t²−9)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      2,
+      3,
+      5
+    ],
+    "yRoots": [
+      1,
+      2,
+      3
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 6,
+    "crossings": 10,
+    "axial": 6,
+    "offAxis": 4,
+    "aspect": 0.98,
+    "speedRatio": 741,
+    "midShare": 4.2
+  },
+  {
+    "uid": "s-x1-2-3-y2-3-5-01",
+    "name": "10 crossings, 6 lobes — x (t²−1)(t²−4)(t²−9) / y t·(t²−4)(t²−9)(t²−25)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      1,
+      2,
+      3
+    ],
+    "yRoots": [
+      2,
+      3,
+      5
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 6,
+    "crossings": 10,
+    "axial": 0,
+    "offAxis": 10,
+    "aspect": 1.02,
+    "speedRatio": 741,
+    "midShare": 4.2
+  },
+  {
+    "uid": "s-x3-4-6-y1-3-4-10",
+    "name": "10 crossings, 6 lobes — x t·(t²−9)(t²−16)(t²−36) / y (t²−1)(t²−9)(t²−16)",
+    "domain": [
+      -6,
+      6
+    ],
+    "xRoots": [
+      3,
+      4,
+      6
+    ],
+    "yRoots": [
+      1,
+      3,
+      4
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 6,
+    "crossings": 10,
+    "axial": 6,
+    "offAxis": 4,
+    "aspect": 1.03,
+    "speedRatio": 530,
+    "midShare": 11.3
+  },
+  {
+    "uid": "s-x1-3-4-y3-4-6-01",
+    "name": "10 crossings, 6 lobes — x (t²−1)(t²−9)(t²−16) / y t·(t²−9)(t²−16)(t²−36)",
+    "domain": [
+      -6,
+      6
+    ],
+    "xRoots": [
+      1,
+      3,
+      4
+    ],
+    "yRoots": [
+      3,
+      4,
+      6
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 6,
+    "crossings": 10,
+    "axial": 0,
+    "offAxis": 10,
+    "aspect": 0.97,
+    "speedRatio": 530,
+    "midShare": 11.3
+  },
+  {
+    "uid": "s-x1-2-4-y2-4-6-01",
+    "name": "10 crossings, 6 lobes — x (t²−1)(t²−4)(t²−16) / y t·(t²−4)(t²−16)(t²−36)",
+    "domain": [
+      -6,
+      6
+    ],
+    "xRoots": [
+      1,
+      2,
+      4
+    ],
+    "yRoots": [
+      2,
+      4,
+      6
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 6,
+    "crossings": 10,
+    "axial": 0,
+    "offAxis": 10,
+    "aspect": 0.93,
+    "speedRatio": 637,
+    "midShare": 3.7
+  },
+  {
+    "uid": "s-x2-4-6-y1-2-4-10",
+    "name": "10 crossings, 6 lobes — x t·(t²−4)(t²−16)(t²−36) / y (t²−1)(t²−4)(t²−16)",
+    "domain": [
+      -6,
+      6
+    ],
+    "xRoots": [
+      2,
+      4,
+      6
+    ],
+    "yRoots": [
+      1,
+      2,
+      4
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 6,
+    "crossings": 10,
+    "axial": 6,
+    "offAxis": 4,
+    "aspect": 1.08,
+    "speedRatio": 637,
+    "midShare": 3.7
+  },
+  {
+    "uid": "s-x1-3-4-y2-4-5-01",
+    "name": "8 crossings, 4 lobes — x (t²−1)(t²−9)(t²−16) / y t·(t²−4)(t²−16)(t²−25)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      1,
+      3,
+      4
+    ],
+    "yRoots": [
+      2,
+      4,
+      5
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 4,
+    "crossings": 8,
+    "axial": 0,
+    "offAxis": 8,
+    "aspect": 1.05,
+    "speedRatio": 50,
+    "midShare": 10.3
+  },
+  {
+    "uid": "s-x2-4-5-y1-3-4-10",
+    "name": "8 crossings, 4 lobes — x t·(t²−4)(t²−16)(t²−25) / y (t²−1)(t²−9)(t²−16)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      2,
+      4,
+      5
+    ],
+    "yRoots": [
+      1,
+      3,
+      4
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 4,
+    "crossings": 8,
+    "axial": 2,
+    "offAxis": 6,
+    "aspect": 0.95,
+    "speedRatio": 50,
+    "midShare": 10.3
+  },
+  {
+    "uid": "s-x1-4-5-y1-2-4-10",
+    "name": "8 crossings, 2 lobes — x t·(t²−1)(t²−16)(t²−25) / y (t²−1)(t²−4)(t²−16)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      1,
+      4,
+      5
+    ],
+    "yRoots": [
+      1,
+      2,
+      4
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 2,
+    "crossings": 8,
+    "axial": 6,
+    "offAxis": 2,
+    "aspect": 1.11,
+    "speedRatio": 177,
+    "midShare": 2.6
+  },
+  {
+    "uid": "s-x1-2-4-y1-4-5-01",
+    "name": "8 crossings, 2 lobes — x (t²−1)(t²−4)(t²−16) / y t·(t²−1)(t²−16)(t²−25)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      1,
+      2,
+      4
+    ],
+    "yRoots": [
+      1,
+      4,
+      5
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 2,
+    "crossings": 8,
+    "axial": 0,
+    "offAxis": 8,
+    "aspect": 0.9,
+    "speedRatio": 177,
+    "midShare": 2.6
+  },
+  {
+    "uid": "s-x1-2-4-y3-4-6-01",
+    "name": "8 crossings, 6 lobes — x (t²−1)(t²−4)(t²−16) / y t·(t²−9)(t²−16)(t²−36)",
+    "domain": [
+      -6,
+      6
+    ],
+    "xRoots": [
+      1,
+      2,
+      4
+    ],
+    "yRoots": [
+      3,
+      4,
+      6
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 6,
+    "crossings": 8,
+    "axial": 0,
+    "offAxis": 8,
+    "aspect": 1.16,
+    "speedRatio": 1548,
+    "midShare": 10.6
+  },
+  {
+    "uid": "s-x3-4-6-y1-2-4-10",
+    "name": "8 crossings, 6 lobes — x t·(t²−9)(t²−16)(t²−36) / y (t²−1)(t²−4)(t²−16)",
+    "domain": [
+      -6,
+      6
+    ],
+    "xRoots": [
+      3,
+      4,
+      6
+    ],
+    "yRoots": [
+      1,
+      2,
+      4
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 6,
+    "crossings": 8,
+    "axial": 2,
+    "offAxis": 6,
+    "aspect": 0.86,
+    "speedRatio": 1548,
+    "midShare": 10.6
+  },
+  {
+    "uid": "s-x4-5-y2-3-5-10",
+    "name": "7 crossings, 5 lobes — x t·(t²−16)(t²−25) / y (t²−4)(t²−9)(t²−25)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      4,
+      5
+    ],
+    "yRoots": [
+      2,
+      3,
+      5
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 5,
+    "crossings": 7,
+    "axial": 1,
+    "offAxis": 6,
+    "aspect": 0.99,
+    "speedRatio": 26,
+    "midShare": 15.4
+  },
+  {
+    "uid": "s-x2-3-5-y4-5-01",
+    "name": "7 crossings, 5 lobes — x (t²−4)(t²−9)(t²−25) / y t·(t²−16)(t²−25)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      2,
+      3,
+      5
+    ],
+    "yRoots": [
+      4,
+      5
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 5,
+    "crossings": 7,
+    "axial": 0,
+    "offAxis": 7,
+    "aspect": 1.01,
+    "speedRatio": 26,
+    "midShare": 15.4
+  },
+  {
+    "uid": "s-x2-3-4-y2-4-5-01",
+    "name": "7 crossings, 6 lobes — x (t²−4)(t²−9)(t²−16) / y t·(t²−4)(t²−16)(t²−25)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      2,
+      3,
+      4
+    ],
+    "yRoots": [
+      2,
+      4,
+      5
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 6,
+    "crossings": 7,
+    "axial": 0,
+    "offAxis": 7,
+    "aspect": 1.05,
+    "speedRatio": 51,
+    "midShare": 10.9
+  },
+  {
+    "uid": "s-x2-4-5-y2-3-4-10",
+    "name": "7 crossings, 6 lobes — x t·(t²−4)(t²−16)(t²−25) / y (t²−4)(t²−9)(t²−16)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      2,
+      4,
+      5
+    ],
+    "yRoots": [
+      2,
+      3,
+      4
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 6,
+    "crossings": 7,
+    "axial": 5,
+    "offAxis": 2,
+    "aspect": 0.95,
+    "speedRatio": 51,
+    "midShare": 10.9
+  },
+  {
+    "uid": "s-x5-6-y2-4-6-10",
+    "name": "7 crossings, 5 lobes — x t·(t²−25)(t²−36) / y (t²−4)(t²−16)(t²−36)",
+    "domain": [
+      -6,
+      6
+    ],
+    "xRoots": [
+      5,
+      6
+    ],
+    "yRoots": [
+      2,
+      4,
+      6
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 5,
+    "crossings": 7,
+    "axial": 1,
+    "offAxis": 6,
+    "aspect": 0.86,
+    "speedRatio": 26,
+    "midShare": 15.2
+  },
+  {
+    "uid": "s-x2-4-6-y5-6-01",
+    "name": "7 crossings, 5 lobes — x (t²−4)(t²−16)(t²−36) / y t·(t²−25)(t²−36)",
+    "domain": [
+      -6,
+      6
+    ],
+    "xRoots": [
+      2,
+      4,
+      6
+    ],
+    "yRoots": [
+      5,
+      6
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 5,
+    "crossings": 7,
+    "axial": 0,
+    "offAxis": 7,
+    "aspect": 1.16,
+    "speedRatio": 26,
+    "midShare": 15.2
+  },
+  {
+    "uid": "s-x1-4-y2-4-5-10",
+    "name": "6 crossings, 3 lobes — x t·(t²−1)(t²−16) / y (t²−4)(t²−16)(t²−25)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      1,
+      4
+    ],
+    "yRoots": [
+      2,
+      4,
+      5
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 3,
+    "crossings": 6,
+    "axial": 2,
+    "offAxis": 4,
+    "aspect": 1,
+    "speedRatio": 166,
+    "midShare": 12.8
+  },
+  {
+    "uid": "s-x2-4-5-y1-4-01",
+    "name": "6 crossings, 3 lobes — x (t²−4)(t²−16)(t²−25) / y t·(t²−1)(t²−16)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      2,
+      4,
+      5
+    ],
+    "yRoots": [
+      1,
+      4
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 3,
+    "crossings": 6,
+    "axial": 1,
+    "offAxis": 5,
+    "aspect": 1,
+    "speedRatio": 166,
+    "midShare": 12.8
+  },
+  {
+    "uid": "s-x2-5-y1-5-6-10",
+    "name": "6 crossings, 5 lobes — x t·(t²−4)(t²−25) / y (t²−1)(t²−25)(t²−36)",
+    "domain": [
+      -6,
+      6
+    ],
+    "xRoots": [
+      2,
+      5
+    ],
+    "yRoots": [
+      1,
+      5,
+      6
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 5,
+    "crossings": 6,
+    "axial": 2,
+    "offAxis": 4,
+    "aspect": 0.96,
+    "speedRatio": 58,
+    "midShare": 11.5
+  },
+  {
+    "uid": "s-x1-5-6-y2-5-01",
+    "name": "6 crossings, 5 lobes — x (t²−1)(t²−25)(t²−36) / y t·(t²−4)(t²−25)",
+    "domain": [
+      -6,
+      6
+    ],
+    "xRoots": [
+      1,
+      5,
+      6
+    ],
+    "yRoots": [
+      2,
+      5
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 5,
+    "crossings": 6,
+    "axial": 1,
+    "offAxis": 5,
+    "aspect": 1.04,
+    "speedRatio": 58,
+    "midShare": 11.5
+  },
+  {
+    "uid": "s-x1-5-y1-5-6-10",
+    "name": "6 crossings, 3 lobes — x t·(t²−1)(t²−25) / y (t²−1)(t²−25)(t²−36)",
+    "domain": [
+      -6,
+      6
+    ],
+    "xRoots": [
+      1,
+      5
+    ],
+    "yRoots": [
+      1,
+      5,
+      6
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 3,
+    "crossings": 6,
+    "axial": 6,
+    "offAxis": 0,
+    "aspect": 1.05,
+    "speedRatio": 237,
+    "midShare": 11.3
+  },
+  {
+    "uid": "s-x1-5-6-y1-5-01",
+    "name": "6 crossings, 3 lobes — x (t²−1)(t²−25)(t²−36) / y t·(t²−1)(t²−25)",
+    "domain": [
+      -6,
+      6
+    ],
+    "xRoots": [
+      1,
+      5,
+      6
+    ],
+    "yRoots": [
+      1,
+      5
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 3,
+    "crossings": 6,
+    "axial": 6,
+    "offAxis": 0,
+    "aspect": 0.96,
+    "speedRatio": 237,
+    "midShare": 11.3
+  },
+  {
+    "uid": "s-x1-2-3-y2-3-01",
+    "name": "5 crossings, 5 lobes — x (t²−1)(t²−4)(t²−9) / y t·(t²−4)(t²−9)",
+    "domain": [
+      -3,
+      3
+    ],
+    "xRoots": [
+      1,
+      2,
+      3
+    ],
+    "yRoots": [
+      2,
+      3
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 5,
+    "crossings": 5,
+    "axial": 1,
+    "offAxis": 4,
+    "aspect": 1.06,
+    "speedRatio": 35,
+    "midShare": 15.4
+  },
+  {
+    "uid": "s-x2-3-y1-2-3-10",
+    "name": "5 crossings, 5 lobes — x t·(t²−4)(t²−9) / y (t²−1)(t²−4)(t²−9)",
+    "domain": [
+      -3,
+      3
+    ],
+    "xRoots": [
+      2,
+      3
+    ],
+    "yRoots": [
+      1,
+      2,
+      3
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 5,
+    "crossings": 5,
+    "axial": 1,
+    "offAxis": 4,
+    "aspect": 0.95,
+    "speedRatio": 35,
+    "midShare": 15.4
+  },
+  {
+    "uid": "s-x1-3-y2-3-4-11",
+    "name": "5 crossings, 4 lobes — x t·(t²−1)(t²−9) / y t·(t²−4)(t²−9)(t²−16)",
+    "domain": [
+      -4,
+      4
+    ],
+    "xRoots": [
+      1,
+      3
+    ],
+    "yRoots": [
+      2,
+      3,
+      4
+    ],
+    "xT": true,
+    "yT": true,
+    "lobes": 4,
+    "crossings": 5,
+    "axial": 3,
+    "offAxis": 2,
+    "aspect": 1.07,
+    "speedRatio": 185,
+    "midShare": 17.6
+  },
+  {
+    "uid": "s-x2-3-4-y1-3-11",
+    "name": "5 crossings, 4 lobes — x t·(t²−4)(t²−9)(t²−16) / y t·(t²−1)(t²−9)",
+    "domain": [
+      -4,
+      4
+    ],
+    "xRoots": [
+      2,
+      3,
+      4
+    ],
+    "yRoots": [
+      1,
+      3
+    ],
+    "xT": true,
+    "yT": true,
+    "lobes": 4,
+    "crossings": 5,
+    "axial": 3,
+    "offAxis": 2,
+    "aspect": 0.94,
+    "speedRatio": 185,
+    "midShare": 17.6
+  },
+  {
+    "uid": "s-x3-4-y1-3-4-10",
+    "name": "5 crossings, 5 lobes — x t·(t²−9)(t²−16) / y (t²−1)(t²−9)(t²−16)",
+    "domain": [
+      -4,
+      4
+    ],
+    "xRoots": [
+      3,
+      4
+    ],
+    "yRoots": [
+      1,
+      3,
+      4
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 5,
+    "crossings": 5,
+    "axial": 1,
+    "offAxis": 4,
+    "aspect": 0.86,
+    "speedRatio": 64,
+    "midShare": 16.4
+  },
+  {
+    "uid": "s-x1-3-4-y3-4-01",
+    "name": "5 crossings, 5 lobes — x (t²−1)(t²−9)(t²−16) / y t·(t²−9)(t²−16)",
+    "domain": [
+      -4,
+      4
+    ],
+    "xRoots": [
+      1,
+      3,
+      4
+    ],
+    "yRoots": [
+      3,
+      4
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 5,
+    "crossings": 5,
+    "axial": 1,
+    "offAxis": 4,
+    "aspect": 1.17,
+    "speedRatio": 64,
+    "midShare": 16.4
+  },
+  {
+    "uid": "s-x3-4-y1-3-5-10",
+    "name": "4 crossings, 4 lobes — x t·(t²−9)(t²−16) / y (t²−1)(t²−9)(t²−25)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      3,
+      4
+    ],
+    "yRoots": [
+      1,
+      3,
+      5
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 4,
+    "crossings": 4,
+    "axial": 2,
+    "offAxis": 2,
+    "aspect": 1.03,
+    "speedRatio": 43,
+    "midShare": 8
+  },
+  {
+    "uid": "s-x1-3-5-y3-4-01",
+    "name": "4 crossings, 4 lobes — x (t²−1)(t²−9)(t²−25) / y t·(t²−9)(t²−16)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      1,
+      3,
+      5
+    ],
+    "yRoots": [
+      3,
+      4
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 4,
+    "crossings": 4,
+    "axial": 1,
+    "offAxis": 3,
+    "aspect": 0.98,
+    "speedRatio": 43,
+    "midShare": 8
+  },
+  {
+    "uid": "s-x3-4-y1-4-5-10",
+    "name": "4 crossings, 5 lobes — x t·(t²−9)(t²−16) / y (t²−1)(t²−16)(t²−25)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      3,
+      4
+    ],
+    "yRoots": [
+      1,
+      4,
+      5
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 5,
+    "crossings": 4,
+    "axial": 2,
+    "offAxis": 2,
+    "aspect": 1.05,
+    "speedRatio": 19,
+    "midShare": 12.2
+  },
+  {
+    "uid": "s-x1-4-5-y3-4-01",
+    "name": "4 crossings, 5 lobes — x (t²−1)(t²−16)(t²−25) / y t·(t²−9)(t²−16)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      1,
+      4,
+      5
+    ],
+    "yRoots": [
+      3,
+      4
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 5,
+    "crossings": 4,
+    "axial": 1,
+    "offAxis": 3,
+    "aspect": 0.95,
+    "speedRatio": 19,
+    "midShare": 12.2
+  },
+  {
+    "uid": "s-x1-2-5-y2-4-01",
+    "name": "4 crossings, 4 lobes — x (t²−1)(t²−4)(t²−25) / y t·(t²−4)(t²−16)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      1,
+      2,
+      5
+    ],
+    "yRoots": [
+      2,
+      4
+    ],
+    "xT": false,
+    "yT": true,
+    "lobes": 4,
+    "crossings": 4,
+    "axial": 1,
+    "offAxis": 3,
+    "aspect": 0.91,
+    "speedRatio": 104,
+    "midShare": 3
+  },
+  {
+    "uid": "s-x2-4-y1-2-5-10",
+    "name": "4 crossings, 4 lobes — x t·(t²−4)(t²−16) / y (t²−1)(t²−4)(t²−25)",
+    "domain": [
+      -5,
+      5
+    ],
+    "xRoots": [
+      2,
+      4
+    ],
+    "yRoots": [
+      1,
+      2,
+      5
+    ],
+    "xT": true,
+    "yT": false,
+    "lobes": 4,
+    "crossings": 4,
+    "axial": 2,
+    "offAxis": 2,
+    "aspect": 1.1,
+    "speedRatio": 104,
+    "midShare": 3
+  }
+]

@@ -1,0 +1,344 @@
+---
+// /exp-drive/ — the desk, and everything measured about these curves.
+//
+// The maths, the measuring and the loop finder are app/src/lib/exp-family.ts;
+// the wiring is app/src/scripts/exp-drive.ts. This page carries no rules.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { qAxis, speedCurve, polyText, measure } from "../lib/exp-family.ts";
+import { repoRoot } from "../lib/gallery.js";
+
+// every saved curve, written out exactly: roots, rows, formula, measurements
+let saved = [];
+try {
+  saved = JSON.parse(readFileSync(path.join(repoRoot(), "exp", "driven.json"), "utf8"));
+} catch {
+  saved = [];
+}
+const recipes = saved.map((d) => {
+  const roots = String(d.roots).split(/[, ]+/).filter(Boolean);
+  const q = qAxis(roots, Number(d.amp));
+  const built = speedCurve(d.p, q);
+  const m = measure(built);
+  return {
+    name: d.name,
+    uid: d.uid,
+    flatSpots: roots,
+    amplitude: Number(d.amp),
+    p: d.p,
+    pName: d.pName,
+    degree: m.degree,
+    crossings: m.crossings,
+    loops: d.loops,
+    radii: d.radii,
+    range: d.swingMin !== undefined && d.swingMax !== undefined ? [d.swingMin, d.swingMax] : null,
+    qRows: q,
+    xRows: built.x,
+    yRows: built.y,
+    text: {
+      p: `p(t) = ${polyText(d.p, "t")}`,
+      q: `q(t) = ${d.amp}·${roots.map((r) => `(t − ${r})`).join("")}`,
+      x: `x(t) = ${polyText(built.x, "t")}`,
+      y: `y(t) = ${polyText(built.y, "t")}`,
+    },
+  };
+});
+---
+
+<BaseLayout title="the curve desk">
+  <h1>Drive a curve</h1>
+
+  <p class="drv-lede">
+    A curve here is not a drawing. It is a <strong>speed</strong>: two rows of numbers,
+    <code>p</code> and <code>q</code>, that say how fast the pen moves sideways and how fast it
+    moves up. Squaring that pair gives the curve's own speeds —
+    <code>x′ = p² − q²</code> and <code>y′ = 2pq</code> — and adding them up from the start lays
+    the curve down. Squaring is what keeps the curve's length a whole number instead of a square
+    root, which is the point of the family.
+  </p>
+
+  <h2>The three drivers</h2>
+
+  <p class="drv-lede">
+    <strong>Flat spots</strong> are values of <code>t</code> where <code>q</code> is zero. There
+    the pen moves only sideways, so the tangent is level, and the speed is at a local minimum —
+    which makes it the <em>tightest turn</em> of the curve. A flat spot is both a level tangent
+    and a sharp turn, and that is not a coincidence.
+  </p>
+
+  <p class="drv-lede">
+    <strong>Amplitude</strong> multiplies <code>q</code>. It does not move the flat spots, because
+    zero times anything is still zero. It sets how far the tangent swings between them: with the
+    amplitude too small the tangent never leaves level, and the curve is a straight line. That is
+    the failure that looks like a mistake.
+  </p>
+
+  <p class="drv-lede">
+    <strong><code>p</code></strong> is the sideways speed. Where it is not zero the pen always
+    moves right; where it reaches zero the curve turns around and heads backwards. So
+    <code>p</code> decides whether the curve ever doubles back, and its size against
+    <code>q</code> decides how far the tangent can swing — the swing is
+    <code>2·atan(q / p)</code>. Degree is <code>2·max(deg p, deg q) + 1</code>.
+  </p>
+
+  <div id="drv">
+    <div class="drv-controls">
+      <label>flat spots
+        <input id="drv-roots" type="text" value="1/12, 1/3, 1/2, 2/3, 11/12" />
+      </label>
+      <label>amplitude
+        <input id="drv-amp" type="range" min="1" max="100000" step="1" value="2592" />
+        <output id="drv-amp-out">2592</output>
+      </label>
+      <label>swing target
+        <span class="drv-target-row">
+          <button id="drv-target-dec" type="button" title="one degree less" aria-label="one degree less">−</button>
+          <input id="drv-target" type="range" min="30" max="179" step="1" value="145" title="the angle the tangent should reach; the amplitude follows" />
+          <button id="drv-target-inc" type="button" title="one degree more" aria-label="one degree more">+</button>
+        </span>
+        <output id="drv-target-out">145°</output>
+      </label>
+      <button id="drv-balance" type="button" title="re-apply the swing to the current flat spots">re-balance</button>
+      <label>p
+        <select id="drv-p">
+          <option>constant 1</option>
+          <option selected>c-0057's parabola</option>
+          <option>wide parabola</option>
+          <option>with a root at 1/2</option>
+          <option>with a root at 1</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="drv-range">
+      <label>good range
+        <input id="drv-range-min" type="number" min="30" max="179" step="1" inputmode="numeric" />
+        <span>–</span>
+        <input id="drv-range-max" type="number" min="30" max="179" step="1" inputmode="numeric" />
+        <span>°</span>
+      </label>
+      <button id="drv-range-current" type="button" title="both ends become the current swing target">use current</button>
+      <button id="drv-range-save" type="button" title="store this range on the loaded curve">save range</button>
+      <span id="drv-range-msg"></span>
+    </div>
+    <p class="drv-range-shown" id="drv-range-shown"></p>
+
+    <div class="drv-presets" id="drv-presets"></div>
+    <p class="drv-error" id="drv-error"></p>
+
+    <figure class="drv-figure">
+      <svg viewBox="0 0 640 440" role="img" aria-label="the curve built from the current drivers">
+        <rect width="640" height="440" fill="#fffef9" stroke="#e6dccb" />
+        <text x="14" y="22" class="drv-title">the curve</text>
+        <g id="drv-dots"></g>
+        <path id="drv-path" fill="none" stroke="#2a2118" stroke-width="2.2" stroke-linejoin="round" />
+      </svg>
+    </figure>
+
+    <svg class="drv-angle" viewBox="0 0 640 96" role="img" aria-label="tangent direction in turns">
+      <rect width="640" height="96" fill="#fbf8f1" stroke="#e6dccb" />
+      <text x="10" y="14" class="drv-sub">tangent direction, in turns</text>
+      <path id="drv-angle" fill="none" stroke="#1f5b33" stroke-width="2" />
+    </svg>
+
+    <p class="drv-read" id="drv-read">—</p>
+
+    <div class="drv-save">
+      <label>name <input id="drv-name" type="text" placeholder="name this curve" /></label>
+      <button id="drv-save" type="button">save</button>
+      <span id="drv-save-msg" class="drv-save-msg"></span>
+    </div>
+
+    <h2>Saved</h2>
+    <p class="drv-hint">
+      Saved curves go to <code>exp/driven.json</code> and render on
+      <a href="/exp/">the family page</a>. A name is a key: the same name twice is refused.
+    </p>
+    <div class="drv-saved" id="drv-saved"></div>
+  </div>
+
+  <h2>Formulas</h2>
+
+  <p class="drv-lede">
+    Each saved curve written out so it can be copied into anything — a chat, another
+    program, a document. The recipe carries the flat spots, the amplitude, the two speed
+    rows and the two position rows, all exact, plus the formula as text and the measured
+    numbers. That is enough for any reader, human or machine, to rebuild the curve without
+    seeing this page.
+  </p>
+
+  <p class="drv-lede">
+    How to read one: <code>q</code> is built from the flat spots and the amplitude;
+    <code>p</code> is the sideways speed; the curve's own speeds are
+    <code>x′ = p² − q²</code> and <code>y′ = 2pq</code>; <code>x(t)</code> and
+    <code>y(t)</code> are those integrated from zero. Rows are in ascending powers of
+    <code>t</code>, exact fractions.
+  </p>
+
+  <p class="drv-copyall"><button type="button" data-copy="#drv-all-json">copy all as JSON</button></p>
+  <pre class="drv-json" id="drv-all-json">{JSON.stringify(recipes, null, 1)}</pre>
+
+  {recipes.map((r, i) => (
+    <section class="drv-recipe">
+      <h3>
+        {r.name} <span class="drv-uid">{r.uid}</span>
+        <button type="button" data-copy={`#drv-recipe-${i}`}>copy</button>
+      </h3>
+      <p class="drv-recipe-line">{r.text.p}</p>
+      <p class="drv-recipe-line">{r.text.q}</p>
+      <p class="drv-recipe-line drv-recipe-small">
+        x′ = p² − q² · y′ = 2pq · degree {r.degree} · {r.crossings} crossings ·
+        {r.loops} loops{r.radii && r.radii.length ? ` (${r.radii.join(", ")})` : ""}
+        {r.range ? ` · good ${r.range[0]}°–${r.range[1]}°` : ""}
+      </p>
+      <pre class="drv-json" id={`drv-recipe-${i}`}>{JSON.stringify(r, null, 1)}</pre>
+    </section>
+  ))}
+
+  <h2>What the four readings mean</h2>
+
+  <p class="drv-lede">
+    <strong>Crossings</strong> — how many points on paper the curve passes through twice, from two
+    different values of <code>t</code>. They sit near the middle of the drawing, but they are made
+    by parameters at the ends: in <code>c-0057</code> every crossing pairs a value near 0.03 with
+    one near 0.97.
+  </p>
+
+  <p class="drv-lede">
+    <strong>Net turn</strong> — where the tangent ends compared with where it started, in full
+    turns. A curve can wriggle and come back to level, so this number can be small.
+  </p>
+
+  <p class="drv-lede">
+    <strong>Accumulated turn</strong> — the same journey with every reversal counted instead of
+    cancelled. This is how much the curve snakes. <code>c-0022</code> nets 0.87 turns and
+    accumulates 1.89; the pasted base nets 3.38 and accumulates 3.38, so it never reverses at all.
+  </p>
+
+  <p class="drv-lede">
+    <strong>Loops</strong> — runs in which the tangent turns about a full circle without
+    reversing. Each is reported with a radius, which is <code>1 / mean curvature</code> over the
+    run. The tightest point inside a loop is, exactly, the point where the pen is slowest — and
+    that is the flat spot. So a loop is always tight at its flat spot and straighter between them,
+    which is why these loops look like teardrops rather than circles.
+  </p>
+
+  <h2>The amplitude rule</h2>
+
+  <p class="drv-lede">
+    The amplitude is not a free number that has to be hunted. Because the swing is
+    <code>2·atan(q/p)</code> and <code>q = amplitude · Π(t − r)</code>,
+  </p>
+
+  <pre class="drv-formula">amplitude = tan(swing / 2) · max|p| ÷ max|Π(t − r)|</pre>
+
+  <p class="drv-lede">
+    The product of the roots is what makes the amplitude large. For <code>c-0057</code>'s five
+    spots it is only <strong>0.00849</strong> at the ends, so a 145° swing needs
+    <code>tan(72.5°) × 7 ÷ 0.00849 = 2,616</code>. The <strong>swing target</strong> slider
+    applies this as you drag, so the amplitude follows the angle you ask for; the
+    <em>re-balance</em> button applies the same target again after you change the flat spots.
+    Roots near 0 or 1 shrink the product and make the amplitude bigger; roots spread toward the
+    ends make it smaller.
+  </p>
+
+  <h2>What copies of a root do</h2>
+
+  <p class="drv-lede">
+    They do not add crossings. They make the loops larger and rounder, because a repeated root
+    makes <code>q</code> rise more slowly away from that flat spot, so the speed stays low over a
+    wider stretch and the turn is spread out. At a balanced amplitude:
+  </p>
+
+  <table class="drv-table">
+    <thead>
+      <tr><th>flat spots</th><th>loops (radius)</th><th>crossings</th><th>accumulated turn</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1/12, ½, 11/12</td><td>3 — 2.95, <strong>0.05</strong>, 2.95</td><td>3</td><td>2.68</td></tr>
+      <tr><td>1/12, ½, ½, ½, 11/12</td><td>3 — <strong>1.82, 0.19, 1.82</strong></td><td>3</td><td>2.16</td></tr>
+    </tbody>
+  </table>
+
+  <p class="drv-lede">
+    The simple set spends its middle turning in a space five hundredths of a unit across — a kink
+    too small to see — while its outer loops are huge. Tripling the middle pulls the two extremes
+    together: the outer loops shrink from 2.95 to 1.82 and the middle grows from 0.05 to 0.19, so
+    the three become nearly equal. Same crossings, same speed ratio; only the turn has been
+    spread out evenly.
+  </p>
+
+  <h2>What does not work</h2>
+
+  <p class="drv-lede">
+    A balanced amplitude is necessary but not sufficient. More swing does not mean more
+    crossings: the four spots 1/8, 3/8, 5/8, 7/8 give <strong>6 crossings at amplitude 310</strong>
+    and only <strong>4 at 900</strong>. And a balanced set can still come out plain — five even
+    spots at their balanced amplitude give a single crossing and no loop at all. The crossings
+    depend on whether the arms, after sweeping out, happen to return through the same patch of
+    paper, which is why this desk counts instead of predicting.
+  </p>
+
+  <p class="drv-links">
+    the family page: <a href="/exp/">/exp/</a> ·
+    the survey: <a href="/exp-survey/">/exp-survey/</a> ·
+    the report: <code>exp/SURVEY.md</code>
+  </p>
+</BaseLayout>
+
+<script>
+  import "../scripts/exp-drive.ts";
+</script>
+
+<style is:global>
+  .drv-lede { max-width: 88ch; line-height: 1.55; margin: 0 0 12px; }
+  .drv-controls { display: flex; gap: 14px 20px; align-items: center; flex-wrap: wrap; margin: 14px 0 6px; }
+  .drv-controls label { font: 12px/1.4 ui-monospace, Menlo, monospace; color: #6b5d49; display: flex; align-items: center; gap: 6px; }
+  .drv-controls input[type="text"] { width: 30ch; padding: 4px 6px; border: 1px solid #d9c9a8; background: #fff; color: #222; font: inherit; }
+  .drv-controls input[type="range"] { width: 200px; }
+  .drv-controls select { padding: 4px 6px; border: 1px solid #d9c9a8; background: #fff; color: #222; font: inherit; }
+  .drv-controls output { color: #7a3b00; }
+  .drv-target-row { display: flex; align-items: center; gap: 4px; }
+  .drv-target-row button { font: 14px/1 ui-monospace, Menlo, monospace; width: 24px; height: 24px; padding: 0; border: 1px solid #d9c9a8; background: #fff8ea; color: #5a2c00; cursor: pointer; }
+  .drv-target-row input[type="range"] { width: 180px; }
+  .drv-controls button#drv-balance { font: 12px ui-monospace, Menlo, monospace; padding: 5px 12px; border: 1px solid #7a3b00; background: #fff8ea; color: #5a2c00; cursor: pointer; }
+  .drv-range { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 6px; }
+  .drv-range label { font: 11px ui-monospace, Menlo, monospace; color: #6b5d49; display: flex; gap: 5px; align-items: center; }
+  .drv-range input { width: 5ch; padding: 3px 5px; border: 1px solid #d9c9a8; background: #fff; color: #222; font: inherit; }
+  .drv-range button { font: 11px ui-monospace, Menlo, monospace; padding: 3px 9px; border: 1px solid #d9c9a8; background: #fff8ea; color: #5a2c00; cursor: pointer; }
+  .drv-range-shown { margin: 0 0 10px; min-height: 1.2em; font: 11px ui-monospace, Menlo, monospace; color: #7a3b00; }
+  .drv-presets { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+  .drv-presets button { font: 11px/1.5 ui-monospace, Menlo, monospace; padding: 3px 9px; border: 1px solid #d9c9a8; background: #fff8ea; color: #5a2c00; cursor: pointer; }
+  .drv-error { margin: 0 0 10px; min-height: 1.2em; font: 11px/1.5 ui-monospace, Menlo, monospace; color: #9b2c2c; }
+  .drv-figure { margin: 0; max-width: 50%; }
+  .drv-figure svg { display: block; width: 100%; height: auto; }
+  .drv-angle { display: block; max-width: 50%; height: auto; margin-top: 10px; }
+  .drv-title { font: 600 15px Georgia, serif; fill: #2a2118; }
+  .drv-sub { font: 11px ui-monospace, Menlo, monospace; fill: #6b5d49; }
+  .drv-read { margin: 10px 0 0; font: 11px/1.6 ui-monospace, Menlo, monospace; color: #4c4132; }
+  .drv-save { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 16px 0 4px; }
+  .drv-save label { font: 12px ui-monospace, Menlo, monospace; color: #6b5d49; display: flex; gap: 6px; align-items: center; }
+  .drv-save input { padding: 4px 6px; border: 1px solid #d9c9a8; background: #fff; color: #222; font: inherit; width: 22ch; }
+  .drv-save button { font: 12px ui-monospace, Menlo, monospace; padding: 4px 12px; border: 1px solid #7a3b00; background: #fff8ea; color: #5a2c00; cursor: pointer; }
+  .drv-save-msg { font: 11px ui-monospace, Menlo, monospace; color: #7a3b00; }
+  .drv-hint { max-width: 88ch; font-size: 0.85rem; line-height: 1.55; color: #6b5d49; margin: 0 0 8px; }
+  .drv-saved { display: flex; flex-direction: column; gap: 4px; max-width: 88ch; margin: 0 0 24px; }
+  .drv-saved-row { display: flex; gap: 10px; align-items: baseline; padding: 4px 8px; background: #fffdf7; border: 1px solid #e6dccb; font: 11px/1.5 ui-monospace, Menlo, monospace; }
+  .drv-saved-name { min-width: 20ch; color: #2a2118; }
+  .drv-saved-meta { flex: 1; color: #9c8a6a; overflow-wrap: anywhere; }
+  .drv-saved-row button { font: 11px ui-monospace, Menlo, monospace; padding: 1px 7px; border: 1px solid #d9c9a8; background: #fff; color: #5a2c00; cursor: pointer; }
+  .drv-formula { font: 12px/1.6 ui-monospace, Menlo, monospace; background: #fffdf7; border: 1px solid #e6dccb; padding: 8px 10px; max-width: 88ch; overflow-x: auto; }
+  .drv-table { border-collapse: collapse; font: 11px/1.5 ui-monospace, Menlo, monospace; margin: 6px 0 14px; }
+  .drv-table th, .drv-table td { text-align: left; padding: 4px 12px 4px 0; border-bottom: 1px solid #e6dccb; }
+  .drv-table th { color: #7a3b00; font-weight: 600; }
+  .drv-copyall { margin: 6px 0; }
+  .drv-copyall button, .drv-recipe button { font: 11px ui-monospace, Menlo, monospace; padding: 2px 9px; border: 1px solid #d9c9a8; background: #fff8ea; color: #5a2c00; cursor: pointer; margin-left: 8px; }
+  .drv-recipe { margin: 10px 0 18px; }
+  .drv-recipe h3 { font: 600 14px Georgia, serif; margin: 0 0 4px; }
+  .drv-uid { font: 10px ui-monospace, Menlo, monospace; color: #9c8a6a; }
+  .drv-recipe-line { margin: 2px 0; font: 11px/1.5 ui-monospace, Menlo, monospace; color: #2a2118; overflow-wrap: anywhere; }
+  .drv-recipe-small { color: #6b5d49; }
+  .drv-json { max-width: 88ch; max-height: 260px; overflow: auto; font: 10px/1.4 ui-monospace, Menlo, monospace; background: #fffdf7; border: 1px solid #e6dccb; padding: 8px 10px; }
+  .drv-links { margin: 18px 0 0; font: 12px/1.6 ui-monospace, Menlo, monospace; color: #6b5d49; }
+</style>

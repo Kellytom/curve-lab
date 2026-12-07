@@ -1,0 +1,176 @@
+---
+// One curve panel on /exp/: the figure, the formula, the PH badge, the speed strip.
+// All of the numbers come from app/src/lib/exp-family.ts; this file only renders them.
+const { p } = Astro.props;
+const { c, f, m, ph, form, sp, arc, ang, n } = p;
+---
+
+<figure class="exp-panel" id={c.uid}>
+  <div class="exp-pair">
+  <svg class="exp-curve" viewBox={`0 0 ${f.width} ${f.height}`} role="img"
+       aria-label={`${c.name}: degree ${m.degree}, ${m.crossings} self-crossings`}>
+    <rect width={f.width} height={f.height} fill="#fffef9" stroke="#e6dccb" />
+    <text x="14" y="22" class="exp-svg-title">Fig. {n} — {c.uid}</text>
+    <text x="14" y="40" class="exp-svg-sub" id={`sub-${c.uid}`}>
+      degree {m.degree} · {m.crossings} crossings ({m.axial} on the mirror line, {m.offAxis} off it)
+    </text>
+    <text x="14" y={f.height - 10} class="exp-svg-foot">
+      stations from the exact rows · cubic chain between them (approximate) · +y up
+    </text>
+    {f.mirrorX !== null && (
+      <>
+        <line x1={f.mirrorX} y1="52" x2={f.mirrorX} y2={f.height - 26}
+              stroke="#7a3b00" stroke-width="1" stroke-dasharray="6 6" opacity="0.45" />
+        <text x={f.mirrorX + 5} y={f.height - 30} class="exp-svg-note">mirror</text>
+      </>
+    )}
+    <line x1={f.px(f.x0)} y1={Math.min(f.height - 26, Math.max(52, f.py(0)))}
+          x2={f.px(f.x1)} y2={Math.min(f.height - 26, Math.max(52, f.py(0)))}
+          stroke="#d9c9a8" stroke-width="1" />
+    <line x1={Math.min(f.width - 10, Math.max(10, f.px(0)))} y1={f.py(f.y0)}
+          x2={Math.min(f.width - 10, Math.max(10, f.px(0)))} y2={f.py(f.y1)}
+          stroke="#d9c9a8" stroke-width="1" />
+    <text x={f.width - 16} y={Math.min(f.height - 30, Math.max(64, f.py(0) - 6))} class="exp-svg-axis">x</text>
+    <text x={Math.min(f.width - 16, Math.max(14, f.px(0) + 6))} y="64" class="exp-svg-axis">y</text>
+    <path id={`path-${c.uid}`} d={f.path} fill="none" stroke="#2a2118" stroke-width="2.2" stroke-linejoin="round" />
+    <g id={`dots-${c.uid}`}>
+      {f.dots.map((d) => (
+        <circle cx={d.x} cy={d.y} r="4.5" fill="#b03030" />
+      ))}
+    </g>
+    <g transform={`translate(14 ${f.height - 40})`}>
+      <line x1="0" y1="-4" x2="22" y2="-4" stroke="#2a2118" stroke-width="2.2" />
+      <text x="28" y="0" class="exp-svg-legend">curve</text>
+      <circle cx="86" cy="-4" r="4" fill="#b03030" />
+      <text x="94" y="0" class="exp-svg-legend">self-crossing</text>
+    </g>
+  </svg>
+
+  {p.zoom && (
+    <svg class="exp-zoom" viewBox={`0 0 ${p.zoom.fig.width} ${p.zoom.fig.height}`} role="img"
+         aria-label={`the crossings of ${c.uid} in detail`}>
+      <rect width={p.zoom.fig.width} height={p.zoom.fig.height} fill="#fffef9" stroke="#e6dccb" />
+      <text x="8" y="14" class="exp-svg-sub">detail ×{p.zoom.mag.toFixed(0)}</text>
+      <text x="8" y="28" class="exp-svg-sub">{p.zoom.n} crossings</text>
+      <path d={p.zoom.fig.path} fill="none" stroke="#2a2118" stroke-width="1.6" stroke-linejoin="round" />
+      {p.zoom.fig.dots.map((d: { x: number; y: number }) => (
+        <circle cx={d.x} cy={d.y} r="3.5" fill="#b03030" />
+      ))}
+    </svg>
+  )}
+  </div>
+
+  {p.model && p.model.kind === "bend" && (
+    <label class="exp-bend">
+      bend
+      <input type="range" id={`sl-${c.uid}`} min="0" max="2" step="0.05" value={p.model.cNum} />
+      <output id={`slv-${c.uid}`}>{p.model.cStr}</output>
+    </label>
+  )}
+
+  {p.mapPath && (
+    <svg class="exp-map" viewBox={`0 0 ${p.mapPath.width} ${p.mapPath.height}`} role="img"
+         aria-label={`the parameter map of ${c.uid}`}>
+      <rect width={p.mapPath.width} height={p.mapPath.height} fill="#fbf8f1" stroke="#e6dccb" />
+      <text x="8" y="13" class="exp-svg-sub">{p.mapPath.label}</text>
+      <path d={p.mapPath.path} fill="none" stroke="#7a3b00" stroke-width="1.8" />
+    </svg>
+  )}
+
+  {p.model && p.model.kind === "pasted-bend" && (
+    <label class="exp-bend">
+      bend
+      <input type="range" id={`slp-${c.uid}`} min="0" max="2" step="0.1" value={Number(p.model.c)} />
+      <output id={`slpv-${c.uid}`}>{Number(p.model.c).toFixed(1)}</output>
+    </label>
+  )}
+
+  {p.model && p.model.kind === "pasted-bend" && (
+    <label class="exp-bend">
+      width
+      <input type="range" id={`slw-${c.uid}`} min="0.5" max="3" step="0.1" value={Number(p.model.w ?? 1)} />
+      <output id={`slwv-${c.uid}`}>{Number(p.model.w ?? 1).toFixed(1)}</output>
+    </label>
+  )}
+
+  {p.model && p.model.kind === "pasted-add" && (
+    <label class="exp-bend">
+      {p.model.axis}·t^{p.model.power}
+      <input type="range" id={`slp-${c.uid}`} min="-2000" max="2000" step="100" value={Number(p.model.k)} />
+      <output id={`slpv-${c.uid}`}>{Number(p.model.k)}</output>
+    </label>
+  )}
+
+  {p.model && p.model.kind === "blend" && (
+    <label class="exp-bend">
+      add
+      <input type="range" id={`slb-${c.uid}`} min="0" max="4" step="0.5" value={p.model.kNum / p.model.kDen} />
+      <output id={`slbv-${c.uid}`}>{(p.model.kNum / p.model.kDen).toFixed(1)}</output>
+    </label>
+  )}
+
+  <figcaption class="exp-cap">
+    <span class="exp-name">{c.name}</span>
+    {ph
+      ? <span class="exp-badge exp-yes">PH · p and q exist</span>
+      : <span class="exp-badge exp-no">not PH · no p, q</span>}
+  </figcaption>
+
+  {p.formula
+    ? <p class="exp-formula">{p.formula}</p>
+    : <>
+        <p class="exp-formula"><span class="exp-lab">x(t)</span> {form.x}</p>
+        <p class="exp-formula"><span class="exp-lab">y(t)</span> {form.y}</p>
+      </>}
+  {form.xExpanded && (
+    <p class="exp-formula-exp">expanded: x = {form.xExpanded}</p>
+  )}
+  {form.yExpanded && (
+    <p class="exp-formula-exp">expanded: y = {form.yExpanded}</p>
+  )}
+  <p class="exp-formula-note">{form.note} · mirror {m.mirror === null ? "none" : `x = ${m.mirror.toFixed(4)}`}</p>
+
+  {ph && (
+    <p class="exp-ph">
+      <span class="exp-lab">p</span> <code>{ph.p.join(", ")}</code><br />
+      <span class="exp-lab">q</span> <code>{ph.q.join(", ")}</code>
+    </p>
+  )}
+
+  <svg class="exp-speed" viewBox={`0 0 ${arc.width} ${arc.height}`} role="img"
+       aria-label={`share of ${c.uid} drawn over its parameter range`}>
+    <rect width={arc.width} height={arc.height} fill="#fbf8f1" stroke="#e6dccb" />
+    <text x="8" y="14" class="exp-svg-sub">share of the drawing completed</text>
+    <line x1="26" y1={arc.height - 16} x2={arc.width - 10} y2={arc.height - 16} stroke="#d9c9a8" />
+    <path d={arc.path} fill="none" stroke="#7a3b00" stroke-width="2" />
+    <line x1={arc.midX} y1={arc.height - 16} x2={arc.midX} y2="18" stroke="#d9c9a8" stroke-dasharray="3 3" />
+    <circle cx={arc.midX} cy={arc.midY} r="3.5" fill="#b03030" />
+    <text x={Math.min(arc.width - 120, arc.midX + 6)} y={Math.min(arc.height - 20, arc.midY - 6)} class="exp-svg-note">
+      50% at t = ½
+    </text>
+  </svg>
+
+  <svg class="exp-speed" viewBox={`0 0 ${ang.width} ${ang.height}`} role="img"
+       aria-label={`tangent direction of ${c.uid} over its parameter range`}>
+    <rect width={ang.width} height={ang.height} fill="#fbf8f1" stroke="#e6dccb" />
+    <text x="8" y="13" class="exp-svg-sub">tangent direction, in turns</text>
+    <line x1="26" y1={ang.height - 16} x2={ang.width - 10} y2={ang.height - 16} stroke="#d9c9a8" />
+    <path d={ang.path} fill="none" stroke="#1f5b33" stroke-width="2" />
+    <text x={ang.width - 12} y="13" text-anchor="end" class="exp-svg-note">
+      net {ang.turns.toFixed(2)} · total {ang.variation.toFixed(2)} turns
+    </text>
+  </svg>
+
+  <p class="exp-measure">
+    <strong>{arc.atTen.toFixed(0)}%</strong> of the drawing is done by t = 0.1 ·
+    speed max/min {sp.ratio.toFixed(1)}× ·
+    arc 0–0.4 / 0.4–0.6 / 0.6–1: <strong>{m.arc.stem1.toFixed(0)}% / {m.arc.core.toFixed(0)}% / {m.arc.stem2.toFixed(0)}%</strong> ·
+    interior zeros of x / y: {m.zerosX} / {m.zerosY}
+  </p>
+  {p.loops && p.loops.length > 0 && (
+    <p class="exp-loops">
+      {p.loops.length} loop{p.loops.length > 1 ? "s" : ""} — radii {p.loops.map((r: number) => r.toFixed(2)).join(", ")}
+    </p>
+  )}
+  <p class="exp-note">{c.note}</p>
+</figure>

@@ -31,3 +31,34 @@ declare module "d3" {
     alpha(value: number): unknown;
   };
 }
+
+// /exp/ needs the zoom behaviour. Same rule as above: declare only what the
+// page calls, with real types, so a wrong call is still an error.
+declare module "d3-selection" {
+  export interface Selection {
+    call<A extends unknown[]>(fn: (...args: [Selection, ...A]) => unknown, ...args: A): Selection;
+    attr(name: string, value: string): Selection;
+    on(name: string, handler: ((event: unknown) => void) | null): Selection;
+  }
+  export function select(node: Element | string): Selection;
+}
+
+declare module "d3-zoom" {
+  export interface ZoomTransform {
+    k: number;
+    x: number;
+    y: number;
+    toString(): string;
+  }
+  export interface ZoomEvent {
+    transform: ZoomTransform;
+  }
+  export interface ZoomBehaviour {
+    (selection: unknown, ...args: unknown[]): void;
+    scaleExtent(extent: [number, number]): ZoomBehaviour;
+    on(name: "zoom", handler: (event: ZoomEvent) => void): ZoomBehaviour;
+    transform(selection: unknown, transform: ZoomTransform): ZoomBehaviour;
+  }
+  export const zoomIdentity: ZoomTransform;
+  export function zoom(): ZoomBehaviour;
+}

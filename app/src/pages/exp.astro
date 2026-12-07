@@ -1,0 +1,907 @@
+---
+// /exp/ — the even-odd curve family, drawn so the eye can judge it.
+//
+// The question this page answers: do these curves go together, and how do you
+// widen one on x without changing what it is? Every panel is drawn the same way
+// over its own parameter range, so the rhythm can be compared panel to panel.
+//
+// The maths is app/src/lib/exp-family.ts (shared with exp/family.ts). This page
+// carries no rules: it renders what the module measures.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ExpPanel from "../components/ExpPanel.astro";
+import { CURVES, measure, figure, phFactor, formulaText, speedFigure, arcFigure, angleFigure, qAxis, speedCurve, loopRuns, crossings, numericCurve, polyAtD, zoomFigure, curveFromRoots } from "../lib/exp-family.ts";
+import { repoRoot } from "../lib/gallery.js";
+
+const mainGroup = (c) => (c.group ?? "main") === "main";
+const order = [
+  ...CURVES.filter(mainGroup),
+  ...CURVES.filter((c) => c.group === "turn"),
+  ...CURVES.filter((c) => c.group === "expand"),
+  ...CURVES.filter((c) => c.group === "table"),
+];
+
+const panels = order.map((c, i) => {
+  const f = figure(c, 640, 440, 46, true, 360);
+  const m = measure(c);
+  const ph = phFactor(c);
+  const form = formulaText(c);
+  const sp = speedFigure(c, 640, 96);
+  const arc = arcFigure(c, 640, 96);
+  const ang = angleFigure(c, 640, 96);
+  return { c, f, m, ph, form, sp, arc, ang, n: i + 1 };
+});
+
+const main = panels.filter((p) => (p.c.group ?? "main") === "main");
+const turn = panels.filter((p) => p.c.group === "turn");
+const expand = panels.filter((p) => p.c.group === "expand");
+const table = panels.filter((p) => p.c.group === "table");
+const live = { domain: [-7, 7], xRoots: [2, 4, 6], yRoots: [1, 3, 5, 7] };
+
+// curves starred on /exp-survey/, read from the file that page writes
+let starredSpecs = [];
+try {
+  starredSpecs = JSON.parse(readFileSync(path.join(repoRoot(), "exp", "starred.json"), "utf8"));
+} catch {
+  starredSpecs = [];
+}
+
+// curves saved on /exp-drive/
+let drivenSpecs = [];
+try {
+  drivenSpecs = JSON.parse(readFileSync(path.join(repoRoot(), "exp", "driven.json"), "utf8"));
+} catch {
+  drivenSpecs = [];
+}
+const drivenPanels = drivenSpecs.map((d, i) => {
+  const q = qAxis(String(d.roots).split(/[, ]+/).filter(Boolean), Number(d.amp));
+  const built = speedCurve(d.p, q);
+  const c = { ...built, uid: d.uid, name: d.name };
+  return {
+    c,
+    f: figure(c, 640, 440),
+    m: measure(c),
+    ph: phFactor(c),
+    form: formulaText(c),
+    sp: speedFigure(c, 640, 96),
+    arc: arcFigure(c, 640, 96),
+    ang: angleFigure(c, 640, 96),
+    n: panels.length + starredSpecs.length + i + 1,
+  };
+});
+
+const starredPanels = starredSpecs.map((spec, i) => {
+  const c = curveFromRoots(spec);
+  return {
+    c,
+    f: figure(c, 640, 440),
+    m: measure(c),
+    ph: phFactor(c),
+    form: formulaText(c),
+    sp: speedFigure(c, 640, 96),
+    arc: arcFigure(c, 640, 96),
+    ang: angleFigure(c, 640, 96),
+    n: panels.length + i + 1,
+  };
+});
+
+// curves from another family, written as literal rows
+let rowSpecs = [];
+try {
+  rowSpecs = JSON.parse(readFileSync(path.join(repoRoot(), "exp", "rows.json"), "utf8"));
+} catch {
+  rowSpecs = [];
+}
+const rowPanels = rowSpecs.map((d, i) => {
+  const c = { uid: d.uid, name: d.name, domain: d.domain, x: d.x, y: d.y, section: d.section };
+  const f = figure(c, 640, 440, 46, true, 360);
+  return {
+    c,
+    f,
+    m: measure(c),
+    ph: phFactor(c),
+    form: formulaText(c),
+    sp: speedFigure(c, 640, 96),
+    arc: arcFigure(c, 640, 96),
+    ang: angleFigure(c, 640, 96),
+    loops: loopRuns(c, 0.4, 3000).filter((l) => Number.isFinite(l.radius) && l.radius > 0).map((l) => l.radius),
+    zoom: (() => {
+      const ncz = numericCurve(c);
+      const zcs = crossings(ncz, c.domain ?? [-1, 1], 48).map(([a]) => [
+        polyAtD(ncz.x, a),
+        polyAtD(ncz.y, a),
+      ]);
+      if (!zcs.length) return null;
+      const zx0 = Math.min(...zcs.map((v) => v[0]));
+      const zx1 = Math.max(...zcs.map((v) => v[0]));
+      const zy0 = Math.min(...zcs.map((v) => v[1]));
+      const zy1 = Math.max(...zcs.map((v) => v[1]));
+      const spanZ = Math.max(zx1 - zx0, zy1 - zy0) * 1.6 || 0.5;
+      const cxz = (zx0 + zx1) / 2;
+      const cyz = (zy0 + zy1) / 2;
+      const winz = {
+        x0: cxz - spanZ / 2,
+        x1: cxz + spanZ / 2,
+        y0: cyz - spanZ / 2,
+        y1: cyz + spanZ / 2,
+      };
+      const fig = zoomFigure(c, winz, 420, 320, 40, true);
+      return { fig, n: fig.dots.length, mag: Math.max(f.x1 - f.x0, f.y1 - f.y0) / spanZ };
+    })(),
+    formula: (() => {
+      const mm = d.model;
+      if (!mm) return null;
+      if (mm.kind === "blend") {
+        const k = mm.kNum / mm.kDen;
+        return mm.axis === "x"
+          ? `x = T${mm.base} + ${k}·T${mm.add},   y = T${mm.other}`
+          : `x = T${mm.other},   y = T${mm.base} + ${k}·T${mm.add}`;
+      }
+      if (mm.kind === "bend") return `x = T${mm.a}(g),   y = T${mm.b}(t),   g = (t + ${mm.c}t³)/(1 + ${mm.c})`;
+      if (mm.kind === "folded") return "x = T6(t²),   y = T7   (the fold)";
+      if (mm.kind === "pasted-bend") return `x → x(g(t)),   g = (t + ${mm.c}t³/49)/(1 + ${mm.c})`;
+      if (mm.kind === "pasted-add") return `${mm.axis} += ${mm.k}·t^${mm.power}`;
+      return null;
+    })(),
+    mapPath: (() => {
+      const model = d.model;
+      if (!model) return null;
+      const [lo, hi] = c.domain ?? [-1, 1];
+      let f: ((t: number) => number) | null = null;
+      let label = "";
+      if (model.kind === "bend") {
+        const cv = String(model.c).includes("/")
+          ? Number(String(model.c).split("/")[0]) / Number(String(model.c).split("/")[1])
+          : Number(model.c);
+        f = (t) => (t + cv * t * t * t) / (1 + cv);
+        label = `g(t) = (t + ${cv.toFixed(1)}t³)/(1+${cv.toFixed(1)})`;
+      } else if (model.kind === "folded") {
+        f = (t) => t * t;
+        label = "g(t) = t²";
+      }
+      if (!f) return null;
+      const N = 160;
+      const pts: Array<[number, number]> = [];
+      let gmin = Infinity;
+      let gmax = -Infinity;
+      for (let i = 0; i <= N; i++) {
+        const t = lo + ((hi - lo) * i) / N;
+        const g = f(t);
+        gmin = Math.min(gmin, g);
+        gmax = Math.max(gmax, g);
+        pts.push([t, g]);
+      }
+      const W = 320;
+      const H = 90;
+      const pad = 12;
+      const sx = (t: number) => pad + ((t - lo) / (hi - lo)) * (W - 2 * pad);
+      const sy = (g: number) => H - pad - ((g - gmin) / (gmax - gmin || 1)) * (H - 2 * pad);
+      let dpath = `M ${sx(pts[0][0]).toFixed(1)} ${sy(pts[0][1]).toFixed(1)}`;
+      for (let i = 1; i < pts.length; i++) dpath += ` L ${sx(pts[i][0]).toFixed(1)} ${sy(pts[i][1]).toFixed(1)}`;
+      return { path: dpath, width: W, height: H, label };
+    })(),
+    model: d.model
+      ? d.model.kind
+        ? d.model
+        : {
+            kind: "bend",
+            a: d.model.a,
+            b: d.model.b,
+            cStr: String(d.model.c),
+            cNum: String(d.model.c).includes("/")
+              ? Number(String(d.model.c).split("/")[0]) / Number(String(d.model.c).split("/")[1])
+              : Number(d.model.c),
+          }
+      : undefined,
+    n: panels.length + starredSpecs.length + drivenSpecs.length + i + 1,
+  };
+});
+
+const rowI = rowPanels.filter((p) => !p.c.section || p.c.section === "I");
+const rowII = rowPanels.filter((p) => p.c.section === "II");
+const rowIII = rowPanels.filter((p) => p.c.section === "III");
+const rowIV = rowPanels.filter((p) => p.c.section === "IV");
+const rowV = rowPanels.filter((p) => p.c.section === "V");
+const rowVI = rowPanels.filter((p) => p.c.section === "VI");
+const rowVII = rowPanels.filter((p) => p.c.section === "VII");
+// number them in the order they are shown: section I first, then section II
+{
+  const base = panels.length + starredSpecs.length + drivenSpecs.length;
+  rowI.forEach((p, i) => (p.n = base + i + 1));
+  rowII.forEach((p, j) => (p.n = base + rowI.length + j + 1));
+  rowIII.forEach((p, j) => (p.n = base + rowI.length + rowII.length + j + 1));
+  rowIV.forEach((p, j) => (p.n = base + rowI.length + rowII.length + rowIII.length + j + 1));
+  rowV.forEach((p, j) => (p.n = base + rowI.length + rowII.length + rowIII.length + rowIV.length + j + 1));
+  rowVII.forEach((p, j) =>
+    (p.n =
+      base + rowI.length + rowII.length + rowIII.length + rowIV.length + rowV.length + rowVI.length + j + 1),
+  );
+  rowVI.forEach((p, j) =>
+    (p.n = base + rowI.length + rowII.length + rowIII.length + rowIV.length + rowV.length + j + 1),
+  );
+}
+
+// the rotated composed Chebyshev curve's lower crossing cluster, zoomed
+const conc = rowPanels.find((p) => p.c.uid === "composed-t4-g-t7-rot")!;
+const concNc = numericCurve(conc.c);
+const concCross = crossings(concNc, conc.c.domain ?? [-1, 1], 240).map(([a]) => [
+  polyAtD(concNc.x, a),
+  polyAtD(concNc.y, a),
+]);
+const left = concCross.filter((pt) => pt[1] < 2);
+const lxs = left.map((pt) => pt[0]);
+const lys = left.map((pt) => pt[1]);
+const padC = 0.35;
+const spanC = Math.max(Math.max(...lxs) - Math.min(...lxs), Math.max(...lys) - Math.min(...lys)) * (1 + padC * 2);
+const winC = {
+  x0: (Math.min(...lxs) + Math.max(...lxs)) / 2 - spanC / 2,
+  x1: (Math.min(...lxs) + Math.max(...lxs)) / 2 + spanC / 2,
+  y0: (Math.min(...lys) + Math.max(...lys)) / 2 - spanC / 2,
+  y1: (Math.min(...lys) + Math.max(...lys)) / 2 + spanC / 2,
+};
+const zoomC = zoomFigure(conc.c, winC, 900, 560);
+const magC = (conc.f.y1 - conc.f.y0) / (winC.y1 - winC.y0);
+
+
+// the (6, 7) rosette's crossing cluster, zoomed
+const six = panels.find((p) => p.c.uid === "table-6-7")!;
+const sixNc = numericCurve(six.c);
+const sixCross = crossings(sixNc, six.c.domain ?? [0, 1], 240).map(([a]) => [
+  polyAtD(sixNc.x, a),
+  polyAtD(sixNc.y, a),
+]);
+// the four off-axis crossings form one tight weave; the other three sit on the axis
+const weave = sixCross.filter((p) => Math.abs(p[1]) > 0.5);
+const cxs = weave.map((p) => p[0]);
+const cys = weave.map((p) => p[1]);
+const midX6 = (Math.min(...cxs) + Math.max(...cxs)) / 2;
+const midY6 = (Math.min(...cys) + Math.max(...cys)) / 2;
+const span6 = Math.max(Math.max(...cxs) - Math.min(...cxs), Math.max(...cys) - Math.min(...cys)) * 2.6;
+const win6 = {
+  x0: midX6 - span6 / 2,
+  x1: midX6 + span6 / 2,
+  y0: midY6 - span6 / 2,
+  y1: midY6 + span6 / 2,
+};
+const zoom6 = zoomFigure(six.c, win6, 900, 560);
+const mag6 = (zoom6.x1 - zoom6.x0) > 0 ? (six.f.x1 - six.f.x0) / (win6.x1 - win6.x0) : 1;
+
+// the ninth-degree curve: same centre as c-0057, arms flung far out
+const ninth = panels.find((p) => p.c.uid === "c-0057-ninth")!;
+const ninthNc = numericCurve(ninth.c);
+const ninthMid = [polyAtD(ninthNc.x, 0.5), polyAtD(ninthNc.y, 0.5)];
+const ninthSpan = 3; // units across
+const win9 = {
+  x0: ninthMid[0] - ninthSpan / 2,
+  x1: ninthMid[0] + ninthSpan / 2,
+  y0: ninthMid[1] - ninthSpan / 2,
+  y1: ninthMid[1] + ninthSpan / 2,
+};
+const zoom9 = zoomFigure(ninth.c, win9, 900, 560);
+const mag9 = (ninth.f.x1 - ninth.f.x0) / ninthSpan;
+
+// the thirteenth degree, same window size, for comparison
+const thirteenth = panels.find((p) => p.c.uid === "c-0057-thirteenth")!;
+const thirteenthNc = numericCurve(thirteenth.c);
+const thirteenthMid = [polyAtD(thirteenthNc.x, 0.5), polyAtD(thirteenthNc.y, 0.5)];
+const win13 = {
+  x0: thirteenthMid[0] - ninthSpan / 2,
+  x1: thirteenthMid[0] + ninthSpan / 2,
+  y0: thirteenthMid[1] - ninthSpan / 2,
+  y1: thirteenthMid[1] + ninthSpan / 2,
+};
+const zoom13 = zoomFigure(thirteenth.c, win13, 900, 560);
+const mag13 = (thirteenth.f.x1 - thirteenth.f.x0) / ninthSpan;
+
+---
+
+<BaseLayout title="the even-odd family">
+  <h1>The even-odd family</h1>
+
+  <p class="exp-lede">
+    Seven curves, drawn the same way, so you can judge whether they belong together. Every
+    panel is a real parametric curve, sampled at 480 exact stations and joined by a cubic
+    chain; the red dots are its self-crossings. The strip under each curve is the speed the
+    pen actually travels at, <code>|r′|</code>, over the same parameter range.
+  </p>
+
+  <p class="exp-lede">
+    <strong>What to look at.</strong> The strip under each curve is not the speed. It is the
+    share of the drawing already completed, plotted against <code>t</code>. The line shoots up
+    near the left edge: for <code>c-0057</code>, 37% of the whole curve is drawn before
+    <code>t = 0.1</code>. The long arms are laid down at the ends of the range; the middle
+    crawls and draws the knot. That is why the small ripples you see in the middle of a speed
+    plot do not move the main curve — by the time they happen, the main curve is already drawn.
+  </p>
+
+  <p class="exp-lede">
+    The green strip is the one that gives the character. It is the <strong>tangent direction</strong>
+    against <code>t</code>, in turns. A plane curve is fixed, up to position and rotation, by how
+    its tangent turns; the speed does not enter it. Drag the angle up and down and you are
+    shaping the curve; drag the speed and you are only deciding how long the pen takes.
+  </p>
+
+  <section class="exp-primer" aria-label="What a Chebyshev polynomial is">
+    <h2>What a Chebyshev polynomial is</h2>
+    <p>
+      A Chebyshev polynomial is the one that turns a cosine into arithmetic. Put
+      <code>t = cos θ</code> and <code>T_n(t) = cos(nθ)</code>: feed it a cosine and it gives
+      back a cosine of <code>n</code> times the angle. On the interval from −1 to 1 it rises and
+      falls exactly <code>n</code> times, always between −1 and 1, and every peak touches the
+      edge. The first few are:
+    </p>
+    <pre class="exp-list">T3 = 4t³ − 3t
+T4 = 8t⁴ − 8t² + 1
+T5 = 16t⁵ − 20t³ + 5t
+T6 = 32t⁶ − 48t⁴ + 18t² − 1
+T7 = 64t⁷ − 112t⁵ + 56t³ − 7t
+T8 = 128t⁸ − 256t⁶ + 160t⁴ − 32t² + 1</pre>
+    <p>
+      Two properties matter here. <strong>Parity:</strong> every power inside <code>T_n</code> has
+      the same parity as <code>n</code> — <code>T4</code> is all even powers, <code>T7</code> all
+      odd. That is why a plain pair is perfectly symmetric. <strong>Density:</strong> a pair
+      <code>(a, b)</code> crosses itself <code>(a−1)(b−1)/2</code> times — <code>T6, T7</code> gives
+      fifteen, <code>T7, T8</code> nineteen.
+    </p>
+    <p>
+      A curve on this page is then a pair of them, <code>x = T_a</code> and <code>y = T_b</code>,
+      sometimes with one coordinate passed through a <strong>map</strong> first. The maps used
+      below, all of which send −1 to −1 and 1 to 1:
+    </p>
+    <pre class="exp-list">bend     g(t) = (t + c·t³) / (1 + c)      c = 0 is the identity, c = 1 is (t + t³)/2
+fold     g(t) = t²                        both ends land together, the curve retraces
+stretch  g(t) = (t + c·t³)/(1+c) + A·t³   runs past the ends, which become long legs</pre>
+    <p>
+      Higher odd powers are possible — <code>(t + c·t⁵)/(1+c)</code> and so on — but they were
+      measured and rejected: they bend only very near the ends, so they add crossings while
+      losing the concentration that makes a curve look drawn. Even powers are not allowed at all,
+      because they send both ends to the same place (that is the fold). The linear case is the
+      identity: <code>(t + c·t)/(1+c) = t</code>.
+    </p>
+    <p>
+      So <code>x = T6(g), y = T7</code> with <code>g = (t + t³)/2</code> means: take the plain pair
+      and pass the sideways coordinate through the bend. Where the map is steep the pen races;
+      where it is flat the pen crawls and the turning packs together. That single idea is behind
+      every section below.
+    </p>
+  </section>
+
+  <nav class="exp-index" aria-label="Sections on this page">
+    <p><strong>Where to look.</strong> The newest work is <a href="#section-v">V — the keepers</a>,
+    <a href="#section-vi">VI — expansions of the composed base</a> and
+    <a href="#section-vii">VII — improving the pasted base</a>. The rest, in order:</p>
+    <ul>
+      <li><a href="#top-turn">What the top turn carries</a> · <a href="#two-centres">two centres</a> ·
+        <a href="#expanding">expanding on x</a> · <a href="#table">the table</a> ·
+        <a href="#detail-67">the (6,7) detail</a> · <a href="#live">move a root</a></li>
+      <li><a href="/exp-notes/">the trials and what was rejected</a></li>
+      <li><a href="#desk">made on the desk</a> · <a href="#section-i">from other formulae</a> ·
+        <a href="#section-ii">II legs</a> · <a href="#section-iii">III adding terms</a> ·
+        <a href="#section-iv">IV half orders</a></li>
+    </ul>
+  </nav>
+
+  <div class="exp-grid">
+    {main.map((p) => <ExpPanel p={p} />)}
+  </div>
+
+  <h2 id="top-turn">What the top turn carries</h2>
+
+  <p class="exp-lede">
+    These two are the same curve as Fig. 1 with one turn added and one turn taken away. Adding a
+    turn (Fig. 6) keeps all seven crossings; removing the highest turn (Fig. 7) takes the knot
+    away entirely — it has none. That is why a companion should add a turn rather than cut one
+    off: the crossings live in the top of the sideways polynomial.
+  </p>
+
+  <div class="exp-grid">
+    {turn.map((p) => <ExpPanel p={p} />)}
+  </div>
+
+  <h2 id="two-centres">Two centres, compared</h2>
+
+  <p class="exp-lede">
+    Both boxes show a <strong>3-unit</strong> square around the middle of the curve, at the
+    <code>t = 0.5</code> point, so they are the same view of the same place. The curve that lost
+    its top turn has <strong>no crossings</strong> in that square; the curve that gained a turn has
+    <strong>{zoom13.dots.length}</strong> of its seven there. The middle of the drawing is where the
+    crossings are — what changed is whether the arms come back through it.
+  </p>
+
+  <p class="exp-lede">
+    The two curves share every term except the highest power of <code>x</code>, so at
+    <code>t = 0.5</code> they are numerically the same point and the same tangent. The difference
+    is entirely in how the arms leave and return: at the ninth degree they run out to
+    <strong>x = 285</strong> and <strong>x = −298</strong>, far outside this box, and never come
+    back through it.
+  </p>
+
+  <div class="exp-grid">
+    <figure class="exp-panel">
+      <svg viewBox={`0 0 ${zoom9.width} ${zoom9.height}`} role="img"
+           aria-label="the centre of the ninth-degree curve, magnified">
+        <rect width={zoom9.width} height={zoom9.height} fill="#fffef9" stroke="#e6dccb" />
+        <text x="16" y="24" class="exp-svg-title">Fig. {ninth.n} centre — c-0057-ninth</text>
+        <text x="16" y="42" class="exp-svg-sub">
+          3 units across · panel ×{mag9.toFixed(0)} · {zoom9.dots.length} crossings
+        </text>
+        <line x1={zoom9.px(win9.x0)} y1={zoom9.py(0)} x2={zoom9.px(win9.x1)} y2={zoom9.py(0)}
+              stroke="#e6dccb" stroke-width="1" />
+        <path d={zoom9.path} fill="none" stroke="#2a2118" stroke-width="2.4" stroke-linejoin="round" />
+        {zoom9.dots.map((d) => <circle cx={d.x} cy={d.y} r="4.5" fill="#b03030" />)}
+        <text x="16" y={zoom9.height - 12} class="exp-svg-foot">3 units across · +y up</text>
+      </svg>
+    </figure>
+
+    <figure class="exp-panel">
+      <svg viewBox={`0 0 ${zoom13.width} ${zoom13.height}`} role="img"
+           aria-label="the centre of the thirteenth-degree curve, magnified">
+        <rect width={zoom13.width} height={zoom13.height} fill="#fffef9" stroke="#e6dccb" />
+        <text x="16" y="24" class="exp-svg-title">Fig. {thirteenth.n} centre — c-0057-thirteenth</text>
+        <text x="16" y="42" class="exp-svg-sub">
+          3 units across · panel ×{mag13.toFixed(0)} · {zoom13.dots.length} crossings
+        </text>
+        <line x1={zoom13.px(win13.x0)} y1={zoom13.py(0)} x2={zoom13.px(win13.x1)} y2={zoom13.py(0)}
+              stroke="#e6dccb" stroke-width="1" />
+        <path d={zoom13.path} fill="none" stroke="#2a2118" stroke-width="2.4" stroke-linejoin="round" />
+        {zoom13.dots.map((d, i) => (
+          <g>
+            <circle cx={d.x} cy={d.y} r="4.5" fill="#b03030" />
+            <text x={d.x + 8} y={d.y - 6} class="exp-svg-num">{i + 1}</text>
+          </g>
+        ))}
+        <text x="16" y={zoom13.height - 12} class="exp-svg-foot">3 units across · +y up</text>
+      </svg>
+    </figure>
+  </div>
+
+  <h2 id="expanding">Expanding on x</h2>
+
+  <p class="exp-lede">
+    The 21-crossing rosette is <code>pasted-base</code>: the (7, 8) curve
+    <code>x = t(t²−4)(t²−16)(t²−36)</code>, <code>y = (t²−1)(t²−9)(t²−25)(t²−49)</code>.
+    Three ways to make it wider, and they are not the same operation.
+  </p>
+
+  <p class="exp-lede">
+    <strong>Multiplying every x coefficient</strong> is a stretch in the plane. The curve keeps
+    every crossing, at the same parameter and the same height; only x grows. That is a real
+    change to the formula, not a display trick, and it is the only way to widen the shape
+    without altering it. Doubling doubles the width and leaves the three crossings exactly
+    where they were in <code>t</code>, at the same heights.
+  </p>
+
+  <p class="exp-lede">
+    <strong>Scaling every x root</strong> looks like a different operation, and it is not. If
+    the three x roots are multiplied by <code>s</code>, the new polynomial obeys
+    <code>x′(t) = s⁷ · x(t/s)</code>: the very same curve, stretched by <code>s⁷</code> in x,
+    with the parameter compressed by <code>s</code>. The identity is why the drawn shape cannot
+    change — and why the parameter range must be scaled with it, or the curve is cut in half.
+  </p>
+
+  <p class="exp-lede">
+    <strong>Moving one root</strong> is the only one of the three that changes the shape. The
+    outer loops open, and a crossing is lost: the moved-root panel has two, not three. If you
+    want a genuinely different rosette rather than a wider one, this is the dial, and its cost
+    is that the crossings move.
+  </p>
+
+  <div class="exp-grid">
+    {expand.map((p) => <ExpPanel p={p} />)}
+  </div>
+
+  <h2 id="table">The table, measured</h2>
+
+  <p class="exp-lede">
+    Three rows of the pasted low-degree table, built exactly as its formulas say and then
+    measured. The claim in the table is the maximum for the degree, not the count this curve
+    reaches: the (3, 5) row has <strong>none</strong> here, the (5, 6) row has 2, and the (6, 7)
+    row has 6 once its range is bounded (the fix on Fig. 13). None of the three reaches
+    the number the table claims.
+  </p>
+
+  <div class="exp-grid">
+    {table.map((p) => <ExpPanel p={p} />)}
+  </div>
+
+  <h2 id="detail-67">The (6, 7) rosette up close</h2>
+
+  <p class="exp-lede">
+    The seven crossings are not evenly spread. <strong>Five</strong> of them are packed into a
+    window {span6.toFixed(1)} units wide — a magnification of about
+    <strong>{mag6.toFixed(1)}×</strong> against the panel above — while the other two sit on the
+    axis, far apart. The dots are numbered so we can talk about which one is wrong, and the
+    window bounds are printed on the figure, so a change you make by eye can be read back as a
+    coordinate and put into the coefficients.
+  </p>
+
+  <p class="exp-lede">
+    This is a view of the same curve, not a second drawing: it is sampled from the same formula
+    at 2,400 stations. If you want a loop moved, the change has to go into the polynomial — the
+    zoom follows the formula, so it can never show something you are not shipping.
+  </p>
+
+  <figure class="exp-panel exp-wide">
+    <svg id="exp-zoom-svg" viewBox={`0 0 ${zoom6.width} ${zoom6.height}`} role="img"
+         aria-label={`the ${six.c.uid} crossings, magnified; pinch or scroll to zoom`}>
+      <rect width={zoom6.width} height={zoom6.height} fill="#fffef9" stroke="#e6dccb" />
+      <text x="16" y="24" class="exp-svg-title">Fig. {six.n} detail — {six.c.uid} crossings, ×{mag6.toFixed(1)}</text>
+      <text x="16" y="42" class="exp-svg-sub">
+        window x [{win6.x0.toFixed(2)}, {win6.x1.toFixed(2)}] · y [{win6.y0.toFixed(2)}, {win6.y1.toFixed(2)}] · {zoom6.dots.length} crossings
+      </text>
+      <g id="exp-zoom-g">
+        <line x1={zoom6.px(win6.x0)} y1={zoom6.py(0)} x2={zoom6.px(win6.x1)} y2={zoom6.py(0)}
+              stroke="#e6dccb" stroke-width="1" />
+        <line x1={zoom6.px(0)} y1={zoom6.py(win6.y0)} x2={zoom6.px(0)} y2={zoom6.py(win6.y1)}
+              stroke="#e6dccb" stroke-width="1" />
+        <path d={zoom6.path} fill="none" stroke="#2a2118" stroke-width="2.4" stroke-linejoin="round" />
+        {zoom6.dots.map((d, i) => (
+          <g>
+            <circle cx={d.x} cy={d.y} r="5" fill="#b03030" />
+            <text x={d.x + 9} y={d.y - 7} class="exp-svg-num">{i + 1}</text>
+          </g>
+        ))}
+      </g>
+      <text x={zoom6.px(win6.x1) - 14} y={Math.min(zoom6.height - 20, Math.max(70, zoom6.py(0) - 6))} class="exp-svg-axis">x</text>
+      <text x={Math.max(18, zoom6.px(0) + 6)} y="66" class="exp-svg-axis">y</text>
+      <text x="16" y={zoom6.height - 12} class="exp-svg-foot">
+        exact stations · +y up · the numbers are crossing order by t
+      </text>
+    </svg>
+  </figure>
+
+  <p class="exp-zoom-hint">
+    pinch on the touchpad or scroll to zoom · drag to pan ·
+    <button id="exp-zoom-reset" type="button">reset</button>
+    <span id="exp-zoom-read">1.00×</span>
+  </p>
+
+  <h2 id="live">Move a root</h2>
+
+  <p class="exp-lede">
+    The two dials below act on the pasted base. The <strong>outer x root</strong> changes the
+    shape: the third factor moves from <code>(t² − 36)</code> outward, the loops open, and the
+    crossing count changes as you drag. The <strong>x width</strong> only stretches: it multiplies
+    every x coefficient and cannot move a crossing. The count is recomputed from the curve on
+    every move, not remembered.
+  </p>
+
+  <div class="exp-live" id="exp-live">
+    <div class="exp-controls">
+      <label>outer x root
+        <input id="exp-outer" type="range" min="5.5" max="20" step="0.5" value="6" />
+        <output id="exp-outer-out">6.0</output>
+      </label>
+      <label>x width
+        <input id="exp-width" type="range" min="1" max="5" step="0.25" value="1" />
+        <output id="exp-width-out">1.00×</output>
+      </label>
+    </div>
+    <svg id="exp-live-svg" viewBox="0 0 640 440" role="img"
+         aria-label="the pasted base with its outer x root and width under the two dials">
+      <rect width="640" height="440" fill="#fffef9" stroke="#e6dccb" />
+      <text x="14" y="22" class="exp-svg-title">live — the pasted base</text>
+      <text x="14" y="40" class="exp-svg-sub">red dots: self-crossings, recomputed on every move</text>
+      <g id="exp-live-dots"></g>
+      <path id="exp-live-path" fill="none" stroke="#2a2118" stroke-width="2.2" stroke-linejoin="round" />
+    </svg>
+    <p class="exp-live-read" id="exp-live-read">—</p>
+  </div>
+
+  <script type="application/json" id="exp-live-config" set:html={JSON.stringify(live)}></script>
+
+  <h2 id="desk">Made on the desk</h2>
+
+  <p class="exp-lede">
+    Curves saved on <a href="/exp-drive/">the desk</a>. Each is stored as its three
+    drivers — the flat spots, the amplitude and <code>p</code> — with the numbers it measured
+    when it was saved; this section rebuilds them from those drivers, so what you see is
+    what the formula says.
+  </p>
+
+  {drivenPanels.length === 0
+    ? <p class="exp-lede"><em>Nothing saved yet.</em></p>
+    : <div class="exp-grid">{drivenPanels.map((p) => <ExpPanel p={p} />)}</div>}
+
+  <h2 id="section-i">From other formulae</h2>
+
+  <p class="exp-lede">
+    The same measurements on curves from a different construction — the classical
+    Chebyshev pair <code>x = T_a(t)</code>, <code>y = T_b(t)</code>. They are not built from
+    flat spots and have no speed rows to read, yet they reach the same ornament: crossings,
+    loops, and a tangent that turns. <code>T4, T7</code> is the best-balanced three-loop curve
+    found in any family, with nine crossings at degree 7, and <code>T6, T7</code> carries
+    fifteen crossings at the same degree.
+  </p>
+
+
+  <p class="exp-lede">
+    <strong>The mechanical look is a distribution, not a shape.</strong> Measured the same way,
+    the turning of a Chebyshev pair is spread evenly — 42–52% of it happens in the tightest tenth
+    of the length — while the good desk curves pile 88–94% into that tenth. That even spread is
+    what reads as machine made: the curve turns everywhere at the same rate. Composing one
+    coordinate with <code>t + t³</code> concentrates it to 97% for the T4/T7 pair, at the price of
+    its loops. A wide scan of the composed family (64 members, `exp/composed.ts`) found the pair
+    where neither is lost: <code>T5(g), T7</code> with the bend at ⅔ keeps **four loops** at
+    0.26, 0.35, 0.35, 0.26 — the most even four loops measured anywhere — with 82% concentration
+    and fourteen crossings. The same shape comes at **degree 12** from <code>T3(g), T7</code>:
+    four loops of 0.36, 0.27, 0.27, 0.36 with eight crossings, at 68% concentration — lower
+    degree, a little less of the hand-made quality. A shear or a taper still moves nothing
+    (52–58%).
+  </p>
+
+  <script type="application/json" id="composed-models" set:html={JSON.stringify(rowPanels.filter((p) => p.model && p.model.kind === "bend").map((p) => ({ uid: p.c.uid, a: p.model!.a, b: p.model!.b })))}></script>
+  <script type="application/json" id="pasted-models" set:html={JSON.stringify(rowPanels.filter((p) => p.model && (p.model.kind === "pasted-bend" || p.model.kind === "pasted-add")).map((p) => ({ uid: p.c.uid, kind: p.model!.kind, x: p.c.x, y: p.c.y, c: p.model!.c, w: p.model!.w, axis: p.model!.axis, power: p.model!.power, k: p.model!.k })))}></script>
+  <script type="application/json" id="blend-models" set:html={JSON.stringify(rowPanels.filter((p) => p.model && p.model.kind === "blend").map((p) => ({ uid: p.c.uid, axis: p.model!.axis, base: p.model!.base, add: p.model!.add, other: p.model!.other })))}></script>
+
+  {rowI.length === 0
+    ? <p class="exp-lede"><em>Nothing here yet.</em></p>
+    : <div class="exp-grid">{rowI.map((p) => <ExpPanel p={p} />)}</div>}
+
+  <h2 id="section-ii">Section II — curves with legs</h2>
+
+  <p class="exp-lede">
+    The same construction, extended at the ends: the parameter is stretched near
+    <code>t = ±1</code> only, so the curve runs on past its normal endpoints and the two arms
+    become long legs. Nothing in the middle is touched, so the ornament survives — nine and ten
+    crossings still. The rotated <code>T4</code> curve is here as well, turned so its legs stand
+    up the page.
+  </p>
+
+  {rowII.length === 0
+    ? <p class="exp-lede"><em>Nothing here yet.</em></p>
+    : <div class="exp-grid">{rowII.map((p) => <ExpPanel p={p} />)}</div>}
+
+  <h2 id="legs-up">The composed curve's crossings, legs up</h2>
+
+  <p class="exp-lede">
+    <code>T4(t + t³), T7</code> turned a quarter turn, so the long legs run up the page instead
+    of across it. The five crossings gather near the bottom; the other two sit far up at y = 8
+    and y = 77, out of this box. The view is about <strong>×{magC.toFixed(0)}</strong> against
+    the panel above. The rotation is a rigid motion — it does not change the curve, only which
+    way it is laid on the page.
+  </p>
+
+  <figure class="exp-panel exp-wide">
+    <svg viewBox={`0 0 ${zoomC.width} ${zoomC.height}`} role="img"
+         aria-label="the left crossings of the composed Chebyshev curve, magnified">
+      <rect width={zoomC.width} height={zoomC.height} fill="#fffef9" stroke="#e6dccb" />
+      <text x="16" y="24" class="exp-svg-title">Fig. {conc.n} detail — T4(t + t³), T7 rotated · lower crossings</text>
+      <text x="16" y="42" class="exp-svg-sub">
+        window x [{winC.x0.toFixed(2)}, {winC.x1.toFixed(2)}] · y [{winC.y0.toFixed(2)}, {winC.y1.toFixed(2)}] · {zoomC.dots.length} crossings · ×{magC.toFixed(0)}
+      </text>
+      <line x1={zoomC.px(winC.x0)} y1={zoomC.py(0)} x2={zoomC.px(winC.x1)} y2={zoomC.py(0)}
+            stroke="#e6dccb" stroke-width="1" />
+      <line x1={zoomC.px(0)} y1={zoomC.py(winC.y0)} x2={zoomC.px(0)} y2={zoomC.py(winC.y1)}
+            stroke="#e6dccb" stroke-width="1" />
+      <path d={zoomC.path} fill="none" stroke="#2a2118" stroke-width="2.4" stroke-linejoin="round" />
+      {zoomC.dots.map((d, i) => (
+        <g>
+          <circle cx={d.x} cy={d.y} r="5" fill="#b03030" />
+          <text x={d.x + 9} y={d.y - 7} class="exp-svg-num">{i + 1}</text>
+        </g>
+      ))}
+      <text x="16" y={zoomC.height - 12} class="exp-svg-foot">
+        exact stations · +y up · the other two crossings are at y = 8 and y = 77
+      </text>
+    </svg>
+  </figure>
+
+  <h2 id="section-iii">Section III — adding terms</h2>
+
+  <p class="exp-lede">
+    Chebyshev polynomials carry one parity: all even or all odd. Adding a term of the
+    <strong>same</strong> parity keeps the mirror and raises the crossing count; adding one of the
+    <strong>opposite</strong> parity breaks the mirror and keeps the loops. The two are separate
+    dials, and these six show each in turn.
+  </p>
+
+  <p class="exp-lede">
+    <strong>Same parity on x</strong> — <code>T4 + T6</code> and <code>T4 + 2T6</code>: thirteen
+    and fifteen crossings, the mirror exact, the three loops becoming one. <strong>Same parity on
+    y</strong> — <code>T7 + T5</code> and <code>T7 + 2T5</code>: fewer crossings, but the loops go
+    from equal to 1.53 against 0.52, then to a single loop of 2.06. <strong>Opposite parity on
+    x</strong> — <code>T4 + T7</code>: nine crossings and three loops kept, the mirror gone.
+  </p>
+
+  {rowIII.length === 0
+    ? <p class="exp-lede"><em>Nothing here yet.</em></p>
+    : <div class="exp-grid">{rowIII.map((p) => <ExpPanel p={p} />)}</div>}
+
+  <h2 id="section-iv">Section IV — half orders</h2>
+
+  <p class="exp-lede">
+    Chebyshev polynomials carry one parity each. Mixing two neighbours gives a
+    <strong>half order</strong> with both odd and even powers — your
+    <code>8t⁴ − 4t³ − 8t² − 3t + 1</code> is <code>T4 − T3</code> with the linear term flipped. The
+    mix breaks the mirror, and how many crossings come out depends sharply on the coefficients.
+  </p>
+
+  <p class="exp-lede">
+    <code>x = T6 + T7</code> with <code>y = T7</code> gives <strong>fifteen</strong> crossings, as
+    many as <code>T6, T7</code> and with the mirror gone. <code>x = T4 − T3</code> gives
+    <strong>nine</strong> against <code>T8</code> with three nearly equal loops, and only three
+    against <code>T7</code>. And the case with <code>−3t</code> instead of <code>+3t</code> crosses
+    itself not at all: one sign decides whether the two coordinates run together or against each
+    other.
+  </p>
+
+  {rowIV.length === 0
+    ? <p class="exp-lede"><em>Nothing here yet.</em></p>
+    : <div class="exp-grid">{rowIV.map((p) => <ExpPanel p={p} />)}</div>}
+
+  <h2 id="section-v">Section V — the keepers, expanded</h2>
+
+  <p class="exp-lede">
+    The four curves that work, with the blend slider under each so the strength can be felt:
+    <code>T4 + kT6</code> against <code>T7</code> (same parity, denser), <code>T7 + kT5</code> against
+    <code>T4</code> (uneven loops, then one big loop), and the crossing-free polynomial turned a
+    quarter turn so its legs stand up.
+  </p>
+
+  {rowV.length === 0
+    ? <p class="exp-lede"><em>Nothing here yet.</em></p>
+    : <div class="exp-grid">{rowV.map((p) => <ExpPanel p={p} />)}</div>}
+
+  <h2 id="section-vi">Section VI — expansions of Fig. 34</h2>
+
+  <p class="exp-lede">
+    The composed curve <code>x = T6(g), y = T7</code> with <code>g = (2t + t³)/3</code> is the base
+    here, and the same addition moves apply to it: a same-parity term on <code>x</code> or one on
+    <code>y</code>.
+  </p>
+
+  <p class="exp-lede">
+    <code>x = T6(g) + T8(g)</code> reaches <strong>twenty-one crossings</strong> — more than any
+    other curve measured in this work — and <code>+ 2T8(g)</code> reaches
+    <strong>twenty-three</strong>, both at degree 27. Adding <code>T5</code> to <code>y</code>
+    instead takes the crossings down to eleven and makes the three loops uneven, 1.48 against 0.54.
+  </p>
+
+  {rowVI.length === 0
+    ? <p class="exp-lede"><em>Nothing here yet.</em></p>
+    : <div class="exp-grid">{rowVI.map((p) => <ExpPanel p={p} />)}</div>}
+
+  <h2 id="section-vii">Section VII — improving the pasted base</h2>
+
+  <p class="exp-lede">
+    The position-first curve from the pasted theory — <code>x = t(t²−4)(t²−16)(t²−36)</code>,
+    <code>y = (t²−1)(t²−9)(t²−25)(t²−49)</code> — has three crossings. The same two tools that
+    worked elsewhere improve it: <strong>bending x</strong> raises it to eleven crossings and five
+    loops, and <strong>adding 500t²</strong> to x raises it to nine. The bend is the stronger of
+    the two.
+  </p>
+
+  {rowVII.length === 0
+    ? <p class="exp-lede"><em>Nothing here yet.</em></p>
+    : <div class="exp-grid">{rowVII.map((p) => <ExpPanel p={p} />)}</div>}
+
+  <h2>Starred in the survey</h2>
+
+  <p class="exp-lede">
+    Curves starred on <a href="/exp-survey/">the survey page</a>. The survey adds a factor pair
+    to either coordinate and writes the choice to <code>exp/starred.json</code>; this section is
+    that file, rendered. Nothing arrives here that was not built from its roots.
+  </p>
+
+  {starredPanels.length === 0
+    ? <p class="exp-lede"><em>Nothing starred yet.</em></p>
+    : <div class="exp-grid">{starredPanels.map((p) => <ExpPanel p={p} />)}</div>}
+
+  <h2>So can they sit together?</h2>
+
+  <p class="exp-lede">
+    By the eye, yes. The rhythm is the same: a long calm run, a slow tight middle, a long calm
+    run back. The three sandbox curves and the pasted base all show it, and the share strips
+    say why — every one of them is mostly drawn at the ends of its range, then crawls through
+    the middle where the crossings are.
+  </p>
+
+  <p class="exp-lede">
+    By the construction, they are two different animals, and the badge on each panel says which.
+    <strong>PH</strong> means the curve was built from a speed, so its speed is a perfect square
+    of a polynomial and the rows <code>p</code> and <code>q</code> exist; the sandbox curves are
+    PH and their rows are printed under the formula. <strong>Not PH</strong> means no such pair
+    exists — the pasted curves are built from roots in the position, and their speed is a square
+    root, not a square. That is not a defect. It only means the speed-first tool cannot read
+    them back as <code>p</code>, <code>q</code>.
+  </p>
+
+  <p class="exp-lede">
+    What separates them in practice is not the family but the amount of weave. <code>c-0057</code>
+    has seven crossings and <code>c-0022</code> has five, because their speeds come back to zero
+    several times. <code>c-0085</code> and the pasted base are flatter in the vertical direction,
+    so they have fewer, and the pasted base's three crossings all sit on its own mirror line.
+    If you want the pasted curves to feel like the sandbox ones, the thing to add is vertical
+    travel through the core, not more roots.
+  </p>
+
+  <h2>Two ways to read the same curve</h2>
+
+  <p class="exp-lede">
+    A curve is its position formula. The speed strip is a reading taken from that formula, never
+    a replacement for it: differentiate, square both parts, add them, take the square root. For
+    a sandbox curve that root is a polynomial squared again, so the curve also has a speed
+    <code>w = p + iq</code> with <code>x′ = p² − q²</code> and <code>y′ = 2pq</code>. For a pasted
+    curve it does not factor, and the page says so instead of inventing a pair.
+  </p>
+
+  <p class="exp-lede">
+    The crossings split the same way in every panel. Ones on the mirror line come from the
+    sideways polynomial coming back to its centre; ones off it come from the curve reaching the
+    same height at two different places. The counts on this page are found by solving both
+    conditions, not by counting roots.
+  </p>
+
+  <p class="exp-links">
+    the desk: <a href="/exp-drive/">/exp-drive/</a> ·
+    the survey: <a href="/exp-survey/">/exp-survey/</a> ·
+    the measuring script: <code>exp/family.ts</code> ·
+    the report: <code>exp/REPORT.md</code> ·
+    the figures: <code>exp/out/</code>
+  </p>
+</BaseLayout>
+
+<script>
+  import "../scripts/exp.ts";
+  import "../scripts/exp-composed.ts";
+  import "../scripts/exp-blend.ts";
+  import "../scripts/exp-pasted.ts";
+</script>
+
+<style is:global>
+  .exp-lede { max-width: 88ch; line-height: 1.55; margin: 0 0 12px; }
+  .exp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin: 18px 0 8px; }
+  /* the rule: an illustration is at most half the content width */
+  .exp-panel { margin: 0; padding: 12px 12px 10px; background: #fffdf7; border: 1px solid #e6dccb; }
+  /* two columns already make each panel half the page; below 900px one column
+     would be full width, so the panel itself takes the half-width cap */
+  @media (max-width: 900px) { .exp-grid { grid-template-columns: 1fr; } .exp-panel { max-width: 50%; } }
+  .exp-pair { display: flex; gap: 8px; align-items: flex-start; }
+  .exp-curve { display: block; flex: 1 1 auto; min-width: 0; height: auto; }
+  .exp-zoom { display: block; flex: 0 0 40%; width: 40%; height: auto; }
+  .exp-speed { display: block; width: 100%; height: auto; margin-top: 10px; }
+  .exp-svg-title { font: 600 15px Georgia, serif; fill: #2a2118; }
+  .exp-svg-sub { font: 11px/1.3 ui-monospace, Menlo, monospace; fill: #6b5d49; }
+  .exp-svg-foot { font: 10px ui-monospace, Menlo, monospace; fill: #9c8a6a; }
+  .exp-svg-note { font: 10px ui-monospace, Menlo, monospace; fill: #7a3b00; }
+  .exp-svg-axis { font: 12px Georgia, serif; fill: #6b5d49; }
+  .exp-svg-legend { font: 10px ui-monospace, Menlo, monospace; fill: #6b5d49; }
+  .exp-cap { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin: 8px 0 6px; }
+  .exp-name { font-size: 0.95rem; color: #2a2118; }
+  .exp-badge { font: 10px/1.4 ui-monospace, Menlo, monospace; padding: 2px 7px; border: 1px solid; }
+  .exp-yes { color: #1f5b33; border-color: #1f5b33; background: #f2f8f2; }
+  .exp-no { color: #9b2c2c; border-color: #9b2c2c; background: #fdf3f2; }
+  .exp-formula { margin: 2px 0; font: 11px/1.5 ui-monospace, Menlo, monospace; color: #2a2118; overflow-wrap: anywhere; }
+  .exp-formula-exp { margin: 0 0 1px; font: 10px/1.5 ui-monospace, Menlo, monospace; color: #8a7a5f; overflow-wrap: anywhere; }
+  .exp-formula-note { margin: 2px 0 6px; font: 10px/1.5 ui-monospace, Menlo, monospace; color: #9c8a6a; }
+  .exp-lab { display: inline-block; min-width: 4ch; color: #7a3b00; }
+  .exp-ph { margin: 0 0 6px; font: 11px/1.6 ui-monospace, Menlo, monospace; color: #4c4132; overflow-wrap: anywhere; }
+  .exp-measure { margin: 4px 0 2px; font: 11px/1.5 ui-monospace, Menlo, monospace; color: #4c4132; }
+  .exp-map { display: block; width: 100%; max-width: 320px; height: auto; margin: 6px 0 0; }
+  .exp-bend { display: flex; gap: 8px; align-items: center; margin: 6px 0 0; font: 11px ui-monospace, Menlo, monospace; color: #6b5d49; }
+  .exp-bend input[type="range"] { width: 160px; }
+  .exp-loops { margin: 4px 0 0; font: 11px/1.5 ui-monospace, Menlo, monospace; color: #7a3b00; }
+  .exp-note { margin: 2px 0 0; font-size: 0.82rem; line-height: 1.5; color: #6b5d49; }
+  .exp-wide { margin: 16px 0 8px; max-width: 50%; }
+  .exp-zoom-hint { margin: 0 0 18px; font: 11px/1.6 ui-monospace, Menlo, monospace; color: #6b5d49; }
+  .exp-zoom-hint button { font: inherit; padding: 2px 9px; border: 1px solid #d9c9a8; background: #fff8ea; color: #5a2c00; cursor: pointer; }
+  .exp-zoom-hint span { margin-left: 8px; color: #7a3b00; }
+  .exp-svg-num { font: 600 11px ui-monospace, Menlo, monospace; fill: #7a3b00; }
+  .exp-live { margin: 14px 0 8px; padding: 12px; background: #fffdf7; border: 1px solid #e6dccb; max-width: 50%; }
+  .exp-controls { display: flex; gap: 24px; flex-wrap: wrap; margin: 0 0 10px; }
+  .exp-controls label { font: 12px/1.6 ui-monospace, Menlo, monospace; color: #6b5d49; display: flex; align-items: center; gap: 8px; }
+  .exp-controls input[type="range"] { width: 190px; }
+  .exp-controls output { color: #7a3b00; min-width: 6ch; }
+  .exp-live svg { display: block; width: 100%; height: auto; }
+  .exp-live-read { margin: 8px 0 0; font: 11px/1.5 ui-monospace, Menlo, monospace; color: #4c4132; }
+  .exp-primer { max-width: 88ch; margin: 8px 0 22px; padding: 12px 14px; background: #fffdf7; border: 1px solid #e6dccb; }
+  .exp-primer h2 { margin: 0 0 8px; font-size: 1.05rem; }
+  .exp-primer p { line-height: 1.55; margin: 0 0 10px; }
+  .exp-list { font: 12px/1.6 ui-monospace, Menlo, monospace; background: #fff; border: 1px solid #e6dccb; padding: 8px 10px; overflow-x: auto; }
+  .exp-index { max-width: 88ch; margin: 6px 0 16px; padding: 10px 12px; background: #fffdf7; border: 1px solid #e6dccb; font-size: 0.85rem; line-height: 1.6; }
+  .exp-index p { margin: 0 0 6px; }
+  .exp-index ul { margin: 0; padding-left: 18px; }
+  .exp-links { margin: 18px 0 0; font: 12px/1.6 ui-monospace, Menlo, monospace; color: #6b5d49; }
+</style>

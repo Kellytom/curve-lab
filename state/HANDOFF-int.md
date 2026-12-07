@@ -4700,3 +4700,53 @@ triangular isometry.
 
 **Other session's work.** `state/PONDER-ARCHIVE-int.md` is modified and left; it is not this
 session's.
+
+## 2026-12-07 — the curve work becomes four pages; the zoom framing did not land
+
+**What landed.**
+
+- **`/exp/`** — the family page: a primer on Chebyshev polynomials (`T3`–`T8` written out, the
+  cos identity, the three maps), an index with anchors, and seven sections: the composed family,
+  the leg curves, the parity blends, the half orders, the keepers, the expansions of the composed
+  base, and the improved pasted base. Every literal curve has a detail zoom beside it and a
+  compact formula line; the map-defined curves also plot `g(t)`.
+- **`/exp-notes/`** — the trials, each with its curve and its numbers: the map catalogue, the
+  rejected higher powers (degrees 18/30/42/54, not the earlier 21/35/49/63 — that table was
+  inflated by a padded array), the even-power fold, the linear stretch and compression, and the
+  parity-lean result.
+- **`/exp-survey/`** — 36 measured root-built candidates, starred into the gallery.
+- **`/exp-drive/`** — the desk: flat spots, amplitude, swing target slider with ±1° steps, `p`,
+  a balance button, loop radii, and saving to `exp/driven.json` with a named range.
+- **`app/src/lib/exp-family.ts`** — one home for the maths: exact fractions, crossings (memoised),
+  `measure`, arc-weighted `loopRuns`, `bendRows`/`addTermRows`/`scaleRows`, `blendCurve`,
+  `composedCurve`, `zoomFigure`. The page render went from over a minute to 10 s cold, 5 s warm,
+  by fast display sampling plus memoisation.
+- **`app/public/vendor/app-shell.css`** — one global rule: a control inside `main` is no taller
+  than its text (`height: auto`, compact padding, no bottom margin).
+- **`app/src/types/d3.d.ts`** — the original d3 shim is preserved and `d3-selection`/`d3-zoom`
+  declarations were added beside it, with real types.
+
+**Findings.** All in `LTMemory-int.md` §What drives a curve's character: the turning
+concentration is the hand-made quality (88–94% against 42–52%); parity is the switch; the cubic
+bend is the only power that concentrates without the degree running away; the fold `t²` is the
+cheapest route to the same result; the amplitude is a ratio, not a number; copies of a root make
+loops even, not more numerous; higher odd powers were measured and rejected.
+
+**Checks.** `check-pages` passes on `/exp/`, `/exp-notes/`, `/exp-survey/`, `/exp-drive/`;
+`astro check` 0 errors. `scripts/test.py --fast` 14 modules green; `npm --prefix app test` passes.
+**The register is red on one test:** `MemoryStalenessTest` reports 1 where the script exits 0 when
+run by hand — cause not established, carried as a defect (operator, 2026-12-07: "ignore tests and
+continue"). The `DataReadmeCountsTest` failure was real and fixed: `data/README.md` said 433 rows
+for `data/curves.json`, which holds 441.
+
+**Next move.** The detail zooms on `/exp/` still frame the bounding box of all crossings, so
+several magnifications are ×1 and the "interesting part" is not framed. Frame the densest cluster.
+
+**Tried and rejected.** Higher odd powers as bends — they add crossings and lose concentration.
+Even powers as bends — they fold both ends to one place (the fold is kept, deliberately, as its own
+map). Adding a term to break parity — the lean is proportional to the term and cannot be tuned
+away. Bending both coordinates — a reparameterisation, no change. Adding a high power to a whole
+coordinate to make legs — destroys the crossings (17 → 5).
+
+**Other session's work.** `state/PONDER-ARCHIVE-int.md` is modified and left; it is not this
+session's.

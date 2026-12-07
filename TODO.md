@@ -1291,3 +1291,77 @@ points, got 11"; the page now names the count and refuses to open it.
 - [ ] **The live `/rotator-mixed/` border**: a print-size control and an SVG/PNG export at the
       stated text width; the joins 120° (60°), 150° (30°) and 135°/150° (15°) printed beside the
       figure. Rule and state: `state/SPEC-rotator-mixed-int.md`, `state/HANDOFF-int.md`.
+
+## The composition work — `/exp/` in progress (2026-12-05)
+
+The session's thread: making curves from **composed Chebyshev pairs**,
+`x = T_a(g(t))`, `y = T_b(t)`, `g(t) = (t + c t³)/(1 + c)`. The bend is on **x only**; on both
+coordinates it is a change of clock and the shape does not move. This gives the "hand-made"
+quality the desk curves have: 52% of the turning inside the tightest tenth of the length for
+the plain pair, 80–97% with the bend.
+
+**Landed on `/exp/`**
+
+- Section *From other formulae*: `T4,T7`, `T6,T7`, `T7,T8`, the composed `T4(g),T7`, and the
+  bent `T5(g),T7` (four loops 0.26/0.35/0.35/0.26, 14 crossings) and `T6(g),T7` (15 crossings).
+- Section II *curves with legs*: `T6,T7` extended to **degree 21** (was 64) and `T4,T5` to
+  **degree 18**, made by a parameter stretch `g + A·t³`; plus `T4(t+t³),T7` rotated a quarter
+  turn so its legs stand up.
+- Section III *adding terms*: same parity on x (`T4+T6`, `T4+2T6` → 13 and 15 crossings,
+  mirror kept, loops collapse) and on y (loops become uneven), and opposite parity on x
+  (`T4+T7` → 9 crossings, three loops kept, mirror gone).
+- Section IV *half orders*: mixed-parity polynomials. `x=T6+T7, y=T7` → 15 crossings with the
+  mirror broken; `x=T4−T3, y=T8` → 9 crossings and three nearly equal loops (0.97/0.88/0.90);
+  the operator's `8t⁴−4t³−8t²−3t+1` crosses itself **not at all**, while the same with `+3t`
+  gives nine — one sign decides whether the coordinates run together or against each other.
+- Section V *the keepers*: the four curves the operator named as working (same-parity denser,
+  uneven loops, one big loop, and the crossing-free polynomial **rotated a quarter turn** so its
+  legs stand up) with one expansion each. The crossing-free case is 7:1 wide, which is why it
+  needed the turn.
+- Section VI *expansions of the composed base* (`x=T6(g), y=T7`, `g=(2t+t³)/3`):
+  `x=T6(g)+T8(g)` reaches **21 crossings** and `+2T8(g)` **23** at degree 27 — the densest
+  curves measured; `y=T7+T5` instead gives eleven crossings and uneven loops.
+- Section VII *improving the pasted base*: bending `x` with `g=(t+t³/49)/2` takes the
+  position-first base from 3 crossings and one loop to **11 crossings and five loops**;
+  `x += 500t²` gives nine. Additive terms must be sized to the curve (500, not 5).
+- The **folded map** `g(t) = t(t + ct³)/(1+c)`: even, so both ends land on the same `x` and the
+  curve retraces. At c = 0 (`g = t²`) it gives 17 crossings and 64% concentration at **degree 14**,
+  matching the cubic bend exactly at two-thirds the degree — the cheapest route to the same
+  result, at the cost of distinct ends. `x = T6(t²), y = T7` is in Section VI.
+- `/exp/` now has an **index** at the top ("Where to look") with anchors to every section; the
+  newest work is V–VII. The leaning `x + 500t²` curve was **removed** (its lean is proportional
+  to the term and cannot be tuned away — it is a parity effect), and the bent pasted curve gained
+  a **width** slider beside its bend.
+- Sliders on the improved pasted curves: the bend (0 to 2, eleven crossings at 1, four at
+  2 with degree 63), `x + kt²` (−2000 to 2000) and `y + kt²`. **The lean of `x + kt²` is
+  proportional to k** (12% at 500, 48% at 2000); the same term on `y` keeps the mirror exactly
+  and gives five crossings, so the lean is a parity effect, not a defect of the base.
+- An **add slider** on all eight parity blends (`x = T_base + k·T_add`, k 0 to 4), live.
+- A **bend slider** directly under each bent curve, live (0 to 2). `T5(g),T7` goes from degree
+  7 / 12 crossings at c=0 to degree 18 / 14 crossings at c=2.
+- A detail **zoom** beside each rows curve, and the ×31 zoom on the rotated `T4` curve.
+- `exp/composed.ts`, `exp/COMPOSED.md`, `exp/composed-results.json` — 64 members scanned;
+  crossings counted as **distinct points** with the `(d−1)(d−2)/2` ceiling enforced, because a
+  naive count reported 269 crossings for a degree-12 curve.
+
+**Open, in the order worth doing**
+
+- [ ] **The zoom windows are wrong where the crossings are spread** (still open, 2026-12-07). The window is framed on the
+      bbox of *all* crossings, so for several curves the magnification comes out as ×1. Frame the
+      **densest cluster** instead — a sliding window over crossing positions — and print ×N.
+- [ ] **The page does not enforce the crossing ceiling**; only `exp/composed.ts` does. Move the
+      distinct-point count and the ceiling into `measure()` so every page inherits it.
+- [ ] **The reports are stale after the arc-length weighting.** `loopRuns` now weights κ by ds,
+      which changed radii in the second decimal; `exp/FORMULAE.md` and `exp/COMPOSED.md` predate
+      it and should be regenerated.
+- [ ] **Lower degree still.** The best legs are degree 18–21; try `A·t²` and `A·t³` stretch with
+      `T3,T5` and `T4,T5` bases, and check the crossing count survives.
+- [ ] **A stretch slider** for the legs curves, the way the bend slider works.
+- [x] **Render time**: was over a minute. Display now samples in doubles (caption says so) and
+      `crossings`, `measure` and `loopRuns` are memoised by curve. Ten seconds cold, five warm.
+      Still worth splitting the page by section if it grows again.
+- [ ] Nothing in this block is committed.
+
+**Where things are**: `app/src/pages/exp.astro`, `app/src/components/ExpPanel.astro`,
+`app/src/scripts/exp.ts` (zoom/figure), `exp-composed.ts` (bend sliders), `app/src/lib/exp-family.ts`
+(all the maths), `exp/rows.json` (the literal curves), `exp/composed.ts` (the scan).

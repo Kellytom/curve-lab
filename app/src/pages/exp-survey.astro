@@ -1,0 +1,115 @@
+---
+// /exp-survey/ — the working page behind /exp/.
+//
+// Every curve here is built from roots, so a factor pair can be added to either
+// coordinate and the figure rebuilt from the new polynomial. Star a curve and it
+// joins /exp/ on the next build (the star is written to exp/starred.json).
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { CURVES } from "../lib/exp-family.ts";
+import { repoRoot } from "../lib/gallery.js";
+
+// the candidates that already exist as root-built curves
+const existing = CURVES.filter((c) => c.xRoots && c.yRoots).map((c) => ({
+  uid: c.uid,
+  name: c.name,
+  domain: c.domain ?? [0, 1],
+  xRoots: c.xRoots!,
+  yRoots: c.yRoots!,
+  xT: c.xT,
+  yT: c.yT,
+  xLead: c.xLead,
+}));
+
+// seeds picked for the shapes asked for: clover, simple knots, bud
+const extras = [
+  { uid: "cand-clover", name: "clover (x 1,2 · y 1,2,3)", domain: [-3, 3], xRoots: [1, 2], yRoots: [1, 2, 3], yT: true },
+  { uid: "cand-rose", name: "rose (x 1,3 · y 1,2,4)", domain: [-4, 4], xRoots: [1, 3], yRoots: [1, 2, 4], yT: true },
+  { uid: "cand-bud", name: "bud (x 2,3 · y 1,2)", domain: [-3, 3], xRoots: [2, 3], yRoots: [1, 2], yT: true },
+  { uid: "cand-wing", name: "winged (x 1,4 · y 2,3,5)", domain: [-5, 5], xRoots: [1, 4], yRoots: [2, 3, 5], yT: true },
+  { uid: "cand-knot-6", name: "simple knot (x 2,4 · y 1,3,5)", domain: [-5, 5], xRoots: [2, 4], yRoots: [1, 3, 5], yT: true },
+  { uid: "cand-knot-even", name: "simple knot, even x (x 1,3,5 · y 2,4,6)", domain: [-6, 6], xRoots: [1, 3, 5], yRoots: [2, 4, 6], xT: false, yT: true },
+  { uid: "cand-flower", name: "flower (x 1,2,4 · y 1,3)", domain: [-4, 4], xRoots: [1, 2, 4], yRoots: [1, 3], yT: true },
+  { uid: "cand-star", name: "star (x 1,2,3 · y 1,2,3)", domain: [-3, 3], xRoots: [1, 2, 3], yRoots: [1, 2, 3], yT: true },
+];
+
+// the measured list from exp/survey.ts, best first; the hand-picked seeds stay as a fallback
+let measured = [];
+try {
+  measured = JSON.parse(readFileSync(path.join(repoRoot(), "exp", "survey-candidates.json"), "utf8"));
+} catch {
+  measured = [];
+}
+const candidates = measured.length ? [...measured, ...existing] : [...extras, ...existing];
+---
+
+<BaseLayout title="the curve survey">
+  <h1>The curve survey</h1>
+
+  <p class="sv-lede">
+    The working page behind <a href="/exp/">the family page</a>, with
+    <a href="/exp-drive/">the desk</a> for building a curve from flat spots and an amplitude. Every card is built from its
+    roots, so the two controls below add one more factor pair to either coordinate — the change
+    goes into the polynomial, never into the drawing. Star a curve and it is written to
+    <code>exp/starred.json</code>, which is what <code>/exp/</code> reads on the next build.
+  </p>
+
+  <div class="sv-controls">
+    <label>add a factor pair to
+      <select id="sv-side">
+        <option value="y">y — adds a turn up and down</option>
+        <option value="x">x — adds a turn sideways</option>
+      </select>
+    </label>
+    <label>at t =
+      <input id="sv-root" type="range" min="0.5" max="8" step="0.5" value="2" />
+      <output id="sv-root-out">2.0</output>
+    </label>
+    <label>x width
+      <input id="sv-lead" type="range" min="0.5" max="20" step="0.5" value="1" />
+      <output id="sv-lead-out">1.0×</output>
+    </label>
+    <button id="sv-add" type="button">add the factor</button>
+    <span class="sv-selected">base: <span id="sv-selected">—</span></span>
+    <span class="sv-count">cards: <span id="sv-count">0</span></span>
+  </div>
+
+  <p class="sv-note">
+    The new card appears first and is starrable like any other. Adding a factor pair raises the
+    degree by two and changes the crossing count, because the curve gains one more turn; a
+    stretch would not.
+  </p>
+
+  <div class="sv-grid" id="sv-grid"></div>
+
+  <script type="application/json" id="sv-candidates" set:html={JSON.stringify(candidates)}></script>
+</BaseLayout>
+
+<script>
+  import "../scripts/exp-survey.ts";
+</script>
+
+<style is:global>
+  .sv-lede { max-width: 88ch; line-height: 1.55; margin: 0 0 12px; }
+  .sv-controls { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 14px 0 6px; }
+  .sv-controls label { font: 12px/1.6 ui-monospace, Menlo, monospace; color: #6b5d49; display: flex; align-items: center; gap: 8px; }
+  .sv-controls select { font: inherit; padding: 3px 6px; border: 1px solid #d9c9a8; background: #fff; color: #222; }
+  .sv-controls input[type="range"] { width: 150px; }
+  .sv-controls output { color: #7a3b00; min-width: 4ch; }
+  .sv-controls button { font: inherit; padding: 4px 12px; border: 1px solid #7a3b00; background: #fff8ea; color: #5a2c00; cursor: pointer; }
+  .sv-count { font: 12px ui-monospace, Menlo, monospace; color: #9c8a6a; }
+  .sv-note { max-width: 88ch; font-size: 0.85rem; line-height: 1.55; color: #6b5d49; margin: 0 0 14px; }
+  .sv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 10px 0 20px; }
+  @media (max-width: 900px) { .sv-grid { grid-template-columns: 1fr; } }
+  .sv-card { cursor: pointer; margin: 0; padding: 10px; background: #fffdf7; border: 1px solid #e6dccb; max-width: 50%; }
+  @media (max-width: 900px) { .sv-card { max-width: 50%; } }
+  .sv-card svg { display: block; width: 100%; height: auto; }
+  .sv-card figcaption { display: flex; gap: 10px; align-items: baseline; margin-top: 6px; font: 11px/1.5 ui-monospace, Menlo, monospace; color: #4c4132; }
+  .sv-name { flex: 1; }
+  .sv-meta { color: #9c8a6a; }
+  .sv-star { font: 16px/1 ui-monospace, Menlo, monospace; border: 1px solid #d9c9a8; background: #fff; color: #7a3b00; cursor: pointer; padding: 1px 7px; }
+  .sv-card.picked { outline: 2px solid #7a3b00; outline-offset: 1px; }
+  .sv-selected { font: 11px ui-monospace, Menlo, monospace; color: #7a3b00; }
+  .sv-star.on { background: #fff1c9; border-color: #7a3b00; }
+</style>

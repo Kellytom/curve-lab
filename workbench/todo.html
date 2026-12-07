@@ -22,7 +22,7 @@ code{font:12px ui-monospace,Menlo,monospace;background:#f2ead8;padding:1px 4px}
 a{color:#8c6a21}
 .progress{background:#fffdf7;border:1px solid #d8ccae;padding:14px 16px;margin:0 0 22px}
 .bar{height:12px;background:#efe7d3;border:1px solid #d8ccae;margin:0 0 8px}
-.fill{height:100%;background:#8c6a21;width:64.8%}
+.fill{height:100%;background:#8c6a21;width:63.1%}
 .count{font:11px ui-monospace,Menlo,monospace;color:#7b6c4e}
 .tablewrap{overflow-x:auto;margin:0 0 18px}
 table{border-collapse:collapse;width:100%;font:11px/1.45 ui-monospace,Menlo,monospace}
@@ -35,7 +35,7 @@ tr:nth-child(even) td{background:#fcf8ee}
 <h1>Todo</h1>
 <div class="progress">
 <div class="bar"><div class="fill"></div></div>
-<div class="count">136 / 210 done · 65% · read-only twin of
+<div class="count">137 / 217 done · 63% · read-only twin of
 <a href="../TODO.md">TODO.md</a> · regenerate with <code>scripts/todo.py</code></div>
 </div>
 <h1>Focused todo</h1>
@@ -675,4 +675,47 @@ tr:nth-child(even) td{background:#fcf8ee}
 <h2>Open — the mixed border print — 2026-12-04</h2>
 <label class="task"><input type="checkbox" disabled><span><strong>The live <code>/rotator-mixed/</code> border</strong>: a print-size control and an SVG/PNG export at the</span></label>
 <p>stated text width; the joins 120° (60°), 150° (30°) and 135°/150° (15°) printed beside the figure. Rule and state: <code>state/SPEC-rotator-mixed-int.md</code>, <code>state/HANDOFF-int.md</code>.</p>
+<h2>The composition work — <code>/exp/</code> in progress (2026-12-05)</h2>
+<p>The session&#x27;s thread: making curves from <strong>composed Chebyshev pairs</strong>, <code>x = T_a(g(t))</code>, <code>y = T_b(t)</code>, <code>g(t) = (t + c t³)/(1 + c)</code>. The bend is on <strong>x only</strong>; on both coordinates it is a change of clock and the shape does not move. This gives the &quot;hand-made&quot; quality the desk curves have: 52% of the turning inside the tightest tenth of the length for the plain pair, 80–97% with the bend.</p>
+<p><strong>Landed on <code>/exp/</code></strong></p>
+<li>Section *From other formulae*: <code>T4,T7</code>, <code>T6,T7</code>, <code>T7,T8</code>, the composed <code>T4(g),T7</code>, and the</li>
+<p>bent <code>T5(g),T7</code> (four loops 0.26/0.35/0.35/0.26, 14 crossings) and <code>T6(g),T7</code> (15 crossings).</p>
+<li>Section II *curves with legs*: <code>T6,T7</code> extended to <strong>degree 21</strong> (was 64) and <code>T4,T5</code> to</li>
+<p><strong>degree 18</strong>, made by a parameter stretch <code>g + A·t³</code>; plus <code>T4(t+t³),T7</code> rotated a quarter turn so its legs stand up.</p>
+<li>Section III *adding terms*: same parity on x (<code>T4+T6</code>, <code>T4+2T6</code> → 13 and 15 crossings,</li>
+<p>mirror kept, loops collapse) and on y (loops become uneven), and opposite parity on x (<code>T4+T7</code> → 9 crossings, three loops kept, mirror gone).</p>
+<li>Section IV *half orders*: mixed-parity polynomials. <code>x=T6+T7, y=T7</code> → 15 crossings with the</li>
+<p>mirror broken; <code>x=T4−T3, y=T8</code> → 9 crossings and three nearly equal loops (0.97/0.88/0.90); the operator&#x27;s <code>8t⁴−4t³−8t²−3t+1</code> crosses itself <strong>not at all</strong>, while the same with <code>+3t</code> gives nine — one sign decides whether the coordinates run together or against each other.</p>
+<li>Section V *the keepers*: the four curves the operator named as working (same-parity denser,</li>
+<p>uneven loops, one big loop, and the crossing-free polynomial <strong>rotated a quarter turn</strong> so its legs stand up) with one expansion each. The crossing-free case is 7:1 wide, which is why it needed the turn.</p>
+<li>Section VI *expansions of the composed base* (<code>x=T6(g), y=T7</code>, <code>g=(2t+t³)/3</code>):</li>
+<p><code>x=T6(g)+T8(g)</code> reaches <strong>21 crossings</strong> and <code>+2T8(g)</code> <strong>23</strong> at degree 27 — the densest curves measured; <code>y=T7+T5</code> instead gives eleven crossings and uneven loops.</p>
+<li>Section VII *improving the pasted base*: bending <code>x</code> with <code>g=(t+t³/49)/2</code> takes the</li>
+<p>position-first base from 3 crossings and one loop to <strong>11 crossings and five loops</strong>; <code>x += 500t²</code> gives nine. Additive terms must be sized to the curve (500, not 5).</p>
+<li>The <strong>folded map</strong> <code>g(t) = t(t + ct³)/(1+c)</code>: even, so both ends land on the same <code>x</code> and the</li>
+<p>curve retraces. At c = 0 (<code>g = t²</code>) it gives 17 crossings and 64% concentration at <strong>degree 14</strong>, matching the cubic bend exactly at two-thirds the degree — the cheapest route to the same result, at the cost of distinct ends. <code>x = T6(t²), y = T7</code> is in Section VI.</p>
+<li><code>/exp/</code> now has an <strong>index</strong> at the top (&quot;Where to look&quot;) with anchors to every section; the</li>
+<p>newest work is V–VII. The leaning <code>x + 500t²</code> curve was <strong>removed</strong> (its lean is proportional to the term and cannot be tuned away — it is a parity effect), and the bent pasted curve gained a <strong>width</strong> slider beside its bend.</p>
+<li>Sliders on the improved pasted curves: the bend (0 to 2, eleven crossings at 1, four at</li>
+<p>2 with degree 63), <code>x + kt²</code> (−2000 to 2000) and <code>y + kt²</code>. <strong>The lean of <code>x + kt²</code> is proportional to k</strong> (12% at 500, 48% at 2000); the same term on <code>y</code> keeps the mirror exactly and gives five crossings, so the lean is a parity effect, not a defect of the base.</p>
+<li>An <strong>add slider</strong> on all eight parity blends (<code>x = T_base + k·T_add</code>, k 0 to 4), live.</li>
+<li>A <strong>bend slider</strong> directly under each bent curve, live (0 to 2). <code>T5(g),T7</code> goes from degree</li>
+<p>7 / 12 crossings at c=0 to degree 18 / 14 crossings at c=2.</p>
+<li>A detail <strong>zoom</strong> beside each rows curve, and the ×31 zoom on the rotated <code>T4</code> curve.</li>
+<li><code>exp/composed.ts</code>, <code>exp/COMPOSED.md</code>, <code>exp/composed-results.json</code> — 64 members scanned;</li>
+<p>crossings counted as <strong>distinct points</strong> with the <code>(d−1)(d−2)/2</code> ceiling enforced, because a naive count reported 269 crossings for a degree-12 curve.</p>
+<p><strong>Open, in the order worth doing</strong></p>
+<label class="task"><input type="checkbox" disabled><span><strong>The zoom windows are wrong where the crossings are spread</strong> (still open, 2026-12-07). The window is framed on the</span></label>
+<p>bbox of *all* crossings, so for several curves the magnification comes out as ×1. Frame the <strong>densest cluster</strong> instead — a sliding window over crossing positions — and print ×N.</p>
+<label class="task"><input type="checkbox" disabled><span><strong>The page does not enforce the crossing ceiling</strong>; only <code>exp/composed.ts</code> does. Move the</span></label>
+<p>distinct-point count and the ceiling into <code>measure()</code> so every page inherits it.</p>
+<label class="task"><input type="checkbox" disabled><span><strong>The reports are stale after the arc-length weighting.</strong> <code>loopRuns</code> now weights κ by ds,</span></label>
+<p>which changed radii in the second decimal; <code>exp/FORMULAE.md</code> and <code>exp/COMPOSED.md</code> predate it and should be regenerated.</p>
+<label class="task"><input type="checkbox" disabled><span><strong>Lower degree still.</strong> The best legs are degree 18–21; try <code>A·t²</code> and <code>A·t³</code> stretch with</span></label>
+<p><code>T3,T5</code> and <code>T4,T5</code> bases, and check the crossing count survives.</p>
+<label class="task"><input type="checkbox" disabled><span><strong>A stretch slider</strong> for the legs curves, the way the bend slider works.</span></label>
+<label class="task"><input type="checkbox" checked disabled><span><strong>Render time</strong>: was over a minute. Display now samples in doubles (caption says so) and</span></label>
+<p><code>crossings</code>, <code>measure</code> and <code>loopRuns</code> are memoised by curve. Ten seconds cold, five warm. Still worth splitting the page by section if it grows again.</p>
+<label class="task"><input type="checkbox" disabled><span>Nothing in this block is committed.</span></label>
+<p><strong>Where things are</strong>: <code>app/src/pages/exp.astro</code>, <code>app/src/components/ExpPanel.astro</code>, <code>app/src/scripts/exp.ts</code> (zoom/figure), <code>exp-composed.ts</code> (bend sliders), <code>app/src/lib/exp-family.ts</code> (all the maths), <code>exp/rows.json</code> (the literal curves), <code>exp/composed.ts</code> (the scan).</p>
 </main></body></html>
