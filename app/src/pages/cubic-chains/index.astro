@@ -178,7 +178,8 @@ const choosePages = [
           <img src={`/figures/${c.uid}.png`} alt={`${c.uid} ${c.name ?? ""}`} loading="lazy" />
         </div>
         <p class="chain-numbers">
-          {c.importance}/10 · <a href={`/plates/#${c.uid}`}>the plate</a>
+          {c.importance}/10 · picture only, no cubic chain yet ·{" "}
+          <a href={`/plates/#${c.uid}`}>the plate</a>
         </p>
       </article>
     ))}
