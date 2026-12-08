@@ -19,7 +19,8 @@ const exports = cubicExports();
 const notes = new Map((await readFigureNotes()).figures.map((f) => [f.id, f]));
 const plates = await chosenCurves();
 const tens = plates.filter((c) => c.importance === 10).length;
-const chosen = exports.filter((e) => ["14b", "14c", "14d"].includes(e.id));
+// the mixed-pair family together: Fig. 14 and its three siblings, then the asked set
+const CHOSEN = ["14b", "14c", "14d", "mixed14"];
 
 /** the sixteen the operator named on 2026-12-08, from /chebyshev/ and /chebyshev-search/ */
 const ASKED = [
@@ -29,10 +30,27 @@ const ASKED = [
   "fig8",
   "fig9",
   "fig21",
-  ...["47", "48", "49", "50", "50b", "50c", "51", "52", "53", "54", "55", "57"].map((n) => `fig${n}`),
+  ...["47", "48", "49", "50", "50b", "50c", "51", "52", "53", "54", "55"].map((n) => `fig${n}`),
 ];
-const asked = exports.filter((e) => ASKED.includes(e.id));
-const rest = exports.filter((e) => !chosen.includes(e) && !ASKED.includes(e));
+// one list of groups, each id taken once, so a card cannot be listed twice
+const shown = new Set<string>();
+const pick = (ids: string[]) =>
+  ids
+    .map((id) => exports.find((e) => e.id === id))
+    .filter((e): e is (typeof exports)[number] => Boolean(e))
+    .filter((e) => {
+      if (shown.has(e.id)) return false;
+      shown.add(e.id);
+      return true;
+    });
+const chosen = pick(CHOSEN);
+const asked = pick(ASKED);
+const groups = [
+  { title: "The chosen figures", items: chosen },
+  { title: "The figures you asked for", items: asked },
+  { title: "The earlier experiments", items: pick(["t47", "t35"]) },
+  { title: "Working drawings", items: pick(["mixed14-splits"]) },
+];
 
 // The pages where a curve can be chosen. Measured, not guessed: the export count is
 // this page's own list; the others are the pages the figures were built on.
@@ -146,48 +164,29 @@ const choosePages = [
     </tbody>
   </table>
 
-  <h2>The chosen figures</h2>
-  <div class="chain-cards">
-    {chosen.map((e) => <CubicCard e={e} note={notes.get(e.id)} />)}
-  </div>
-
-  <h2>The figures you asked for</h2>
-  <p class="chain-lede">
-    The sixteen named on 2026-12-08: Fig. 13, the family pairs at cards 4, 6 and 8, the eye of
-    T2, T3, the join of T2, T3 to T4, T5 at (1, 1), the nine integration rules of Figs 47–55, and
-    Fig. 57. A cubic is reproduced exactly by a cubic chain, so the two cubics — T2, T3 and its
-    eye — report zero error in eight spans each.
-  </p>
-  <div class="chain-cards">
-    {asked.map((e) => <CubicCard e={e} note={notes.get(e.id)} />)}
-  </div>
-
-  <h2>The earlier experiments</h2>
-  <div class="chain-cards">
-    {rest.filter((e) => e.kind !== "working drawing").map((e) => (
-      <CubicCard e={e} note={notes.get(e.id)} />
-    ))}
-  </div>
-
-  {rest.some((e) => e.kind === "working drawing") && (
+  {groups.map((g) => (
     <>
-      <h2>Working drawings</h2>
+      <h2>{g.title}</h2>
       <div class="chain-cards">
-        {rest.filter((e) => e.kind === "working drawing").map((e) => (
-          <article class="chain-card" id={e.id}>
-            <h3>{e.title}</h3>
-            <div class="chain-svg" set:html={e.svg} />
-            <p class="chain-note">{e.note}</p>
-            <p class="chain-files">
-              <a href={`/api/cubic-chain/${e.id}.svg`}>open the SVG</a>
-              <span> · </span>
-              <code>out/chebyshev/{e.id}.svg</code>
-            </p>
-          </article>
-        ))}
+        {g.items.map((e) =>
+          e.kind === "working drawing" ? (
+            <article class="chain-card" id={e.id}>
+              <h3>{e.title}</h3>
+              <div class="chain-svg" set:html={e.svg} />
+              <p class="chain-note">{e.note}</p>
+              <p class="chain-files">
+                <a href={`/api/cubic-chain/${e.id}.svg`}>open the SVG</a>
+                <span> · </span>
+                <code>out/chebyshev/{e.id}.svg</code>
+              </p>
+            </article>
+          ) : (
+            <CubicCard e={e} note={notes.get(e.id)} />
+          ),
+        )}
       </div>
     </>
-  )}
+  ))}
 
   <h2>The numbers</h2>
   <p class="chain-lede">
@@ -199,7 +198,8 @@ const choosePages = [
       <tr><th>figure</th><th>spans</th><th>worst error</th><th>reference</th><th>tolerance</th></tr>
     </thead>
     <tbody>
-      {exports
+      {groups
+        .flatMap((g) => g.items)
         .filter((e) => e.kind !== "working drawing")
         .map((e) =>
           e.chains.map((c, i) => (

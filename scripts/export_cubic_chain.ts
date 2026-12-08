@@ -419,7 +419,7 @@ const EXTRA: FigureSpec[] = [
     ...ruleFigure("fig50c", "fourthPage", "x = u⁴ − 6u²v² + v⁴; y = 4u³v − 4uv²"),
     maxSpans: 48,
     // the knot is the small loop at the bottom tip, crossing at (−438, −288)
-    view: { x: -160, y: -300, side: 900 },
+    view: { x: -400, y: -700, side: 1600 },
   },
   {
     ...ruleFigure("fig50", "fourth", "x = u⁴ − 6u²v² + v⁴; y = 4u³v − 4uv³"),

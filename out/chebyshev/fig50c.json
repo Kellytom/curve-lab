@@ -896,9 +896,9 @@
     "widthMm": 100,
     "heightMm": 100,
     "view": {
-      "x": -160,
-      "y": -300,
-      "side": 900
+      "x": -400,
+      "y": -700,
+      "side": 1600
     },
     "note": "a square window on the model; the whole chain is in this file"
   }
