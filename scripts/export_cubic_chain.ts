@@ -292,6 +292,15 @@ const RULE_EXACT: Record<string, (u: Qa[], v: Qa[]) => { xp: Qa[]; yp: Qa[] }> =
       yp: polySub(polyScale(polyMul(polyMul(u2, u), v), q(4n)), polyScale(polyMul(u, polyMul(v2, v)), q(4n))),
     };
   },
+  // the y term the /chebyshev/ page uses: 4u³v − 4uv², which is not the fourth power
+  fourthPage: (u, v) => {
+    const u2 = polyMul(u, u);
+    const v2 = polyMul(v, v);
+    return {
+      xp: polyAdd(polySub(polyMul(u2, u2), polyScale(polyMul(u2, v2), q(6n))), polyMul(v2, v2)),
+      yp: polySub(polyScale(polyMul(polyMul(u2, u), v), q(4n)), polyScale(polyMul(u, v2), q(4n))),
+    };
+  },
   coordinate: (u, v) => ({ xp: polyMul(u, u), yp: polyMul(v, v) }),
   quarter: (u, v) => ({ xp: polyScale(polyMul(u, v), q(2n)), yp: polySub(polyMul(u, u), polyMul(v, v)) }),
   hyperbolic: (u, v) => ({ xp: polyAdd(polyMul(u, u), polyMul(v, v)), yp: polyScale(polyMul(u, v), q(2n)) }),
@@ -402,6 +411,10 @@ const EXTRA: FigureSpec[] = [
   ruleFigure("fig47", "square", "x = u² − v²; y = 2uv"),
   ruleFigure("fig48", "conjugate", "x = u² − v²; y = −2uv"),
   ruleFigure("fig49", "cube", "x = u³ − 3uv²; y = 3u²v − v³"),
+  {
+    ...ruleFigure("fig50b", "fourthPage", "x = u⁴ − 6u²v² + v⁴; y = 4u³v − 4uv²"),
+    maxSpans: 48,
+  },
   {
     ...ruleFigure("fig50", "fourth", "x = u⁴ − 6u²v² + v⁴; y = 4u³v − 4uv³"),
     maxSpans: 48,
