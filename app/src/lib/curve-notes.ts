@@ -130,3 +130,21 @@ export async function saveNotes(payload: any): Promise<{ saved: number }> {
   writeFileSync(file, JSON.stringify({ format: "curve-lab.curve-notes/1", curves: exported }, null, 1) + "\n");
   return { saved: incoming.length };
 }
+
+/**
+ * The curves the operator marked ** on /plates/, newest rating first, with the names
+ * the curve rows carry. Read-only: the marks are saved by the plates page itself.
+ */
+export async function chosenCurves(): Promise<Array<{ uid: string; name?: string; importance: number }>> {
+  const notes = await prisma.note.findMany({
+    where: { chosen: true },
+    orderBy: [{ importance: "desc" }, { uid: "asc" }],
+  });
+  const uids = notes.map((n: any) => n.uid);
+  const curves = await prisma.curve.findMany({
+    where: { uid: { in: uids } },
+    select: { uid: true, name: true },
+  });
+  const names = new Map(curves.map((c: any) => [c.uid, c.name]));
+  return notes.map((n: any) => ({ uid: n.uid, name: names.get(n.uid), importance: n.importance }));
+}

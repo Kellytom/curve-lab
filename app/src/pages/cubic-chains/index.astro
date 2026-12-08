@@ -13,9 +13,12 @@ import CubicCard from "../../components/CubicCard.astro";
 import "../../styles/figure-choice.css";
 import { cubicExports } from "../../lib/cubic-exports.ts";
 import { readFigureNotes } from "../../lib/figure-notes.ts";
+import { chosenCurves } from "../../lib/curve-notes.ts";
 
 const exports = cubicExports();
 const notes = new Map((await readFigureNotes()).figures.map((f) => [f.id, f]));
+const plates = await chosenCurves();
+const tens = plates.filter((c) => c.importance === 10).length;
 const chosen = exports.filter((e) => ["14b", "14c", "14d", "g3pair"].includes(e.id));
 
 /** the sixteen the operator named on 2026-12-08, from /chebyshev/ and /chebyshev-search/ */
@@ -114,6 +117,28 @@ const choosePages = [
           <td><a href={p.href}>{p.title}</a></td>
           <td>{p.what}</td>
           <td>{p.why}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2>Chosen on the plates</h2>
+  <p class="chain-lede">
+    The ** marks stored by <a href="/plates/">/plates/</a> — {plates.length} curves, {tens} of them at
+    10/10. Your words: "i chose c-0298 double-20-se-1, c-0338 hybrid-1of2-butterfly, … c-0396
+    2-petals-6 etc." Each uid links back to its plate. The list is read from the database on every
+    request, so a new mark appears here without a rebuild.
+  </p>
+  <table class="chain-table">
+    <thead>
+      <tr><th>uid</th><th>name</th><th>stars</th></tr>
+    </thead>
+    <tbody>
+      {plates.map((c) => (
+        <tr>
+          <td><a href={`/plates/#${c.uid}`}><code>{c.uid}</code></a></td>
+          <td>{c.name ?? "—"}</td>
+          <td>{c.importance}/10</td>
         </tr>
       ))}
     </tbody>
