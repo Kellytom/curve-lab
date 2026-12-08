@@ -416,6 +416,12 @@ const EXTRA: FigureSpec[] = [
     maxSpans: 48,
   },
   {
+    ...ruleFigure("fig50c", "fourthPage", "x = u⁴ − 6u²v² + v⁴; y = 4u³v − 4uv²"),
+    maxSpans: 48,
+    // the knot is the small loop at the bottom tip, crossing at (−438, −288)
+    view: { x: -160, y: -300, side: 900 },
+  },
+  {
     ...ruleFigure("fig50", "fourth", "x = u⁴ − 6u²v² + v⁴; y = 4u³v − 4uv³"),
     maxSpans: 48,
     // the whole curve is a fish 15,500 wide and 103,744 tall; the middle (t = 0) sits at

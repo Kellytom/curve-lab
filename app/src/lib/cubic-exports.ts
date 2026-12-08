@@ -44,7 +44,7 @@ export interface CubicExport {
 const ORDER = [
   "14b", "14c", "14d",
   "fig13", "fig4", "fig6", "fig8", "fig9", "fig21",
-  "fig47", "fig48", "fig49", "fig50", "fig50b", "fig51", "fig52", "fig53", "fig54", "fig55", "fig57",
+  "fig47", "fig48", "fig49", "fig50", "fig50b", "fig50c", "fig51", "fig52", "fig53", "fig54", "fig55", "fig57",
   "t47", "t35", "mixed14", "fig14", "mixed14-splits",
 ];
 
@@ -62,7 +62,8 @@ const TITLES: Record<string, string> = {
   fig48: "Fig. 48 — the PH rule, mirrored: (u − iv)²",
   fig49: "Fig. 49 — the cube, (u + iv)³",
   fig50: "Fig. 50 — the fourth power, y′ = 4u³v − 4uv³ (the algebra)",
-  fig50b: "Fig. 50 — the page's rule, y′ = 4u³v − 4uv²",
+  fig50b: "Fig. 50b — the page's rule, y′ = 4u³v − 4uv²",
+  fig50c: "Fig. 50c — the page's rule, y′ = 4u³v − 4uv²",
   fig51: "Fig. 51 — each coordinate its own square, (u², v²)",
   fig52: "Fig. 52 — the PH rule, quarter-turned: (2uv, u² − v²)",
   fig53: "Fig. 53 — the sum of squares: (u² + v², 2uv)",
