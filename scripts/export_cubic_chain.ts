@@ -42,7 +42,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { elevate, powerToBezier, qText } from "../app/src/lib/bezier-form.ts";
+import { bezierToPower, elevate, powerToBezier, qText } from "../app/src/lib/bezier-form.ts";
 import { chebRows, solveG3 } from "../app/src/lib/chebyshev-joins.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -195,9 +195,84 @@ const REGISTRY: Array<{ uid: string; name?: string; speedX?: number[]; speedY?: 
 const exact = (v: number): Qa =>
   Number.isInteger(v) ? q(BigInt(v)) : q(BigInt(Math.round(v * 1e12)), 1000000000000n);
 
+/** the record's own events: roots of x', y', x−y, x+y, in its unit t */
+function eventCuts(xRows: Qa[], yRows: Qa[]): number[] {
+  const rootsOf = (rows: Qa[]): number[] => {
+    const f = (t: number): number => rows.reduceRight((s, c) => s * t + num(c), 0);
+    const out: number[] = [];
+    let prev = f(1e-6);
+    for (let i = 1; i <= 3000; i++) {
+      const t = 1e-6 + (1 - 2e-6) * (i / 3000);
+      const now = f(t);
+      if (Number.isFinite(prev) && Number.isFinite(now) && prev * now < 0) {
+        let a = t - 1 / 3000;
+        let b = t;
+        for (let k = 0; k < 44; k++) {
+          const m = (a + b) / 2;
+          if (f(a) * f(m) <= 0) b = m;
+          else a = m;
+        }
+        out.push((a + b) / 2);
+      }
+      prev = now;
+    }
+    return out;
+  };
+  const raw = [
+    ...rootsOf(polyDeriv(xRows)),
+    ...rootsOf(polyDeriv(yRows)),
+    ...rootsOf(polySub(xRows, yRows)),
+    ...rootsOf(polyAdd(xRows, yRows)),
+  ]
+    .filter((t) => t > 0.002 && t < 0.998)
+    .sort((a, b) => a - b);
+  return raw.filter((t, i) => i === 0 || t - raw[i - 1] > 0.003);
+}
+
+/** a record that holds its exact control points: the formula in the Bernstein basis */
+function controlPointSpec(
+  uid: string,
+  row: { name?: string } & Record<string, unknown>,
+): FigureSpec | null {
+  const stored = (row as { params?: unknown }).params;
+  if (!stored) return null;
+  try {
+    const params = typeof stored === "string" ? JSON.parse(stored) : stored;
+    const set =
+      (params as Record<string, { points?: number[][] }>)?.nonic?.points ??
+      (params as Record<string, { points?: number[][] }>)?.quintic?.points ??
+      (params as { points?: number[][] })?.points;
+    const pts = set as number[][] | undefined;
+    if (!Array.isArray(pts) || pts.length < 2 || !Array.isArray(pts[0])) return null;
+    const bx = pts.map((pt) => exact(pt[0]));
+    const by = pts.map((pt) => exact(pt[1]));
+    const xRows = bezierToPower(bx);
+    const yRows = bezierToPower(by);
+    return {
+      id: uid,
+      cuts: eventCuts(xRows, yRows),
+      formula: {
+        x: `x = the record's ${pts.length}-point Bezier x-controls, exact`,
+        y: `y = the record's ${pts.length}-point Bezier y-controls, exact`,
+        box: "the stored Bernstein control points; t ∈ [0,1]",
+      },
+      pieces: [
+        { name: row.name ?? uid, xRows, yRows, formula: "the stored control points, subdivided to cubics" },
+      ],
+      ref: "short",
+      domain: "unit",
+    };
+  } catch {
+    return null;
+  }
+}
+
 function registrySpec(uid: string): FigureSpec | null {
   const row = REGISTRY.find((r) => r.uid === uid);
-  if (!row || !Array.isArray(row.speedX) || !Array.isArray(row.speedY)) return null;
+  if (!row) return null;
+  if (!Array.isArray(row.speedX) || !Array.isArray(row.speedY) || row.speedX.every((v) => !v)) {
+    return controlPointSpec(uid, row as unknown as { name?: string } & Record<string, unknown>);
+  }
   const u = row.speedX.map(exact);
   const v = row.speedY.map(exact);
   const c = speedCurve(u, v);
