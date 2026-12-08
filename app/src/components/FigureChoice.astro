@@ -1,0 +1,27 @@
+---
+// One rating row: ten stars, none, and the ** chosen mark, for a figure that is not a
+// catalogue curve. The server writes the stored value into the data attributes here;
+// app/src/scripts/figure-choice.ts reads them and posts a click.
+//
+// A page imports app/src/styles/figure-choice.css and the script once.
+interface Props {
+  id: string;
+  page: string;
+  title: string;
+  source?: string;
+  stars?: number;
+  chosen?: boolean;
+}
+const { id, page, title, source, stars = 0, chosen = false } = Astro.props;
+---
+
+<div
+  class="figure-choice"
+  data-figure-note
+  data-id={id}
+  data-page={page}
+  data-title={title}
+  data-source={source}
+  data-stars={String(stars)}
+  data-chosen={chosen ? "1" : "0"}
+></div>

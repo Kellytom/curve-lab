@@ -9,11 +9,62 @@
 // side with +y up; it carries no axes or ticks because Inkscape receives the artboard,
 // not an analytical figure.
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import FigureChoice from "../../components/FigureChoice.astro";
+import "../../styles/figure-choice.css";
 import { cubicExports, exportFiles } from "../../lib/cubic-exports.ts";
+import { readFigureNotes } from "../../lib/figure-notes.ts";
 
 const exports = cubicExports();
+const notes = new Map((await readFigureNotes()).figures.map((f) => [f.id, f]));
 const chosen = exports.filter((e) => ["14b", "14c", "14d", "g3pair"].includes(e.id));
 const rest = exports.filter((e) => !chosen.includes(e));
+
+// The pages where a curve can be chosen. Measured, not guessed: the export count is
+// this page's own list; the others are the pages the figures were built on.
+const choosePages = [
+  {
+    href: "/chebyshev/",
+    title: "the Chebyshev curves",
+    what: "the family simplest first, the legs, the cross and the eye, the 45° turns, the counterbalance and the ten integration rules",
+    why: "the purest set of exact curves: every figure is a formula you can rate on its shape alone",
+  },
+  {
+    href: "/chebyshev-search/",
+    title: "the seven attempts",
+    what: "higher degrees, the cube rule, the bend, the mixed pairs (Figs 14–14d), the G3 pair, the station cross-ratio, the ring",
+    why: "the experiments; a failure is printed as a failure, so a choice here is a choice about a direction",
+  },
+  {
+    href: "/cubic-chains/",
+    title: "the cubic chains (this page)",
+    what: `${exports.length} drawings: the four chosen exports, the three earlier ones and the split points`,
+    why: "the curves already written for Inkscape, with their span count and measured error",
+  },
+  {
+    href: "/picks/",
+    title: "the picks",
+    what: "58 catalogued curves, drawn by formula, with their cuts and chains",
+    why: "the catalogue's best, where a rating says which of them the book should keep",
+  },
+  {
+    href: "/exp/",
+    title: "the composed curves",
+    what: "the Chebyshev pairs with the bend, the keepers and the expansions",
+    why: "the hand-made reads: where a loop's balance and a leg's length are the choice",
+  },
+  {
+    href: "/plates/",
+    title: "the plates",
+    what: "the book's set (2/10 and above), each with its provenance",
+    why: "it already carries the 1–10 stars and the ** chosen mark, so it is the desk to compare against",
+  },
+  {
+    href: "/zeta-spiral/",
+    title: "the zeta spiral",
+    what: "the Riemann–Siegel clock from 0 to 21.022040, built from rational turns",
+    why: "one curve, unlike any other here: whether it belongs is a single judgement",
+  },
+];
 
 const spansText = (e: (typeof exports)[number]): string => {
   if (e.kind === "working drawing") return "a working drawing";
@@ -43,16 +94,46 @@ const errorText = (e: (typeof exports)[number]): string => {
     long side hides a visible wiggle.
   </p>
   <p class="chain-lede">
-    The four the operator chose lead: Figs 14b–14d and the G3 join. The earlier experiments follow
+    The four the operator chose lead: Figs 14b–14d and the G3 figure. The earlier experiments follow
     them, and the split-points drawing comes last. The SVG is the artboard Inkscape receives, so it
     carries no axes or ticks; the formula, the span count and the measured error are on the card.
   </p>
+
+  <h2>Where there are curves to choose</h2>
+  <p class="chain-lede">
+    The curves worth a rating are not all on one page, so this is the one index of them. The
+    ledger below is the exports, ready for Inkscape; the other pages carry the families and the
+    experiments they came from. The star row is on the cards here now, and it follows on each
+    page as that page is done, so the record is one table wherever the choice is made.
+  </p>
+  <table class="chain-table">
+    <thead>
+      <tr><th>page</th><th>what is there</th><th>why choose there</th></tr>
+    </thead>
+    <tbody>
+      {choosePages.map((p) => (
+        <tr>
+          <td><a href={p.href}>{p.title}</a></td>
+          <td>{p.what}</td>
+          <td>{p.why}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
 
   <h2>The chosen figures</h2>
   <div class="chain-cards">
     {chosen.map((e) => (
       <article class="chain-card" id={e.id}>
         <h3>{e.title}</h3>
+        <FigureChoice
+          id={e.id}
+          page="/cubic-chains/"
+          title={e.title}
+          source={exportFiles(e.id).json ?? undefined}
+          stars={notes.get(e.id)?.stars ?? 0}
+          chosen={notes.get(e.id)?.chosen ?? false}
+        />
         <div class="chain-svg" set:html={e.svg} />
         <p class="chain-formula">
           <code>{e.formula.x}</code><br />
@@ -80,6 +161,14 @@ const errorText = (e: (typeof exports)[number]): string => {
     {rest.filter((e) => e.kind !== "working drawing").map((e) => (
       <article class="chain-card" id={e.id}>
         <h3>{e.title}</h3>
+        <FigureChoice
+          id={e.id}
+          page="/cubic-chains/"
+          title={e.title}
+          source={exportFiles(e.id).json ?? undefined}
+          stars={notes.get(e.id)?.stars ?? 0}
+          chosen={notes.get(e.id)?.chosen ?? false}
+        />
         <div class="chain-svg" set:html={e.svg} />
         <p class="chain-formula">
           <code>{e.formula.x}</code><br />
@@ -154,6 +243,8 @@ const errorText = (e: (typeof exports)[number]): string => {
     <code>app/src/lib/bezier-form.ts</code>.
   </p>
 </BaseLayout>
+
+<script>import "../../scripts/figure-choice.ts";</script>
 
 <style is:global>
   .chain-lede { max-width: 92ch; line-height: 1.6; margin: 0 0 14px; }

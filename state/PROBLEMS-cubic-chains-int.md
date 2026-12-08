@@ -30,3 +30,31 @@ this width, so each drawing gets about 600 px.
 **The guard.** By eye on the rendered page at 1400 px; the figure sizes are the export's
 own 100 mm artboard scaled to the card, so the comparison is between cards, not against a
 fixed number.
+
+## 3 · The first load after the schema change was a 500
+
+**What was wrong.** The page asked for `prisma.figureNote`, which the running server's
+Prisma client did not have. The schema and the generated client were right on disk; the
+server had started before the model existed. Worse, `astro dev stop` said "No dev server
+is running" while the daemon (started with `--json`) still held port 4321, so the restart
+block started a second server that could not bind and the old one kept answering.
+
+**The fix.** Find the pid on the port (`lsof -nP -iTCP:4321 -sTCP:LISTEN`), stop that
+process, then start with the handon's block and read `/api/health`.
+
+**The guard.** None yet, and that is the honest state: a page that names a Prisma model
+the client does not have fails at request time, not at build time. Recorded in `TODO.md`
+so the `dev stop` blindness to a `--json` daemon is not met again.
+
+## 4 · The browser check passed on a failed save
+
+**What was wrong.** The check waited for the word `saved` in the status line. The failure
+message is `not saved: …`, which also contains `saved`, so a refused POST satisfied the
+wait and the check read the database before the save could land.
+
+**The fix.** The wait polls the database for the value the click promised, with a 10 s
+limit; the status word is no longer the proof. A helper, `untilStored`, keeps the three
+clicks in one shape.
+
+**The guard.** The check is in `app/scripts/check-all.mjs`, and the failure it would have
+missed was the one it exists for: a button that highlights and writes nothing.

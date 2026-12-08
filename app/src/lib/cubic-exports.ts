@@ -45,7 +45,6 @@ const TITLES: Record<string, string> = {
   "14b": "Fig. 14b — the station quartic with 7·U6",
   "14c": "Fig. 14c — the asymmetric station cubic with 7·U6",
   "14d": "Fig. 14d — the station cubic with 5·U4",
-  g3pair: "the G3 join — T4, T7 with T6, T7",
   t47: "T4, T7 — the Chebyshev pair",
   t35: "T3, T5 — the Chebyshev pair",
   mixed14: "Fig. 14 — the mixed pair",

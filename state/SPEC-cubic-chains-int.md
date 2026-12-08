@@ -21,9 +21,12 @@ SVG drawn on the page, its formula, its span count, its measured error and the r
 that error is a share of, its tolerance, its artboard size, and the two files it came from.
 The exact curve is the record; the cubic chain is the drawing.
 
-The figures the operator chose lead — Figs 14b–14d and the G3 join — then the earlier
-experiments, then the one working drawing (the split points). A table at the foot repeats
-the numbers so the whole set can be checked at a glance.
+At the top is **where there are curves to choose**: one table naming the pages that carry
+choosable figures (`/chebyshev/`, `/chebyshev-search/`, this page, `/picks/`, `/exp/`,
+`/plates/`, `/zeta-spiral/`), what is on each, and why a choice belongs there. Then the
+figures the operator chose lead — Figs 14b–14d and the G3 figure — the earlier experiments
+follow, then the one working drawing (the split points). A table at the foot repeats the
+numbers so the whole set can be checked at a glance.
 
 ## Rules, each with a check
 
@@ -55,6 +58,34 @@ the numbers so the whole set can be checked at a glance.
   which format strings and compute nothing.
 - [x] **The drawing is not called an analytical figure.** The artboard has no axes or
   ticks; the page says Inkscape receives the artboard and the card carries the numbers.
+
+## The choice row (added 2026-12-08, the operator's next ask)
+
+The operator: "now we have to store the information for all the curves i choose in the
+database. easiest would be to add a star 1-10 and chosen button to the existing pages i
+think..."
+
+Every curve card carries one row: ten stars, `none`, and the `** chosen` mark. The working
+drawing (the split points) does not — it is a drawing of cuts, not a curve.
+
+- **The row opens on the database, not on zero.** The page reads `FigureNote` rows on the
+  request and writes `stars` and `chosen` into the host's data attributes; the browser
+  script paints from them. Check: `readFigureNotes()` in the page frontmatter.
+- **A click posts one field.** A star sends `stars`, `**` sends `chosen`, so a later rating
+  cannot clear the pick and a later pick cannot clear the rating. Check:
+  `app/tests/figure-notes.test.mjs` ("a star click carries no chosen field"), and
+  `check-figure-choice.mjs` reads the row after each click.
+- **A click either saves or says it did not.** The row prints `saving…`, `saved`, or
+  `not saved: …`, and a failure puts the old value back. Check: the same browser check;
+  its wait reads the database, because the word `saved` also matches `not saved`.
+- **The record is the figure, not only the number.** `FigureNote` holds the id, the page,
+  the title at the moment it was rated, the figure's own record (`out/chebyshev/<id>.json`),
+  and the rating. Check: the schema and the API's zod payload.
+- **The mirror follows the database.** `workbench/figure-notes.json` is rewritten on every
+  save (and `scripts/sync-data.sh` pushes it), so a lost database can be rebuilt. Check:
+  `saveFigureNotes` writes it; the browser check restores its own test row and rewrites it.
+- **The check leaves the database as it found it.** It rates, reloads, picks, clears, then
+  restores or deletes its own row. Check: the tail of `check-figure-choice.mjs`.
 
 ## Inherited invariants
 

@@ -1396,3 +1396,13 @@ the plain pair, 80–97% with the bend.
 **Where things are**: `app/src/pages/exp.astro`, `app/src/components/ExpPanel.astro`,
 `app/src/scripts/exp.ts` (zoom/figure), `exp-composed.ts` (bend sliders), `app/src/lib/exp-family.ts`
 (all the maths), `exp/rows.json` (the literal curves), `exp/composed.ts` (the scan).
+
+## Deferred — `astro dev stop` cannot see the `--json` daemon — 2026-12-08
+
+- The dev server on 4321 was started with `--json` (its stdout goes to `app/.astro/dev.log`);
+  `npm --prefix app exec astro dev stop` answers "No dev server is running" while that process
+  still holds the port. A restart block then starts a second server that cannot bind, and the old
+  one keeps answering — with a stale Prisma client after a schema change, so the page 500s on a
+  model that exists. Fix: stop the pid found by `lsof -nP -iTCP:4321 -sTCP:LISTEN`, or teach the
+  stop command to read the port. A health line that names the Prisma client's generated time would
+  make the staleness visible.

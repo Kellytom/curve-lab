@@ -40,6 +40,23 @@ model Study {
   createdAt  DateTime @default(now())
 }
 
+// A figure that is not a catalogue curve: an exported cubic chain, a Chebyshev
+// construction, a study panel. The operator rates it 1–10 and may mark it chosen, so
+// the choice is stored with the other human decisions instead of living in a caption.
+// The id is a stable slug ("14b", "g3pair", "cheb-high-15"), the page says where it
+// was rated, and the title is the card's wording at that moment.
+model FigureNote {
+  id        String   @id
+  page      String
+  title     String
+  stars     Int      @default(0)      // 0 = none, 1..10
+  chosen    Boolean  @default(false)  // the operator's ** mark
+  source    String?                   // where the figure's own record is, e.g. out/chebyshev/14b.json
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model Note {
   uid        String   @id
   curve      Curve?   @relation(fields: [uid], references: [uid])
