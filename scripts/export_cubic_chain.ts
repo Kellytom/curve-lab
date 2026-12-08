@@ -312,6 +312,21 @@ const RULE_EXACT: Record<string, (u: Qa[], v: Qa[]) => { xp: Qa[]; yp: Qa[] }> =
 };
 
 /** T4, T7's own speeds: u = 4·U3, v = 7·U6, exact */
+/** g(t) = (t + t³)/2, the c = 1 bend of the exp notes */
+const bendG = [ZERO, rat(1, 2), ZERO, rat(1, 2)];
+
+/** T6(g(t)): the composed x row, degree 18 */
+const t6gRows = (): Qa[] => {
+  const g = bendG;
+  const g2 = polyMul(g, g);
+  const g4 = polyMul(g2, g2);
+  const g6 = polyMul(g4, g2);
+  return polyAdd(
+    polyAdd(polyScale(g6, q(32n)), polyScale(g4, q(-48n))),
+    polyAdd(polyScale(g2, q(18n)), [q(-1n)]),
+  );
+};
+
 const speed47u = polyDeriv(chebQ(4));
 const speed47v = polyDeriv(chebQ(7));
 
@@ -411,6 +426,23 @@ const EXTRA: FigureSpec[] = [
   ruleFigure("fig47", "square", "x = u² − v²; y = 2uv"),
   ruleFigure("fig48", "conjugate", "x = u² − v²; y = −2uv"),
   ruleFigure("fig49", "cube", "x = u³ − 3uv²; y = 3u²v − v³"),
+  {
+    id: "t6g",
+    formula: {
+      x: "x = T6(g(t)), g = (t + t³)/2",
+      y: "y = T7(t)",
+      box: "t ∈ [−1,1]; the exp notes' seventeen-crossing curve, degree 18",
+    },
+    pieces: [
+      {
+        name: "x = T6(g), y = T7",
+        xRows: t6gRows(),
+        yRows: chebQ(7),
+        formula: "x = T6((t + t³)/2), y = T7(t)",
+      },
+    ],
+    ref: "short",
+  },
   {
     ...ruleFigure("fig50b", "fourthPage", "x = u⁴ − 6u²v² + v⁴; y = 4u³v − 4uv²"),
     maxSpans: 48,

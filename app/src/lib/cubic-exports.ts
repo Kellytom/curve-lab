@@ -43,7 +43,7 @@ export interface CubicExport {
 /** the operator's chosen figures lead; the earlier experiments follow */
 const ORDER = [
   "14b", "14c", "14d",
-  "fig13", "fig4", "fig6", "fig8", "fig9", "fig21",
+  "fig13", "t6g", "fig4", "fig6", "fig8", "fig9", "fig21",
   "fig47", "fig48", "fig49", "fig50", "fig50b", "fig50c", "fig51", "fig52", "fig53", "fig54", "fig55", "fig57",
   "t47", "t35", "mixed14", "fig14", "mixed14-splits",
 ];
@@ -58,6 +58,7 @@ const TITLES: Record<string, string> = {
   fig9: "Fig. 9 — the eye of T2, T3",
   fig21: "Fig. 21 — T2, T3 joined to T4, T5 at (1, 1)",
   fig13: "Fig. 13 — u = 4·U3, v = a bent station cubic",
+  t6g: "the exp notes' bend — x = T6(g), g = (t + t³)/2 (17 crossings, degree 18)",
   fig47: "Fig. 47 — the PH rule, (u + iv)² (Fig. 57 is this same curve)",
   fig48: "Fig. 48 — the PH rule, mirrored: (u − iv)²",
   fig49: "Fig. 49 — the cube, (u + iv)³",
