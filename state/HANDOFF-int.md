@@ -4825,3 +4825,35 @@ loop but the leg still dominates, so it stays out of the collection. The cube ru
 a denser one. The station pattern under a rational reparametrisation is closed for c-0001's x.
 
 **Other session's work.** `state/PONDER-ARCHIVE-int.md` is modified and left; it is not this session's.
+
+## 2026-12-08 — the per-figure export lands, and a page lists the chains
+
+**What landed.**
+
+- **`scripts/export_cubic_chain.ts` takes a figure id and a per-figure tolerance**
+  (`--tol 14b=0.0005`, or a whole-run value), declares the error reference per figure — the
+  **short side** for the chosen four, the **long side** for the three earlier experiments, so
+  their recorded numbers stay reproducible — and refuses to write when a chain is over
+  `--max-spans` (40) or over its tolerance. The four chosen figures each write one SVG (100 mm
+  on the long side, one flip group) and one JSON: **14b 33 spans at 0.048%** of its short side;
+  **14c 33 at 0.061%**; **14d 21 at 0.071%**; **the G3 join 28 + 28 at 0.039% / 0.045%** of each
+  curve's own box (2.000 × 2.000).
+- **`/cubic-chains/`** lists every file in `out/chebyshev/`: the chosen four first, then the
+  earlier experiments, then the split-points drawing. Each card carries the formula, the spans,
+  the error and the reference it is a share of, and the SVG drawn; the raw file is at
+  `/api/cubic-chain/<id>.svg`.
+
+**Found on the way.** The old `mixed14` export drew only `t ∈ [0,1]` (a 16:1 sliver,
+99.6 × 6.06) while the page's Fig. 14 is the whole curve (106 × 84). It is re-exported whole:
+**31 spans at 0.075% of its long side, 0.094% of the short side**. The measured line on
+`/chebyshev-search/` §4a said 26/16/14 spans while the committed files said 28/20/14; the line
+now prints the files' numbers, 28/20/31.
+
+**Checks.** `node --test tests/js/bezier-form.test.ts tests/js/cubic-exports.test.ts` 9/9;
+`npm --prefix app run check` 0 errors (4 pre-existing eslint warnings in other files);
+`check-pages /cubic-chains/ /chebyshev-search/` ok; `scripts/check_asks.py` ok.
+
+**Commits.** `3a2d8584` the per-figure export; `56a9f3e7` the page.
+
+**Other session's work.** `state/PONDER-ARCHIVE-int.md` is modified and left; it is not this
+session's.
