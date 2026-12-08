@@ -1,0 +1,166 @@
+---
+// /zeta-spiral/ — the Riemann–Siegel spiral from 0 to 21.022040, built from rational turns.
+//
+// The operator, 2026-12-08: "make a page for Riemann–Siegel spiral from 0 to 14.134725
+// 21.022040, and use rational fractions to show the method to make the curve, not sin cos".
+//
+// The maths is app/src/lib/zeta-spiral.ts. No sine or cosine enters the construction: each
+// step's true turn is replaced by the closest rational turn p/q, and the position is
+// multiplied by the rational unit vector ((q²−p²)/(q²+p²), 2pq/(q²+p²)). Sine and cosine
+// appear only in the theta function that says how far to turn, which is the object being
+// measured, not the construction.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ChebFigure from "../components/ChebFigure.astro";
+import { draw } from "../lib/chebyshev-joins.ts";
+import { rationalSpiral, rsTheta, ZERO_HEIGHTS, type Turn } from "../lib/zeta-spiral.ts";
+
+const T1 = ZERO_HEIGHTS[0];
+const T2 = ZERO_HEIGHTS[1];
+const STEPS = 24;
+const spiral = rationalSpiral(0, T2, STEPS, 64);
+
+// the station nearest each height, for the marks
+const nearest = (t: number): number => {
+  const step = T2 / STEPS;
+  return Math.min(STEPS, Math.max(0, Math.round(t / step)));
+};
+const mark = (t: number, label: string) => {
+  const k = nearest(t);
+  const p = spiral.points[k];
+  return { x: p[0], y: p[1], label, dx: 10, dy: -8, kind: "join" as const };
+};
+const reversal = spiral.points[nearest(2 * Math.PI)];
+const deg = (rad: number): string => `${((rad * 180) / Math.PI).toFixed(1)}°`;
+
+const fig = draw(
+  [{ name: "the rational spiral", points: spiral.points, tone: 0 }],
+  {
+    width: 640,
+    height: 480,
+    pad: 56,
+    stations: 400,
+    marks: [
+      { x: reversal[0], y: reversal[1], label: "t = 2π — the turn reverses", dx: 10, dy: 20, kind: "point" },
+      mark(T1, `t = ${T1} — first zero, ${deg(rsTheta(T1))}`),
+      mark(T2, `t = ${T2} — second zero, ${deg(rsTheta(T2))}`),
+    ],
+  },
+);
+
+const rows = spiral.turns;
+const table = (list: Turn[]): Turn[] => list;
+---
+
+<BaseLayout title="the zeta spiral" pageTitle="The Riemann–Siegel spiral, from rational turns">
+  <h1>The Riemann–Siegel spiral, from rational turns</h1>
+
+  <p class="zeta-lede">
+    The spiral is the <strong>turning clock of the critical line</strong>. At height t on the line
+    s = ½ + it, the clock points at the angle
+    <strong>θ(t) = (t/2)·ln(t/2π) − t/2 − π/8</strong> — the Riemann–Siegel theta. The curve on this
+    page is that clock, followed from t = 0 to the second zero, 21.022040. The two marked heights,
+    14.134725 and 21.022040, are the first two non-trivial zeros of zeta: there the zeta value itself
+    is zero, while the clock is simply pointing somewhere.
+  </p>
+
+  <h2>Why the curve makes an S</h2>
+  <p class="zeta-lede">
+    Differentiate the theta function: <strong>θ′(t) = ½·ln(t/2π)</strong>. That is the turning speed,
+    and it changes sign at <strong>t = 2π ≈ 6.283</strong>. Below that height the clock turns one way;
+    above it, the other. The curve therefore swings down to the first zero at −99.1°, turns round at
+    2π, and climbs back through the second zero at +102.6°. The S is a reversal of the turning
+    direction, and it has a single cause: the logarithm in θ crosses zero at 2π.
+  </p>
+
+  <h2>The construction, without sines or cosines</h2>
+  <p class="zeta-lede">
+    Divide the range into steps. For each step the true turn is Δθ = θ(t₁) − θ(t₀), a real number.
+    It is replaced by the closest <strong>rational turn</strong>: a pair of whole numbers (p, q) whose
+    half-angle tangent is p/q. A rational turn is a rotation by a rational unit vector,
+  </p>
+  <p class="zeta-formula">
+    ((q² − p²)/(q² + p²), &nbsp; 2pq/(q² + p²))
+  </p>
+  <p class="zeta-lede">
+    — the p-triple construction. Multiplying the current point by that vector turns it through the
+    angle without ever taking a sine or a cosine, and every station stays an exact rational point.
+    The true theta is used only to say what the turn should be; the spiral itself is the chain of
+    rational rotations.
+  </p>
+
+  <ChebFigure
+    fig={fig}
+    n="Fig. 1"
+    title="the clock from 0 to 21.022040"
+    sub={`${STEPS} rational turns, the largest turn error ${spiral.worstTurnError.toFixed(3)}°, the end miss ${spiral.endMiss.toExponential(1)} of the unit radius`}
+    legend={[{ label: "the rational spiral", tone: 0 }]}
+    below={`the clock starts at ${deg(spiral.theta0)}, reaches ${deg(rsTheta(T1))} at the first zero, and ends at ${deg(spiral.theta1)}`}
+  />
+
+  <h2>The turns, step by step</h2>
+  <p class="zeta-lede">
+    Each row is one step: the true turn in degrees, the rational p/q chosen for it, the angle that
+    rational turn actually makes, and the error. The largest error is
+    {spiral.worstTurnError.toFixed(3)}°; the stations are exact rationals, and the accumulated drift
+    at the end is {spiral.endMiss.toExponential(2)} of the unit radius.
+  </p>
+  <table class="zeta-table">
+    <thead>
+      <tr><th>step</th><th>t</th><th>true turn</th><th>p/q</th><th>this turn</th><th>error</th></tr>
+    </thead>
+    <tbody>
+      {table(rows).map((r, i) => (
+        <tr>
+          <td>{i + 1}</td>
+          <td>{r.t0.toFixed(2)} → {r.t1.toFixed(2)}</td>
+          <td>{r.dDegrees.toFixed(3)}°</td>
+          <td>{r.p} / {r.q}</td>
+          <td>{r.gotDegrees.toFixed(3)}°</td>
+          <td>{r.errorDegrees.toFixed(4)}°</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2>What is exact, and what is drawn</h2>
+  <ul class="zeta-list">
+    <li><strong>Exact:</strong> every station — a rational point, reached by multiplying by rational
+      unit vectors; the turn vectors are whole-number p-triples; the zeros' heights are stated
+      constants.</li>
+    <li><strong>Approximate:</strong> θ(t) is the leading asymptotic, without the Stirling
+      corrections; each step's angle is a rationalisation of the true turn, with the error printed per
+      row; the path between stations is a cubic chain, so the drawn curve between stations is a
+      drawing.</li>
+    <li><strong>Not on the page:</strong> the zeta value itself. The value on the critical line is
+      Z(t) times this clock, and Z(t) = 0 at the two marked heights; the value curve is a different,
+      sampled object, and the zeros are heights on the clock, not points where the clock vanishes.</li>
+  </ul>
+
+  <p class="zeta-links">
+    The maths: <code>app/src/lib/zeta-spiral.ts</code> ·
+    the guards: <code>tests/js/zeta-spiral.test.ts</code> ·
+    the idea behind the sum: <a href="/chebyshev-search/">/chebyshev-search/</a> ·
+    the family and the tiers: <a href="/chebyshev/">/chebyshev/</a>
+  </p>
+</BaseLayout>
+
+<style is:global>
+  .zeta-lede { max-width: 92ch; line-height: 1.6; margin: 0 0 14px; }
+  .zeta-formula { max-width: 92ch; margin: 6px 0 14px; padding: 10px 14px; background: #fffdf7;
+    border: 1px solid #e6dccb; font: 13px/1.7 ui-monospace, Menlo, monospace; color: #2a2118; }
+  .zeta-table { border-collapse: collapse; width: auto; max-width: 100%; margin: 6px 0 22px;
+    font: 12px/1.5 ui-monospace, Menlo, monospace; }
+  .zeta-table th, .zeta-table td { border: 1px solid #e6dccb; padding: 4px 10px; text-align: left; }
+  .zeta-table th { background: #fffdf7; font-weight: 600; color: #4c4132; }
+  .zeta-list { max-width: 92ch; line-height: 1.6; }
+  .zeta-links { margin: 22px 0 0; font: 12px/1.7 ui-monospace, Menlo, monospace; color: #6b5d49; }
+  .cheb-fig { display: block; width: 100%; max-width: 50%; height: auto; margin: 10px 0 6px; }
+  @media (max-width: 900px) { .cheb-fig { max-width: 100%; } }
+  .cheb-svg-title { font: 600 17px Georgia, serif; fill: #2a2118; }
+  .cheb-svg-sub { font: 12px/1.3 ui-monospace, Menlo, monospace; fill: #6b5d49; }
+  .cheb-svg-foot { font: 10px ui-monospace, Menlo, monospace; fill: #9c8a6a; }
+  .cheb-svg-num { font: 600 11px ui-monospace, Menlo, monospace; fill: #7a3b00;
+    paint-order: stroke; stroke: #fffef9; stroke-width: 3px; stroke-linejoin: round; }
+  .cheb-svg-axis { font: 13px Georgia, serif; fill: #6b5d49; paint-order: stroke; stroke: #fffef9; stroke-width: 3px; }
+  .cheb-svg-legend { font: 15px ui-monospace, Menlo, monospace; fill: #4c4132; }
+</style>

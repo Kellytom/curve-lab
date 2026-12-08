@@ -506,6 +506,39 @@ crossings and both turn counts live; a saved curve is its three drivers in
   powers of the complex speed; only the square keeps a polynomial speed. The analysis, its controls
   and its report: `state/CHEBYSHEV-ANALYSIS-int.md`; the rules and their figures: `/chebyshev/` §14.
 
+
+## Curve vocabulary — the words that classify what we have (2026-12-08)
+
+The operator: "it sounds like what we have done is make rational analytic and non analytic
+polynomial curves; is there any other term we could add to define the variety of curves listed so
+far?" These are the standard terms, in the order that separates our curves most:
+
+- **algebraic** vs **transcendental**. Algebraic covers everything exact here (polynomial or
+  rational coordinates, integer or rational coefficients). The clothoid, the log spiral, the zeta
+  spiral and every sampled fit are transcendental.
+- **rational of genus 0** (the old word is **unicursal**): parametrisable by rational functions. A
+  polynomial parametrisation is the special case with a polynomial rather than a ratio; every row
+  curve and every Chebyshev curve is rational.
+- **regular** (the velocity is never zero) vs **singular** at a parameter value. A cusp is a point
+  where the velocity vanishes; the curve is algebraic and its map is analytic, but it is not an
+  immersed curve there. Our cusped curves (semicubical, the A_k cuspoids) are singular at the cusp.
+- **proper** vs **improper** parametrisation: improper means the curve is traced more than once
+  (even–even Chebyshev pairs do this; `ACHIEVEMENTS-int.md` records "proper is not loop-free").
+- **PH** (Pythagorean-hodograph): the speed is a polynomial, so the arc length and the offset are
+  exact. All 220 row curves are PH; no Chebyshev curve is.
+- **real-rooted** (**hyperbolic** in the algebra literature), for the speed polynomials: the station
+  form is a scalar times a product of real linear factors with rational roots.
+- **simple** (no self-intersection) vs **self-intersecting**; **open** vs **closed**; **rotation
+  index** (net turn) and **accumulated turn** (the unsigned total, the project's "hand-made"
+  measure).
+- **single span** vs **piecewise** (a chain of spans, as an export); smoothness at a join is **G1,
+  G2, G3** as `state/CHEBYSHEV-int.md` measures.
+- **representation**: power, **Bernstein** (a Bézier), **Chebyshev** — three bases, one curve.
+- **tier**: **exact**, **fitted**, **sampled** — every figure and every record states its tier.
+
+Adopt these on the records: a catalogue line can say, for example, "algebraic, rational genus 0,
+regular, proper, PH, closed, rotation index 1, degree 7, exact".
+
 ## Open
 
 - **Integer Bézier:** exact cubic and G2/Piece work is done; the n=2 triangle
