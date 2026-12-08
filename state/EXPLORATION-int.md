@@ -321,3 +321,45 @@ acanthus). So the canon splits into two kinds of work.
 
 The order I would take: 1, then 3, then 2 — the arcs are exact and cheap, and they set the
 moulding vocabulary the ornament grammar will need anyway.
+
+## Finding more curves — what is exhausted, what is not (2026-12-07)
+
+The operator: "have we exhausted all logical avenues for finding more curves?" The honest answer is
+no, but the kind of avenue has changed: the *search* is exhausted, the *construction* is not.
+
+**Exhausted, with the evidence.**
+
+- **Coefficient enumeration (the finder).** `ph_finder.py` at degree 2 took 501 s and produced 0
+  curves; the 15,625 candidates are the wrong box (DESIGN 2026-11-30). The catalogue's curves are
+  *built* from stations, not found in coefficient space.
+- **A hidden Chebyshev.** 0 of 419 coordinate polynomials of degree ≥ 4 are an affine or bent
+  Chebyshev, against controls that pass; in the Chebyshev basis our positions are dense sums, not one
+  term (`state/CHEBYSHEV-ANALYSIS-int.md`).
+- **The square-discriminant route.** 0 of 17,168 on the rung ladder (DESIGN).
+- **New exact rotation angles on the square lattice.** Only 90°, 180° and the 45° expand (×√2) are
+  whole-number similarities; 30° belongs to the triangular lattice.
+
+**Not exhausted — each exact, each with a first step.**
+
+1. **Station sets.** So far the built curves use symmetric roots in (0,1), with the double root at
+   1/2. Untried: asymmetric sets (deliberately no mirror), repeated roots elsewhere, roots outside
+   (0,1), and different parity between u and v. First step: enumerate station sets of size ≤ 6 from
+   {1/12, 1/8, 1/6, 1/5, 1/4, 1/3, 1/2} with a small quotient, measure crossings and loops, keep the
+   ones with two or more loops and six or more crossings — the operator's own criterion.
+2. **Higher degrees in the station form.** The base polynomials stop at degree 13; the construction
+   allows 15, 17, 19, 21. First step: one station set per degree, factored exactly, measured.
+3. **The integration rules.** Ten named rules now exist; only the square is PH. The cube and fourth
+   give new exact families (the cube is a sweep with two loops). First step: the cube rule on three
+   station curves, loop counts compared with the square.
+4. **The t-modifier on catalogue speeds.** One figure so far (the bent PH curve). First step: scan
+   c ∈ {1/4, 1/2, 1, 2} in g(t) = (t + c t³)/(1+c) on one curve, measure crossings and loops.
+5. **Mixed pairs.** u from the Chebyshev speeds (aU, bU) and v from a station product, or the reverse.
+   First step: one pair, one grid, measure.
+6. **The join as a selection rule.** G2 closes only for a curve joined to itself (mixed parity); G3
+   needs an interior solve of two equations in two parameters. First step: solve the interior system
+   on a 4 × 4 grid of pairs and report which have a solution.
+7. **The station pattern under a rational reparametrisation** (the open TODO). If some curves pass,
+   that subset has a generator rather than a station list.
+8. **Placing, not finding.** The ring at a radius, the half-turn/quarter-turn layouts and the join
+   language produce new *configurations* from the existing curves; that space is untouched apart from
+   the figures on `/chebyshev/`.

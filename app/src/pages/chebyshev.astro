@@ -26,7 +26,7 @@ import {
   pullSamples,
 } from "../lib/chebyshev-balance.ts";
 import { chebRows } from "../lib/chebyshev-joins.ts";
-import { polyAtD } from "../lib/exp-family.ts";
+import { crossings, polyAtD } from "../lib/exp-family.ts";
 import {
   angleText,
   armReach,
@@ -519,13 +519,16 @@ const chainPanels = CHAINS.map(([a, b, n, label]) => {
 const SPEED47 = chebSpeedPair(4, 7);
 const rulePanels = RULES.map((r) => {
   const c = ruleCurve(SPEED47.u, SPEED47.v, r);
-  return panel({
+  return {
+    ...panel({
     title: r.name,
     sub: r.ph ? "PH: the speed is the polynomial u² + v²" : "exact coordinates; the speed is not a polynomial",
     fig: draw([{ ...c, tone: 0 }], { width: 620, height: 400, stations: 240 }),
     legend: [{ label: r.name, tone: 0 }],
     below: `x degree ${c.x.length - 1} · y degree ${c.y.length - 1}`,
-  });
+    }),
+    ruleId: r.id,
+  };
 });
 
 // the square rule on a bent speed: T1, T2's speeds with g = (t + t³/2)/(1 + 1/2)
@@ -538,6 +541,37 @@ const bentPanel = panel({
   legend: [{ label: "the bent PH curve", tone: 0 }],
   below: `x degree ${bentCurve.x.length - 1} · y degree ${bentCurve.y.length - 1}`,
 });
+
+// ── Fig. 50b: the detail of the fourth-power rule
+const fourthCurve = ruleCurve(SPEED47.u, SPEED47.v, RULES.find((r) => r.id === "fourth")!);
+const fourthCrossings = crossings({ x: fourthCurve.x, y: fourthCurve.y }, [-1, 1], 96).map(([a]) => [
+  polyAtD(fourthCurve.x, a),
+  polyAtD(fourthCurve.y, a),
+]);
+const ZOOM50: [number, number, number, number] = [-500, 500, -1250, 100];
+let fbx0 = 1e9, fbx1 = -1e9, fby0 = 1e9, fby1 = -1e9;
+for (let i = 0; i <= 600; i++) {
+  const t = -1 + (2 * i) / 600;
+  const xx = polyAtD(fourthCurve.x, t);
+  const yy = polyAtD(fourthCurve.y, t);
+  fbx0 = Math.min(fbx0, xx); fbx1 = Math.max(fbx1, xx);
+  fby0 = Math.min(fby0, yy); fby1 = Math.max(fby1, yy);
+}
+const ZOOM50_MAG = Math.min((fbx1 - fbx0) / (ZOOM50[1] - ZOOM50[0]), (fby1 - fby0) / (ZOOM50[3] - ZOOM50[2]));
+const zoom50 = {
+  n: "Fig. 50b",
+  title: "the fourth power, detail at the knot",
+  sub: `the window x ${ZOOM50[0]}…${ZOOM50[1]}, y ${ZOOM50[2]}…${ZOOM50[3]} of Fig. 50`,
+  fig: draw([{ ...fourthCurve, tone: 0 }], {
+    width: 620,
+    height: 460,
+    stations: 400,
+    window: ZOOM50,
+    marks: fourthCrossings.map(([x, y]) => ({ x, y, label: "", dx: 0, dy: 0, kind: "join" as const })),
+  }),
+  legend: [{ label: "the fourth-power curve", tone: 0 }],
+  below: `×${ZOOM50_MAG.toFixed(1)} · ${fourthCrossings.length} crossings in this window`,
+};
 
 // ── the Chebyshev's own speed pair, fed through the PH rule
 const speed47 = chebSpeedPair(4, 7);
@@ -988,7 +1022,12 @@ try {
     T4, T7's — so that only the rule changes.
   </p>
   <div class="cheb-gallery">
-    {rulePanels.map((p) => <ChebFigure {...p} />)}
+    {rulePanels.map((p) => (
+      <>
+        <ChebFigure {...p} />
+        {p.ruleId === "fourth" && <ChebFigure {...zoom50} />}
+      </>
+    ))}
   </div>
   <div class="cheb-wide">
     <ChebFigure {...bentPanel} />

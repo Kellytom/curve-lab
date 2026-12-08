@@ -740,6 +740,8 @@ export interface DrawOptions {
   stations?: number;
   marks?: DrawMark[];
   arrows?: DrawArrow[];
+  /** a fixed viewport [x0, x1, y0, y1], for a detail zoom of a larger figure */
+  window?: [number, number, number, number];
 }
 
 /**
@@ -770,10 +772,7 @@ export function draw(pieces: Piece[], opts: DrawOptions = {}): Draw {
     xs.push(a.from[0], a.to[0]);
     ys.push(a.from[1], a.to[1]);
   }
-  const x0 = Math.min(...xs);
-  const x1 = Math.max(...xs);
-  const y0 = Math.min(...ys);
-  const y1 = Math.max(...ys);
+  const [x0, x1, y0, y1] = opts.window ?? [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const w = x1 - x0 || 1;
   const h = y1 - y0 || 1;
   const scale = Math.min((width - 2 * pad) / w, (height - 2 * pad) / h);
