@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chebyshev analysis — curve-lab</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/vendor/pico.min.css">
+<link rel="stylesheet" href="/vendor/curve-lab-theme.css">
+<link rel="stylesheet" href="/vendor/app-shell.css">
+<script>
+  try {
+    const saved = Number(localStorage.getItem("curve-lab:type-scale"));
+    if (Number.isFinite(saved) && saved >= 0.5 && saved <= 2.5 && saved !== 1) {
+      document.documentElement.style.setProperty("--type-scale", String(saved));
+    }
+  } catch (e) {}
+</script>
+<style>
+  .report-lede { max-width: 90ch; line-height: 1.6; margin: 0 0 14px; }
+  .report-result { max-width: 90ch; margin: 8px 0 16px; font: 600 18px/1.5 Georgia, serif; color: #2a2118; }
+  .report-quote { max-width: 90ch; margin: 6px 0 16px; padding: 10px 16px; border-left: 3px solid #b03030; background: #fffdf7; line-height: 1.6; }
+  .report-table { border-collapse: collapse; width: auto; max-width: 100%; margin: 8px 0 20px; font: 12px/1.5 ui-monospace, Menlo, monospace; }
+  .report-table caption { text-align: left; padding: 0 0 6px; font: 600 13px Georgia, serif; color: #2a2118; }
+  .report-table th, .report-table td { border: 1px solid #e6dccb; padding: 4px 10px; text-align: left; }
+  .report-table th { background: #fffdf7; font-weight: 600; color: #4c4132; }
+  .report-list { max-width: 90ch; line-height: 1.6; }
+  .report-stamp { margin: 24px 0 0; font: 11px/1.6 ui-monospace, Menlo, monospace; color: #9c8a6a; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">skip to the content</a>
+<header class="site-header">
+  <div class="title-row">
+    <a class="brand" href="/">curve-lab</a>
+    <span class="draft" title="the working draft, not a published edition">draft A</span>
+    <span class="page-title">this page is <strong>the Chebyshev analysis</strong></span>
+  </div>
+  <div class="options">
+    <nav class="site-menu" aria-label="Main">
+      <ul class="menu-line">
+        <li><a href="/chebyshev/">the Chebyshev curves</a></li>
+        <li><a href="/">the hub</a></li>
+      </ul>
+    </nav>
+    <span class="type-size" role="group" aria-label="Type size">
+      <button type="button" data-type-step="-1" aria-label="smaller type" title="smaller type">A−</button>
+      <button type="button" data-type-reset data-type-readout title="reset the type to 100%">100%</button>
+      <button type="button" data-type-step="1" aria-label="larger type" title="larger type">A+</button>
+    </span>
+  </div>
+</header>
+<main id="main">
+  <h1>Are the found curves modified Chebyshev?</h1>
+  <p class="report-lede">The operator's question: <em>"we are investigating how modified cheb curves might be the
+basis for all the curves we have found."</em> This is the test, and its answer.</p>
+
+  <h2>What was tested</h2>
+  <p class="report-lede">Every catalogue curve is written as two coordinate polynomials, x(t) and y(t), so the question is asked one coordinate at a time. Two shapes of answer are allowed:</p>
+  <ul class="report-list">
+    <li><strong>affine</strong> — P(t) = α·T<sub>n</sub>(β·t + γ) + δ. The same Chebyshev shape, shifted and scaled in the parameter, shifted and scaled in the value. Four numbers.</li>
+    <li><strong>bent</strong> — P(t) = α·T<sub>m</sub>(u·t + v·t³) + δ. The same, with the cubic bend that <a href="/exp/">/exp/</a> measures inside the Chebyshev. This can only happen when the degree is 3m.</li>
+  </ul>
+  <p class="report-lede">Anything else is <strong>neither</strong>. A polynomial is not "modified Chebyshev" just because it is smooth, so the test has to be able to say no — and it must first be shown saying yes.</p>
+
+  <h2>How the test works</h2>
+  <p class="report-lede">T<sub>n</sub> has no t<sup>n−1</sup> term. So the parameter is shifted by h = −p<sub>n−1</sub>/(n·p<sub>n</sub>), which removes that term from P. The two highest remaining coefficients then fix β² in closed form, and every other coefficient is compared with α·T<sub>n</sub>(βt) in exact fractions. There is no search and no fit: a hit has residual exactly 0, a miss carries its relative coefficient error. The bent test does the same with the two coefficients of the bend and never takes a square root.</p>
+  <p class="report-lede">Degrees 2 and 3 are not evidence: every quadratic is an affine T<sub>2</sub> and every cubic an affine T<sub>3</sub>, by construction. Only degree 4 and above can fail.</p>
+
+  <h2>The controls: the test says yes first</h2>
+  <p class="report-lede">All controls pass. A Chebyshev coordinate must come back affine; a composed curve of /exp/ must come back bent. Both do, at residual 0.</p>
+  <table class="report-table"><thead><tr><th>control</th><th>must say</th><th>affine test</th><th>bent test</th></tr></thead><tbody><tr><td>x = T4</td><td>affine</td><td>affine · 0</td><td>neither · 1.00</td></tr><tr><td>y = T7</td><td>affine</td><td>affine · 0</td><td>neither · 1.00</td></tr><tr><td>x = T6</td><td>affine</td><td>affine · 0</td><td>bent · 0</td></tr><tr><td>y = T7</td><td>affine</td><td>affine · 0</td><td>neither · 1.00</td></tr><tr><td>x = T7</td><td>affine</td><td>affine · 0</td><td>neither · 1.00</td></tr><tr><td>y = T8</td><td>affine</td><td>affine · 0</td><td>neither · 1.00</td></tr><tr><td>T2(g), g = (t + 1/2 t³)/(1 + 1/2)</td><td>bent</td><td>neither · 1.00</td><td>bent · 0</td></tr><tr><td>T3(g), g = (t + 1/2 t³)/(1 + 1/2)</td><td>bent</td><td>neither · 1.00</td><td>bent · 0</td></tr><tr><td>T4(g), g = (t + 1/3 t³)/(1 + 1/3)</td><td>bent</td><td>neither · 1.00</td><td>bent · 0</td></tr></tbody></table>
+
+  <h2>The result</h2>
+  <p class="report-lede">The catalogue file holds 441 rows. 213 are polynomial formula pairs and were tested; 228 are polylines or sampled paths and are not polynomials, so the test does not apply to them and they are counted as such. Of the tested coordinates, 419 have degree 4 or more and can fail the test; 7 are of degree 2 or 3 and are not evidence either way.</p>
+  <p class="report-result"><strong>0 of 419</strong> coordinates are an affine Chebyshev; <strong>0</strong> are a bent Chebyshev.</p>
+  <table class="report-table"><caption>Coordinates of degree 4 or more, by degree</caption><thead><tr><th>degree</th><th>coordinates</th><th>affine</th><th>bent</th></tr></thead><tbody><tr><td>4</td><td>4</td><td>0</td><td>0</td></tr><tr><td>5</td><td>5</td><td>0</td><td>0</td></tr><tr><td>6</td><td>6</td><td>0</td><td>0</td></tr><tr><td>7</td><td>41</td><td>0</td><td>0</td></tr><tr><td>8</td><td>57</td><td>0</td><td>0</td></tr><tr><td>9</td><td>62</td><td>0</td><td>0</td></tr><tr><td>10</td><td>64</td><td>0</td><td>0</td></tr><tr><td>11</td><td>64</td><td>0</td><td>0</td></tr><tr><td>12</td><td>1</td><td>0</td><td>0</td></tr><tr><td>13</td><td>27</td><td>0</td><td>0</td></tr><tr><td>14</td><td>2</td><td>0</td><td>0</td></tr><tr><td>15</td><td>83</td><td>0</td><td>0</td></tr><tr><td>17</td><td>1</td><td>0</td><td>0</td></tr><tr><td>19</td><td>1</td><td>0</td><td>0</td></tr><tr><td>23</td><td>1</td><td>0</td><td>0</td></tr><tr><td><strong>all</strong></td><td><strong>419</strong></td><td><strong>0</strong></td><td><strong>0</strong></td></tr></tbody></table>
+  <p class="report-lede">The test was run a second time on the other object: the curve built from each row's stored speed pair, which is what the plates draw. Across 220 curves and 440 coordinates it also finds <strong>0 affine and 0 bent</strong>. The two objects are known to disagree for the 40 polynomial curves (the open R7 question), but they agree on this answer.</p>
+  <p class="report-lede">The nearest misses are not near. Closest coordinates to an affine Chebyshev:</p>
+  <table class="report-table"><thead><tr><th>curve</th><th>coordinate</th><th>degree</th><th>residual</th></tr></thead><tbody><tr><td>c-0243 wave-2x2of5-3</td><td>x(t)</td><td>15</td><td>8.13e-7</td></tr><tr><td>c-0160 wave-2of5-5</td><td>x(t)</td><td>15</td><td>8.24e-7</td></tr><tr><td>c-0247 wave-5of12-5</td><td>x(t)</td><td>15</td><td>9.47e-7</td></tr><tr><td>c-0240 wave-3of8-5</td><td>x(t)</td><td>15</td><td>2.02e-6</td></tr><tr><td>c-0193 wave-2of5-4</td><td>x(t)</td><td>13</td><td>2.07e-6</td></tr><tr><td>c-0238 lace-1of3-3of8-3</td><td>x(t)</td><td>15</td><td>2.88e-6</td></tr></tbody></table>
+
+
+  <h2>The difference, algebraically</h2>
+  <p class="report-lede">T<sub>n</sub>'s coefficient of t<sup>n−2</sup> is fixed by the degree:
+  <strong>−n·2<sup>n−3</sup></strong>. A modification that keeps the degree is an affine change of t,
+  so it can only shift the parameter (killing the t<sup>n−1</sup> term) and scale the value (setting
+  the leading coefficient to 2<sup>n−1</sup>). The t<sup>n−2</sup> coefficient must then still be that
+  number, which is the exact condition <strong>4·c / p<sub>n</sub> = −n</strong> — both sides
+  fractions, no measurement.</p>
+  <table class="report-table"><caption>The first eight of 316; 0 match in all</caption><thead><tr><th>curve</th><th>n</th><th>4·c / p<sub>n</sub></th><th>must be</th><th>difference</th></tr></thead><tbody><tr><td>c-0001 amper · x(t)</td><td>7</td><td>-212408/135</td><td>-7</td><td>-211463/135</td></tr><tr><td>c-0001 amper · y(t)</td><td>7</td><td>-1183/3</td><td>-7</td><td>-1162/3</td></tr><tr><td>c-0001a amper-thin · x(t)</td><td>7</td><td>-212408/135</td><td>-7</td><td>-211463/135</td></tr><tr><td>c-0001a amper-thin · y(t)</td><td>7</td><td>-1183/3</td><td>-7</td><td>-1162/3</td></tr><tr><td>c-0002 euler-hook · x(t)</td><td>9</td><td>-73/4</td><td>-9</td><td>-37/4</td></tr><tr><td>c-0002 euler-hook · y(t)</td><td>11</td><td>44/45</td><td>-11</td><td>539/45</td></tr><tr><td>c-0003 swan · x(t)</td><td>9</td><td>-2439/112</td><td>-9</td><td>-1431/112</td></tr><tr><td>c-0003 swan · y(t)</td><td>11</td><td>-176/45</td><td>-11</td><td>319/45</td></tr></tbody></table>
+  <p class="report-lede">The mismatch is at t<sup>n−2</sup>, the first coefficient a shift cannot
+  touch, so no affine change of t repairs it; the only modifier that can changes the degree — the
+  cubic bend, a polynomial of degree 3n — and the bent test already covers that. A Chebyshev
+  polynomial has no rational root except t = 0, when n is odd; a catalogue coordinate's stations are
+  rational and named.</p>
+
+  <h2>What kind of polynomial they are</h2>
+  <p class="report-lede">Every polynomial of degree n is exactly a sum of Chebyshev polynomials on
+  its box: P(t) = Σ c<sub>k</sub>·T<sub>k</sub>(u) with u = 2t − 1. A change of basis in whole-number
+  fractions, no trigonometry. In that basis a Chebyshev curve is <strong>one term</strong>;
+  a catalogue coordinate is a full sum: every term present, the largest only about one to two times
+  the next, and keeping four terms provably changes the curve by a large share of the largest.</p>
+  <table class="report-table"><caption>The same polynomial in the Chebyshev basis, exactly</caption><thead><tr><th>formula</th><th>degree</th><th>terms</th><th>largest</th><th>next</th><th>ratio</th><th>cost of keeping 4</th></tr></thead><tbody><tr><td>c-0001 amper · x(t)</td><td>7</td><td>8 of 8</td><td>c2 = 2631/4096</td><td>c1 = 4345/8192</td><td>5262/4345</td><td>54983/430080</td></tr><tr><td>c-0002 euler-hook · x(t)</td><td>9</td><td>10 of 10</td><td>c1 = 1580623/655360</td><td>c2 = 2333969/1638400</td><td>65315/38578</td><td>8145841/65536000</td></tr><tr><td>c-0003 swan · x(t)</td><td>9</td><td>10 of 10</td><td>c3 = 20675/4096</td><td>c1 = -44525/16384</td><td>-3308/1781</td><td>6338365/8257536</td></tr><tr><td>T7(2t − 1), a Chebyshev curve on the same box</td><td>7</td><td>1 of 8</td><td>c7 = 1</td><td>—</td><td>—</td><td>1</td></tr></tbody></table>
+  <p class="report-lede">c-0001's x(t) written out: <code>-34789/215040·T0 + 4345/8192·T1 + 2631/4096·T2 + 2259/8192·T3 + 405/2048·T4 − 4931/40960·T5 + 91/12288·T6 − 3/57344·T7</code></p>
+  <p class="report-lede">The classification is about density, not shape: a Chebyshev curve is one term,
+  a catalogue coordinate is a dense sum. A short Chebyshev formula cannot stand in for one of our
+  curves, because the dropped terms are not small. The exact simplifications that do not change the
+  curve are the station factorisation of the speed pair and the even–odd split.</p>
+
+  <h2>The best classification: exact PH curves</h2>
+  <p class="report-lede">The row curves are classified by one identity: x = ∫(u² − v²), y = ∫2uv, so
+  <strong>x′² + y′² = (u² + v²)²</strong> — a perfect square. That is a Pythagorean-hodograph curve; a
+  random pair of polynomials would not meet it. All <strong>220 of 220</strong>
+  stored speed pairs do.</p>
+  <table class="report-table"><caption>The classification of the stored speed pairs</caption><thead><tr><th>class</th><th>curves</th><th>what it is</th><th>example</th></tr></thead><tbody><tr><td>PH, all of them</td><td>220</td><td>x′² + y′² = (u² + v²)²</td><td>every row</td></tr><tr><td>station form, complete</td><td>90</td><td>both speeds a scalar times rational linear factors</td><td>c-0008 u-bowl</td></tr><tr><td>station form, partial</td><td>112</td><td>one speed factors, the other has no rational root</td><td>c-0057 lace</td></tr><tr><td>found or fitted</td><td>12</td><td>no rational root at all</td><td>c-0001 amper</td></tr><tr><td>decimal coefficients</td><td>6</td><td>a fit stored as decimals</td><td>c-0002 euler-hook</td></tr></tbody></table>
+  <p class="report-lede">Not random: every one is PH by an identity; 90 are
+  additionally a product of rational linear factors with the stations in their names;
+  12 are found polynomials, still PH. What is random is the choosing of those,
+  not the algebra of any of them.</p>
+  <p class="report-lede">The two kinds of curve meet at the speed: a Chebyshev curve is the integral of
+  its own speed pair, C = ∫(a·U<sub>a−1</sub>, b·U<sub>b−1</sub>), while our curves integrate
+  (u² − v², 2uv). No Chebyshev curve is PH — its leg speed √(a⁴ + b⁴) is never rational — but feeding
+  its speed components through the PH rule gives an exact PH curve (T4, T7: degree 13 × 10).</p>
+
+  <h2>The integration rules</h2>
+  <p class="report-lede">A speed pair must be integrated into a velocity. The natural family is the
+  integer powers of the complex speed, σ = (u + iv)<sup>k</sup>, expanded by the binomial: k = 0 a
+  line, k = 1 the direct rule (the Chebyshev's own), <strong>k = 2 the PH rule</strong> — the only
+  power whose length is a polynomial, u² + v² — and k ≥ 3 exact coordinates with a non-polynomial
+  speed. So there is one family, not two rules.</p>
+  <p class="report-lede">Ten named rules are in <code>RULES</code> and drawn on T4, T7's speed pair as
+  Figures 46–55 of /chebyshev/; the square rule on a bent speed is Figure 56.</p>
+  <h2>The falsifier</h2>
+  <p class="report-lede">The claim would be falsified by <strong>one</strong> coordinate with residual 0 that is not a control. None was found. So the statement "the catalogue is made of modified Chebyshev curves" is <strong>false</strong>: not one tested coordinate is an affine or a bent Chebyshev polynomial.</p>
+
+  <h2>What the answer means</h2>
+  <p class="report-quote">Chebyshev pairs supply the <strong>ornament</strong> — the loops, the crossings, the balanced turns, the hand-made concentration of turning — and exact pieces with integer legs that can be joined without a fit. They do not supply the catalogue's coordinates.</p>
+  <p class="report-lede">The reason is arithmetic. A catalogue coordinate is a product of <strong>rational</strong> stations, A·(1−2t)<sup>2m</sup>·∏(t − c). A Chebyshev polynomial is an integer polynomial with no rational root except t = 0 when n is odd. The two families share a shape language, not an equation.</p>
+
+  <h2>What to test next</h2>
+  <p class="report-lede">A coordinate can be Chebyshev-like in shape while its stations are rational. So the next test is on the station pattern: are the catalogue's stations the extrema of a Chebyshev after a <strong>rational</strong> reparametrisation, rather than an affine one? That is the open question this analysis hands on. Method and falsifier: <code>state/CHEBYSHEV-int.md</code>.</p>
+
+  <h2>Where the numbers come from</h2>
+  <p class="report-lede">Computed by <code>app/src/lib/chebyshev-catalogue.ts</code> from <code>data/curves.json</code> and <code>workbench/curve-registry.json</code> — the files the pages read — and written by <code>scripts/chebyshev_analysis.ts</code>. The same numbers are on <a href="/chebyshev/#result">/chebyshev/ (Part II)</a>, so the page and this report cannot drift apart without this script failing.</p>
+  <p class="report-lede">The material is the work of the last week: <a href="/exp/">/exp/</a> (the composed pairs), <a href="/exp-notes/">/exp-notes/</a> (the trials), <a href="/exp-survey/">/exp-survey/</a> (36 measured roots), <a href="/exp-drive/">/exp-drive/</a> (the three drivers), <a href="/picks/">/picks/</a> (the 40 row curves with their formulas) and <a href="/chebyshev/">/chebyshev/</a> (the exact family and its joins).</p>
+
+  <p class="report-stamp">Generated by <code>scripts/chebyshev_analysis.ts</code> · stamp: 2026-12-08 01:45</p>
+</main>
+<p class="served-at">served at <code>http://127.0.0.1:4321</code> — the report is generated; do not edit it by hand.</p>
+<script>
+  (function () {
+    var KEY = "curve-lab:type-scale", STEPS = [0.7,0.8,0.9,1,1.1,1.2,1.3,1.4,1.5,1.6,1.8,2], root = document.documentElement;
+    function read() { try { var v = Number(localStorage.getItem(KEY)); return Number.isFinite(v) && v >= 0.5 && v <= 2.5 ? v : 1; } catch (e) { return 1; } }
+    function apply(s) {
+      root.style.setProperty("--type-scale", String(s));
+      document.querySelectorAll("[data-type-readout]").forEach(function (el) { el.textContent = Math.round(s * 100) + "%"; });
+      try { localStorage.setItem(KEY, String(s)); } catch (e) {}
+    }
+    function next(from, dir) {
+      var list = dir > 0 ? STEPS : STEPS.slice().reverse();
+      for (var i = 0; i < list.length; i++) { if (dir > 0 ? list[i] > from + 0.001 : list[i] < from - 0.001) return list[i]; }
+      return from;
+    }
+    var scale = read(); apply(scale);
+    document.querySelectorAll("[data-type-step]").forEach(function (b) {
+      b.addEventListener("click", function () { scale = next(scale, Number(b.dataset.typeStep) || 1); apply(scale); });
+    });
+    document.querySelectorAll("[data-type-reset]").forEach(function (b) {
+      b.addEventListener("click", function () { scale = 1; apply(scale); });
+    });
+  })();
+</script>
+</body>
+</html>

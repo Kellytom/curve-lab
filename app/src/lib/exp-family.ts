@@ -427,7 +427,7 @@ export function figure(c: Curve, width = 620, height = 430, pad = 46, fast = fal
   };
 }
 
-function catmullRom(p: Array<[number, number]>): string {
+export function catmullRom(p: Array<[number, number]>): string {
   const at = (i: number) => p[Math.max(0, Math.min(p.length - 1, i))];
   let d = `M ${p[0][0].toFixed(2)} ${p[0][1].toFixed(2)}`;
   for (let i = 0; i < p.length - 1; i++) {

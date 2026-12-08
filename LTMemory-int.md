@@ -492,6 +492,19 @@ crossings and both turn counts live; a saved curve is its three drivers in
 - **Degree** is `2·max(deg p, deg q) + 1`; each new simple flat spot costs 2. The
   response to amplitude is not monotone (0, 0, 0, 5, 3, 3, 5 while scaling), so a
   design is measured, not predicted.
+- **Chebyshev curves are the exact skeleton under the family.** `C_ab(t) = (T_a(t), T_b(t))`
+  on `t ∈ [−1,1]`; both rows are whole numbers, the ends are square corners, and the leg
+  tangent is the integer vector `(a², b²)`. The measured table, the exact loop at `(1/2, 0)`,
+  the join matrices (90° free, 45° at ×√2) and the smoothness of a join (G2 against itself,
+  never G3 at a leg) are in `state/CHEBYSHEV-int.md`; the page is `/chebyshev/`.
+  **Answered 2026-12-07:** the catalogue is **not** modified Chebyshev — 0 of 419
+  coordinates (degree ≥ 4) are affine or bent Chebyshev, against controls that pass; in the
+  Chebyshev basis our positions are dense sums, not single terms. The catalogue is exact **PH**
+  curves: all 220 speed pairs satisfy `x′² + y′² = (u² + v²)²`, and 90 of them are station-form
+  (both speeds a scalar times rational linear factors). A Chebyshev curve is the integral of its own
+  speed pair and is never PH, because `a⁴ + b⁴` is never a square. The integration rules are the
+  powers of the complex speed; only the square keeps a polynomial speed. The analysis, its controls
+  and its report: `state/CHEBYSHEV-ANALYSIS-int.md`; the rules and their figures: `/chebyshev/` §14.
 
 ## Open
 

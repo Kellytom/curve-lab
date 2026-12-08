@@ -1286,6 +1286,26 @@ points, got 11"; the page now names the count and refuses to open it.
 - [ ] **A tile's leg distance is per curve** (500/600/750). Decide whether the series wants one
       number (500) — it costs 17 % on amper and 33 % on knot-loop-6. Rule: `state/LACE-int.md`.
 
+## The Chebyshev basis — answered 2026-12-07 (the analysis is done)
+
+The operator: "we are investigating how modified cheb curves might be the basis for all
+the curves we have found". The object, the exact legs, the joins, the smoothness and the
+test are in `state/CHEBYSHEV-int.md`; the page is `/chebyshev/` (Part I the curves, Part II
+the analysis); the maths is `app/src/lib/chebyshev-joins.ts` and
+`app/src/lib/chebyshev-catalogue.ts`; the guards are
+`tests/js/chebyshev-joins.test.ts` and `tests/js/chebyshev-catalogue.test.ts`.
+
+- [x] **Run the catalogue test — done 2026-12-07.** 419 coordinates of degree ≥ 4:
+  **0 affine Chebyshev, 0 bent**, against controls that pass at residual 0 (the
+  Chebyshev coordinates are affine; the composed `/exp/` curves are bent). The rows
+  object agrees: 0 of 440. Proof: `node scripts/chebyshev_analysis.ts --check`, the
+  report `state/CHEBYSHEV-ANALYSIS-int.md` and its twin
+  `app/public/chebyshev-analysis.html`.
+- [ ] **The next test: the stations.** A catalogue coordinate has **rational** stations;
+  a Chebyshev's are `cos(kπ/n)`. Ask whether the catalogue's stations are a Chebyshev's
+  extrema under a **rational** reparametrisation (not an affine one). Method and
+  falsifier to be written in `state/CHEBYSHEV-int.md` before the run.
+
 ## Open — the mixed border print — 2026-12-04
 
 - [ ] **The live `/rotator-mixed/` border**: a print-size control and an SVG/PNG export at the

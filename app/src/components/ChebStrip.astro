@@ -1,0 +1,45 @@
+---
+// One strip on /chebyshev/: a function of t drawn as a chart, not as geometry.
+//
+// Used for the diagonal coordinate x + y. A Chebyshev curve's box is square, so a
+// single-scale drawing of a function over t squashes it into the middle; a chart
+// with its own x and y scales is the honest picture of a trace.
+const { n, title, sub, points, zeros, below } = Astro.props as {
+  n: string;
+  title: string;
+  sub: string;
+  points: Array<[number, number]>;
+  zeros: number[];
+  below: string;
+};
+const W = 640;
+const H = 240;
+const PAD = 34;
+const ys = points.map((p) => p[1]);
+const y0 = Math.min(0, ...ys);
+const y1 = Math.max(0, ...ys);
+const px = (t: number): number => PAD + ((t + 1) / 2) * (W - 2 * PAD);
+const py = (v: number): number => H - PAD - ((v - y0) / (y1 - y0 || 1)) * (H - 2 * PAD);
+const path = points.map((p, i) => `${i ? "L" : "M"} ${px(p[0]).toFixed(1)} ${py(p[1]).toFixed(1)}`).join(" ");
+---
+
+<figure class="cheb-strip">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}: ${sub}`}>
+    <rect width={W} height={H} fill="#fffef9" stroke="#e6dccb" />
+    <text x="14" y="22" class="cheb-svg-title">{n} — {title}</text>
+    <text x="14" y="40" class="cheb-svg-sub">{sub}</text>
+    <line x1={PAD} y1={py(0)} x2={W - PAD} y2={py(0)} stroke="#d9c9a8" stroke-width="1" />
+    <line x1={px(-1)} y1={py(0) - 4} x2={px(-1)} y2={py(0) + 4} stroke="#c9b48f" />
+    <line x1={px(1)} y1={py(0) - 4} x2={px(1)} y2={py(0) + 4} stroke="#c9b48f" />
+    <text x={px(-1)} y={py(0) + 16} text-anchor="middle" class="cheb-svg-tick">t = −1</text>
+    <text x={px(1)} y={py(0) + 16} text-anchor="middle" class="cheb-svg-tick">t = 1</text>
+    <path d={path} fill="none" stroke="#2a2118" stroke-width="2" stroke-linejoin="round" />
+    {zeros.map((z) => (
+      <circle cx={px(z)} cy={py(0)} r="3.5" fill="#b03030" />
+    ))}
+    <text x={W - 12} y={H - 8} text-anchor="end" class="cheb-svg-foot">
+      sampled at {points.length} stations · the zeros are exact conditions, measured positions
+    </text>
+  </svg>
+  <figcaption class="cheb-below">{below}</figcaption>
+</figure>

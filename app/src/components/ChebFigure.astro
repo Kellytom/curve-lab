@@ -1,0 +1,100 @@
+---
+// One figure on /chebyshev/: a mapping from app/src/lib/chebyshev-joins.ts drawn
+// as SVG. This file only renders; every number comes from the module.
+//
+// The rules it keeps (state/READING-int.md, "Figures"): a figure number and a
+// title inside the figure, named axes, a legend at 15px, labels that stay legible
+// over the curve (a light halo behind every label), and the foot saying the
+// drawing is sampled while the rows are exact. +y up: the module flips the y axis
+// when it maps, and nothing here flips it again. Tick numbers are left out on
+// purpose: the curves cross the axes, so a number on the axis would sit under a
+// curve. The coordinates that matter are on the marks and in the caption.
+import type { Draw } from "../lib/chebyshev-joins.ts";
+
+interface Props {
+  fig: Draw;
+  n: string;
+  title: string;
+  sub: string;
+  foot?: string;
+  legend?: Array<{ label: string; tone: number }>;
+  note?: string;
+  /** a line under the figure, for the join angle (the operator asked for it below) */
+  below?: string;
+}
+
+const { fig, n, title, sub, foot, legend = [], note, below } = Astro.props;
+const TONES = ["#2a2118", "#7a3b00", "#1f5b33", "#9b2c2c", "#3b5a7a", "#6b5d49"];
+const tone = (i: number) => TONES[i % TONES.length];
+const axisX = fig.y0 <= 0 && fig.y1 >= 0;
+const axisY = fig.x0 <= 0 && fig.x1 >= 0;
+---
+
+<svg class="cheb-fig" viewBox={`0 0 ${fig.width} ${fig.height}`} role="img" aria-label={`${title}: ${sub}`}>
+  <rect width={fig.width} height={fig.height} fill="#fffef9" stroke="#e6dccb" />
+  <text x="14" y="22" class="cheb-svg-title">{n} — {title}</text>
+  <text x="14" y="40" class="cheb-svg-sub">{sub}</text>
+
+  {axisX && (
+    <line x1={fig.px(fig.x0)} y1={fig.py(0)} x2={fig.px(fig.x1)} y2={fig.py(0)}
+          stroke="#d9c9a8" stroke-width="1" />
+  )}
+  {axisY && (
+    <line x1={fig.px(0)} y1={fig.py(fig.y0)} x2={fig.px(0)} y2={fig.py(fig.y1)}
+          stroke="#d9c9a8" stroke-width="1" />
+  )}
+
+  {fig.parts.map((part) => (
+    <path d={part.d} fill="none" stroke={tone(part.tone)} stroke-width="2" stroke-linejoin="round" />
+  ))}
+
+  {fig.arrows.map((a) => {
+    const x1 = fig.px(a.from[0]);
+    const y1 = fig.py(a.from[1]);
+    const x2 = fig.px(a.to[0]);
+    const y2 = fig.py(a.to[1]);
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    const h = 7;
+    const head = `M ${x2} ${y2} L ${x2 - h * Math.cos(ang - 0.38)} ${y2 - h * Math.sin(ang - 0.38)} L ${x2 - h * Math.cos(ang + 0.38)} ${y2 - h * Math.sin(ang + 0.38)} Z`;
+    return (
+      <g>
+        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={tone(a.tone)} stroke-width="1.6" />
+        <path d={head} fill={tone(a.tone)} />
+      </g>
+    );
+  })}
+
+  {fig.marks.map((m) => (
+    <g>
+      <circle cx={fig.px(m.x)} cy={fig.py(m.y)} r={m.kind === "join" ? 4.5 : 3.5}
+              fill={m.kind === "join" ? "#b03030" : m.kind === "end" ? "#7a3b00" : "#2a2118"} />
+      {m.label && (
+        <text x={fig.px(m.x) + m.dx} y={fig.py(m.y) + m.dy} class="cheb-svg-num">{m.label}</text>
+      )}
+    </g>
+  ))}
+
+  {axisX && (
+    <text x={fig.px(fig.x1) - 4} y={fig.py(0) + 14} text-anchor="end" class="cheb-svg-axis">x</text>
+  )}
+  {axisY && (
+    <text x={fig.px(0) - 6} y={fig.py(fig.y1) + 14} text-anchor="end" class="cheb-svg-axis">y</text>
+  )}
+
+  {legend.length > 0 && (
+    <g transform={`translate(14 ${fig.height - 26})`}>
+      {legend.map((row, i) => (
+        <g transform={`translate(${i * 230} 0)`}>
+          <line x1="0" y1="-5" x2="20" y2="-5" stroke={tone(row.tone)} stroke-width="2" />
+          <text x="26" y="0" class="cheb-svg-legend">{row.label}</text>
+        </g>
+      ))}
+    </g>
+  )}
+
+  {note && <text x={fig.width - 12} y={fig.height - 8} text-anchor="end" class="cheb-svg-note">{note}</text>}
+  <text x="14" y={fig.height - 8} class="cheb-svg-foot">
+    {foot ?? "sampled · cubic chain (approximate) · +y up"}
+  </text>
+</svg>
+{below && <p class="cheb-below">{below}</p>}
