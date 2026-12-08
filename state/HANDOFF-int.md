@@ -4857,3 +4857,36 @@ now prints the files' numbers, 28/20/31.
 
 **Other session's work.** `state/PONDER-ARCHIVE-int.md` is modified and left; it is not this
 session's.
+
+## 2026-12-08 (later) — a rating and a pick on the figures that are not curve rows
+
+**What landed.**
+
+- **`FigureNote`** (Prisma): id, page, title, stars (0 none, 1–10), chosen, the
+  figure's own record (`source`) and a note. `/api/figure-notes` validates with zod and
+  saves in one transaction; `workbench/figure-notes.json` is the mirror and is now in
+  `scripts/sync-data.sh`. The operator's own words are rows 26–27 of `state/ASKS-int.md`.
+- **The row** — ten stars, `none`, `** chosen`, a status that says saved or not — is on
+  every curve card of `/cubic-chains/`. It opens on the stored value (the page reads the
+  table on the request), posts one field, and puts the old value back on a failure.
+  `app/scripts/check-figure-choice.mjs` clicks it and reads the database, and is in
+  `check-all.mjs`.
+- **The page opens with the list of pages where there are curves to choose**:
+  `/chebyshev/`, `/chebyshev-search/`, `/cubic-chains/`, `/picks/`, `/exp/`, `/plates/`,
+  `/zeta-spiral/`, each with what is there and why a choice belongs there.
+
+**The operator is using it.** While this was being written they rated **14c 9 chosen,
+14d 9 chosen, fig14 8 chosen, mixed14 9 chosen**. The rows are in the database and the
+mirror.
+
+**Titles.** The G3 card's invented title is gone at the operator's word (twice): it now
+shows the record's own name, `g3pair`. The other titles are unchanged.
+
+**Still open.** The same row is not yet on `/chebyshev-search/` or `/chebyshev/`; the ask
+row says so with the next step. "Add them to one place" is built as the **index of pages**;
+if the operator meant the curves themselves drawn on one page, that needs each page's
+figure definitions moved into a shared module, page by page.
+
+**Checks.** `astro check` 0 errors; `npm --prefix app run check` 0 errors (the same four
+pre-existing eslint warnings elsewhere); `check-pages /cubic-chains/` ok;
+`check-figure-choice.mjs` ok; `tests/figure-notes.test.mjs` 7/7 with `curve-notes`.
