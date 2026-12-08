@@ -36,6 +36,15 @@
    "chosen": true,
    "source": "out/chebyshev/mixed14.json",
    "updated": "2026-12-08T19:05:54.919Z"
+  },
+  {
+   "id": "zeta-spiral",
+   "page": "/zeta-spiral/",
+   "title": "Fig. 1 — the clock's walk, the S, from 0 to 21.022040",
+   "stars": 10,
+   "chosen": true,
+   "source": "app/src/lib/zeta-spiral.ts",
+   "updated": "2026-12-08T21:43:37.016Z"
   }
  ]
 }

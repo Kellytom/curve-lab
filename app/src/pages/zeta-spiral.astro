@@ -13,6 +13,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ChebFigure from "../components/ChebFigure.astro";
 import FigureChoice from "../components/FigureChoice.astro";
 import "../styles/figure-choice.css";
+import { readFigureNotes } from "../lib/figure-notes.ts";
 import { draw } from "../lib/chebyshev-joins.ts";
 import { rationalSpiral, riemannSiegelZ, rsTheta, ZERO_HEIGHTS, type Turn } from "../lib/zeta-spiral.ts";
 
@@ -20,6 +21,9 @@ const T1 = ZERO_HEIGHTS[0];
 const T2 = ZERO_HEIGHTS[1];
 const STEPS = 24;
 const spiral = rationalSpiral(0, T2, STEPS, 64);
+// the zero after the second: the long walk stops here ("take it to the next zero")
+const NEXT_ZERO = 25.010858;
+const zetaNote = (await readFigureNotes()).figures.find((f: any) => f.id === "zeta-spiral");
 
 // the station nearest each height, for the marks
 const nearest = (t: number): number => {
@@ -48,6 +52,21 @@ const fig = draw(
     ],
   },
 );
+
+// the walk carried on past the second zero, so the curve winds further; the
+// operator asked for it as a second figure, "from 0 to ?"
+const LONG_END = NEXT_ZERO;
+const LONG_STEPS = 30;
+const longSpiral = rationalSpiral(0, LONG_END, LONG_STEPS, 64);
+const longAt = (t: number): [number, number] =>
+  longSpiral.walk[Math.min(LONG_STEPS, Math.max(0, Math.round((t / LONG_END) * LONG_STEPS)))];
+const longFig = draw([{ name: "the walk to 50", points: longSpiral.walk, tone: 0 }], {
+  width: 720,
+  height: 520,
+  pad: 64,
+  stations: 800,
+  marks: [{ x: longAt(LONG_END)[0], y: longAt(LONG_END)[1], label: `t = ${LONG_END}`, dx: 8, dy: -10, kind: "join" }],
+});
 
 // the S the operator means: Z(t) itself, plotted against t. Sampled from the real
 // cosines, and labelled so; it crosses at the two heights to about 0.005.
@@ -119,9 +138,26 @@ const table = (list: Turn[]): Turn[] => list;
     below={`the clock starts at ${deg(spiral.theta0)}, reaches ${deg(rsTheta(T1))} at the first zero, and ends at ${deg(spiral.theta1)}`}
   />
 
+  <h2>The walk carried on — Fig. 2, 0 to the next zero</h2>
+  <p class="zeta-lede">
+    The same rational turns, continued to <strong>t = 25.010858</strong>, the zero after
+    21.022040. The walk is the arrow's own path, so carrying it on shows how the S keeps
+    winding: it does not close, and the turn per step grows with <code>ln(t/2π)</code>,
+    which is why the second figure uses thirty steps where the first uses twenty-four.
+  </p>
+  <ChebFigure
+    fig={longFig}
+    n="Fig. 2"
+    title={`the clock's walk, from 0 to ${LONG_END}`}
+    sub="the same rational turns carried on; the curve does not close"
+    foot="sampled · rational turns, exact at the stations · +y up"
+    legend={[{ label: `the walk to t = ${LONG_END}`, tone: 0 }]}
+    note={`${LONG_STEPS} steps · worst turn error ${longSpiral.worstTurnError.toFixed(3)}°`}
+  />
+
   <h2>The S itself — Z(t) plotted against t</h2>
   <p class="zeta-lede">
-    The walk above is the clock's arrow. The S the eye looks for is the zeta curve
+    The walks above are the clock's arrow. The S the eye looks for is the zeta curve
     <strong>Z(t)</strong> on the critical line, drawn here with <code>t</code> across and
     <code>Z(t)</code> up: it starts at ζ(½) = −1.4603, dips, and crosses zero at
     14.134725, then climbs and crosses again at 21.022040. Every value is a real cosine
@@ -130,7 +166,7 @@ const table = (list: Turn[]): Turn[] => list;
   </p>
   <ChebFigure
     fig={zFig}
-    n="Fig. 2"
+    n="Fig. 3"
     title="Z(t), the zeta curve — the S"
     sub="the wave on the critical line; it crosses at the two zeros"
     foot="sampled · real cosines at 600 stations · not exact"
@@ -141,8 +177,10 @@ const table = (list: Turn[]): Turn[] => list;
     <FigureChoice
       id="zeta-spiral"
       page="/zeta-spiral/"
-      title="the Riemann–Siegel spiral, from rational turns"
+      title="Fig. 1 — the clock's walk, the S, from 0 to 21.022040"
       source="app/src/lib/zeta-spiral.ts"
+      stars={zetaNote?.stars ?? 0}
+      chosen={zetaNote?.chosen ?? false}
     />
   </div>
 
