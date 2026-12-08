@@ -26,6 +26,7 @@ import {
   ringAt,
   ruleCurve,
   solveG3,
+  zoomOnCrossings,
   speedFromRoots,
   symmetricStations,
   type Piece,
@@ -46,6 +47,33 @@ let figNo = 0;
 const panel = (p: Omit<Panel, "n">): Panel => ({ ...p, n: `Fig. ${++figNo}` });
 
 const countCrossings = (c: { x: number[]; y: number[] }): number => crossings(c, [-1, 1], 64).length;
+
+/** the detail of a curve whose full view is dominated by long legs */
+const zoomPanel = (parent: Panel, n: string, piece: Piece): Panel | null => {
+  const z = zoomOnCrossings(piece);
+  if (!z) return null;
+  const pts = crossings({ x: piece.x, y: piece.y }, [-1, 1], 96).map(([t]) => [
+    polyAtD(piece.x, t),
+    polyAtD(piece.y, t),
+  ]);
+  const inside = pts.filter(
+    ([x, y]) => x >= z.window[0] && x <= z.window[1] && y >= z.window[2] && y <= z.window[3],
+  );
+  return {
+    n,
+    title: `${parent.title} — detail`,
+    sub: "the window round the crossing knot; the full view is mostly legs",
+    fig: draw([{ ...piece, tone: 0 }], {
+      width: 620,
+      height: 440,
+      stations: 900,
+      window: z.window,
+      marks: inside.map(([x, y]) => ({ x, y, label: "", dx: 0, dy: 0, kind: "join" as const })),
+    }),
+    legend: [{ label: "the curve", tone: 0 }],
+    below: `×${z.mag.toFixed(1)} · ${z.crossings} crossings on the curve, ${inside.length} in this window`,
+  };
+};
 
 // ── 1 · higher degrees in the station form
 const highDegrees = [7, 8, 9, 10].map((d) => {
@@ -75,9 +103,12 @@ const bendCases = [0, 0.25, 0.5, 1, 2].map((cNum) => {
 const cheb47 = chebSpeedPair(4, 7);
 const cubic = speedFromRoots([1 / 6, 1 / 2, 5 / 6], 7);
 const mixedCases = [
-  { label: "u = 4·U3 (Chebyshev), v = a station cubic", u: cheb47.u, v: cubic },
-  { label: "u = a station cubic, v = 7·U6 (Chebyshev)", u: cubic, v: cheb47.v },
-  { label: "u = 1, v = 4(t − 1/2)", u: [1], v: speedFromRoots([1 / 2], 4) },
+  // Fig. 13's pair, modified: the Chebyshev speed on x, the station on y, bent once
+  { label: "u = 4·U3 (Chebyshev), v = a bent station cubic (c = 1)", u: cheb47.u, v: [0, 14 / 3, 0, 7 / 3], keep: false },
+  { label: "u = a station cubic, v = 7·U6 (Chebyshev)", u: cubic, v: cheb47.v, keep: true },
+  { label: "u = a station quartic, v = 7·U6 (Chebyshev)", u: speedFromRoots([1 / 8, 3 / 8, 5 / 8, 7 / 8], 5), v: cheb47.v, keep: true },
+  { label: "u = an asymmetric station cubic, v = 7·U6 (Chebyshev)", u: speedFromRoots([1 / 8, 1 / 3, 3 / 4], 7), v: cheb47.v, keep: true },
+  { label: "u = a station cubic, v = 5·U4 (Chebyshev)", u: cubic, v: chebSpeedPair(3, 5).v, keep: true },
 ].map((m) => {
   const c = ruleCurve(m.u, m.v, square);
   return { ...m, c, cross: countCrossings(c) };
@@ -136,6 +167,7 @@ const highPanels = highDegrees.map((h) =>
     below: `${h.cross} crossings`,
   }),
 );
+const highZoomed = highPanels.map((p, i) => ({ parent: p, zoom: zoomPanel(p, `${p.n}b`, highDegrees[i].c) }));
 const cubePanels = cubeCases.map((c) =>
   panel({
     title: `the cube rule on speeds of degree ${c.d}`,
@@ -145,6 +177,7 @@ const cubePanels = cubeCases.map((c) =>
     below: `cube: ${c.cross} crossings · square: ${c.crossSquare}`,
   }),
 );
+const cubeZoomed = cubePanels.map((p, i) => ({ parent: p, zoom: zoomPanel(p, `${p.n}b`, cubeCases[i].c) }));
 const bendPanels = bendCases.map((b) =>
   panel({
     title: `the bend at c = ${b.cNum}`,
@@ -154,15 +187,74 @@ const bendPanels = bendCases.map((b) =>
     below: `${b.cross} crossings`,
   }),
 );
-const mixedPanels = mixedCases.map((m) =>
-  panel({
+const mixedPanels = mixedCases.map((m, i) => {
+  const base = {
     title: m.label,
-    sub: "one coordinate's speed from each family, integrated with the square rule",
-    fig: draw([{ ...m.c, tone: 0 }], { width: 620, height: 400, stations: 260 }),
+    sub: m.keep
+      ? "one axis from the Chebyshev family, the other from a station product; the square rule"
+      : "Fig. 13's pair, bent once: a loop appears, but the leg still dominates",
+    fig: draw([{ ...m.c, tone: 0 }], { width: 620, height: 400, stations: 300 }),
     legend: [{ label: "the mixed pair", tone: 0 }],
-    below: `${m.cross} crossings`,
-  }),
-);
+    below: `${m.cross} crossings${m.keep ? "" : " — kept for the record, not for the collection"}`,
+  };
+  return i < 2 ? panel(base) : { ...base, n: `Fig. 14${"bcdefg"[i - 2]}` };
+});
+// ── 4a · the Bézier control polygon of Fig. 14, from the exported exact controls
+let bezierPanel: Panel | null = null;
+try {
+  const exp = JSON.parse(
+    readFileSync(path.join(repoRoot(), "out/chebyshev/fig14.json"), "utf8"),
+  ) as { bezier: { x: string[]; y: string[]; yAtDegree13: string[] } };
+  const frac = (s: string): number => {
+    const [a, b] = s.split("/");
+    return Number(a) / Number(b ?? 1);
+  };
+  const cx = exp.bezier.x.map(frac);
+  const cy = (exp.bezier.yAtDegree13 ?? exp.bezier.y).map(frac);
+  const poly: Piece = { name: "the control polygon", x: [], y: [], points: cx.map((x, i) => [x, cy[i]] as [number, number]) };
+  const curve = ruleCurve(
+    speedFromRoots([1 / 6, 1 / 2, 5 / 6], 7),
+    chebSpeedPair(4, 7).v,
+    square,
+  );
+  // the curve's own box, for a window the polygon cannot swamp
+  let bx0 = Infinity, bx1 = -Infinity, by0 = Infinity, by1 = -Infinity;
+  for (let i = 0; i <= 600; i++) {
+    const t = -Math.cos((Math.PI * i) / 600);
+    const x = polyAtD(curve.x, t), y = polyAtD(curve.y, t);
+    bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x);
+    by0 = Math.min(by0, y); by1 = Math.max(by1, y);
+  }
+  const size = Math.max(bx1 - bx0, by1 - by0);
+  const mx = (bx0 + bx1) / 2, my = (by0 + by1) / 2;
+  const furthest = Math.max(...cx.map((x, i) => Math.hypot(x - mx, cy[i] - my))) / size;
+  const padW = size * 0.15;
+  bezierPanel = panel({
+    title: "Fig. 14 with its Bézier control polygon",
+    sub: `degree 13 in x, 10 in y: ${cx.length} + ${cy.length} exact control points`,
+    fig: draw(
+      [
+        { ...curve, tone: 0 },
+        { ...poly, tone: 5 },
+      ],
+      {
+        width: 640,
+        height: 440,
+        stations: 300,
+        window: [bx0 - padW, bx1 + padW, by0 - padW, by1 + padW],
+        marks: cx.map((x, i) => ({ x, y: cy[i], label: "", dx: 0, dy: 0, kind: "end" as const })),
+      },
+    ),
+    legend: [
+      { label: "the curve", tone: 0 },
+      { label: "its control polygon", tone: 5 },
+    ],
+    below: `the furthest handle sits ${furthest.toFixed(1)}× the curve's size from its middle; exact fractions in out/chebyshev/fig14.json`,
+  });
+} catch {
+  bezierPanel = null;
+}
+
 const g3Panel = g3Win?.sol
   ? panel({
       title: `a G3 join inside the curves: T${g3Win.a}, T${g3Win.b} and T${g3Win.c}, T${g3Win.d}`,
@@ -323,7 +415,14 @@ const ringClosedPanel = panel({
     degree 2d + 1. Speeds of degree 7 to 10 give positions of degree 15, 17, 19 and 21 — all exact,
     all PH. The question is whether the shapes are still worth having.
   </p>
-  <div class="cheb-gallery">{highPanels.map((p) => <ChebFigure {...p} />)}</div>
+  <div class="cheb-gallery">
+    {highZoomed.map((z) => (
+      <>
+        <ChebFigure {...z.parent} />
+        {z.zoom && <ChebFigure {...z.zoom} />}
+      </>
+    ))}
+  </div>
   <p class="cheb-caption">
     Verdict: <strong>it works, and it gets denser.</strong> The crossing counts rise with the degree,
     so the family continues; the price is a formula whose coefficients grow quickly, and the drawing is
@@ -335,7 +434,14 @@ const ringClosedPanel = panel({
     The cube rule has not been aimed at anything. Here it is on three station speed pairs, beside the
     same pairs under the square rule.
   </p>
-  <div class="cheb-gallery">{cubePanels.map((p) => <ChebFigure {...p} />)}</div>
+  <div class="cheb-gallery">
+    {cubeZoomed.map((z) => (
+      <>
+        <ChebFigure {...z.parent} />
+        {z.zoom && <ChebFigure {...z.zoom} />}
+      </>
+    ))}
+  </div>
   <p class="cheb-caption">
     Verdict: <strong>a new family, not a better one.</strong> The cube gives long sweeps with loops at
     one end, and its crossing counts are not automatically higher than the square's. It is exact but
@@ -356,13 +462,41 @@ const ringClosedPanel = panel({
 
   <h2>4 · Mixed pairs</h2>
   <p class="cheb-lede">
-    One coordinate's speed from the Chebyshev family (a·U) and the other from a station product, then
-    the square rule. Nothing forbids it: the rule takes any two polynomial speeds.
+    Fig. 14 put a station cubic on x and the Chebyshev speed 7·U6 on y, and it reads as a real form:
+    a big loop, a small loop, and a leg. The operator asked for more of that and to ignore the
+    Chebyshev-on-x version unless it could be modified. It can be bent — Fig. 13 shows the bent
+    attempt — but the leg still dominates, so it stays out of the collection. Figs 14b–14e are the
+    siblings of Fig. 14: the station quartic, an asymmetric station cubic, and 5·U4 on y.
   </p>
   <div class="cheb-gallery">{mixedPanels.map((p) => <ChebFigure {...p} />)}</div>
   <p class="cheb-caption">
-    Verdict: <strong>exact and legal, but not a new species.</strong> A mixed pair is PH and exact, and
-    its shape is that of the two factors it was made from; it adds combinations, not a family of its own.
+    Verdict: <strong>the Chebyshev-on-y mixes earn their place; the Chebyshev-on-x pair does not.</strong>
+    A mixed pair is exact PH, and which axis takes which family decides whether the result reads as a
+    form or as a line. The station cubic with 7·U6 is the keeper; its siblings are variations on the
+    same spacing of loops; the reversed pair is ignored as the operator asked.
+  </p>
+
+  <h2>4a · The Bézier form — the same polynomials</h2>
+  <p class="cheb-lede">
+    Every polynomial of degree n is exactly a Bézier curve of degree n: the power basis and the
+    Bernstein basis span the same space, and the change between them is a linear map in whole-number
+    fractions. So our curves are not "like" high-degree Béziers; they <em>are</em> high-degree Béziers
+    of their own degree. Fig. 14 is a degree-13 Bézier in x and a degree-10 one in y, and its 14 + 11
+    control points are in the export (<code>out/chebyshev/fig14.json</code>) as exact fractions.
+    Chebyshev curves convert the same way; the Chebyshev basis is the better one for truncation, the
+    Bernstein basis for handles and subdivision — two ways of holding one curve.
+  </p>
+  {bezierPanel ? (
+    <ChebFigure {...bezierPanel} />
+  ) : (
+    <p class="cheb-lede">The control points are in the export; run the export script to draw them here.</p>
+  )}
+  <p class="cheb-caption">
+    Verdict: <strong>the relationship is identity, and the control polygon shows why exports use cubic
+    spans.</strong> The 14 handles of a degree-13 curve sit far from the curve and pull on the whole
+    length at once; Inkscape's editor holds cubics, so the curve goes out as a chain of 48 cubic spans
+    whose measured deviation is 0.010% of its size. High-degree Bézier is not a different curve — it is
+    the same curve held in a different basis, and a cubic chain is the approximation the editor needs.
   </p>
 
   <h2>5 · The join as a selection rule</h2>

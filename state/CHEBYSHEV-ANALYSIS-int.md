@@ -1,6 +1,6 @@
 # Are the found curves modified Chebyshev? — the analysis
 
-Written 2026-12-07 · stamp: 2026-12-08 02:41
+Written 2026-12-07 · stamp: 2026-12-08 15:05
 
 The operator's question: **"we are investigating how modified cheb curves might be the
 basis for all the curves we have found."** This is the test, and its answer.
@@ -205,6 +205,19 @@ All seven avenues were tried on 2026-12-07 and drawn on /chebyshev-search/. Meas
 | placing: the ring | gap √2·(R − 2); closes at R = 2, spreads like black squares above |
 
 The page computes each number; this table is the reading copy of it.
+
+## The Bézier form: the same polynomials
+
+A polynomial of degree n is exactly a Bézier of degree n — the power and Bernstein bases span the same
+space, and the change is exact in fractions (app/src/lib/bezier-form.ts). So our curves are not like
+high-degree Béziers; they are high-degree Béziers of their own degree. Fig. 14 (station cubic on x,
+7·U6 on y) is degree 13 in x and 10 in y; its control points are exact fractions in
+out/chebyshev/fig14.json.
+
+The high-degree form is unusable as handles — the furthest control point sits many times the curve's
+size from its middle — so the Inkscape export is a chain of 48 four-point cubic spans, measured at
+**0.010% of the size**. Chebyshev curves convert the same way: the Chebyshev basis is for truncation,
+Bernstein for handles. Two chairs, one curve.
 
 ## The falsifier
 

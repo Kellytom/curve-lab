@@ -830,6 +830,72 @@ export function ringAt(a: number, b: number, R: number, count = 4): RingResult {
   return { pieces, legs, gaps };
 }
 
+
+/**
+ * The window that frames a curve's dense part.
+ *
+ * A high-degree curve's full view is mostly legs: the loops sit in one small
+ * region, and a window round the crossing points alone can collapse to a single
+ * point (many pairs meet at one place). So the window is found by density — the
+ * sample with the most neighbours within a small radius — which lands on the
+ * loops and keeps the window big enough to see them.
+ */
+export interface ZoomOn {
+  window: [number, number, number, number];
+  mag: number;
+  crossings: number;
+}
+
+export function zoomOnCrossings(piece: Piece, n = 1200): ZoomOn | null {
+  const pts: Array<[number, number]> = [];
+  for (let i = 0; i <= n; i++) {
+    const t = -Math.cos((Math.PI * i) / n); // −1 → 1, even in θ
+    pts.push([polyAtD(piece.x, t), polyAtD(piece.y, t)]);
+  }
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) {
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+    y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  const size = Math.max(x1 - x0, y1 - y0) || 1;
+  const r = size * 0.02;
+  // the densest sample: count neighbours within r, on a small grid
+  const cell = (v: number): number => Math.floor(v / r);
+  const grid = new Map<string, Array<[number, number]>>();
+  for (const p of pts) {
+    const key = `${cell(p[0])},${cell(p[1])}`;
+    const list = grid.get(key) ?? [];
+    list.push(p);
+    grid.set(key, list);
+  }
+  let best: [number, number] = pts[0];
+  let bestCount = -1;
+  for (const p of pts) {
+    let count = 0;
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (const q of grid.get(`${cell(p[0]) + dx},${cell(p[1]) + dy}`) ?? []) {
+          if (Math.hypot(q[0] - p[0], q[1] - p[1]) <= r) count += 1;
+        }
+      }
+    }
+    if (count > bestCount) {
+      bestCount = count;
+      best = p;
+    }
+  }
+  const near = pts.filter((q) => Math.hypot(q[0] - best[0], q[1] - best[1]) <= r * 4);
+  const wx0 = Math.min(...near.map((q) => q[0]));
+  const wx1 = Math.max(...near.map((q) => q[0]));
+  const wy0 = Math.min(...near.map((q) => q[1]));
+  const wy1 = Math.max(...near.map((q) => q[1]));
+  const pad = size * 0.03;
+  const win: [number, number, number, number] = [wx0 - pad, wx1 + pad, wy0 - pad, wy1 + pad];
+  const mag = Math.min((x1 - x0) / (win[1] - win[0]), (y1 - y0) / (win[3] - win[2]));
+  const cs = crossings({ x: piece.x, y: piece.y }, [-1, 1], 96);
+  return { window: win, mag, crossings: cs.length };
+}
+
 // ---------------------------------------------------------------- the drawing
 
 export interface DrawMark {

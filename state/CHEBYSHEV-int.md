@@ -175,6 +175,32 @@ page's own code.
 Code: `app/src/pages/chebyshev-search.astro`; the maths: `solveG3`, `ringAt`,
 `speedFromRoots`, `symmetricStations` in `app/src/lib/chebyshev-joins.ts`.
 
+
+## 3d · The Bézier form — the same polynomials (2026-12-08)
+
+The operator: "is there any relationship between our found curves and high degree beziers? ...
+right now all i see is they are both polynomials."
+
+- **The relationship is identity, not analogy.** A polynomial of degree n is exactly a Bézier of
+  degree n: `P = Σ a_k t^k = Σ b_k C(n,k) t^k (1−t)^{n−k}`, and the change of basis is exact in
+  whole-number fractions (`app/src/lib/bezier-form.ts`: `powerToBezier`, `bezierToPower`, `elevate`,
+  `split`). So every catalogue curve and every Chebyshev curve already *is* a high-degree Bézier of
+  its own degree. "Both polynomials" is the whole relationship, and it is total.
+- **Fig. 14's exact controls.** The mixed pair (station cubic on x, 7·U6 on y) is degree 13 in x and
+  10 in y; its 14 + 11 control points are exact fractions in `out/chebyshev/fig14.json`. The furthest
+  handle sits many times the curve's size from its middle, which is why a drawing program cannot use
+  the high-degree form directly: one handle pulls on the whole length.
+- **What the export is.** `scripts/export_chebyshev_fig14.ts` writes `out/chebyshev/fig14.svg` (48
+  four-point cubic spans, analytic tangents at every station, +y up through one flip group, 100 mm
+  long side) and `fig14.json` (the spans, the exact Bézier controls, the formula, the measured
+  deviation **0.010% of the size**). The chain is the drawing; the rows are the record.
+- **Chebyshev curves convert the same way.** `T_n` is a degree-n Bézier like anything else; the
+  Chebyshev basis is the better one for truncation (the tail bound is Σ|c_k|), the Bernstein basis for
+  handles and subdivision. Two chairs, one curve.
+- **The page:** `/chebyshev-search/` §4a, Fig. 15 (the curve and its control polygon).
+- **Guards:** `tests/js/bezier-form.test.ts` (both directions exact, elevation, the de Casteljau
+  split at ½, the export's 14 + 11 controls and its deviation).
+
 ## 4 · The measured family (this is the evidence table)
 
 Counted with the one crossing counter (`crossings`, the `/exp/` routine) on
