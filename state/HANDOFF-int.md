@@ -4890,3 +4890,35 @@ figure definitions moved into a shared module, page by page.
 **Checks.** `astro check` 0 errors; `npm --prefix app run check` 0 errors (the same four
 pre-existing eslint warnings elsewhere); `check-pages /cubic-chains/` ok;
 `check-figure-choice.mjs` ok; `tests/figure-notes.test.mjs` 7/7 with `curve-notes`.
+
+## 2026-12-08 (later still) — 68 of the 117 chosen curves are chains; the rest are parents plus cuts
+
+**What landed.**
+
+- **The cut rule** in `scripts/export_cubic_chain.ts`: spans begin and end at the record's own
+  events — roots of `x′`, `y′`, `u`, `v`, `x − y`, `x + y`, merged within 0.003. The control-net
+  bound's degree elevation is now **floats** (the 1e-9 rational reconstruction was a floor that
+  made every span halve for ever — the 2,001-span blow-up), and subdivision is **scale-invariant**
+  by a power of two. A guard refuses a non-finite or zero-extent box.
+- **Two exact inputs:** speed rows (`speedX`/`speedY`, integrated on the record's own `t ∈ [0,1]`)
+  and stored **control points** (`params.nonic/quintic/points`, Bernstein → power). `c-0022`: 18
+  spans at 0.077%; `c-0010b` (a nonic): 14 spans at 0.038%; the cubics: 8 spans at 0.0000%.
+- **68 of the 117 chosen curves exported.** Their ledger cards are chains, not pictures.
+- `figure-notes.json` and its backup are registered in `curve_lab/datafile.py` and
+  `state/DATA-int.md`; the hub stills are regenerated.
+
+**Red, carried by the operator's instruction.** `MemoryStalenessTest`: `data/said.json`'s newest
+message is 2026-12-03 against a 2026-12-08 commit — 5 days behind. The operator said to ignore this
+defect on 2026-12-07. Everything else is green: `app test` passes, data audit 77/77, `/cubic-chains/`
+passes `check-pages`.
+
+**Why the other 49 are not exported.** They are variants: `params` carries a parent wonk by name,
+`p`, `q`, `half`, `block`, `use` and the cuts. Their formula is the parent's formula (in
+`workbench/wonkies.json`, as `formula.plain/internal/middle`) restricted to the stored interval,
+mirrored across `y = x` for a double. 8 carry no `params` at all; their formulas are in the
+generator that wrote them. No sampling is needed or wanted.
+
+**Tried and rejected:** fitting the sampled path to recover a curve — the operator's rule is that
+every curve is a formula, and the records carry it; splitting only on the Chebyshev clock — the
+cuts were arbitrary and one high-degree curve needed 2,001 spans; the 1e-9 rational bound — its
+rounding floor prevented the bound from ever passing.

@@ -72,6 +72,8 @@ Rows are counted by `data_audit.py` (2026-11-17).
 | `curve-notes.json` | `curve-lab.curve-notes/1` | record | `/api/curve-notes` | the registry build |
 | `curve-analysis.json` | `curve-lab.curve-analysis/1` | record | `scripts/analyse_curves.ts` | `app/scripts/load-analysis.mjs`, `scripts/similar_curves.py` |
 | `curve-notes.backup.json` | `curve-lab.curve-notes/1` | backup | `/api/curve-notes`, on every write | the naming pass after a damaged read |
+| `figure-notes.json` | `curve-lab.figure-notes/1` | record | `/api/figure-notes` | the rating and pick on a figure that is not a curve row |
+| `figure-notes.backup.json` | `curve-lab.figure-notes/1` | backup | `/api/figure-notes`, on every write | a damaged mirror |
 | `naming-todo.json` | `curve-lab.naming-todo/1` | working | `scripts/curve_registry.py` | the naming page |
 | `finder.json` | `curve-lab.finder/1` | cache | `scripts/curve_finder.py` | the Astro `/finder` page |
 | `finder.backup.json` | `curve-lab.finder/1` | backup | the `/finder` page, on save | `readSaved()` repair, then the page |

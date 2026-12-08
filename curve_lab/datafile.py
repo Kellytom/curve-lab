@@ -25,6 +25,8 @@ FORMATS = {
     "curve-analysis.json": "curve-lab.curve-analysis/1",
     "curve-notes.json": "curve-lab.curve-notes/1",
     "curve-notes.backup.json": "curve-lab.curve-notes/1",
+    "figure-notes.json": "curve-lab.figure-notes/1",
+    "figure-notes.backup.json": "curve-lab.figure-notes/1",
     "naming-todo.json": "curve-lab.naming-todo/1",
     "finder.json": "curve-lab.finder/1",
     "finder.backup.json": "curve-lab.finder/1",
