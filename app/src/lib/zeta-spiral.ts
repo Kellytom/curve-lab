@@ -142,3 +142,25 @@ export function stationFor(s: Spiral, t0: number, t1: number, t: number, steps: 
   void s;
   return Math.max(0, Math.min(steps, Math.round(((t - t0) / (t1 - t0)) * steps)));
 }
+
+/**
+ * Z(t), the Riemann–Siegel zeta function on the critical line: real for real t, and
+ * zero exactly where zeta(1/2 + it) is zero. This is the wave the page draws as the S.
+ *
+ * The partial sum is exact in form, the terms are real cosines, and the first
+ * correction of the Riemann–Siegel formula is included so the curve crosses at the
+ * known heights. It is a sampled value: cosines and the quarter power are irrational,
+ * so every figure drawn from it is labelled sampled.
+ */
+export function riemannSiegelZ(t: number): number {
+  if (t <= 0) return -1.4603545088095868; // zeta(1/2), the value at t = 0
+  const N = Math.floor(Math.sqrt(t / (2 * Math.PI)));
+  const theta = rsTheta(t);
+  let sum = 0;
+  for (let n = 1; n <= N; n++) sum += Math.cos(theta - t * Math.log(n)) / Math.sqrt(n);
+  let value = 2 * sum;
+  const p = Math.sqrt(t / (2 * Math.PI)) - N;
+  const c0 = Math.cos(2 * Math.PI * (p * p - p - 1 / 16)) / Math.cos(2 * Math.PI * p);
+  value += (N % 2 === 1 ? 1 : -1) * Math.pow((2 * Math.PI) / t, 0.25) * c0;
+  return value;
+}

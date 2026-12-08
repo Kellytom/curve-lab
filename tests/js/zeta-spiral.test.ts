@@ -13,6 +13,7 @@ import {
   ZERO_HEIGHTS,
   rationalSpiral,
   rationalTurn,
+  riemannSiegelZ,
   rsTheta,
   turnVector,
 } from "../../app/src/lib/zeta-spiral.ts";
@@ -58,4 +59,16 @@ test("the two marked heights are the first two zeros", () => {
   // the clock's angle at each is what the page prints
   near((rsTheta(14.134725) * 180) / Math.PI, -99.1, 0.1);
   near((rsTheta(21.02204) * 180) / Math.PI, 102.6, 0.1);
+});
+
+test("Z(t) is the S: it starts at zeta(1/2) and crosses at both zeros", () => {
+  // the curve the operator means by "the S curve"
+  near(riemannSiegelZ(0), -1.4603545088095868, 1e-12);
+  for (const t of ZERO_HEIGHTS) {
+    // the partial sum plus the first correction lands on the zero to about 0.006
+    assert.ok(Math.abs(riemannSiegelZ(t)) < 0.02, `Z(${t}) = ${riemannSiegelZ(t)}`);
+  }
+  // and it is the wave, not a constant: it is positive between the two zeros' peak
+  assert.ok(riemannSiegelZ(18) > 1.5, `Z(18) = ${riemannSiegelZ(18)}`);
+  assert.ok(riemannSiegelZ(10) < -1, `Z(10) = ${riemannSiegelZ(10)}`);
 });

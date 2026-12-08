@@ -14,7 +14,7 @@ import ChebFigure from "../components/ChebFigure.astro";
 import FigureChoice from "../components/FigureChoice.astro";
 import "../styles/figure-choice.css";
 import { draw } from "../lib/chebyshev-joins.ts";
-import { rationalSpiral, rsTheta, ZERO_HEIGHTS, type Turn } from "../lib/zeta-spiral.ts";
+import { rationalSpiral, riemannSiegelZ, rsTheta, ZERO_HEIGHTS, type Turn } from "../lib/zeta-spiral.ts";
 
 const T1 = ZERO_HEIGHTS[0];
 const T2 = ZERO_HEIGHTS[1];
@@ -48,6 +48,24 @@ const fig = draw(
     ],
   },
 );
+
+// the S the operator means: Z(t) itself, plotted against t. Sampled from the real
+// cosines, and labelled so; it crosses at the two heights to about 0.005.
+const zPoints: Array<[number, number]> = [];
+for (let i = 0; i <= 600; i++) {
+  const t = 0.02 + ((T2 - 0.02) * i) / 600;
+  zPoints.push([t, riemannSiegelZ(t)]);
+}
+const zFig = draw([{ name: "Z(t)", points: zPoints, tone: 0 }], {
+  width: 720,
+  height: 420,
+  pad: 64,
+  stations: 700,
+  marks: [
+    { x: T1, y: 0, label: `t = ${T1}`, dx: 8, dy: -12, kind: "join" },
+    { x: T2, y: 0, label: `t = ${T2}`, dx: -86, dy: -12, kind: "join" },
+  ],
+});
 
 const rows = spiral.turns;
 const table = (list: Turn[]): Turn[] => list;
@@ -99,6 +117,24 @@ const table = (list: Turn[]): Turn[] => list;
     legend={[{ label: "the walk of the clock's arrow", tone: 0 }]}
     note={`${STEPS} steps · worst turn error ${spiral.worstTurnError.toFixed(3)}°`}
     below={`the clock starts at ${deg(spiral.theta0)}, reaches ${deg(rsTheta(T1))} at the first zero, and ends at ${deg(spiral.theta1)}`}
+  />
+
+  <h2>The S itself — Z(t) plotted against t</h2>
+  <p class="zeta-lede">
+    The walk above is the clock's arrow. The S the eye looks for is the zeta curve
+    <strong>Z(t)</strong> on the critical line, drawn here with <code>t</code> across and
+    <code>Z(t)</code> up: it starts at ζ(½) = −1.4603, dips, and crosses zero at
+    14.134725, then climbs and crosses again at 21.022040. Every value is a real cosine
+    sum at a sampled station, so the figure is labelled sampled; the rational-turn clock
+    above is the part that stays exact at its stations.
+  </p>
+  <ChebFigure
+    fig={zFig}
+    n="Fig. 2"
+    title="Z(t), the zeta curve — the S"
+    sub="the wave on the critical line; it crosses at the two zeros"
+    foot="sampled · real cosines at 600 stations · not exact"
+    legend={[{ label: "Z(t)", tone: 0 }]}
   />
 
   <div class="zeta-choice">
