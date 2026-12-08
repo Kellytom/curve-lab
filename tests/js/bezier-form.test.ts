@@ -72,3 +72,18 @@ test("the Fig. 14 export carries the exact control points of a degree-13 curve",
   for (const c of [...exp.bezier.x, ...exp.bezier.y]) assert.match(c, /^-?\d+(\/\d+)?$/);
   assert.ok(exp.deviation.maxRelativeToSize < 1e-3, `deviation ${exp.deviation.maxRelativeToSize}`);
 });
+
+test("the cubic chains: three curves, the span counts and the measured error", () => {
+  for (const [name, maxSpans] of [["t47", 40], ["t35", 30], ["mixed14", 30]] as Array<[string, number]>) {
+    const exp = JSON.parse(
+      readFileSync(new URL(`../../out/chebyshev/${name}.json`, import.meta.url), "utf8"),
+    ) as {
+      chain: { spans: number; worstError: number };
+      bezierControls: { x: string[]; y: string[] };
+    };
+    assert.ok(exp.chain.spans > 0 && exp.chain.spans <= maxSpans, `${name}: ${exp.chain.spans} spans`);
+    assert.ok(exp.chain.worstError < 1e-3, `${name}: error ${exp.chain.worstError}`);
+    // both coordinates share one degree, so the controls pair up
+    assert.equal(exp.bezierControls.x.length, exp.bezierControls.y.length, name);
+  }
+});

@@ -4781,9 +4781,9 @@ R = 2 with gap √2·(R−2). Full notes: `state/CHEBYSHEV-int.md` §3, §3a–3
 pages pass `check-pages`, the report twin is current. The register (`node --test
 tests/test_regressions.ts`) is run before this block.
 
-**Next move.** The Inkscape export is single-purpose: it writes Fig. 14 only. Make it take a figure id
-and export the keeper's siblings and the G3-joined pair the same way, so the operator can open each in
-Inkscape with its measured deviation.
+**Next move.** The chain export exists (`scripts/export_cubic_chain.ts`, three curves, 14–26 spans at
+0.1%); the next step is to run it on the figures the operator chooses — 14b–14d and the G3-joined pair
+— and to let the tolerance be set per figure, so each SVG opens in Inkscape with its measured error.
 
 **Tried and rejected.** The Chebyshev-on-x mixed pair reads as a curve and a line; the bend gives it a
 loop but the leg still dominates, so it stays out of the collection. The cube rule is a new family, not

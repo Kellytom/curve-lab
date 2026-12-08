@@ -201,6 +201,44 @@ right now all i see is they are both polynomials."
 - **Guards:** `tests/js/bezier-form.test.ts` (both directions exact, elevation, the de Casteljau
   split at ½, the export's 14 + 11 controls and its deviation).
 
+
+## 3e · The export pipeline — keep both, approximate only the last step (2026-12-08)
+
+The operator: "we need to keep track of both; there is no sense in converting all the beziers to
+chebs or all the chebs to beziers; however, while keeping both we need to convert the chebs to
+beziers, then divide and conquer to bring the high degree beziers down to cubic ... and then bring
+over to inkscape".
+
+- **Keep both forms.** The exact rows are the record; the exact Bernstein controls are the same curve
+  in the drawing basis; neither replaces the other. No sweeping conversion of the catalogue either way.
+- **The pipeline.** `scripts/export_cubic_chain.ts`: exact rows → exact Bernstein (and degree elevation
+  so both coordinates share one degree) → de Casteljau partition, first even in θ → each span matched by
+  the Hermite cubic through its ends and end tangents → a span whose measured error exceeds the
+  tolerance is cut in half, until every span is inside → SVG (cubic `C` commands) + JSON.
+- **Only the last step is approximate.** Splitting and elevation are exact; the cubic per span is the
+  approximation. The acceptance test is the **control-net bound**: raise the cubic to the span's degree
+  (exact) and take the largest distance between their control points — a Bézier lies inside the box of
+  its controls, so that distance bounds the curve's own error. Algebra, not a sample; the sampled
+  error is kept as a check. The contract is the tolerance: `TOL = 0.001` (0.1% of the size).
+- **The 45° idea was measured, and it does not hold on these curves.** Splitting so each span turns at
+  most 45° gives t47 1.63%, t35 0.81%, mixed14 4.23%; at 90° it is 3.84 / 2.79 / 4.33%. The turn alone
+  is not enough because the error depends on the span's *length* as well as its turning, and a turn
+  rule packs long spans where the curve is gentle. Halving on the control bound gives t47 24 spans at
+  0.071%, t35 16 at 0.057%, mixed14 13 at 0.076% — inside the tolerance with fewer spans than the 30°
+  rule needed. (Searched the record 2026-12-08: the 45° entries are the integer rotation and the plate
+  preset, not a cubic-span rule.)
+- **Measured 2026-12-08:** T4,T7 on its own box — **26 spans, 0.076%**; T3,T5 — **16 spans, 0.096%**;
+  the mixed pair of Fig. 14 — **14 spans, 0.083%**. The count is driven by the curve's fourth
+  derivative, which is why the Chebyshev curves need more spans than the gentle mixed pair.
+- **One bug found and fixed:** the Hermite control offset was written `3/n` instead of `n/3`, which
+  under-scaled the tangents and inflated the chains to ~960 spans. With the correct `n/3`, the same
+  curves take 14–26. The fault is worth remembering: a cubic span is reproduced exactly only when its
+  degree is 3, and the factor is the one that makes that true.
+- **Files:** `out/chebyshev/t47.{svg,json}`, `t35.{svg,json}`, `mixed14.{svg,json}` (each JSON holds the
+  exact controls, the chain, the worst error); the earlier `fig14.{svg,json}` uses the station-based
+  chain at 0.010% with 48 spans.
+- **Page:** `/chebyshev-search/` §4a.
+
 ## 4 · The measured family (this is the evidence table)
 
 Counted with the one crossing counter (`crossings`, the `/exp/` routine) on
