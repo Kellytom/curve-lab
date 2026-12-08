@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1"
+     width="94.70647mm" height="100mm"
+     viewBox="-1.04233 -1.10059 2.084661 2.201181">
+  <!-- fig4: x = T2(t) = 2t² − 1; y = T3(t) = 4t³ − 3t (t ∈ [−1,1]).
+       8 cubic spans,
+       worst error 0.0000% of the short side; long side 100 mm.
+       +y is up in the model; the flip happens once, in the group below. -->
+  <g transform="translate(0 0) scale(1 -1)">
+    <path d="M 1 -1 C 0.898506 -0.771639, 0.800875 -0.566454, 0.707107 -0.382683 C 0.440078 0.140652, 0.204375 0.490334, 0 0.707107 C -0.305869 1.03153, -0.541572 1.05826, -0.707107 0.92388 C -0.902369 0.765367, -1 0.382683, -1 0 C -1 -0.382683, -0.902369 -0.765367, -0.707107 -0.92388 C -0.541572 -1.05826, -0.305869 -1.03153, 0 -0.707107 C 0.204375 -0.490334, 0.440078 -0.140652, 0.707107 0.382683 C 0.800875 0.566454, 0.898506 0.771639, 1 1" fill="none" stroke="#000000" stroke-width="0.005503"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

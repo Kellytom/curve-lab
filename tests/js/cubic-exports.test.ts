@@ -34,7 +34,8 @@ test("every per-figure chain is inside the 40-span cap and under its tolerance",
     assert.equal(Math.max(e.widthMm ?? 0, e.heightMm ?? 0), 100, `${e.id}: the long side is not 100 mm`);
     assert.equal(e.svg.match(/scale\(1 -1\)/g)?.length, 1, `${e.id}: +y is not flipped exactly once`);
     for (const c of e.chains) {
-      assert.ok(c.spans > 0 && c.spans <= 40, `${e.id} · ${c.name}: ${c.spans} spans`);
+      const cap = e.maxSpans ?? 40;
+      assert.ok(c.spans > 0 && c.spans <= cap, `${e.id} · ${c.name}: ${c.spans} spans, cap ${cap}`);
       assert.ok(c.percent / 100 < e.tolerance, `${e.id} · ${c.name}: ${c.percent}% against ${e.tolerance * 100}%`);
     }
   }

@@ -9,15 +9,27 @@
 // side with +y up; it carries no axes or ticks because Inkscape receives the artboard,
 // not an analytical figure.
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import FigureChoice from "../../components/FigureChoice.astro";
+import CubicCard from "../../components/CubicCard.astro";
 import "../../styles/figure-choice.css";
-import { cubicExports, exportFiles } from "../../lib/cubic-exports.ts";
+import { cubicExports } from "../../lib/cubic-exports.ts";
 import { readFigureNotes } from "../../lib/figure-notes.ts";
 
 const exports = cubicExports();
 const notes = new Map((await readFigureNotes()).figures.map((f) => [f.id, f]));
 const chosen = exports.filter((e) => ["14b", "14c", "14d", "g3pair"].includes(e.id));
-const rest = exports.filter((e) => !chosen.includes(e));
+
+/** the sixteen the operator named on 2026-12-08, from /chebyshev/ and /chebyshev-search/ */
+const ASKED = [
+  "fig13",
+  "fig4",
+  "fig6",
+  "fig8",
+  "fig9",
+  "fig21",
+  ...["47", "48", "49", "50", "51", "52", "53", "54", "55", "57"].map((n) => `fig${n}`),
+];
+const asked = exports.filter((e) => ASKED.includes(e.id));
+const rest = exports.filter((e) => !chosen.includes(e) && !ASKED.includes(e));
 
 // The pages where a curve can be chosen. Measured, not guessed: the export count is
 // this page's own list; the others are the pages the figures were built on.
@@ -37,7 +49,7 @@ const choosePages = [
   {
     href: "/cubic-chains/",
     title: "the cubic chains (this page)",
-    what: `${exports.length} drawings: the four chosen exports, the three earlier ones and the split points`,
+    what: `${exports.length} drawings: the chosen exports, the sixteen asked for, the earlier ones and the split points`,
     why: "the curves already written for Inkscape, with their span count and measured error",
   },
   {
@@ -65,22 +77,6 @@ const choosePages = [
     why: "one curve, unlike any other here: whether it belongs is a single judgement",
   },
 ];
-
-const spansText = (e: (typeof exports)[number]): string => {
-  if (e.kind === "working drawing") return "a working drawing";
-  if (e.chains.length > 1) {
-    const counts = e.chains.map((c) => c.spans).join(" + ");
-    return `${counts} cubic spans (${e.spans} in the figure)`;
-  }
-  return `${e.spans} cubic span${e.spans === 1 ? "" : "s"}`;
-};
-
-const errorText = (e: (typeof exports)[number]): string => {
-  if (e.kind === "working drawing" || !e.chains.length) return "";
-  const worst = Math.max(...e.chains.map((c) => c.percent));
-  const reference = e.chains[0].reference;
-  return `worst ${worst.toFixed(4)}% of ${reference}`;
-};
 ---
 
 <BaseLayout title="the cubic chains" pageTitle="The cubic chains: every curve exported for Inkscape">
@@ -94,17 +90,19 @@ const errorText = (e: (typeof exports)[number]): string => {
     long side hides a visible wiggle.
   </p>
   <p class="chain-lede">
-    The four the operator chose lead: Figs 14b–14d and the G3 figure. The earlier experiments follow
-    them, and the split-points drawing comes last. The SVG is the artboard Inkscape receives, so it
-    carries no axes or ticks; the formula, the span count and the measured error are on the card.
+    The four the operator chose lead: Figs 14b–14d and the G3 figure. Then the sixteen asked for by
+    name: Fig. 13, the three family pairs, the eye, the join, the nine rules and Fig. 57. The earlier
+    experiments follow, and the split-points drawing comes last. The SVG is the artboard Inkscape
+    receives, so it carries no axes or ticks; the formula, the span count and the measured error are
+    on the card.
   </p>
 
   <h2>Where there are curves to choose</h2>
   <p class="chain-lede">
     The curves worth a rating are not all on one page, so this is the one index of them. The
     ledger below is the exports, ready for Inkscape; the other pages carry the families and the
-    experiments they came from. The star row is on the cards here now, and it follows on each
-    page as that page is done, so the record is one table wherever the choice is made.
+    experiments they came from. The star row is on the cards here, and it follows on each page as
+    that page is done, so the record is one table wherever the choice is made.
   </p>
   <table class="chain-table">
     <thead>
@@ -123,71 +121,24 @@ const errorText = (e: (typeof exports)[number]): string => {
 
   <h2>The chosen figures</h2>
   <div class="chain-cards">
-    {chosen.map((e) => (
-      <article class="chain-card" id={e.id}>
-        <h3>{e.title}</h3>
-        <FigureChoice
-          id={e.id}
-          page="/cubic-chains/"
-          title={e.title}
-          source={exportFiles(e.id).json ?? undefined}
-          stars={notes.get(e.id)?.stars ?? 0}
-          chosen={notes.get(e.id)?.chosen ?? false}
-        />
-        <div class="chain-svg" set:html={e.svg} />
-        <p class="chain-formula">
-          <code>{e.formula.x}</code><br />
-          <code>{e.formula.y}</code>
-          {e.formula.box && <><br /><span>{e.formula.box}</span></>}
-        </p>
-        {e.note && <p class="chain-note">{e.note}</p>}
-        <p class="chain-numbers">
-          {spansText(e)} · {errorText(e)}
-          {e.tolerance !== undefined && <> · tolerance {((100 * e.tolerance).toFixed(3))}%</>}
-          {e.widthMm !== undefined && <> · {e.widthMm} × {e.heightMm} mm</>}
-        </p>
-        <p class="chain-files">
-          <a href={`/api/cubic-chain/${e.id}.svg`}>open the SVG</a>
-          <span> · </span>
-          <code>{exportFiles(e.id).svg}</code>
-          {exportFiles(e.id).json && <><br /><code>{exportFiles(e.id).json}</code></>}
-        </p>
-      </article>
-    ))}
+    {chosen.map((e) => <CubicCard e={e} note={notes.get(e.id)} />)}
+  </div>
+
+  <h2>The figures you asked for</h2>
+  <p class="chain-lede">
+    The sixteen named on 2026-12-08: Fig. 13, the family pairs at cards 4, 6 and 8, the eye of
+    T2, T3, the join of T2, T3 to T4, T5 at (1, 1), the nine integration rules of Figs 47–55, and
+    Fig. 57. A cubic is reproduced exactly by a cubic chain, so the two cubics — T2, T3 and its
+    eye — report zero error in eight spans each.
+  </p>
+  <div class="chain-cards">
+    {asked.map((e) => <CubicCard e={e} note={notes.get(e.id)} />)}
   </div>
 
   <h2>The earlier experiments</h2>
   <div class="chain-cards">
     {rest.filter((e) => e.kind !== "working drawing").map((e) => (
-      <article class="chain-card" id={e.id}>
-        <h3>{e.title}</h3>
-        <FigureChoice
-          id={e.id}
-          page="/cubic-chains/"
-          title={e.title}
-          source={exportFiles(e.id).json ?? undefined}
-          stars={notes.get(e.id)?.stars ?? 0}
-          chosen={notes.get(e.id)?.chosen ?? false}
-        />
-        <div class="chain-svg" set:html={e.svg} />
-        <p class="chain-formula">
-          <code>{e.formula.x}</code><br />
-          <code>{e.formula.y}</code>
-          {e.formula.box && <><br /><span>{e.formula.box}</span></>}
-        </p>
-        {e.note && <p class="chain-note">{e.note}</p>}
-        <p class="chain-numbers">
-          {spansText(e)} · {errorText(e)}
-          {e.tolerance !== undefined && <> · tolerance {((100 * e.tolerance).toFixed(3))}%</>}
-          {e.widthMm !== undefined && <> · {e.widthMm} × {e.heightMm} mm</>}
-        </p>
-        <p class="chain-files">
-          <a href={`/api/cubic-chain/${e.id}.svg`}>open the SVG</a>
-          <span> · </span>
-          <code>{exportFiles(e.id).svg}</code>
-          {exportFiles(e.id).json && <><br /><code>{exportFiles(e.id).json}</code></>}
-        </p>
-      </article>
+      <CubicCard e={e} note={notes.get(e.id)} />
     ))}
   </div>
 
@@ -203,7 +154,7 @@ const errorText = (e: (typeof exports)[number]): string => {
             <p class="chain-files">
               <a href={`/api/cubic-chain/${e.id}.svg`}>open the SVG</a>
               <span> · </span>
-              <code>{exportFiles(e.id).svg}</code>
+              <code>out/chebyshev/{e.id}.svg</code>
             </p>
           </article>
         ))}

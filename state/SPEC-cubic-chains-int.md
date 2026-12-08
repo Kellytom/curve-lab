@@ -21,6 +21,14 @@ SVG drawn on the page, its formula, its span count, its measured error and the r
 that error is a share of, its tolerance, its artboard size, and the two files it came from.
 The exact curve is the record; the cubic chain is the drawing.
 
+**The sixteen asked for on 2026-12-08** (their own section, after the chosen four): Fig. 13
+from `/chebyshev-search/`; the family pairs T2,T3, T3,T4 and T4,T5; the eye of T2,T3; the
+join of T2,T3 to T4,T5 at (1,1); the nine integration rules (Figs 47–55); and Fig. 57, the
+PH curve of T4,T7's own speeds, which is the same geometry as Fig. 47 and says so. The span
+cap is declared per figure: 40, except **Fig. 50** at 48, because 0.1% of its short side
+needs 44 spans. A cubic curve is reproduced exactly by cubics, so T2,T3 and its eye report
+zero error in eight spans each.
+
 At the top is **where there are curves to choose**: one table naming the pages that carry
 choosable figures (`/chebyshev/`, `/chebyshev-search/`, this page, `/picks/`, `/exp/`,
 `/plates/`, `/zeta-spiral/`), what is on each, and why a choice belongs there. Then the

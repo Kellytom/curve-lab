@@ -29,6 +29,8 @@ export interface CubicExport {
   spans: number;
   chains: ExportChain[];
   tolerance?: number;
+  /** the span cap the export declared for this figure */
+  maxSpans?: number;
   /** the SVG markup alone: no XML prolog, so it can sit inline in the page */
   svg: string;
   widthMm?: number;
@@ -39,12 +41,33 @@ export interface CubicExport {
 }
 
 /** the operator's chosen figures lead; the earlier experiments follow */
-const ORDER = ["14b", "14c", "14d", "g3pair", "t47", "t35", "mixed14", "fig14", "mixed14-splits"];
+const ORDER = [
+  "14b", "14c", "14d", "g3pair",
+  "fig13", "fig4", "fig6", "fig8", "fig9", "fig21",
+  "fig47", "fig48", "fig49", "fig50", "fig51", "fig52", "fig53", "fig54", "fig55", "fig57",
+  "t47", "t35", "mixed14", "fig14", "mixed14-splits",
+];
 
 const TITLES: Record<string, string> = {
   "14b": "Fig. 14b — the station quartic with 7·U6",
   "14c": "Fig. 14c — the asymmetric station cubic with 7·U6",
   "14d": "Fig. 14d — the station cubic with 5·U4",
+  fig4: "T2, T3 — family card 4",
+  fig6: "T3, T4 — family card 6",
+  fig8: "T4, T5 — family card 8",
+  fig9: "Fig. 9 — the eye of T2, T3",
+  fig21: "Fig. 21 — T2, T3 joined to T4, T5 at (1, 1)",
+  fig13: "Fig. 13 — u = 4·U3, v = a bent station cubic",
+  fig47: "Fig. 47 — the PH rule, (u + iv)²",
+  fig48: "Fig. 48 — the PH rule, mirrored: (u − iv)²",
+  fig49: "Fig. 49 — the cube, (u + iv)³",
+  fig50: "Fig. 50 — the fourth power, (u + iv)⁴",
+  fig51: "Fig. 51 — each coordinate its own square, (u², v²)",
+  fig52: "Fig. 52 — the PH rule, quarter-turned: (2uv, u² − v²)",
+  fig53: "Fig. 53 — the sum of squares: (u² + v², 2uv)",
+  fig54: "Fig. 54 — the PH rule plus the speed: (u² − v² + u, 2uv)",
+  fig55: "Fig. 55 — the difference: (u² − v², u v)",
+  fig57: "Fig. 57 — the PH curve of T4, T7's own speed pair",
   t47: "T4, T7 — the Chebyshev pair",
   t35: "T3, T5 — the Chebyshev pair",
   mixed14: "Fig. 14 — the mixed pair",
@@ -58,6 +81,7 @@ interface ChainJson {
   formula?: { x?: string; y?: string; u?: string; v?: string; rule?: string; box?: string };
   note?: string;
   tolerance?: number;
+  maxSpans?: number;
   errorReference?: string;
   spansTotal?: number;
   chain?: { spans?: number; worstPercentOfReference?: number };
@@ -164,6 +188,7 @@ export function cubicExports(): CubicExport[] {
       spans: j.spansTotal ?? chains.reduce((s, c) => s + c.spans, 0),
       chains,
       tolerance: j.tolerance,
+      maxSpans: j.maxSpans,
       svg,
       widthMm: j.svg?.widthMm,
       heightMm: j.svg?.heightMm,

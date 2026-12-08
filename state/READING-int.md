@@ -27,7 +27,7 @@ A session that reads only the files named in the message has skipped Tier 0.
 |---|---|---|---|
 | ★ | `redo.md` | 217 | the redo plan the operator named: the object, the fold theorem, the steps as linear conditions, the work order and its log |
 | 0 | `state/SPRINT-int.md` | 170 | the sprint plan: found curves → integers → offsets → plates, one session per sprint |
-| 1 | `state/ASKS-int.md` | 57 | the operator's asks in their own words, with status and proof; a repeated ask means the first answer failed |
+| 1 | `state/ASKS-int.md` | 59 | the operator's asks in their own words, with status and proof; a repeated ask means the first answer failed |
 | 2 | `senior-dev.md` | 63 | twelve working rules: verify where the operator looks, one number one definition, never write after a failed read, commit then stop |
 | 3 | `LTMemory-int.md` | 561 | the map, the invariants, what is settled and what is open |
 | 4 | `next-fhandoff-int.md` | 6 | the default next action, when the operator has not set one |

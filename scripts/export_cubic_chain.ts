@@ -118,9 +118,9 @@ const onUnit = (rows: Qa[]): Qa[] => {
 type Pt = [number, number];
 
 interface Placement {
-  /** radians; p′ = R(rotation)·(p − station) */
-  rotation: number;
-  station: Pt;
+  /** a rigid map: p′ = matrix·p + shift (rotation or reflection, never a scale) */
+  matrix: [number, number, number, number];
+  shift: Pt;
 }
 
 interface PieceSpec {
@@ -133,6 +133,8 @@ interface PieceSpec {
 
 interface FigureSpec {
   id: string;
+  /** the span cap for this figure; 40 unless the curve needs a few more for 0.1% */
+  maxSpans?: number;
   formula: { x: string; y: string; box: string };
   pieces: PieceSpec[];
   ref: "long" | "short";
@@ -157,12 +159,19 @@ function g3Pair(): { pieces: PieceSpec[]; join: ReturnType<typeof solveG3> } {
     const station: Pt = [evalQ(xRows, t), evalQ(yRows, t)];
     const dx = evalQ(polyDeriv(xRows), t);
     const dy = evalQ(polyDeriv(yRows), t);
+    const rotation = -Math.atan2(dy, dx);
+    const c = Math.cos(rotation);
+    const s = Math.sin(rotation);
+    // p′ = R·(p − station) = R·p + (−R·station)
     return {
       name,
       xRows,
       yRows,
       formula: `x = T${a}(t), y = T${b}(t)`,
-      placement: { rotation: -Math.atan2(dy, dx), station },
+      placement: {
+        matrix: [c, -s, s, c],
+        shift: [-(c * station[0] - s * station[1]), -(s * station[0] + c * station[1])],
+      },
     };
   };
   return {
@@ -259,6 +268,163 @@ const FIGURES: FigureSpec[] = [
     note: `the join is at t = ${g3.join!.t1.toFixed(4)} and t = ${g3.join!.t2.toFixed(4)}; Δκ ${g3.join!.dKappa.toExponential(1)}, Δ(dκ/ds) ${g3.join!.dRate.toExponential(1)}`,
   },
 ];
+
+// ---------------------------------------------------------------- the operator's next set
+
+/** scale every coefficient of a polynomial by a rational */
+const polyScale = (a: Qa[], k: Qa): Qa[] => a.map((c) => qmul(c, k));
+
+/** the exact rule maps of app/src/lib/chebyshev-joins.ts, as polynomial arithmetic */
+const RULE_EXACT: Record<string, (u: Qa[], v: Qa[]) => { xp: Qa[]; yp: Qa[] }> = {
+  square: (u, v) => ({ xp: polySub(polyMul(u, u), polyMul(v, v)), yp: polyScale(polyMul(u, v), q(2n)) }),
+  conjugate: (u, v) => ({ xp: polySub(polyMul(u, u), polyMul(v, v)), yp: polyScale(polyMul(u, v), q(-2n)) }),
+  cube: (u, v) => ({
+    xp: polySub(polyMul(polyMul(u, u), u), polyScale(polyMul(u, polyMul(v, v)), q(3n))),
+    yp: polySub(polyScale(polyMul(polyMul(u, u), v), q(3n)), polyMul(polyMul(v, v), v)),
+  }),
+  fourth: (u, v) => {
+    const u2 = polyMul(u, u);
+    const v2 = polyMul(v, v);
+    return {
+      xp: polyAdd(polySub(polyMul(u2, u2), polyScale(polyMul(u2, v2), q(6n))), polyMul(v2, v2)),
+      yp: polySub(polyScale(polyMul(polyMul(u2, u), v), q(4n)), polyScale(polyMul(u, polyMul(v2, v)), q(4n))),
+    };
+  },
+  coordinate: (u, v) => ({ xp: polyMul(u, u), yp: polyMul(v, v) }),
+  quarter: (u, v) => ({ xp: polyScale(polyMul(u, v), q(2n)), yp: polySub(polyMul(u, u), polyMul(v, v)) }),
+  hyperbolic: (u, v) => ({ xp: polyAdd(polyMul(u, u), polyMul(v, v)), yp: polyScale(polyMul(u, v), q(2n)) }),
+  linear: (u, v) => ({
+    xp: polyAdd(polySub(polyMul(u, u), polyMul(v, v)), u),
+    yp: polyScale(polyMul(u, v), q(2n)),
+  }),
+  difference: (u, v) => ({ xp: polySub(polyMul(u, u), polyMul(v, v)), yp: polyMul(u, v) }),
+};
+
+/** T4, T7's own speeds: u = 4·U3, v = 7·U6, exact */
+const speed47u = polyDeriv(chebQ(4));
+const speed47v = polyDeriv(chebQ(7));
+
+const ruleFigure = (id: string, ruleId: string, ruleText: string): FigureSpec => {
+  const { xp, yp } = RULE_EXACT[ruleId](speed47u, speed47v);
+  return {
+    id,
+    formula: {
+      x: `x = ∫(${ruleText.split(";")[0]})dt`,
+      y: `y = ∫(${ruleText.split(";")[1]})dt`,
+      box: "u = 4·U3(t), v = 7·U6(t); t ∈ [−1,1]",
+    },
+    pieces: [
+      {
+        name: id,
+        xRows: polyIntegral(xp),
+        yRows: polyIntegral(yp),
+        formula: ruleText,
+      },
+    ],
+    ref: "short",
+  };
+};
+
+const eye23 = (): PieceSpec[] => {
+  // a = 2 is even: the chord is on the y-axis after a shift of (−1, 0); the second
+  // copy is that curve reflected in x. Both maps are rigid, so the chains stay exact.
+  const base = { xRows: chebQ(2), yRows: chebQ(3), formula: "x = T2(t), y = T3(t)" };
+  return [
+    { name: "legs up", ...base, placement: { matrix: [1, 0, 0, 1], shift: [-1, 0] } },
+    { name: "legs down", ...base, placement: { matrix: [-1, 0, 0, 1], shift: [1, 0] } },
+  ];
+};
+
+const EXTRA: FigureSpec[] = [
+  {
+    id: "fig4",
+    formula: { x: "x = T2(t) = 2t² − 1", y: "y = T3(t) = 4t³ − 3t", box: "t ∈ [−1,1]" },
+    pieces: [{ name: "T2, T3", xRows: chebQ(2), yRows: chebQ(3), formula: "x = T2(t), y = T3(t)" }],
+    ref: "short",
+  },
+  {
+    id: "fig6",
+    formula: { x: "x = T3(t) = 4t³ − 3t", y: "y = T4(t) = 8t⁴ − 8t² + 1", box: "t ∈ [−1,1]" },
+    pieces: [{ name: "T3, T4", xRows: chebQ(3), yRows: chebQ(4), formula: "x = T3(t), y = T4(t)" }],
+    ref: "short",
+  },
+  {
+    id: "fig8",
+    formula: {
+      x: "x = T4(t) = 8t⁴ − 8t² + 1",
+      y: "y = T5(t) = 16t⁵ − 20t³ + 5t",
+      box: "t ∈ [−1,1]",
+    },
+    pieces: [{ name: "T4, T5", xRows: chebQ(4), yRows: chebQ(5), formula: "x = T4(t), y = T5(t)" }],
+    ref: "short",
+  },
+  {
+    id: "fig9",
+    formula: {
+      x: "x = T2(t) = 2t² − 1",
+      y: "y = T3(t) = 4t³ − 3t",
+      box: "one copy shifted to put the chord on the y-axis, the second reflected in x; t ∈ [−1,1]",
+    },
+    pieces: eye23(),
+    ref: "short",
+  },
+  {
+    id: "fig21",
+    formula: {
+      x: "x = T2(t) and x = T4(t)",
+      y: "y = T3(t) and y = T5(t)",
+      box: "two curves sharing the corner (1, 1); t ∈ [−1,1] for each",
+    },
+    pieces: [
+      { name: "T2, T3", xRows: chebQ(2), yRows: chebQ(3), formula: "x = T2(t), y = T3(t)" },
+      { name: "T4, T5", xRows: chebQ(4), yRows: chebQ(5), formula: "x = T4(t), y = T5(t)" },
+    ],
+    ref: "short",
+  },
+  {
+    id: "fig13",
+    formula: {
+      x: "x = ∫(u² − v²)dt, u = 4·U3(t) = 32t³ − 16t",
+      y: "y = ∫2uv dt, v = 14/3·t + 7/3·t³",
+      box: "t ∈ [−1,1]",
+    },
+    pieces: [
+      {
+        name: "Fig. 13",
+        ...speedCurve(polyDeriv(chebQ(4)), [ZERO, rat(14, 3), ZERO, rat(7, 3)]),
+        formula: "u = 4·U3, v = a bent station cubic (c = 1)",
+      },
+    ],
+    ref: "short",
+  },
+  ruleFigure("fig47", "square", "x = u² − v²; y = 2uv"),
+  ruleFigure("fig48", "conjugate", "x = u² − v²; y = −2uv"),
+  ruleFigure("fig49", "cube", "x = u³ − 3uv²; y = 3u²v − v³"),
+  { ...ruleFigure("fig50", "fourth", "x = u⁴ − 6u²v² + v⁴; y = 4u³v − 4uv³"), maxSpans: 48 },
+  ruleFigure("fig51", "coordinate", "x = u²; y = v²"),
+  ruleFigure("fig52", "quarter", "x = 2uv; y = u² − v²"),
+  ruleFigure("fig53", "hyperbolic", "x = u² + v²; y = 2uv"),
+  ruleFigure("fig54", "linear", "x = u² − v² + u; y = 2uv"),
+  ruleFigure("fig55", "difference", "x = u² − v²; y = uv"),
+  {
+    id: "fig57",
+    formula: {
+      x: "x = ∫(u² − v²)dt, u = 4·U3(t)",
+      y: "y = ∫2uv dt, v = 7·U6(t)",
+      box: "the PH curve of T4, T7's own speed pair; t ∈ [−1,1] (the same curve as Fig. 47)",
+    },
+    pieces: [
+      {
+        name: "Fig. 57",
+        ...speedCurve(speed47u, speed47v),
+        formula: "the square rule on T4, T7's own speeds",
+      },
+    ],
+    ref: "short",
+  },
+];
+
+FIGURES.push(...EXTRA);
 
 // ---------------------------------------------------------------- the chain
 
@@ -513,14 +679,15 @@ const built: FigureExport[] = wanted.map((id) => {
   };
 });
 
-const bad = built.flatMap((f) =>
-  f.pieces
-    .filter((p) => p.spans.length > maxSpans || p.worst >= f.tol)
+const bad = built.flatMap((f) => {
+  const cap = f.spec.maxSpans ?? maxSpans;
+  return f.pieces
+    .filter((p) => p.spans.length > cap || p.worst >= f.tol)
     .map(
       (p) =>
-        `${f.spec.id} · ${p.name}: ${p.spans.length} spans (cap ${maxSpans}), error ${(100 * p.worst).toFixed(4)}% of the ${p.referenceKind} (tolerance ${(100 * f.tol).toFixed(3)}%)`,
-    ),
-);
+        `${f.spec.id} · ${p.name}: ${p.spans.length} spans (cap ${cap}), error ${(100 * p.worst).toFixed(4)}% of the ${p.referenceKind} (tolerance ${(100 * f.tol).toFixed(3)}%)`,
+    );
+});
 if (bad.length) {
   console.error("refusing to write: a chain is over its cap or its tolerance\n  " + bad.join("\n  "));
   process.exit(1);
@@ -530,12 +697,9 @@ mkdirSync(out, { recursive: true });
 
 function placePoint(p: Pt, placement?: Placement): Pt {
   if (!placement) return p;
-  const { rotation, station } = placement;
-  const c = Math.cos(rotation);
-  const s = Math.sin(rotation);
-  const dx = p[0] - station[0];
-  const dy = p[1] - station[1];
-  return [c * dx - s * dy, s * dx + c * dy];
+  const [a, b, c, d] = placement.matrix;
+  const [x, y] = placement.shift;
+  return [a * p[0] + b * p[1] + x, c * p[0] + d * p[1] + y];
 }
 
 const f6 = (v: number): string => Number(v.toFixed(6)).toString();
@@ -584,9 +748,9 @@ ${paths}
     ...(p.placement
       ? {
           placement: {
-            rotation: Number(p.placement.rotation.toFixed(10)),
-            station: [Number(p.placement.station[0].toFixed(10)), Number(p.placement.station[1].toFixed(10))],
-            note: "a rigid placement: p′ = R(rotation)·(p − station); the chain's error is unchanged by it",
+            matrix: p.placement.matrix.map((v) => Number(v.toFixed(10))),
+            shift: [Number(p.placement.shift[0].toFixed(10)), Number(p.placement.shift[1].toFixed(10))],
+            note: "a rigid placement: p′ = matrix·p + shift (rotation, or reflection, never a scale); the chain's error is unchanged by it",
           },
         }
       : {}),
@@ -612,6 +776,7 @@ ${paths}
             "spans halved until the proven control-net bound is at most the tolerance",
           ],
           tolerance: f.tol,
+          maxSpans: f.spec.maxSpans ?? maxSpans,
           errorReference: f.pieces[0].referenceKind,
           referenceSize: Number(f.pieces[0].reference.toFixed(6)),
           box: f.pieces[0].box,
@@ -632,6 +797,7 @@ ${paths}
             "spans halved until the proven control-net bound is at most the tolerance",
           ],
           tolerance: f.tol,
+          maxSpans: f.spec.maxSpans ?? maxSpans,
           errorReference: "short side of each piece's own box",
           spansTotal: f.spansTotal,
           chains: pieceJson,

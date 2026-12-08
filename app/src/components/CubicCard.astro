@@ -1,0 +1,63 @@
+---
+// One card on /cubic-chains/: the drawing, its formula, its numbers, its files, and —
+// for a curve, not the working drawing — the rating row.
+//
+// The numbers are read from the export's JSON by app/src/lib/cubic-exports.ts; the
+// card formats them and computes nothing.
+import FigureChoice from "./FigureChoice.astro";
+import { exportFiles, type CubicExport } from "../lib/cubic-exports.ts";
+
+interface Props {
+  e: CubicExport;
+  note?: { stars?: number; chosen?: boolean } | undefined;
+  page?: string;
+}
+const { e, note, page = "/cubic-chains/" } = Astro.props;
+const files = exportFiles(e.id);
+
+const spansText = (): string => {
+  if (e.kind === "working drawing") return "a working drawing";
+  if (e.chains.length > 1) return `${e.chains.map((c) => c.spans).join(" + ")} cubic spans (${e.spans} in the figure)`;
+  return `${e.spans} cubic span${e.spans === 1 ? "" : "s"}`;
+};
+const errorText = (): string => {
+  if (e.kind === "working drawing" || !e.chains.length) return "";
+  const worst = Math.max(...e.chains.map((c) => c.percent));
+  return `worst ${worst.toFixed(4)}% of ${e.chains[0].reference}`;
+};
+---
+
+<article class="chain-card" id={e.id}>
+  <h3>{e.title}</h3>
+  {e.kind !== "working drawing" && (
+    <FigureChoice
+      id={e.id}
+      page={page}
+      title={e.title}
+      source={files.json ?? undefined}
+      stars={note?.stars ?? 0}
+      chosen={note?.chosen ?? false}
+    />
+  )}
+  <div class="chain-svg" set:html={e.svg} />
+  {e.formula.x && (
+    <p class="chain-formula">
+      <code>{e.formula.x}</code><br />
+      <code>{e.formula.y}</code>
+      {e.formula.box && <><br /><span>{e.formula.box}</span></>}
+    </p>
+  )}
+  {e.note && <p class="chain-note">{e.note}</p>}
+  <p class="chain-numbers">
+    {spansText()}
+    {errorText() && <> · {errorText()}</>}
+    {e.tolerance !== undefined && <> · tolerance {(100 * e.tolerance).toFixed(3)}%</>}
+    {e.widthMm !== undefined && <> · {e.widthMm} × {e.heightMm} mm</>}
+  </p>
+  <p class="chain-files">
+    <a href={`/api/cubic-chain/${e.id}.svg`}>open the SVG</a>
+    <span> · </span>
+    <code>{files.svg}</code>
+    {files.json && <><br /><code>{files.json}</code></>}
+  </p>
+</article>
