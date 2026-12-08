@@ -19,7 +19,8 @@ you have thought of and dont worry about it too much; they can only connect so m
 measurements from `app/src/lib/exp-family.ts`.
 **The test:** `tests/js/chebyshev-joins.test.ts`.
 **The live check:** `app/scripts/check-pages.mjs /chebyshev/`.
-**The note and the open question:** `state/CHEBYSHEV-int.md`.
+**The note:** `state/CHEBYSHEV-int.md`.
+**The seven attempts:** `app/src/pages/chebyshev-search.astro` (one section per avenue, each with its figure and verdict).
 
 ## What it is
 

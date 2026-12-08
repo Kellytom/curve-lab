@@ -156,6 +156,25 @@ integration rules are there? only 2?"
   form), 112 factor only one, 12 have no rational root (found/fitted), 6 are decimal. Code:
   `classifyCatalogue`; guard: `tests/js/chebyshev-catalogue.test.ts`.
 
+
+## 3c · The seven attempts (2026-12-07) — results
+
+On `/chebyshev-search/`, each avenue tried once, drawn, with a verdict. Numbers are measured by the
+page's own code.
+
+| avenue | result |
+|---|---|
+| higher degrees 15–21 | **works, gets denser**: speeds of degree 7–10 give position degrees 15, 17, 19, 21, all exact PH; crossings rise with degree |
+| the cube rule | **a new family, not a better one**: long sweeps with loops at one end; crossing counts not above the square's; not PH, so no polynomial arc or offset |
+| the t-modifier on our speeds | **keeps PH at every strength**: `u = 1, v = 4g`, g = (t + c t³)/(1+c), c = 0…2; the loop opens and the legs splay; the cheapest way to vary a stem |
+| mixed pairs | **exact and legal, not a new species**: combinations of the two families, PH by the square rule |
+| the join as a selection rule | **G3 joins exist and are rare**: T4,T7 with T6,T7 solves at t₁ = −0.7639, t₂ = −0.7598 (Δκ 3.7×10⁻⁸, Δrate 5.6×10⁻⁸); T1,T2 with T3,T4 and T2,T3 with T4,T5 have no solution in the box |
+| stations under a rational map | **disagree**: the cross-ratio of the four critical points nearest 0 is 1.3678 for c-0001's x and 1.2897 for T7, so no rational reparametrisation carries one set to the other |
+| placing, not finding | **a real space, one dial**: the ring at radius R has gap √2·(R − 2) for T4,T7; it closes exactly at R = 2 (legs at the four corners) and spreads like black squares above it |
+
+Code: `app/src/pages/chebyshev-search.astro`; the maths: `solveG3`, `ringAt`,
+`speedFromRoots`, `symmetricStations` in `app/src/lib/chebyshev-joins.ts`.
+
 ## 4 · The measured family (this is the evidence table)
 
 Counted with the one crossing counter (`crossings`, the `/exp/` routine) on

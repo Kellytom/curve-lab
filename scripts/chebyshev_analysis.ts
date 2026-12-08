@@ -184,6 +184,41 @@ const rulesHtml = `
   <p class="report-lede">Ten named rules are in <code>RULES</code> and drawn on T4, T7's speed pair as
   Figures 46–55 of /chebyshev/; the square rule on a bent speed is Figure 56.</p>
 `;
+const attemptsMd = `## The seven attempts
+
+All seven avenues were tried on 2026-12-07 and drawn on /chebyshev-search/. Measured numbers:
+
+| avenue | result |
+|---|---|
+| higher degrees 15–21 | exact PH curves; crossings rise with the degree |
+| the cube rule | a new family (sweeps with loops), not a denser one; not PH |
+| the t-modifier on our speeds | PH at every bend strength (c = 0…2); a shape dial |
+| mixed pairs | exact and PH; combinations, not a new species |
+| the join as a selection rule | G3 inside T4,T7 with T6,T7 at t = −0.7639 / −0.7598 (Δκ 3.7×10⁻⁸); no solution for T1,T2 with T3,T4 or T2,T3 with T4,T5 |
+| stations under a rational map | cross-ratio 1.3678 (c-0001's x) against 1.2897 (T7): no rational map |
+| placing: the ring | gap √2·(R − 2); closes at R = 2, spreads like black squares above |
+
+The page computes each number; this table is the reading copy of it.
+
+`;
+const attemptsHtml = `
+  <h2>The seven attempts</h2>
+  <p class="report-lede">All seven avenues were tried on 2026-12-07 and drawn on
+  <a href="/chebyshev-search/">/chebyshev-search/</a>.</p>
+  ${table(
+    ["avenue", "result"],
+    [
+      ["higher degrees 15–21", "exact PH; crossings rise with the degree"],
+      ["the cube rule", "a new family (sweeps with loops), not a denser one; not PH"],
+      ["the t-modifier on our speeds", "PH at every bend strength (c = 0…2); a shape dial"],
+      ["mixed pairs", "exact and PH; combinations, not a new species"],
+      ["the join as a selection rule", "G3 inside T4,T7 with T6,T7 at t = −0.7639 / −0.7598; no solution for the other two pairs"],
+      ["stations under a rational map", "cross-ratio 1.3678 against 1.2897: no rational map"],
+      ["placing: the ring", "gap √2·(R − 2); closes at R = 2"],
+    ],
+    "Measured on /chebyshev-search/",
+  )}
+`;
 const md: string = `# Are the found curves modified Chebyshev? — the analysis
 
 Written 2026-12-07 · stamp: ${stamp}
@@ -251,7 +286,7 @@ The nearest misses are not near. Closest coordinates to an affine Chebyshev:
 |---|---|---:|---:|
 ${report.closest.map((c) => `| ${c.uid} ${c.name} | ${c.axis}(t) | ${c.degree} | ${Math.min(c.affine.residual, c.bent.residual).toExponential(2)} |`).join("\n")}
 
-${algebraicMd}${expansionMd}${classMd}${rulesMd}## The falsifier
+${algebraicMd}${expansionMd}${classMd}${rulesMd}${attemptsMd}## The falsifier
 
 The claim would be falsified by **one** coordinate with residual 0 that is not a control.
 None was found. So the statement "the catalogue is made of modified Chebyshev curves" is
@@ -458,7 +493,7 @@ const html: string = `<!doctype html>
     report.closest.map((c) => [esc(`${c.uid} ${c.name}`), `${c.axis}(t)`, String(c.degree), Math.min(c.affine.residual, c.bent.residual).toExponential(2)]),
   )}
 
-${algebraicHtml}${expansionHtml}${classHtml}${rulesHtml}  <h2>The falsifier</h2>
+${algebraicHtml}${expansionHtml}${classHtml}${rulesHtml}${attemptsHtml}  <h2>The falsifier</h2>
   <p class="report-lede">The claim would be falsified by <strong>one</strong> coordinate with residual 0 that is not a control. None was found. So the statement "the catalogue is made of modified Chebyshev curves" is <strong>false</strong>: not one tested coordinate is an affine or a bent Chebyshev polynomial.</p>
 
   <h2>What the answer means</h2>

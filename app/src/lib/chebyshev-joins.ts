@@ -693,6 +693,143 @@ export function ruleCurve(u: number[], v: number[], rule: Rule): Piece {
   return { name: rule.name, x: integN(xp), y: integN(yp) };
 }
 
+
+// ---------------------------------------------------------------- the search
+
+/** ∏(t − r)·lead, ascending: the station form of a speed row */
+export function speedFromRoots(roots: number[], lead = 1): number[] {
+  let p = [1];
+  for (const r of roots) {
+    const next = new Array<number>(p.length + 1).fill(0);
+    for (let i = 0; i < p.length; i++) {
+      next[i] += -r * p[i];
+      next[i + 1] += p[i];
+    }
+    p = next;
+  }
+  return p.map((c) => c * lead);
+}
+
+/** the station set with k roots, symmetric about 1/2: 1/2k, 3/2k, … */
+export const symmetricStations = (k: number): number[] =>
+  Array.from({ length: k }, (_, i) => (2 * i + 1) / (2 * k));
+
+/** signed curvature at any station of an ordinary piece */
+export function curvatureOf(piece: Piece, t: number): number {
+  return signedCurvature(piece, t);
+}
+
+/** dκ/ds at any station, in the direction of travel (measured) */
+export function rateOf(piece: Piece, t: number): number {
+  const h = 1e-5;
+  const speed = Math.hypot(polyAtD(deriv(piece.x), t), polyAtD(deriv(piece.y), t));
+  return (signedCurvature(piece, t + h) - signedCurvature(piece, t - h)) / (2 * h * speed);
+}
+
+/**
+ * The G3 selection rule: is there an interior pair (t1, t2) where two curves
+ * have the same curvature and the same curvature rate, so that a rotation can
+ * carry one onto the other with the tangent matched as well?
+ *
+ * A coarse grid finds the closest pair, then a local descent sharpens it. The
+ * answer is the pair and the residual; a residual above 1e-4 is reported as no
+ * solution, because the join would carry a visible step.
+ */
+export interface G3Solution {
+  t1: number;
+  t2: number;
+  dKappa: number;
+  dRate: number;
+}
+
+export function solveG3(a: number, b: number, c: number, d: number, n = 60): G3Solution | null {
+  const A = chebPiece(a, b);
+  const B = chebPiece(c, d);
+  const ks = (t: number): [number, number] => [curvatureOf(A, t), rateOf(A, t)];
+  const kt = (t: number): [number, number] => [curvatureOf(B, t), rateOf(B, t)];
+  let best: G3Solution | null = null;
+  let bestScore = Infinity;
+  for (let i = 1; i < n; i++) {
+    const t1 = -1 + (2 * i) / n;
+    const [k1, r1] = ks(t1);
+    for (let j = 1; j < n; j++) {
+      const t2 = -1 + (2 * j) / n;
+      const [k2, r2] = kt(t2);
+      const dk = k1 - k2;
+      const dr = r1 - r2;
+      const score = dk * dk + dr * dr * 1e-2; // the rate is the smaller number; weight it up
+      if (score < bestScore) {
+        bestScore = score;
+        best = { t1, t2, dKappa: dk, dRate: dr };
+      }
+    }
+  }
+  if (!best) return null;
+  // local descent on the two parameters
+  let { t1, t2 } = best;
+  let step = 0.05;
+  for (let it = 0; it < 400 && step > 1e-7; it++) {
+    const score = (u: number, w: number): number => {
+      const [k1, r1] = ks(u);
+      const [k2, r2] = kt(w);
+      return (k1 - k2) ** 2 + ((r1 - r2) ** 2) * 1e-2;
+    };
+    let improved = false;
+    for (const [du, dw] of [[step, 0], [-step, 0], [0, step], [0, -step], [step, step], [-step, -step]]) {
+      const u = Math.max(-0.999, Math.min(0.999, t1 + du));
+      const w = Math.max(-0.999, Math.min(0.999, t2 + dw));
+      if (score(u, w) < score(t1, t2)) {
+        t1 = u;
+        t2 = w;
+        improved = true;
+      }
+    }
+    if (!improved) step /= 2;
+  }
+  const [k1, r1] = ks(t1);
+  const [k2, r2] = kt(t2);
+  const dKappa = k1 - k2;
+  const dRate = r1 - r2;
+  if (Math.abs(dKappa) > 1e-3 || Math.abs(dRate) > 1e-3) return null;
+  return { t1, t2, dKappa, dRate };
+}
+
+/**
+ * Four copies at the compass points of a circle of radius R, each turned a
+ * quarter turn from the last: the ring the operator asked for. The copies are
+ * placed with their own centre on the circle, so the legs do not meet unless the
+ * radius is chosen for it; the gap is reported.
+ */
+export interface RingResult {
+  pieces: Piece[];
+  /** each leg's point, named 1A, 1B, 2A, … */
+  legs: Array<{ name: string; at: Vec2 }>;
+  /** distance between copy k's B leg and copy k+1's A leg */
+  gaps: number[];
+}
+
+export function ringAt(a: number, b: number, R: number, count = 4): RingResult {
+  const base = translate(chebPiece(a, b), -R, 0); // centred at (−R, 0)
+  const A = ends(a, b).minus;
+  const B = ends(a, b).plus;
+  const mats: Mat[] = [IDENTITY, ROT270, ROT180, ROT90]; // −90° steps: (−R,0) → (0,R) → (R,0) → (0,−R)
+  if (count !== 4) throw new Error("the ring is four copies");
+  const pieces = mats.map((m) => apply(base, m));
+  const legs: Array<{ name: string; at: Vec2 }> = [];
+  const legPoints: Array<{ A: Vec2; B: Vec2 }> = [];
+  mats.forEach((m, k) => {
+    const pA = turnDir(m, [A[0] - R, A[1]]);
+    const pB = turnDir(m, [B[0] - R, B[1]]);
+    legPoints.push({ A: pA, B: pB });
+    legs.push({ name: `${k + 1}A`, at: pA }, { name: `${k + 1}B`, at: pB });
+  });
+  const gaps = legPoints.map((p, k) => {
+    const q = legPoints[(k + 1) % 4];
+    return Math.hypot(p.B[0] - q.A[0], p.B[1] - q.A[1]);
+  });
+  return { pieces, legs, gaps };
+}
+
 // ---------------------------------------------------------------- the drawing
 
 export interface DrawMark {

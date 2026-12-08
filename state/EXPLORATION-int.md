@@ -339,27 +339,28 @@ no, but the kind of avenue has changed: the *search* is exhausted, the *construc
 - **New exact rotation angles on the square lattice.** Only 90°, 180° and the 45° expand (×√2) are
   whole-number similarities; 30° belongs to the triangular lattice.
 
-**Not exhausted — each exact, each with a first step.**
+**Not exhausted — each exact; all seven tried on 2026-12-07, results in the table below and on
+`/chebyshev-search/`.**
 
-1. **Station sets.** So far the built curves use symmetric roots in (0,1), with the double root at
+1. **Station sets.** **Result 2026-12-07:** degrees 15–21 built from symmetric stations are exact PH and get denser; not yet aimed at the loop/cusp criterion. So far the built curves use symmetric roots in (0,1), with the double root at
    1/2. Untried: asymmetric sets (deliberately no mirror), repeated roots elsewhere, roots outside
    (0,1), and different parity between u and v. First step: enumerate station sets of size ≤ 6 from
    {1/12, 1/8, 1/6, 1/5, 1/4, 1/3, 1/2} with a small quotient, measure crossings and loops, keep the
    ones with two or more loops and six or more crossings — the operator's own criterion.
-2. **Higher degrees in the station form.** The base polynomials stop at degree 13; the construction
+2. **Higher degrees in the station form.** **Result 2026-12-07:** degrees 15, 17, 19, 21 built; crossings rise with the degree. The base polynomials stop at degree 13; the construction
    allows 15, 17, 19, 21. First step: one station set per degree, factored exactly, measured.
-3. **The integration rules.** Ten named rules now exist; only the square is PH. The cube and fourth
+3. **The integration rules.** **Result 2026-12-07:** the cube gives a new family (sweeps with loops) but not a denser one; not PH. Ten named rules now exist; only the square is PH. The cube and fourth
    give new exact families (the cube is a sweep with two loops). First step: the cube rule on three
    station curves, loop counts compared with the square.
-4. **The t-modifier on catalogue speeds.** One figure so far (the bent PH curve). First step: scan
+4. **The t-modifier on catalogue speeds.** **Result 2026-12-07:** the bend scan c = 0…2 keeps PH at every strength; it is a shape dial. One figure so far (the bent PH curve). First step: scan
    c ∈ {1/4, 1/2, 1, 2} in g(t) = (t + c t³)/(1+c) on one curve, measure crossings and loops.
-5. **Mixed pairs.** u from the Chebyshev speeds (aU, bU) and v from a station product, or the reverse.
+5. **Mixed pairs.** **Result 2026-12-07:** exact and PH, but combinations rather than a new species. u from the Chebyshev speeds (aU, bU) and v from a station product, or the reverse.
    First step: one pair, one grid, measure.
-6. **The join as a selection rule.** G2 closes only for a curve joined to itself (mixed parity); G3
+6. **The join as a selection rule.** **Result 2026-12-07:** T4,T7/T6,T7 joins at G3 inside (t = −0.7639/−0.7598); two other pairs have no solution. G2 closes only for a curve joined to itself (mixed parity); G3
    needs an interior solve of two equations in two parameters. First step: solve the interior system
    on a 4 × 4 grid of pairs and report which have a solution.
-7. **The station pattern under a rational reparametrisation** (the open TODO). If some curves pass,
+7. **The station pattern under a rational reparametrisation** **Result 2026-12-07:** cross-ratios disagree (1.3678 vs 1.2897) for c-0001's x — closed for that curve, cheap to run on all. (the open TODO). If some curves pass,
    that subset has a generator rather than a station list.
-8. **Placing, not finding.** The ring at a radius, the half-turn/quarter-turn layouts and the join
+8. **Placing, not finding.** **Result 2026-12-07:** the ring closes at R = 2 (gap √2·(R−2)); the placement space is real. The ring at a radius, the half-turn/quarter-turn layouts and the join
    language produce new *configurations* from the existing curves; that space is untouched apart from
    the figures on `/chebyshev/`.

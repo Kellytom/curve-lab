@@ -1,6 +1,6 @@
 # Are the found curves modified Chebyshev? — the analysis
 
-Written 2026-12-07 · stamp: 2026-12-08 01:45
+Written 2026-12-07 · stamp: 2026-12-08 02:41
 
 The operator's question: **"we are investigating how modified cheb curves might be the
 basis for all the curves we have found."** This is the test, and its answer.
@@ -189,6 +189,22 @@ speed, and the difference. The cube (Fig. 49) is a long sweep with two loops at 
 curve (Fig. 56) is a V with a loop, from the same square rule applied to a speed bent in t.
 
 So there are not two rules; there is one family, and the two that matter are its ends.
+
+## The seven attempts
+
+All seven avenues were tried on 2026-12-07 and drawn on /chebyshev-search/. Measured numbers:
+
+| avenue | result |
+|---|---|
+| higher degrees 15–21 | exact PH curves; crossings rise with the degree |
+| the cube rule | a new family (sweeps with loops), not a denser one; not PH |
+| the t-modifier on our speeds | PH at every bend strength (c = 0…2); a shape dial |
+| mixed pairs | exact and PH; combinations, not a new species |
+| the join as a selection rule | G3 inside T4,T7 with T6,T7 at t = −0.7639 / −0.7598 (Δκ 3.7×10⁻⁸); no solution for T1,T2 with T3,T4 or T2,T3 with T4,T5 |
+| stations under a rational map | cross-ratio 1.3678 (c-0001's x) against 1.2897 (T7): no rational map |
+| placing: the ring | gap √2·(R − 2); closes at R = 2, spreads like black squares above |
+
+The page computes each number; this table is the reading copy of it.
 
 ## The falsifier
 

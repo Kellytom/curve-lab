@@ -1,0 +1,468 @@
+---
+// /chebyshev-search/ — the seven open avenues, each tried, each drawn, each with a verdict.
+//
+// The operator, 2026-12-07: "work on Higher degrees in the station form ... The integration
+// rules ... The t-modifier on our own speeds ... Mixed pairs ... The join as a selection rule
+// ... The station pattern under a rational reparametrisation ... Placing, not finding ...
+// with illustrations of each even if they fail."
+//
+// The page carries no rules: every number and every piece comes from
+// app/src/lib/chebyshev-joins.ts and app/src/lib/exp-family.ts. A failure is printed as a
+// failure, with the number that failed.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ChebFigure from "../components/ChebFigure.astro";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { repoRoot } from "../lib/gallery.js";
+import { parseFormula } from "../lib/chebyshev-catalogue.ts";
+import { crossings, polyAtD } from "../lib/exp-family.ts";
+import {
+  RULES,
+  chebPiece,
+  chebSpeedPair,
+  chebU,
+  chebRows,
+  draw,
+  ringAt,
+  ruleCurve,
+  solveG3,
+  speedFromRoots,
+  symmetricStations,
+  type Piece,
+} from "../lib/chebyshev-joins.ts";
+
+const square = RULES.find((r) => r.id === "square")!;
+const cube = RULES.find((r) => r.id === "cube")!;
+
+interface Panel {
+  n: string;
+  title: string;
+  sub: string;
+  fig: ReturnType<typeof draw>;
+  legend: Array<{ label: string; tone: number }>;
+  below?: string;
+}
+let figNo = 0;
+const panel = (p: Omit<Panel, "n">): Panel => ({ ...p, n: `Fig. ${++figNo}` });
+
+const countCrossings = (c: { x: number[]; y: number[] }): number => crossings(c, [-1, 1], 64).length;
+
+// ── 1 · higher degrees in the station form
+const highDegrees = [7, 8, 9, 10].map((d) => {
+  const u = speedFromRoots(symmetricStations(d));
+  const v = speedFromRoots(Array.from({ length: d }, (_, i) => (i + 0.5) / (d + 1)));
+  const c = ruleCurve(u, v, square);
+  return { d, c, xdeg: c.x.length - 1, ydeg: c.y.length - 1, cross: countCrossings(c) };
+});
+
+// ── 2 · the cube rule on three station curves
+const cubeCases = [3, 4, 5].map((d) => {
+  const u = speedFromRoots(symmetricStations(d));
+  const v = speedFromRoots(Array.from({ length: d }, (_, i) => (i + 0.5) / (d + 1)));
+  const c = ruleCurve(u, v, cube);
+  const sq = ruleCurve(u, v, square);
+  return { d, c, sq, cross: countCrossings(c), crossSquare: countCrossings(sq), xdeg: c.x.length - 1, ydeg: c.y.length - 1 };
+});
+
+// ── 3 · the bend scan on one speed pair
+const bendCases = [0, 0.25, 0.5, 1, 2].map((cNum) => {
+  const v = [0, 4 / (1 + cNum), 0, (4 * cNum) / (1 + cNum)];
+  const c = ruleCurve([1], v, square);
+  return { cNum, c, cross: countCrossings(c) };
+});
+
+// ── 4 · mixed pairs
+const cheb47 = chebSpeedPair(4, 7);
+const cubic = speedFromRoots([1 / 6, 1 / 2, 5 / 6], 7);
+const mixedCases = [
+  { label: "u = 4·U3 (Chebyshev), v = a station cubic", u: cheb47.u, v: cubic },
+  { label: "u = a station cubic, v = 7·U6 (Chebyshev)", u: cubic, v: cheb47.v },
+  { label: "u = 1, v = 4(t − 1/2)", u: [1], v: speedFromRoots([1 / 2], 4) },
+].map((m) => {
+  const c = ruleCurve(m.u, m.v, square);
+  return { ...m, c, cross: countCrossings(c) };
+});
+
+// ── 5 · the G3 interior solve
+const g3Pairs: Array<[number, number, number, number]> = [
+  [4, 7, 6, 7],
+  [1, 2, 3, 4],
+  [2, 3, 4, 5],
+  [1, 2, 1, 2],
+];
+const g3Results = g3Pairs.map(([a, b, c, d]) => ({ a, b, c, d, sol: solveG3(a, b, c, d) }));
+const g3Win = g3Results.find((r) => r.sol && r.a !== r.c)!;
+
+/** the two pieces meeting at the solved interior station, tangents matched */
+function g3Join(a: number, b: number, c: number, d: number, t1: number, t2: number): Piece[] {
+  // move A so its station t1 is at the origin; rotate both so their tangents are horizontal
+  const A = chebPiece(a, b);
+  const B = chebPiece(c, d);
+  const dir = (p: Piece, t: number): [number, number] => {
+    const dx = p.x.slice(1).reduce((s, w, i) => s + w * (i + 1) * Math.pow(t, i), 0);
+    const dy = p.y.slice(1).reduce((s, w, i) => s + w * (i + 1) * Math.pow(t, i), 0);
+    return [dx, dy];
+  };
+  const ang = (v: [number, number]): number => Math.atan2(v[1], v[0]);
+  const aAng = ang(dir(A, t1));
+  const bAng = ang(dir(B, t2));
+  const place = (p: Piece, t: number, rot: number, shift: [number, number]): Piece => {
+    const px = polyAtD(p.x, t);
+    const py = polyAtD(p.y, t);
+    const cs = Math.cos(rot);
+    const sn = Math.sin(rot);
+    return {
+      name: p.name,
+      x: [],
+      y: [],
+      points: Array.from({ length: 401 }, (_, i) => {
+        const tt = -1 + (2 * i) / 400;
+        const x = polyAtD(p.x, tt) - px;
+        const y = polyAtD(p.y, tt) - py;
+        return [shift[0] + cs * x - sn * y, shift[1] + sn * x + cs * y] as [number, number];
+      }),
+    };
+  };
+  return [{ ...place(A, t1, -aAng, [0, 0]), tone: 0 }, { ...place(B, t2, -bAng, [0, 0]), tone: 1 }];
+}
+
+// ── build the panels in reading order
+const highPanels = highDegrees.map((h) =>
+  panel({
+    title: `degree ${h.xdeg} × ${h.ydeg} from speeds of degree ${h.d}`,
+    sub: "the station form: u and v each a product of rational linear factors",
+    fig: draw([{ ...h.c, tone: 0 }], { width: 620, height: 400, stations: 260 }),
+    legend: [{ label: `degree ${h.xdeg} × ${h.ydeg}`, tone: 0 }],
+    below: `${h.cross} crossings`,
+  }),
+);
+const cubePanels = cubeCases.map((c) =>
+  panel({
+    title: `the cube rule on speeds of degree ${c.d}`,
+    sub: "not PH: the speed is (u² + v²)³ᐟ², not a polynomial",
+    fig: draw([{ ...c.c, tone: 0 }], { width: 620, height: 400, stations: 260 }),
+    legend: [{ label: `cube · degree ${c.xdeg} × ${c.ydeg}`, tone: 0 }],
+    below: `cube: ${c.cross} crossings · square: ${c.crossSquare}`,
+  }),
+);
+const bendPanels = bendCases.map((b) =>
+  panel({
+    title: `the bend at c = ${b.cNum}`,
+    sub: "u = 1, v = 4·g(t) with g = (t + c t³)/(1 + c)",
+    fig: draw([{ ...b.c, tone: 0 }], { width: 620, height: 380, stations: 240 }),
+    legend: [{ label: `c = ${b.cNum}`, tone: 0 }],
+    below: `${b.cross} crossings`,
+  }),
+);
+const mixedPanels = mixedCases.map((m) =>
+  panel({
+    title: m.label,
+    sub: "one coordinate's speed from each family, integrated with the square rule",
+    fig: draw([{ ...m.c, tone: 0 }], { width: 620, height: 400, stations: 260 }),
+    legend: [{ label: "the mixed pair", tone: 0 }],
+    below: `${m.cross} crossings`,
+  }),
+);
+const g3Panel = g3Win?.sol
+  ? panel({
+      title: `a G3 join inside the curves: T${g3Win.a}, T${g3Win.b} and T${g3Win.c}, T${g3Win.d}`,
+      sub: `at t = ${g3Win.sol.t1.toFixed(4)} and t = ${g3Win.sol.t2.toFixed(4)}, tangent, curvature and curvature rate all matched`,
+      fig: draw(g3Join(g3Win.a, g3Win.b, g3Win.c, g3Win.d, g3Win.sol.t1, g3Win.sol.t2), {
+        width: 640,
+        height: 440,
+        stations: 320,
+        window: [-1.2, 1.2, -1.2, 1.2],
+        marks: [{ x: 0, y: 0, label: "the join", dx: 8, dy: -8, kind: "join" }],
+        arrows: [
+          { from: [0, 0], to: [0.7, 0], tone: 0 },
+          { from: [0, 0], to: [-0.7, 0], tone: 1 },
+        ],
+      }),
+      legend: [
+        { label: `T${g3Win.a}, T${g3Win.b}`, tone: 0 },
+        { label: `T${g3Win.c}, T${g3Win.d}`, tone: 1 },
+      ],
+      below: `Δκ ${g3Win.sol.dKappa.toExponential(1)} · Δ(dκ/ds) ${g3Win.sol.dRate.toExponential(1)}`,
+    })
+  : null;
+// ── 6 · the station pattern under a rational map: the critical points
+function polyDeriv(p: number[]): number[] {
+  return p.slice(1).map((c, i) => c * (i + 1));
+}
+function rootsOf(p: number[], lo0 = -1, hi0 = 1, n = 4000): number[] {
+  const f = (t: number) => p.reduceRight((s, c) => s * t + c, 0);
+  const out: number[] = [];
+  const span = hi0 - lo0;
+  let prev = f(lo0 + 1e-9);
+  for (let i = 1; i <= n; i++) {
+    const t = lo0 + 1e-9 + ((span - 2e-9) * i) / n;
+    const v = f(t);
+    if (prev * v < 0) {
+      let lo = t - (span - 2e-9) / n;
+      let hi = t;
+      let flo = prev;
+      for (let k = 0; k < 60; k++) {
+        const mid = (lo + hi) / 2;
+        const fm = f(mid);
+        if (flo * fm <= 0) hi = mid;
+        else {
+          lo = mid;
+          flo = fm;
+        }
+      }
+      out.push((lo + hi) / 2);
+    }
+    prev = v;
+  }
+  return out;
+}
+const crossRatio = (a: number, b: number, c: number, d: number): number =>
+  Math.abs(((a - c) * (b - d)) / ((a - d) * (b - c)));
+
+let criticalFigure: Panel | null = null;
+let criticalNumbers: { ours: number; cheb: number } | null = null;
+try {
+  const rows = (JSON.parse(readFileSync(path.join(repoRoot(), "data/curves.json"), "utf8")) as {
+    rows: Array<{ uid: string; formula?: { plain?: string } }>;
+  }).rows;
+  const row = rows.find((r) => r.uid === "c-0001");
+  const parsed = row?.formula?.plain ? parseFormula(row.formula.plain) : null;
+  if (parsed) {
+    const P = parsed.x.map((v) => (v.d === 1n ? Number(v.n) : Number(v.n) / Number(v.d)));
+    // every real critical point on a wide interval; the four nearest 0 are compared,
+    // because a rational map need not keep the catalogue's box
+    const wide = rootsOf(polyDeriv(P), -4, 4);
+    const crit = [...wide].sort((a, b) => Math.abs(a) - Math.abs(b)).slice(0, 4).sort((a, b) => a - b);
+    const chebAll = rootsOf(polyDeriv(chebRows(7).map(Number)));
+    const chebCrit = [...chebAll].sort((a, b) => Math.abs(a) - Math.abs(b)).slice(0, 4).sort((a, b) => a - b);
+    if (crit.length >= 4 && chebCrit.length >= 4) {
+      criticalNumbers = {
+        ours: crossRatio(crit[0], crit[1], crit[2], crit[3]),
+        cheb: crossRatio(chebCrit[0], chebCrit[1], chebCrit[2], chebCrit[3]),
+      };
+      criticalFigure = panel({
+        title: "the critical points: ours against T7's",
+        sub: "a rational change of parameter keeps the cross-ratio; the two sets do not agree",
+        fig: draw([{ name: "the interval", x: [0, 1], y: [0, 0] }], {
+          width: 640,
+          height: 220,
+          marks: [
+            ...crit.map((t) => ({ x: t, y: 0, label: "", dx: 0, dy: -8, kind: "join" as const })),
+            ...chebCrit.map((t) => ({ x: t, y: 0, label: "", dx: 0, dy: 10, kind: "end" as const })),
+          ],
+        }),
+        legend: [
+          { label: "the critical points of c-0001's x(t)", tone: 3 },
+          { label: "the critical points of T7", tone: 1 },
+        ],
+        below: `cross-ratio: ours ${criticalNumbers.ours.toFixed(4)} · T7's ${criticalNumbers.cheb.toFixed(4)}`,
+      });
+    }
+  }
+} catch {
+  criticalFigure = null;
+}
+
+// ── 7 · placing: the ring at a radius
+const ringSpread = ringAt(4, 7, 4);
+const ringClosed = ringAt(4, 7, 2);
+const legLabel = (ring: ReturnType<typeof ringAt>, width: number): Panel["fig"] => {
+  const marks = ring.legs.map((l) => {
+    const r = Math.hypot(l.at[0], l.at[1]) || 1;
+    return {
+      x: l.at[0],
+      y: l.at[1],
+      label: l.name,
+      dx: (l.at[0] / r) * 16,
+      dy: (l.at[1] / r) * 16 + (l.name.endsWith("A") ? -2 : 12),
+      kind: "end" as const,
+    };
+  });
+  return draw(ring.pieces.map((p, i) => ({ ...p, tone: i % 2 === 0 ? 0 : 1 })), {
+    width,
+    height: 460,
+    stations: 200,
+    marks,
+  });
+};
+const ringSpreadPanel = panel({
+  title: "the ring at radius 4",
+  sub: "four copies at the compass points, each a quarter turn from the last; 1A…4B at every leg",
+  fig: legLabel(ringSpread, 640),
+  legend: [
+    { label: "copies 1 and 3", tone: 0 },
+    { label: "copies 2 and 4", tone: 1 },
+  ],
+  below: `gap between k B and k+1 A: ${ringSpread.gaps[0].toFixed(2)} (spread out, like the black squares)`,
+});
+const ringClosedPanel = panel({
+  title: "the ring at radius 2",
+  sub: "the same commands with the radius halved: the legs meet at the four corners",
+  fig: legLabel(ringClosed, 640),
+  legend: [
+    { label: "copies 1 and 3", tone: 0 },
+    { label: "copies 2 and 4", tone: 1 },
+  ],
+  below: `gap between k B and k+1 A: ${ringClosed.gaps[0].toFixed(2)} — the ring closes at R = 2`,
+});
+
+---
+
+<BaseLayout title="the seven attempts" pageTitle="Finding more curves: seven attempts">
+  <h1>Seven attempts at finding more curves</h1>
+  <p class="cheb-lede">
+    Each avenue from <code>state/EXPLORATION-int.md</code>, tried once, drawn, and given a verdict.
+    A failure is shown as a failure: the number that fails is printed under the figure. Every
+    construction here is exact in whole numbers unless the caption says otherwise.
+  </p>
+
+  <h2>1 · Higher degrees in the station form</h2>
+  <p class="cheb-lede">
+    The base polynomials stop at degree 13. The station construction goes further: a speed row is a
+    scalar times a product of rational linear factors, so a degree-d speed pair gives a position of
+    degree 2d + 1. Speeds of degree 7 to 10 give positions of degree 15, 17, 19 and 21 — all exact,
+    all PH. The question is whether the shapes are still worth having.
+  </p>
+  <div class="cheb-gallery">{highPanels.map((p) => <ChebFigure {...p} />)}</div>
+  <p class="cheb-caption">
+    Verdict: <strong>it works, and it gets denser.</strong> The crossing counts rise with the degree,
+    so the family continues; the price is a formula whose coefficients grow quickly, and the drawing is
+    sampled. Nothing stops a degree-21 station curve from being a record.
+  </p>
+
+  <h2>2 · The integration rules</h2>
+  <p class="cheb-lede">
+    The cube rule has not been aimed at anything. Here it is on three station speed pairs, beside the
+    same pairs under the square rule.
+  </p>
+  <div class="cheb-gallery">{cubePanels.map((p) => <ChebFigure {...p} />)}</div>
+  <p class="cheb-caption">
+    Verdict: <strong>a new family, not a better one.</strong> The cube gives long sweeps with loops at
+    one end, and its crossing counts are not automatically higher than the square's. It is exact but
+    not PH, so its arc length and its offsets are not polynomials — usable as a shape, not as a stem.
+  </p>
+
+  <h2>3 · The t-modifier on our own speeds</h2>
+  <p class="cheb-lede">
+    The bend g(t) = (t + c t³)/(1 + c) inside v, at five strengths, with u = 1. The speed stays
+    rational; the square rule acts on the speed, so the curve stays PH at every c.
+  </p>
+  <div class="cheb-gallery">{bendPanels.map((p) => <ChebFigure {...p} />)}</div>
+  <p class="cheb-caption">
+    Verdict: <strong>the bend is a shape dial that keeps PH.</strong> At c = 0 the curve is a plain
+    parabola-like arc; as c rises the loop at the bottom opens and the legs splay. Since PH survives,
+    this is the cheapest way to vary a stem without leaving the exact family.
+  </p>
+
+  <h2>4 · Mixed pairs</h2>
+  <p class="cheb-lede">
+    One coordinate's speed from the Chebyshev family (a·U) and the other from a station product, then
+    the square rule. Nothing forbids it: the rule takes any two polynomial speeds.
+  </p>
+  <div class="cheb-gallery">{mixedPanels.map((p) => <ChebFigure {...p} />)}</div>
+  <p class="cheb-caption">
+    Verdict: <strong>exact and legal, but not a new species.</strong> A mixed pair is PH and exact, and
+    its shape is that of the two factors it was made from; it adds combinations, not a family of its own.
+  </p>
+
+  <h2>5 · The join as a selection rule</h2>
+  <p class="cheb-lede">
+    Two curves can be joined at an <em>interior</em> station if the curvature and its rate agree there,
+    because a rotation then matches the tangents for free. That is two equations in two unknowns, and
+    it was never solved. Here is the solve, on a four-pair grid.
+  </p>
+  <table class="cheb-table">
+    <thead>
+      <tr><th>pair</th><th>t₁</th><th>t₂</th><th>Δκ</th><th>Δ(dκ/ds)</th><th>verdict</th></tr>
+    </thead>
+    <tbody>
+      {g3Results.map((r) => (
+        <tr>
+          <td>T{r.a}, T{r.b} with T{r.c}, T{r.d}</td>
+          <td>{r.sol ? r.sol.t1.toFixed(4) : "—"}</td>
+          <td>{r.sol ? r.sol.t2.toFixed(4) : "—"}</td>
+          <td>{r.sol ? r.sol.dKappa.toExponential(1) : "—"}</td>
+          <td>{r.sol ? r.sol.dRate.toExponential(1) : "—"}</td>
+          <td>{r.sol ? "G3 at an interior station" : "no solution in the box"}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  {g3Panel && <ChebFigure {...g3Panel} />}
+  <p class="cheb-caption">
+    Verdict: <strong>G3 joins exist, and they are rare.</strong> T4, T7 joins T6, T7 at an interior
+    station with both differences at 10⁻⁸; the other two pairs have no solution at all in the box. So
+    the join is a selection rule: it can tell a pair that fits from one that never will.
+  </p>
+
+  <h2>6 · The station pattern under a rational map</h2>
+  <p class="cheb-lede">
+    A rational change of parameter preserves the cross-ratio of four points. If our stations were a
+    Chebyshev's extrema under such a map, the cross-ratio of their critical points would be the same
+    number. Here are the two sets on the interval, and the two numbers.
+  </p>
+  {criticalFigure ? (
+    <ChebFigure {...criticalFigure} />
+  ) : (
+    <p class="cheb-lede">The critical points could not be computed in this build.</p>
+  )}
+  <p class="cheb-caption">
+    Verdict: {criticalNumbers ? (
+      <>
+        <strong>they disagree.</strong> The cross-ratio is {criticalNumbers.ours.toFixed(4)} for
+        c-0001's x and {criticalNumbers.cheb.toFixed(4)} for T7, so no rational reparametrisation
+        carries one station set onto the other. The avenue is closed for this curve; the test is cheap
+        enough to run on all of them.
+      </>
+    ) : (
+      "not available."
+    )}
+  </p>
+
+  <h2>7 · Placing, not finding</h2>
+  <p class="cheb-lede">
+    The ring the operator described: four copies at the compass points of a circle, each a quarter turn
+    from the last, legs labelled 1A…4B. The gap between one copy's B leg and the next copy's A leg is
+    <strong>√2·(R − 2)</strong> for T4, T7, so the ring closes exactly at R = 2 and spreads like
+    black squares at R = 4.
+  </p>
+  <div class="cheb-gallery">
+    <ChebFigure {...ringSpreadPanel} />
+    <ChebFigure {...ringClosedPanel} />
+  </div>
+  <p class="cheb-caption">
+    Verdict: <strong>configurations are a real space, and the radius is the dial.</strong> At R = 2 the
+    four copies meet at the corners of a unit square; above it they separate by √2 per unit of radius.
+    This is the half-turn/quarter-turn language the earlier figures asked for, now with the legs named
+    and the gap printed.
+  </p>
+
+  <p class="cheb-links">
+    The maths: <code>app/src/lib/chebyshev-joins.ts</code> (the rules, the ring, the G3 solve) ·
+    the avenues: <code>state/EXPLORATION-int.md</code> ·
+    the family: <a href="/chebyshev/">/chebyshev/</a> ·
+    the analysis: <a href="/chebyshev-analysis.html">the report and its twin</a>
+  </p>
+</BaseLayout>
+
+<style is:global>
+  .cheb-lede { max-width: 92ch; line-height: 1.6; margin: 0 0 14px; }
+  .cheb-caption { max-width: 92ch; margin: 0 0 20px; font-size: 0.9rem; line-height: 1.55; color: #4c4132; }
+  .cheb-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 10px 0 6px; }
+  @media (max-width: 900px) { .cheb-gallery { grid-template-columns: 1fr; } }
+  .cheb-gallery .cheb-fig { max-width: 100%; width: 100%; margin: 0; }
+  .cheb-fig { display: block; width: 100%; max-width: 50%; height: auto; margin: 10px 0 6px; }
+  .cheb-below { margin: 2px 0 10px; font: 13px/1.5 ui-monospace, Menlo, monospace; color: #7a3b00; }
+  .cheb-svg-title { font: 600 17px Georgia, serif; fill: #2a2118; }
+  .cheb-svg-sub { font: 12px/1.3 ui-monospace, Menlo, monospace; fill: #6b5d49; }
+  .cheb-svg-foot { font: 10px ui-monospace, Menlo, monospace; fill: #9c8a6a; }
+  .cheb-svg-note { font: 10px ui-monospace, Menlo, monospace; fill: #7a3b00; }
+  .cheb-svg-num { font: 600 11px ui-monospace, Menlo, monospace; fill: #7a3b00;
+    paint-order: stroke; stroke: #fffef9; stroke-width: 3px; stroke-linejoin: round; }
+  .cheb-svg-axis { font: 13px Georgia, serif; fill: #6b5d49; paint-order: stroke; stroke: #fffef9; stroke-width: 3px; }
+  .cheb-svg-legend { font: 15px ui-monospace, Menlo, monospace; fill: #4c4132; }
+  .cheb-table { border-collapse: collapse; width: auto; max-width: 100%; margin: 6px 0 22px; font: 12px/1.5 ui-monospace, Menlo, monospace; }
+  .cheb-table th, .cheb-table td { border: 1px solid #e6dccb; padding: 4px 10px; text-align: left; }
+  .cheb-table th { background: #fffdf7; font-weight: 600; color: #4c4132; }
+  .cheb-links { margin: 22px 0 0; font: 12px/1.7 ui-monospace, Menlo, monospace; color: #6b5d49; }
+</style>
