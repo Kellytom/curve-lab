@@ -219,6 +219,20 @@ const attemptsHtml = `
     "Measured on /chebyshev-search/",
   )}
 `;
+const bezierMd = `## The Bézier form: the same polynomials
+
+A polynomial of degree n is exactly a Bézier of degree n — the power and Bernstein bases span the same
+space, and the change is exact in fractions (app/src/lib/bezier-form.ts). So our curves are not like
+high-degree Béziers; they are high-degree Béziers of their own degree. Fig. 14 (station cubic on x,
+7·U6 on y) is degree 13 in x and 10 in y; its control points are exact fractions in
+out/chebyshev/fig14.json.
+
+The high-degree form is unusable as handles — the furthest control point sits many times the curve's
+size from its middle — so the Inkscape export is a chain of 48 four-point cubic spans, measured at
+**0.010% of the size**. Chebyshev curves convert the same way: the Chebyshev basis is for truncation,
+Bernstein for handles. Two chairs, one curve.
+
+`;
 const md: string = `# Are the found curves modified Chebyshev? — the analysis
 
 Written 2026-12-07 · stamp: ${stamp}
@@ -286,7 +300,7 @@ The nearest misses are not near. Closest coordinates to an affine Chebyshev:
 |---|---|---:|---:|
 ${report.closest.map((c) => `| ${c.uid} ${c.name} | ${c.axis}(t) | ${c.degree} | ${Math.min(c.affine.residual, c.bent.residual).toExponential(2)} |`).join("\n")}
 
-${algebraicMd}${expansionMd}${classMd}${rulesMd}${attemptsMd}## The falsifier
+${algebraicMd}${expansionMd}${classMd}${rulesMd}${attemptsMd}${bezierMd}## The falsifier
 
 The claim would be falsified by **one** coordinate with residual 0 that is not a control.
 None was found. So the statement "the catalogue is made of modified Chebyshev curves" is
@@ -403,6 +417,16 @@ const classHtml = `
   its speed components through the PH rule gives an exact PH curve (T4, T7: degree 13 × 10).</p>
 `;
 
+const bezierHtml = `
+  <h2>The Bézier form: the same polynomials</h2>
+  <p class="report-lede">A polynomial of degree n is exactly a Bézier of degree n; the change of basis
+  is exact in fractions. Our curves are high-degree Béziers of their own degree: Fig. 14 is degree 13
+  in x and 10 in y, with exact control points in <code>out/chebyshev/fig14.json</code>.</p>
+  <p class="report-lede">The high-degree form is unusable as handles (the furthest control point sits
+  many times the curve's size from the middle), so the Inkscape export is a chain of 48 cubic spans
+  measured at 0.010% of the size. Chebyshev curves convert the same way; the Chebyshev basis is for
+  truncation, Bernstein for handles.</p>
+`;
 const html: string = `<!doctype html>
 <html lang="en" data-theme="light">
 <head>
@@ -493,7 +517,7 @@ const html: string = `<!doctype html>
     report.closest.map((c) => [esc(`${c.uid} ${c.name}`), `${c.axis}(t)`, String(c.degree), Math.min(c.affine.residual, c.bent.residual).toExponential(2)]),
   )}
 
-${algebraicHtml}${expansionHtml}${classHtml}${rulesHtml}${attemptsHtml}  <h2>The falsifier</h2>
+${algebraicHtml}${expansionHtml}${classHtml}${rulesHtml}${attemptsHtml}${bezierHtml}  <h2>The falsifier</h2>
   <p class="report-lede">The claim would be falsified by <strong>one</strong> coordinate with residual 0 that is not a control. None was found. So the statement "the catalogue is made of modified Chebyshev curves" is <strong>false</strong>: not one tested coordinate is an affine or a bent Chebyshev polynomial.</p>
 
   <h2>What the answer means</h2>
