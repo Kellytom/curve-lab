@@ -1406,3 +1406,22 @@ the plain pair, 80–97% with the bend.
   model that exists. Fix: stop the pid found by `lsof -nP -iTCP:4321 -sTCP:LISTEN`, or teach the
   stop command to read the port. A health line that names the Prisma client's generated time would
   make the staleness visible.
+
+## Deferred — which big generated files stay in git — 2026-12-08
+
+The operator: "make sure on 4322 all big files (pngs?) are gitignored", then "we will sort out
+later which ones go to git". What is already true: `app/dist/` is ignored (two rules), so the
+built copy can never enter git, and `app/public/plates-web/*.png` and `app/public/figures/*.png`
+are ignored. What is still tracked and large: `workbench/showcase.html` and `showcase-notes.html`
+(10.7 and 11.0 MB), `workbench/curve-registry.json` (6.6 MB), `workbench/g3-showcase.html`,
+`g3-handover.html`, `clothoid-cut.html`, `stem-library.html`, `hybrids.json`, `book/render.html`,
+and one 1.4 MB reference PNG. Decide file by file: tracked (the record) or ignored (an artefact).
+
+## Deferred — the full build writes a runaway `dist/client` — 2026-12-08
+
+`npm --prefix app run build` ran for over six minutes and `app/dist/client` grew 6 → 10 → 14 GB
+across 86,084 files, while `app/public` totals about 160 MB and no single output file is over
+50 MB. Killed and `app/dist` removed. Until the copy is found, do not serve a built copy on 4322;
+the dev server on 4321 is the working instance. First step: run the build with `DEBUG` and watch
+which path count grows (the plates, figures, frames, ornaments and photos folders are the
+candidates), and check `vite.publicDir` and any `copyPublicDir` option.
