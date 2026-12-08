@@ -1,25 +1,54 @@
 /**
- * scripts/export_cubic_chain.ts — a Chebyshev curve as a chain of cubics, for Inkscape.
+ * scripts/export_cubic_chain.ts — chosen figures as chains of cubics, for Inkscape.
  *
  * The pipeline the operator described (2026-12-08): keep both forms, convert the
- * Chebyshev to its exact Bézier, then divide and conquer — de Casteljau splits a
- * span exactly, a cubic matches its two ends and its two end tangents, and a span
- * whose measured error is too big is split and tried again. The exact curve is the
+ * curve to its exact Bézier, then divide and conquer — de Casteljau splits a span
+ * exactly, a cubic matches its two ends and its two end tangents, and a span
+ * whose proven error is too big is split and tried again. The exact curve is the
  * record; the cubics are the drawing; the worst error is printed.
  *
- *   node scripts/export_cubic_chain.ts
+ * A figure is picked by the id it carries on /chebyshev-search/:
  *
- * Writes, for each curve, out/chebyshev/<name>.svg and <name>.json.
+ *   id        the figure                                     error reference
+ *   t47       T4, T7                                          long side
+ *   t35       T3, T5                                          long side
+ *   mixed14   Fig. 14: station cubic × 7·U6                    long side
+ *   14b       Fig. 14b: station quartic × 7·U6                 short side
+ *   14c       Fig. 14c: asymmetric station cubic × 7·U6        short side
+ *   14d       Fig. 14d: station cubic × 5·U4                   short side
+ *   g3pair    T4,T7 joined to T6,T7 at the G3 station          short side, per curve
+ *
+ * The reference is declared per figure, because it changes the answer. On an
+ * elongated curve a tolerance against the long side can pass while the short
+ * side shows a visible wiggle: Fig. 14 is 43:1, so 0.010% of its long side is
+ * 0.44% of its short side. The three earlier experiments keep the long-side
+ * measure they were reported with; the figures the operator chose are judged
+ * against the short side (their local feature).
+ *
+ * Usage:
+ *
+ *   node scripts/export_cubic_chain.ts                      # the chosen figures
+ *   node scripts/export_cubic_chain.ts 14b 14c              # named figures
+ *   node scripts/export_cubic_chain.ts --all                # every figure above
+ *   node scripts/export_cubic_chain.ts --tol 14b=0.0005     # one figure's tolerance
+ *   node scripts/export_cubic_chain.ts --tol 0.002          # this run's default
+ *   node scripts/export_cubic_chain.ts --max-spans 40       # the cap, per chain
+ *
+ * Every figure writes out/chebyshev/<id>.svg and <id>.json, and the run refuses
+ * to write anything when a chain is over the span cap or over its tolerance.
+ * The SVG's long side is 100 mm; +y is up in the model and the flip happens once,
+ * in the one group that holds every path.
  */
 import { writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { elevate, powerToBezier, qText } from "../app/src/lib/bezier-form.ts";
-import { chebRows } from "../app/src/lib/chebyshev-joins.ts";
+import { chebRows, solveG3 } from "../app/src/lib/chebyshev-joins.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "out", "chebyshev");
-mkdirSync(out, { recursive: true });
+
+// ---------------------------------------------------------------- exact rationals
 
 type Qa = { n: bigint; d: bigint };
 const q = (n: bigint, d = 1n): Qa => {
@@ -34,9 +63,12 @@ const qadd = (a: Qa, b: Qa): Qa => q(a.n * b.d + b.n * a.d, a.d * b.d);
 const qsub = (a: Qa, b: Qa): Qa => q(a.n * b.d - b.n * a.d, a.d * b.d);
 const qmul = (a: Qa, b: Qa): Qa => q(a.n * b.n, a.d * b.d);
 const qdiv = (a: Qa, b: Qa): Qa => q(a.n * b.d, a.d * b.n);
+const qneg = (a: Qa): Qa => q(-a.n, a.d);
 const ZERO: Qa = q(0n);
 const ONE: Qa = q(1n);
 const num = (c: Qa): number => Number(c.n) / Number(c.d);
+/** a rational literal, kept exact: rat(1, 6) is 1/6, not the nearest double */
+const rat = (n: number, d = 1): Qa => q(BigInt(n), BigInt(d));
 
 const polyMul = (a: Qa[], b: Qa[]): Qa[] => {
   const o = Array.from({ length: a.length + b.length - 1 }, () => ZERO);
@@ -51,47 +83,189 @@ const polySub = (a: Qa[], b: Qa[]): Qa[] => {
   const n = Math.max(a.length, b.length);
   return Array.from({ length: n }, (_, i) => qsub(a[i] ?? ZERO, b[i] ?? ZERO));
 };
+const polyDeriv = (a: Qa[]): Qa[] => a.slice(1).map((c, i) => qmul(c, q(BigInt(i + 1))));
+const polyIntegral = (a: Qa[]): Qa[] => [ZERO, ...a.map((c, i) => qdiv(c, q(BigInt(i + 1))))];
+const evalQ = (a: Qa[], t: number): number => a.reduceRight((s, c) => s * t + num(c), 0);
 
-/** T_n(2u − 1): the Chebyshev curve on the Bézier's own interval u ∈ [0,1] */
-function chebOnUnit(n: number): Qa[] {
-  // build in t first, then substitute t = 2u − 1
-  const t = chebRows(n).map((v) => q(BigInt(v)));
-  let res: Qa[] = [ZERO];
-  for (let i = t.length - 1; i >= 0; i--) {
-    // res = res·(2u − 1) + t[i]
-    const next = Array.from({ length: res.length + 1 }, () => ZERO);
-    for (let j = 0; j < res.length; j++) {
-      next[j + 1] = qadd(next[j + 1], qmul(res[j], q(2n)));
-      next[j] = qadd(next[j], qmul(res[j], q(-1n)));
-    }
-    next[0] = qadd(next[0], t[i]);
-    res = next;
-  }
-  return res;
-}
+/** T_n(t), exact, ascending */
+const chebQ = (n: number): Qa[] => chebRows(n).map((v) => q(BigInt(v)));
 
-/** the mixed pair of Fig. 14: u = 7(t−1/6)(t−1/2)(t−5/6), v = 7·U6, square rule */
-function mixedOnUnit(): { x: Qa[]; y: Qa[] } {
-  const U6 = [q(-1n), ZERO, q(24n), ZERO, q(-80n), ZERO, q(64n)];
-  const v = U6.map((c) => qmul(c, q(7n)));
-  let u: Qa[] = [ONE];
-  for (const r of [q(1n, 6n), q(1n, 2n), q(5n, 6n)]) u = polyMul(u, [q(-r.n, r.d), ONE]);
-  u = u.map((c) => qmul(c, q(7n)));
+/** ∏(t − r)·lead, ascending: the station form of a speed row */
+const stationSpeed = (roots: Qa[], lead: Qa): Qa[] =>
+  roots.reduce((p, r) => polyMul(p, [qneg(r), ONE]), [ONE]).map((c) => qmul(c, lead));
+
+/** the PH curve of a speed pair: x = ∫(u² − v²), y = ∫2uv, constants zero */
+const speedCurve = (u: Qa[], v: Qa[]): { xRows: Qa[]; yRows: Qa[] } => {
   const u2 = polyMul(u, u);
   const v2 = polyMul(v, v);
   const width = Math.max(u2.length, v2.length);
   const xp = Array.from({ length: width }, (_, i) => qsub(u2[i] ?? ZERO, v2[i] ?? ZERO));
   const yp = polyMul(u, v).map((c) => qmul(c, q(2n)));
-  const integ = (a: Qa[]): Qa[] => [ZERO, ...a.map((c, i) => qdiv(c, q(BigInt(i + 1))))];
-  return { x: integ(xp), y: integ(yp) };
-}
+  return { xRows: polyIntegral(xp), yRows: polyIntegral(yp) };
+};
+
+/** substitute t = 2u − 1: the curve on the Bézier's own interval u ∈ [0,1] */
+const onUnit = (rows: Qa[]): Qa[] => {
+  let res: Qa[] = [ZERO];
+  for (let i = rows.length - 1; i >= 0; i--) {
+    res = polyAdd(polyMul(res, [q(-1n), q(2n)]), [rows[i]]);
+  }
+  return res;
+};
+
+// ---------------------------------------------------------------- the figures
 
 type Pt = [number, number];
+
+interface Placement {
+  /** radians; p′ = R(rotation)·(p − station) */
+  rotation: number;
+  station: Pt;
+}
+
+interface PieceSpec {
+  name: string;
+  xRows: Qa[];
+  yRows: Qa[];
+  formula: string;
+  placement?: Placement;
+}
+
+interface FigureSpec {
+  id: string;
+  formula: { x: string; y: string; box: string };
+  pieces: PieceSpec[];
+  ref: "long" | "short";
+  note?: string;
+}
+
+const CHOSEN = ["14b", "14c", "14d", "g3pair"];
+
+const U6 = [q(-1n), ZERO, q(24n), ZERO, q(-80n), ZERO, q(64n)]; // U6(t)
+const U4 = [q(1n), ZERO, q(-12n), ZERO, q(16n)]; // U4(t)
+const times = (rows: Qa[], k: number): Qa[] => rows.map((c) => qmul(c, q(BigInt(k))));
+
+const stationCubic = stationSpeed([rat(1, 6), rat(1, 2), rat(5, 6)], q(7n));
+
+/** the two pieces of the G3 figure, placed as the page places them */
+function g3Pair(): { pieces: PieceSpec[]; join: ReturnType<typeof solveG3> } {
+  const join = solveG3(4, 7, 6, 7);
+  if (!join) throw new Error("g3pair: no G3 solution for T4,T7 with T6,T7");
+  const place = (name: string, a: number, b: number, t: number): PieceSpec => {
+    const xRows = chebQ(a);
+    const yRows = chebQ(b);
+    const station: Pt = [evalQ(xRows, t), evalQ(yRows, t)];
+    const dx = evalQ(polyDeriv(xRows), t);
+    const dy = evalQ(polyDeriv(yRows), t);
+    return {
+      name,
+      xRows,
+      yRows,
+      formula: `x = T${a}(t), y = T${b}(t)`,
+      placement: { rotation: -Math.atan2(dy, dx), station },
+    };
+  };
+  return {
+    pieces: [place("T4, T7", 4, 7, join.t1), place("T6, T7", 6, 7, join.t2)],
+    join,
+  };
+}
+
+const g3 = g3Pair();
+
+const FIGURES: FigureSpec[] = [
+  {
+    id: "t47",
+    formula: { x: "x = T4(2u−1)", y: "y = T7(2u−1)", box: "u ∈ [0,1] = the Chebyshev box t ∈ [−1,1]" },
+    pieces: [{ name: "T4, T7", xRows: chebQ(4), yRows: chebQ(7), formula: "x = T4(t), y = T7(t)" }],
+    ref: "long",
+  },
+  {
+    id: "t35",
+    formula: { x: "x = T3(2u−1)", y: "y = T5(2u−1)", box: "u ∈ [0,1] = the Chebyshev box t ∈ [−1,1]" },
+    pieces: [{ name: "T3, T5", xRows: chebQ(3), yRows: chebQ(5), formula: "x = T3(t), y = T5(t)" }],
+    ref: "long",
+  },
+  {
+    id: "mixed14",
+    formula: {
+      x: "x = ∫(u² − v²), u = 7(t−1/6)(t−1/2)(t−5/6)",
+      y: "y = ∫2uv, v = 7·U6(t)",
+      box: "t ∈ [0,1]",
+    },
+    pieces: [{ name: "Fig. 14", ...speedCurve(stationCubic, times(U6, 7)), formula: "the mixed pair of Fig. 14" }],
+    ref: "long",
+  },
+  {
+    id: "14b",
+    formula: {
+      x: "x = ∫(u² − v²)dt, u = 5(t−1/8)(t−3/8)(t−5/8)(t−7/8)",
+      y: "y = ∫2uv dt, v = 7·U6(t)",
+      box: "t ∈ [−1,1]",
+    },
+    pieces: [
+      {
+        name: "Fig. 14b",
+        ...speedCurve(
+          stationSpeed([rat(1, 8), rat(3, 8), rat(5, 8), rat(7, 8)], q(5n)),
+          times(U6, 7),
+        ),
+        formula: "the station quartic with 7·U6",
+      },
+    ],
+    ref: "short",
+  },
+  {
+    id: "14c",
+    formula: {
+      x: "x = ∫(u² − v²)dt, u = 7(t−1/8)(t−1/3)(t−3/4)",
+      y: "y = ∫2uv dt, v = 7·U6(t)",
+      box: "t ∈ [−1,1]",
+    },
+    pieces: [
+      {
+        name: "Fig. 14c",
+        ...speedCurve(stationSpeed([rat(1, 8), rat(1, 3), rat(3, 4)], q(7n)), times(U6, 7)),
+        formula: "the asymmetric station cubic with 7·U6",
+      },
+    ],
+    ref: "short",
+  },
+  {
+    id: "14d",
+    formula: {
+      x: "x = ∫(u² − v²)dt, u = 7(t−1/6)(t−1/2)(t−5/6)",
+      y: "y = ∫2uv dt, v = 5·U4(t)",
+      box: "t ∈ [−1,1]",
+    },
+    pieces: [
+      {
+        name: "Fig. 14d",
+        ...speedCurve(stationCubic, times(U4, 5)),
+        formula: "the station cubic with 5·U4",
+      },
+    ],
+    ref: "short",
+  },
+  {
+    id: "g3pair",
+    formula: {
+      x: "x = T4(t) and x = T6(t), each placed at its G3 station",
+      y: "y = T7(t) and y = T7(t)",
+      box: "t ∈ [−1,1] for each curve; the placement is a rotation and a translation",
+    },
+    pieces: g3.pieces,
+    ref: "short",
+    note: `the join is at t = ${g3.join!.t1.toFixed(4)} and t = ${g3.join!.t2.toFixed(4)}; Δκ ${g3.join!.dKappa.toExponential(1)}, Δ(dκ/ds) ${g3.join!.dRate.toExponential(1)}`,
+  },
+];
+
+// ---------------------------------------------------------------- the chain
+
 interface Span {
-  controls: Pt[]; // Bernstein controls, degree n
+  controls: Pt[]; // Bernstein controls of the exact span, degree n
   cubic: Pt[]; // the four-point cubic matching the ends and their tangents
-  error: number;
-  /** the span's parameter interval, in the curve's own t */
+  error: number; // sampled, as a share of the reference
   u0: number;
   u1: number;
 }
@@ -99,7 +273,7 @@ interface Span {
 /** de Casteljau: the point at u, and the two exact halves */
 function split(controls: Pt[], u: number): { point: Pt; left: Pt[]; right: Pt[] } {
   const n = controls.length - 1;
-  let work = controls.map((p) => [...p] as Pt);
+  const work = controls.map((p) => [...p] as Pt);
   const left: Pt[] = [[...work[0]] as Pt];
   const right: Pt[] = [[...work[n]] as Pt];
   for (let level = 1; level <= n; level++) {
@@ -115,9 +289,7 @@ function split(controls: Pt[], u: number): { point: Pt; left: Pt[]; right: Pt[] 
   return { point: work[0], left, right };
 }
 
-function evalBezier(controls: Pt[], u: number): Pt {
-  return split(controls, u).point;
-}
+const evalBezier = (controls: Pt[], u: number): Pt => split(controls, u).point;
 
 /** the cubic that matches the span's ends and its end tangents */
 function cubicOf(controls: Pt[]): Pt[] {
@@ -136,8 +308,8 @@ function cubicOf(controls: Pt[]): Pt[] {
   ];
 }
 
-/** the measured error of the cubic against the exact span, and where it is worst */
-function cubicError(controls: Pt[], cubic: Pt[], size: number): { error: number; at: number } {
+/** the measured error of the cubic against the exact span, as a share of the reference */
+function cubicError(controls: Pt[], cubic: Pt[], reference: number): { error: number; at: number } {
   let worst = 0;
   let at = 0.5;
   for (let i = 1; i < 16; i++) {
@@ -150,7 +322,7 @@ function cubicError(controls: Pt[], cubic: Pt[], size: number): { error: number;
       at = u;
     }
   }
-  return { error: worst / size, at };
+  return { error: worst / reference, at };
 }
 
 /**
@@ -159,73 +331,18 @@ function cubicError(controls: Pt[], cubic: Pt[], size: number): { error: number;
  * their control points once both are the same degree (raise the cubic to the span's
  * degree — exact). That is algebra on the control net, not a sample of the curve.
  */
-function controlBound(span: Pt[], cubic: Pt[], size: number): number {
+function controlBound(span: Pt[], cubic: Pt[], reference: number): number {
   const n = span.length - 1;
-  const qx = cubic.map((p) => p[0]);
-  const qy = cubic.map((p) => p[1]);
   const elev = (a: number[]): number[] => {
-    let r: Array<{ n: bigint; d: bigint }> = a.map((v) => q(BigInt(Math.round(v * 1e9)), 1000000000n));
+    let r: Qa[] = a.map((v) => q(BigInt(Math.round(v * 1e9)), 1000000000n));
     while (r.length < n + 1) r = elevate(r);
-    return r.map((c) => Number(c.n) / Number(c.d));
+    return r.map(num);
   };
-  const ex = elev(qx);
-  const ey = elev(qy);
+  const ex = elev(cubic.map((p) => p[0]));
+  const ey = elev(cubic.map((p) => p[1]));
   let worst = 0;
   for (let k = 0; k <= n; k++) worst = Math.max(worst, Math.hypot(ex[k] - span[k][0], ey[k] - span[k][1]));
-  return worst / size;
-}
-
-/**
- * The curvature rule: split so that each span turns by at most `maxTurn` radians.
- *
- * A cubic matched to a span's ends and end tangents errs by an amount set by the
- * span's turning, not by its size: for an arc of radius R turning Δθ the radial
- * error is c(Δθ)·R with c falling very fast as Δθ shrinks (a quarter circle, 90°,
- * is the classic 0.00027·R; 30° is three orders smaller). So a fixed Δθ gives a
- * fixed quality on every curve, with no per-curve measurement and no halving
- * search. The measured error is kept as a check, not as the rule.
- */
-function turnSplits(controls: Pt[], maxTurn: number, n = 4000): number[] {
-  const deriv = controls.slice(1).map((p, i) => [p[0] - controls[i][0], p[1] - controls[i][1]] as Pt);
-  const at = (u: number): Pt => {
-    // derivative Bézier evaluated at u, scaled by the degree
-    let work = deriv.map((p) => [...p] as Pt);
-    const m = work.length;
-    for (let level = 1; level < m; level++) {
-      for (let i = 0; i < m - level; i++) {
-        work[i] = [(1 - u) * work[i][0] + u * work[i + 1][0], (1 - u) * work[i][1] + u * work[i + 1][1]];
-      }
-    }
-    const k = controls.length - 1;
-    return [k * work[0][0], k * work[0][1]];
-  };
-  const us = Array.from({ length: n + 1 }, (_, i) => i / n);
-  const angles = us.map((u) => {
-    const [dx, dy] = at(u);
-    return Math.atan2(dy, dx);
-  });
-  // unwrap
-  const un: number[] = [angles[0]];
-  for (let i = 1; i < angles.length; i++) {
-    let d = angles[i] - angles[i - 1];
-    while (d > Math.PI) d -= 2 * Math.PI;
-    while (d < -Math.PI) d += 2 * Math.PI;
-    un.push(un[i - 1] + d);
-  }
-  // accumulated unsigned turn
-  const acc: number[] = [0];
-  for (let i = 1; i < un.length; i++) acc.push(acc[i - 1] + Math.abs(un[i] - un[i - 1]));
-  const total = acc[acc.length - 1];
-  const pieces = Math.max(1, Math.ceil(total / maxTurn));
-  const splits: number[] = [];
-  let k = 1;
-  for (let i = 1; i < acc.length && k < pieces; i++) {
-    while (k < pieces && acc[i] >= k * (total / pieces)) {
-      splits.push(us[i]);
-      k += 1;
-    }
-  }
-  return splits;
+  return worst / reference;
 }
 
 /** split the Bézier at the given increasing parameters, exactly (de Casteljau) */
@@ -244,106 +361,62 @@ function partition(controls: Pt[], us: number[]): Pt[][] {
   return pieces;
 }
 
-function chain(controls: Pt[], tol: number, size: number, u0 = 0, u1 = 1, depth = 0): Span[] {
+function chain(controls: Pt[], tol: number, reference: number, u0 = 0, u1 = 1, depth = 0): Span[] {
   const cubic = cubicOf(controls);
-  const bound = controlBound(controls, cubic, size);
+  const bound = controlBound(controls, cubic, reference);
   if (bound <= tol || depth > 30) {
-    const { error } = cubicError(controls, cubic, size);
+    const { error } = cubicError(controls, cubic, reference);
     return [{ controls, cubic, error, u0, u1 }];
   }
   const mid = (u0 + u1) / 2;
   const { left, right } = split(controls, 0.5);
   return [
-    ...chain(left, tol, size, u0, mid, depth + 1),
-    ...chain(right, tol, size, mid, u1, depth + 1),
+    ...chain(left, tol, reference, u0, mid, depth + 1),
+    ...chain(right, tol, reference, mid, u1, depth + 1),
   ];
 }
 
-interface Export {
+// ---------------------------------------------------------------- one piece
+
+interface PieceExport {
   name: string;
-  formula: { x: string; y: string; box: string };
-  xRows: Qa[];
-  yRows: Qa[];
+  box: { x0: number; y0: number; x1: number; y1: number; width: number; height: number };
+  reference: number;
+  referenceKind: "long side" | "short side";
+  bezier: { x: Qa[]; y: Qa[] };
+  spans: Span[];
+  worst: number;
+  placement?: Placement;
 }
 
-const exportsUnderTest: Export[] = [
-  {
-    name: "t47",
-    formula: { x: "x = T4(2u−1)", y: "y = T7(2u−1)", box: "u ∈ [0,1] = the Chebyshev box t ∈ [−1,1]" },
-    xRows: chebOnUnit(4),
-    yRows: chebOnUnit(7),
-  },
-  {
-    name: "t35",
-    formula: { x: "x = T3(2u−1)", y: "y = T5(2u−1)", box: "u ∈ [0,1] = the Chebyshev box t ∈ [−1,1]" },
-    xRows: chebOnUnit(3),
-    yRows: chebOnUnit(5),
-  },
-  {
-    name: "mixed14",
-    formula: {
-      x: "x = ∫(u² − v²), u = 7(t−1/6)(t−1/2)(t−5/6)",
-      y: "y = ∫2uv, v = 7·U6",
-      box: "t ∈ [0,1]",
-    },
-    ...(() => {
-      const m = mixedOnUnit();
-      return { xRows: m.x, yRows: m.y };
-    })(),
-  },
-];
+function prepare(spec: PieceSpec, ref: "long" | "short", tol: number): PieceExport {
+  const xRows = onUnit(spec.xRows);
+  const yRows = onUnit(spec.yRows);
+  let bx = powerToBezier(xRows);
+  let by = powerToBezier(yRows);
+  while (by.length < bx.length) by = elevate(by);
+  while (bx.length < by.length) bx = elevate(bx);
 
-const TOL = 0.001; // 0.1% of the curve's own size
-
-for (const spec of exportsUnderTest) {
-  // both coordinates need one degree for a Bézier: elevate the shorter
-  const bx = powerToBezier(spec.xRows);
-  let by = powerToBezier(spec.yRows);
-  while (by.length < bx.length) {
-    by = (() => {
-      const n = by.length - 1;
-      const res = [by[0]];
-      for (let k = 1; k <= n; k++) {
-        const w = q(BigInt(k), BigInt(n + 1));
-        res.push(qadd(qmul(w, by[k - 1]), qmul(qsub(ONE, w), by[k])));
-      }
-      res.push(by[n]);
-      return res;
-    })();
-  }
-  while (bx.length < by.length) {
-    // the same elevation for x
-    const n = bx.length - 1;
-    const res = [bx[0]];
-    for (let k = 1; k <= n; k++) {
-      const w = q(BigInt(k), BigInt(n + 1));
-      res.push(qadd(qmul(w, bx[k - 1]), qmul(qsub(ONE, w), bx[k])));
-    }
-    res.push(bx[n]);
-    bx.push(...[]);
-    bx.splice(0, bx.length, ...res);
-  }
   const controls: Pt[] = bx.map((c, i) => [num(c), num(by[i])]);
-  // the curve's size, for the relative tolerance
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+
+  // the drawn curve's own box, sampled evenly in u
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let y0 = Infinity;
+  let y1 = -Infinity;
   for (let i = 0; i <= 800; i++) {
     const p = evalBezier(controls, i / 800);
-    x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]);
-    y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]);
+    x0 = Math.min(x0, p[0]);
+    x1 = Math.max(x1, p[0]);
+    y0 = Math.min(y0, p[1]);
+    y1 = Math.max(y1, p[1]);
   }
-  const size = Math.max(x1 - x0, y1 - y0) || 1;
+  const width = x1 - x0;
+  const height = y1 - y0;
+  const reference = (ref === "short" ? Math.min(width, height) : Math.max(width, height)) || 1;
 
-  // the turn comparison, at the angle the operator remembers (30° by default)
-  const MAX_TURN = (Number(process.env.MAX_TURN ?? 30) * Math.PI) / 180;
-  const turnUs = turnSplits(controls, MAX_TURN);
-  const turnSpans = partition(controls, turnUs).map((p) => {
-    const cubic = cubicOf(p);
-    const { error } = cubicError(p, cubic, size);
-    return { controls: p, cubic, error, u0: 0, u1: 0 };
-  });
-
-  // the exported chain: first cut evenly in θ (the Chebyshev clock), then halve on
-  // the control bound inside each piece, recording every span's parameter interval
+  // the exported chain: first cut evenly in the Chebyshev clock (u = (1 + cos θ)/2),
+  // then halve on the control bound inside each piece, recording every span's start
   const N0 = 8;
   const us = Array.from({ length: N0 - 1 }, (_, i) => (1 + Math.cos((Math.PI * (N0 - 1 - i)) / N0)) / 2);
   const seeds = partition(controls, us);
@@ -353,63 +426,223 @@ for (const spec of exportsUnderTest) {
   for (let i = 0; i < seeds.length; i++) {
     const a = prev;
     const b = bounds[i];
-    spans.push(...chain(seeds[i], TOL, size, a, b));
+    spans.push(...chain(seeds[i], tol, reference, a, b));
     prev = b;
   }
-  const turnWorst = Math.max(...turnSpans.map((s) => s.error));
-  const boundWorst = Math.max(...spans.map((s) => s.error));
-  console.log(
-    `  ${process.env.MAX_TURN ?? 30}° by turn: ${turnSpans.length} spans, worst ${(100 * turnWorst).toFixed(4)}% · ` +
-      `θ first cut + control bound: ${spans.length} spans, worst ${(100 * boundWorst).toFixed(4)}%`,
-  );
-  const worst = Math.max(...spans.map((s) => s.error));
 
-  const f = (v: number): string => Number(v.toFixed(6)).toString();
-  const pad = size * 0.02;
-  const vb = [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad];
+  return {
+    name: spec.name,
+    box: { x0, y0, x1, y1, width, height },
+    reference,
+    referenceKind: ref === "short" ? "short side" : "long side",
+    bezier: { x: bx, y: by },
+    spans,
+    worst: Math.max(...spans.map((s) => s.error)),
+    placement: spec.placement,
+  };
+}
+
+// ---------------------------------------------------------------- the command line
+
+const argv = process.argv.slice(2);
+const ids: string[] = [];
+const tols = new Map<string, number>();
+let globalTol = 0.001;
+let maxSpans = 40;
+let all = false;
+for (let i = 0; i < argv.length; i++) {
+  const a = argv[i];
+  if (a === "--all") all = true;
+  else if (a === "--tol") {
+    const v = argv[++i];
+    if (v.includes("=")) {
+      const [id, value] = v.split("=");
+      tols.set(id, Number(value));
+    } else {
+      globalTol = Number(v);
+    }
+  } else if (a === "--max-spans") {
+    maxSpans = Number(argv[++i]);
+  } else if (a.startsWith("--")) {
+    throw new Error(`unknown option ${a}`);
+  } else {
+    ids.push(a);
+  }
+}
+const wanted = all ? FIGURES.map((f) => f.id) : ids.length ? ids : CHOSEN;
+const unknown = wanted.filter((id) => !FIGURES.some((f) => f.id === id));
+if (unknown.length) throw new Error(`no such figure: ${unknown.join(", ")}`);
+
+// ---------------------------------------------------------------- build, check, write
+
+interface FigureExport {
+  spec: FigureSpec;
+  tol: number;
+  pieces: PieceExport[];
+  spansTotal: number;
+  worst: number;
+  box: { x0: number; y0: number; x1: number; y1: number; width: number; height: number };
+}
+
+const built: FigureExport[] = wanted.map((id) => {
+  const spec = FIGURES.find((f) => f.id === id)!;
+  const tol = tols.get(id) ?? globalTol;
+  const pieces = spec.pieces.map((p) => prepare(p, spec.ref, tol));
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  for (const piece of pieces) {
+    for (const span of piece.spans) {
+      for (const [x, y] of span.cubic) {
+        const placed = placePoint([x, y], piece.placement);
+        x0 = Math.min(x0, placed[0]);
+        x1 = Math.max(x1, placed[0]);
+        y0 = Math.min(y0, placed[1]);
+        y1 = Math.max(y1, placed[1]);
+      }
+    }
+  }
+  return {
+    spec,
+    tol,
+    pieces,
+    spansTotal: pieces.reduce((s, p) => s + p.spans.length, 0),
+    worst: Math.max(...pieces.map((p) => p.worst)),
+    box: { x0, y0, x1, y1, width: x1 - x0, height: y1 - y0 },
+  };
+});
+
+const bad = built.flatMap((f) =>
+  f.pieces
+    .filter((p) => p.spans.length > maxSpans || p.worst >= f.tol)
+    .map(
+      (p) =>
+        `${f.spec.id} · ${p.name}: ${p.spans.length} spans (cap ${maxSpans}), error ${(100 * p.worst).toFixed(4)}% of the ${p.referenceKind} (tolerance ${(100 * f.tol).toFixed(3)}%)`,
+    ),
+);
+if (bad.length) {
+  console.error("refusing to write: a chain is over its cap or its tolerance\n  " + bad.join("\n  "));
+  process.exit(1);
+}
+
+mkdirSync(out, { recursive: true });
+
+function placePoint(p: Pt, placement?: Placement): Pt {
+  if (!placement) return p;
+  const { rotation, station } = placement;
+  const c = Math.cos(rotation);
+  const s = Math.sin(rotation);
+  const dx = p[0] - station[0];
+  const dy = p[1] - station[1];
+  return [c * dx - s * dy, s * dx + c * dy];
+}
+
+const f6 = (v: number): string => Number(v.toFixed(6)).toString();
+
+for (const f of built) {
+  const vb = [f.box.x0, f.box.y0, f.box.width, f.box.height];
+  const pad = Math.max(vb[2], vb[3]) * 0.02;
+  vb[0] -= pad;
+  vb[1] -= pad;
+  vb[2] += 2 * pad;
+  vb[3] += 2 * pad;
   const MM = 100;
   const kMM = MM / Math.max(vb[2], vb[3]);
-  let d = `M ${f(spans[0].cubic[0][0])} ${f(spans[0].cubic[0][1])}`;
-  for (const s of spans) {
-    d += ` C ${f(s.cubic[1][0])} ${f(s.cubic[1][1])}, ${f(s.cubic[2][0])} ${f(s.cubic[2][1])}, ${f(s.cubic[3][0])} ${f(s.cubic[3][1])}`;
-  }
+
+  // every path in one group: +y up in the model, the flip happens once
+  const paths = f.pieces
+    .map((piece) => {
+      const placed = piece.spans.map((s) => s.cubic.map((p) => placePoint(p, piece.placement)));
+      let d = `M ${f6(placed[0][0][0])} ${f6(placed[0][0][1])}`;
+      for (const c of placed) d += ` C ${f6(c[1][0])} ${f6(c[1][1])}, ${f6(c[2][0])} ${f6(c[2][1])}, ${f6(c[3][0])} ${f6(c[3][1])}`;
+      return `    <path d="${d}" fill="none" stroke="#000000" stroke-width="${f6(Math.max(vb[2], vb[3]) * 0.0025)}"\n          stroke-linecap="round" stroke-linejoin="round"/>`;
+    })
+    .join("\n");
+
+  const note = f.spec.note ? `\n     ${f.spec.note}.` : "";
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1"
-     width="${f(vb[2] * kMM)}mm" height="${f(vb[3] * kMM)}mm"
-     viewBox="${f(vb[0])} ${f(vb[1])} ${f(vb[2])} ${f(vb[3])}">
-  <!-- ${spec.name}: ${spec.formula.x}; ${spec.formula.y} (${spec.formula.box}).
-       ${spans.length} cubic spans, worst error ${(100 * worst).toFixed(4)}% of the size.
+     width="${f6(vb[2] * kMM)}mm" height="${f6(vb[3] * kMM)}mm"
+     viewBox="${f6(vb[0])} ${f6(vb[1])} ${f6(vb[2])} ${f6(vb[3])}">
+  <!-- ${f.spec.id}: ${f.spec.formula.x}; ${f.spec.formula.y} (${f.spec.formula.box}).${note}
+       ${f.pieces.length === 1 ? `${f.pieces[0].spans.length} cubic spans` : `${f.pieces.map((p) => `${p.name}: ${p.spans.length} spans`).join("; ")}`},
+       worst error ${(100 * f.worst).toFixed(4)}% of the ${f.pieces[0].referenceKind}; long side 100 mm.
        +y is up in the model; the flip happens once, in the group below. -->
-  <g transform="translate(0 ${f(2 * vb[1] + vb[3])}) scale(1 -1)">
-    <path d="${d}" fill="none" stroke="#000000" stroke-width="${f(Math.max(vb[2], vb[3]) * 0.0025)}"
-          stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(0 ${f6(2 * vb[1] + vb[3])}) scale(1 -1)">
+${paths}
   </g>
 </svg>
 `;
-  const json = {
-    format: "curve-lab.cubic-chain/1",
-    name: spec.name,
-    formula: spec.formula,
-    pipeline: [
-      "the exact rows are the record",
-      "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",
-      "split by de Casteljau; each span matched by the cubic through its ends and end tangents",
-      "spans halved until the measured error is at most the tolerance",
-    ],
-    tolerance: TOL,
-    bezierControls: { x: bx.map(qText), y: by.map(qText) },
+
+  const pieceJson = f.pieces.map((p) => ({
+    name: p.name,
+    box: p.box,
+    errorReference: p.referenceKind,
+    referenceSize: Number(p.reference.toFixed(6)),
+    bezierControls: { x: p.bezier.x.map(qText), y: p.bezier.y.map(qText) },
+    ...(p.placement
+      ? {
+          placement: {
+            rotation: Number(p.placement.rotation.toFixed(10)),
+            station: [Number(p.placement.station[0].toFixed(10)), Number(p.placement.station[1].toFixed(10))],
+            note: "a rigid placement: p′ = R(rotation)·(p − station); the chain's error is unchanged by it",
+          },
+        }
+      : {}),
     chain: {
-      spans: spans.length,
-      worstError: Number(worst.toFixed(8)),
-      worstPercentOfSize: Number((100 * worst).toFixed(5)),
-      controls: spans.map((s) => s.cubic.map((p) => [Number(p[0].toFixed(6)), Number(p[1].toFixed(6))])),
-      splits: spans.map((s) => Number(s.u0.toFixed(6))),
+      spans: p.spans.length,
+      worstError: Number(p.worst.toFixed(8)),
+      worstPercentOfReference: Number((100 * p.worst).toFixed(5)),
+      controls: p.spans.map((s) => s.cubic.map((q) => [Number(q[0].toFixed(6)), Number(q[1].toFixed(6))])),
+      splits: p.spans.map((s) => Number(s.u0.toFixed(6))),
     },
-  };
-  writeFileSync(path.join(out, `${spec.name}.svg`), svg);
-  writeFileSync(path.join(out, `${spec.name}.json`), `${JSON.stringify(json, null, 2)}\n`);
+  }));
+
+  const json =
+    f.pieces.length === 1
+      ? {
+          format: "curve-lab.cubic-chain/1",
+          name: f.spec.id,
+          formula: f.spec.formula,
+          pipeline: [
+            "the exact rows are the record",
+            "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",
+            "split by de Casteljau; each span matched by the cubic through its ends and end tangents",
+            "spans halved until the proven control-net bound is at most the tolerance",
+          ],
+          tolerance: f.tol,
+          errorReference: f.pieces[0].referenceKind,
+          referenceSize: Number(f.pieces[0].reference.toFixed(6)),
+          box: f.pieces[0].box,
+          bezierControls: pieceJson[0].bezierControls,
+          chain: pieceJson[0].chain,
+          svg: { longSideMm: 100, widthMm: Number((vb[2] * kMM).toFixed(3)), heightMm: Number((vb[3] * kMM).toFixed(3)) },
+        }
+      : {
+          format: "curve-lab.cubic-chain/1",
+          name: f.spec.id,
+          formula: f.spec.formula,
+          note: f.spec.note,
+          pipeline: [
+            "each piece's exact rows are the record",
+            "each converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",
+            "each placed by a rigid rotation and translation at its join station, as the page draws it",
+            "split by de Casteljau; each span matched by the cubic through its ends and end tangents",
+            "spans halved until the proven control-net bound is at most the tolerance",
+          ],
+          tolerance: f.tol,
+          errorReference: "short side of each piece's own box",
+          spansTotal: f.spansTotal,
+          chains: pieceJson,
+          svg: { longSideMm: 100, widthMm: Number((vb[2] * kMM).toFixed(3)), heightMm: Number((vb[3] * kMM).toFixed(3)) },
+        };
+
+  writeFileSync(path.join(out, `${f.spec.id}.svg`), svg);
+  writeFileSync(path.join(out, `${f.spec.id}.json`), `${JSON.stringify(json, null, 2)}\n`);
   console.log(
-    `${spec.name}: ${spans.length} cubic spans, worst error ${worst.toExponential(2)} ` +
-      `(${(100 * worst).toFixed(4)}% of the size)`,
+    `${f.spec.id}: ${f.pieces.map((p) => `${p.spans.length} spans`).join(" + ")}, ` +
+      `worst ${(100 * f.worst).toFixed(4)}% of the ${f.pieces[0].referenceKind}` +
+      (f.pieces.length > 1 ? ` (${f.spansTotal} spans in the figure)` : ""),
   );
 }
