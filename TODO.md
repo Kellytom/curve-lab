@@ -1433,3 +1433,11 @@ fourth power of `(u + iv)` has `4u³v − 4uv³`. The page's Fig. 50 is drawn fr
 cubic export from the second, so the two figures are different curves (their boxes are 17,015 and
 103,744 tall). The algebra says `4uv³` is right; fix the rule, re-run `/chebyshev/` Fig. 50 and
 the export in one commit, and say which figure the record follows.
+
+## Deferred — /exp-survey/'s old star file — 2026-12-08
+
+The survey page now saves with the shared `FigureChoice` row (`FigureNote`, or a `Note` when the
+uid is a catalogue curve), so the page no longer posts to `/api/exp-star`. The old route and
+`exp/starred.json` remain, and `/exp/`'s "starred on /exp-survey/" section still reads that file;
+it is now stale. Retire the file and point `/exp/` at the chosen rows, or keep both and say which
+is the record.

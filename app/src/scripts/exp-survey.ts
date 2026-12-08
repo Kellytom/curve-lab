@@ -7,6 +7,7 @@
  * separate drawing: every figure is built from the roots in the card's own spec.
  */
 import { curveFromRoots, figure } from "../lib/exp-family.ts";
+import { mountFigureChoice } from "./figure-choice.ts";
 
 interface Spec {
   uid: string;
@@ -87,33 +88,18 @@ if (grid && configEl) {
     const meta = document.createElement("span");
     meta.className = "sv-meta";
     meta.textContent = `${f.dots.length} crossings`;
-    const star = document.createElement("button");
-    star.type = "button";
-    star.className = "sv-star";
-    star.title = "star this curve";
-    const paint = (on: boolean) => {
-      star.textContent = on ? "★" : "☆";
-      star.setAttribute("aria-pressed", String(on));
-      star.classList.toggle("on", on);
-    };
-    paint(starred.has(spec.uid));
-    star.addEventListener("click", async () => {
-      const on = !star.classList.contains("on");
-      paint(on);
-      if (on) starred.add(spec.uid);
-      else starred.delete(spec.uid);
-      try {
-        await fetch("/api/exp-star", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ item: spec, on }),
-        });
-      } catch {
-        /* keep the choice in memory; the button still shows what you pressed */
-      }
-    });
-    cap.append(name, meta, star);
-    fig.append(cap);
+    const choice = document.createElement("div");
+    choice.className = "figure-choice";
+    choice.dataset.figureNote = "";
+    choice.dataset.id = spec.uid;
+    choice.dataset.page = "/exp-survey/";
+    choice.dataset.title = spec.name;
+    choice.dataset.source = "exp/survey-candidates.json";
+    choice.dataset.stars = "0";
+    choice.dataset.chosen = "0";
+    cap.append(name, meta);
+    fig.append(cap, choice);
+    mountFigureChoice(choice);
     return fig;
   };
 

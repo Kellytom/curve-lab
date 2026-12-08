@@ -9,6 +9,7 @@ import path from "node:path";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { CURVES } from "../lib/exp-family.ts";
 import { repoRoot } from "../lib/gallery.js";
+import "../styles/figure-choice.css";
 
 // the candidates that already exist as root-built curves
 const existing = CURVES.filter((c) => c.xRoots && c.yRoots).map((c) => ({

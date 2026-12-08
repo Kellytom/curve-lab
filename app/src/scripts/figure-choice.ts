@@ -151,12 +151,28 @@ function build(host: HTMLElement): Fill {
 }
 
 const fills: Array<{ id: string; fill: Fill }> = [];
+let cache: Map<string, { stars: number; chosen: boolean }> | null = null;
+
+const apply = (id: string, fill: Fill): void => {
+  if (!cache) {
+    fills.push({ id, fill });
+    return;
+  }
+  const note = cache.get(id);
+  if (note) fill(note);
+};
+
+/** Mount the row on one host. A page that builds cards after load calls this per card. */
+export function mountFigureChoice(host: HTMLElement): void {
+  apply(host.dataset.id || "", build(host));
+}
+
 for (const host of Array.from(document.querySelectorAll<HTMLElement>("[data-figure-note]"))) {
-  fills.push({ id: host.dataset.id || "", fill: build(host) });
+  mountFigureChoice(host);
 }
 
 // A page that draws a hundred panels cannot read a row for each on the server, so
-// any host still at zero is filled from one read of the table. A host the server
+// the unfilled hosts are filled from one read of both tables. A host the server
 // already filled is left alone: its value is the same row.
 if (fills.length) {
   const figureRead = fetch("/api/figure-notes")
@@ -173,7 +189,9 @@ if (fills.length) {
     for (const c of (curves as { curves?: Array<{ uid: string; importance?: number; chosen?: boolean }> } | null)?.curves ?? []) {
       byId.set(c.uid, { stars: c.importance ?? 0, chosen: c.chosen === true });
     }
-    for (const { id, fill } of fills) {
+    cache = byId;
+    const waiting = fills.splice(0);
+    for (const { id, fill } of waiting) {
       const note = byId.get(id);
       if (note) fill(note);
     }
