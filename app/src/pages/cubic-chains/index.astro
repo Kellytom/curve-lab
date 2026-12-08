@@ -16,7 +16,11 @@ import { readFigureNotes } from "../../lib/figure-notes.ts";
 import { chosenCurves } from "../../lib/curve-notes.ts";
 
 const exports = cubicExports();
-const notes = new Map((await readFigureNotes()).figures.map((f) => [f.id, f]));
+const figureNotes = (await readFigureNotes()).figures;
+const notes = new Map(figureNotes.map((f) => [f.id, f]));
+// figures chosen on another page (the zeta spiral, for one) have no export card here,
+// so the ledger lists them by name, rating and page; this is the one place to see them
+const elsewhere = figureNotes.filter((f) => f.chosen && !exports.some((e) => e.id === f.id));
 const plates = await chosenCurves();
 const tens = plates.filter((c) => c.importance === 10).length;
 // the mixed-pair family together: Fig. 14 and its three siblings, then the asked set
@@ -171,6 +175,30 @@ const choosePages = [
       ))}
     </tbody>
   </table>
+
+  {elsewhere.length > 0 && (
+    <>
+      <h2>Chosen on the other pages</h2>
+      <p class="chain-lede">
+        Figures you marked on a page that does not export a cubic chain. The pick is stored with
+        every other choice; this list is here so the ledger holds the whole set.
+      </p>
+      <table class="chain-table">
+        <thead>
+          <tr><th>figure</th><th>page</th><th>stars</th></tr>
+        </thead>
+        <tbody>
+          {elsewhere.map((f) => (
+            <tr>
+              <td>{f.title}</td>
+              <td><a href={f.page}>{f.page}</a></td>
+              <td>{f.stars}/10</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  )}
 
   {numbered.map((g) => (
     <>
