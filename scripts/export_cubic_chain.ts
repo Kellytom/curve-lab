@@ -201,8 +201,45 @@ function registrySpec(uid: string): FigureSpec | null {
   const u = row.speedX.map(exact);
   const v = row.speedY.map(exact);
   const c = speedCurve(u, v);
+  // the cut rule: the curve's own events, all roots in its unit t
+  const rootsOf = (rows: Qa[]): number[] => {
+    const f = (t: number): number => rows.reduceRight((s, c) => s * t + num(c), 0);
+    const out: number[] = [];
+    const N = 3000;
+    let prev = f(1e-6);
+    for (let i = 1; i <= N; i++) {
+      const t = 1e-6 + (1 - 2e-6) * (i / N);
+      const now = f(t);
+      if (Number.isFinite(prev) && Number.isFinite(now) && prev * now < 0) {
+        let a = t - 1 / N;
+        let b = t;
+        for (let k = 0; k < 44; k++) {
+          const m = (a + b) / 2;
+          if (f(a) * f(m) <= 0) b = m;
+          else a = m;
+        }
+        out.push((a + b) / 2);
+      }
+      prev = now;
+    }
+    return out;
+  };
+  const xRows = c.xRows;
+  const yRows = c.yRows;
+  const raw = [
+    ...rootsOf(polyDeriv(xRows)),
+    ...rootsOf(polyDeriv(yRows)),
+    ...rootsOf(u),
+    ...rootsOf(v),
+    ...rootsOf(polySub(xRows, yRows)),
+    ...rootsOf(polyAdd(xRows, yRows)),
+  ].filter((t) => t > 0.002 && t < 0.998).sort((a, b) => a - b);
+  // two events that land within 0.3% of t are one cut
+  const cuts = raw.filter((t, i) => i === 0 || t - raw[i - 1] > 0.003);
+
   return {
     id: uid,
+    cuts,
     formula: {
       x: `x = ∫(u² − v²)dt, u = ${row.speedX.map((n) => String(n)).join(", ")}`,
       y: `y = ∫2uv dt, v = ${row.speedY.map((n) => String(n)).join(", ")}`,
@@ -598,9 +635,16 @@ function cubicError(controls: Pt[], cubic: Pt[], reference: number): { error: nu
 function controlBound(span: Pt[], cubic: Pt[], reference: number): number {
   const n = span.length - 1;
   const elev = (a: number[]): number[] => {
-    let r: Qa[] = a.map((v) => q(BigInt(Math.round(v * 1e9)), 1000000000n));
-    while (r.length < n + 1) r = elevate(r);
-    return r.map(num);
+    // degree elevation in floats: exact arithmetic, no 1e-9 reconstruction floor
+    let r = [...a];
+    while (r.length < n + 1) {
+      const m = r.length - 1;
+      const out = [r[0]];
+      for (let k = 1; k <= m; k++) out.push((k / (m + 1)) * r[k - 1] + (1 - k / (m + 1)) * r[k]);
+      out.push(r[m]);
+      r = out;
+    }
+    return r;
   };
   const ex = elev(cubic.map((p) => p[0]));
   const ey = elev(cubic.map((p) => p[1]));
@@ -682,7 +726,7 @@ function prepare(spec: PieceSpec, ref: "long" | "short", tol: number, domain?: "
   }
   const width = x1 - x0;
   const height = y1 - y0;
-  if (!Number.isFinite(width) || !Number.isFinite(height)) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || !(width > 1e-9) || !(height > 1e-9)) {
     throw new Error("degenerate curve: the sampled box is not finite");
   }
   const reference = (ref === "short" ? Math.min(width, height) : Math.max(width, height)) || 1;
@@ -691,16 +735,22 @@ function prepare(spec: PieceSpec, ref: "long" | "short", tol: number, domain?: "
   // then halve on the control bound inside each piece, recording every span's start
   const N0 = 8;
   const us = Array.from({ length: N0 - 1 }, (_, i) => (1 + Math.cos((Math.PI * (N0 - 1 - i)) / N0)) / 2);
-  const seeds = partition(controls, us);
+  // scale-invariant: divide by a power of two so no intermediate leaves the double range
+  let scale = 1;
+  const maxAbs = Math.max(...controls.flatMap((p) => [Math.abs(p[0]), Math.abs(p[1])]));
+  if (Number.isFinite(maxAbs) && maxAbs > 0) scale = 2 ** Math.max(0, Math.ceil(Math.log2(maxAbs)));
+  const scaled: Pt[] = controls.map(([x, y]) => [x / scale, y / scale]);
+  const seeds = partition(scaled, us);
   const bounds = [...us, 1];
   const spans: Span[] = [];
   let prev = 0;
   for (let i = 0; i < seeds.length; i++) {
     const a = prev;
     const b = bounds[i];
-    spans.push(...chain(seeds[i], tol, reference, a, b));
+    spans.push(...chain(seeds[i], tol, reference / scale, a, b));
     prev = b;
   }
+  for (const span of spans) span.cubic = span.cubic.map(([x, y]) => [x * scale, y * scale] as Pt);
 
   return {
     name: spec.name,
@@ -771,6 +821,7 @@ let built: FigureExport[] = wanted
   const spec = FIGURES.find((f) => f.id === id) ?? registrySpec(id);
   if (!spec) throw new Error(`no figure or exact rows for ${id}`);
   const tol = tols.get(id) ?? globalTol;
+  try {
   const pieces = spec.pieces.map((p) => prepare(p, spec.ref, tol, spec.domain));
   let x0 = Infinity;
   let x1 = -Infinity;
@@ -795,6 +846,10 @@ let built: FigureExport[] = wanted
     worst: Math.max(...pieces.map((p) => p.worst)),
     box: { x0, y0, x1, y1, width: x1 - x0, height: y1 - y0 },
   };
+  } catch (error) {
+    console.error(`skip ${id}: ${(error as Error).message}`);
+    return null;
+  }
   })
   .filter((f): f is FigureExport => {
     if (f) return true;
