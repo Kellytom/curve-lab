@@ -682,6 +682,9 @@ function prepare(spec: PieceSpec, ref: "long" | "short", tol: number, domain?: "
   }
   const width = x1 - x0;
   const height = y1 - y0;
+  if (!Number.isFinite(width) || !Number.isFinite(height)) {
+    throw new Error("degenerate curve: the sampled box is not finite");
+  }
   const reference = (ref === "short" ? Math.min(width, height) : Math.max(width, height)) || 1;
 
   // the exported chain: first cut evenly in the Chebyshev clock (u = (1 + cos θ)/2),
@@ -763,7 +766,8 @@ interface FigureExport {
   box: { x0: number; y0: number; x1: number; y1: number; width: number; height: number };
 }
 
-let built: FigureExport[] = wanted.map((id) => {
+let built: FigureExport[] = wanted
+  .map((id): FigureExport | null => {
   const spec = FIGURES.find((f) => f.id === id) ?? registrySpec(id);
   if (!spec) throw new Error(`no figure or exact rows for ${id}`);
   const tol = tols.get(id) ?? globalTol;
@@ -791,7 +795,11 @@ let built: FigureExport[] = wanted.map((id) => {
     worst: Math.max(...pieces.map((p) => p.worst)),
     box: { x0, y0, x1, y1, width: x1 - x0, height: y1 - y0 },
   };
-});
+  })
+  .filter((f): f is FigureExport => {
+    if (f) return true;
+    return false;
+  });
 
 const bad = built.flatMap((f) => {
   const cap = f.spec.maxSpans ?? maxSpans;
