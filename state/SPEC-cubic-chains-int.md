@@ -1,0 +1,73 @@
+# SPEC — the cubic chains (`/cubic-chains/`)
+
+**Status, 2026-12-08:** built for the operator's ask, the first page that lists the
+exports rather than the theory.
+
+**The operator:** "could yoi please make a page just for the curves exported to svg
+inkscape so i can keep track..."
+
+**The page:** `app/src/pages/cubic-chains/index.astro`.
+**The list:** `app/src/lib/cubic-exports.ts` (reads `out/chebyshev/*.json` and `*.svg`).
+**The files it serves:** `app/src/pages/api/cubic-chain/[id].svg.ts`.
+**The exports:** `scripts/export_cubic_chain.ts` (the per-figure chain) and
+`scripts/export_chebyshev_fig14.ts` (the earlier station-based Fig. 14).
+**The test:** `tests/js/cubic-exports.test.ts`.
+**The live check:** `app/scripts/check-pages.mjs /cubic-chains/`.
+
+## What it is
+
+An index of every drawing in `out/chebyshev/`. Each card is one exported figure: the
+SVG drawn on the page, its formula, its span count, its measured error and the reference
+that error is a share of, its tolerance, its artboard size, and the two files it came from.
+The exact curve is the record; the cubic chain is the drawing.
+
+The figures the operator chose lead — Figs 14b–14d and the G3 join — then the earlier
+experiments, then the one working drawing (the split points). A table at the foot repeats
+the numbers so the whole set can be checked at a glance.
+
+## Rules, each with a check
+
+- [x] **One card per file.** Every `.svg` in `out/chebyshev/` is listed; a card whose
+  `.json` exists prints that JSON's numbers. Check: `tests/js/cubic-exports.test.ts`
+  (the file pair exists; the SVG markup loads).
+- [x] **The chosen four lead, in the operator's order:** 14b, 14c, 14d, g3pair. Check:
+  the same test (`deepEqual` on the first four ids).
+- [x] **No number is typed twice.** Formula, spans, error, reference and tolerance come
+  from the JSON the export wrote. Check: the page imports only `cubicExports()`; the test
+  reads the same files.
+- [x] **A per-figure chain is at most 40 spans and under its tolerance.** Check: the
+  test fails on 41 spans or on `percent / 100 ≥ tolerance`.
+- [x] **The error names its reference.** A short figure is judged against its short side;
+  the earlier three experiments keep the long-side measure they were reported with. The
+  card prints which one. Check: the JSON's `errorReference`, shown for each chain.
+- [x] **The artboard is 100 mm on the long side, +y up, one flip.** Check:
+  `scripts/export_cubic_chain.ts` writes it; the JSON records `svg.longSideMm` and the
+  two dimensions.
+- [x] **The raw SVG is one click away.** `/api/cubic-chain/<id>.svg` serves it with the
+  id pattern checked and the resolved path kept inside `out/chebyshev/`. Check:
+  `curl -s -o /dev/null -w '%{http_code} %{content_type}'` on `/api/cubic-chain/14b.svg`
+  gives `200 image/svg+xml`.
+- [x] **The page is a page of the app.** One `<main>`, the shell's half-inch margin, the
+  draft mark, the three type buttons, no self-link. Check: `check-pages.mjs /cubic-chains/`.
+- [x] **A page carries no rules.** The frontmatter calls `cubicExports()` and
+  `exportFiles()`; the reading, the ordering and the titles live in the lib. Check: the
+  page's only logic is those two calls and the two text helpers `spansText`/`errorText`,
+  which format strings and compute nothing.
+- [x] **The drawing is not called an analytical figure.** The artboard has no axes or
+  ticks; the page says Inkscape receives the artboard and the card carries the numbers.
+
+## Inherited invariants
+
+From `state/SPEC-chebyshev-int.md` and the figure rules in `state/READING-int.md`:
+one `<main>` and the shell's half-inch margin; +y up with the flip at output, in one
+place; the exact station data is the record and the drawing between stations is
+approximate; the figure is labelled — here by the card, because the SVG is an export and
+not a data figure; no page-specific margin.
+
+## What is not built
+
+- **No editing on the page.** The exports are written by the script and committed; the
+  page is read-only.
+- **No preview of the JSON.** The file paths are printed; the numbers are on the card.
+- **No automatic re-export.** A figure appears when its file exists; the operator or a
+  session runs the script.

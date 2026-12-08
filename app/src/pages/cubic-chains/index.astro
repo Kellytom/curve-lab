@@ -1,0 +1,174 @@
+---
+// /cubic-chains/ — every curve exported from the Chebyshev work as a chain of cubics.
+//
+// The operator, 2026-12-08: "could yoi please make a page just for the curves exported
+// to svg inkscape so i can keep track..."
+//
+// The page carries no rules: it lists the files in out/chebyshev/ and prints the numbers
+// their JSON holds. The drawing is the export itself, so it opens at 100 mm on the long
+// side with +y up; it carries no axes or ticks because Inkscape receives the artboard,
+// not an analytical figure.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { cubicExports, exportFiles } from "../../lib/cubic-exports.ts";
+
+const exports = cubicExports();
+const chosen = exports.filter((e) => ["14b", "14c", "14d", "g3pair"].includes(e.id));
+const rest = exports.filter((e) => !chosen.includes(e));
+
+const spansText = (e: (typeof exports)[number]): string => {
+  if (e.kind === "working drawing") return "a working drawing";
+  if (e.chains.length > 1) {
+    const counts = e.chains.map((c) => c.spans).join(" + ");
+    return `${counts} cubic spans (${e.spans} in the figure)`;
+  }
+  return `${e.spans} cubic span${e.spans === 1 ? "" : "s"}`;
+};
+
+const errorText = (e: (typeof exports)[number]): string => {
+  if (e.kind === "working drawing" || !e.chains.length) return "";
+  const worst = Math.max(...e.chains.map((c) => c.percent));
+  const reference = e.chains[0].reference;
+  return `worst ${worst.toFixed(4)}% of ${reference}`;
+};
+---
+
+<BaseLayout title="the cubic chains" pageTitle="The cubic chains: every curve exported for Inkscape">
+  <h1>The cubic chains</h1>
+
+  <p class="chain-lede">
+    This is the ledger of the exports. Each card is one curve written out of the exact rows as a
+    chain of four-point cubics, ready to open in Inkscape: one SVG and one JSON, in
+    <code>out/chebyshev/</code>. The exact curve is the record; the cubic chain is the drawing, and
+    the error is measured against the figure's own short side, because on a long thin figure the
+    long side hides a visible wiggle.
+  </p>
+  <p class="chain-lede">
+    The four the operator chose lead: Figs 14b–14d and the G3 join. The earlier experiments follow
+    them, and the split-points drawing comes last. The SVG is the artboard Inkscape receives, so it
+    carries no axes or ticks; the formula, the span count and the measured error are on the card.
+  </p>
+
+  <h2>The chosen figures</h2>
+  <div class="chain-cards">
+    {chosen.map((e) => (
+      <article class="chain-card" id={e.id}>
+        <h3>{e.title}</h3>
+        <div class="chain-svg" set:html={e.svg} />
+        <p class="chain-formula">
+          <code>{e.formula.x}</code><br />
+          <code>{e.formula.y}</code>
+          {e.formula.box && <><br /><span>{e.formula.box}</span></>}
+        </p>
+        {e.note && <p class="chain-note">{e.note}</p>}
+        <p class="chain-numbers">
+          {spansText(e)} · {errorText(e)}
+          {e.tolerance !== undefined && <> · tolerance {((100 * e.tolerance).toFixed(3))}%</>}
+          {e.widthMm !== undefined && <> · {e.widthMm} × {e.heightMm} mm</>}
+        </p>
+        <p class="chain-files">
+          <a href={`/api/cubic-chain/${e.id}.svg`}>open the SVG</a>
+          <span> · </span>
+          <code>{exportFiles(e.id).svg}</code>
+          {exportFiles(e.id).json && <><br /><code>{exportFiles(e.id).json}</code></>}
+        </p>
+      </article>
+    ))}
+  </div>
+
+  <h2>The earlier experiments</h2>
+  <div class="chain-cards">
+    {rest.filter((e) => e.kind !== "working drawing").map((e) => (
+      <article class="chain-card" id={e.id}>
+        <h3>{e.title}</h3>
+        <div class="chain-svg" set:html={e.svg} />
+        <p class="chain-formula">
+          <code>{e.formula.x}</code><br />
+          <code>{e.formula.y}</code>
+          {e.formula.box && <><br /><span>{e.formula.box}</span></>}
+        </p>
+        {e.note && <p class="chain-note">{e.note}</p>}
+        <p class="chain-numbers">
+          {spansText(e)} · {errorText(e)}
+          {e.tolerance !== undefined && <> · tolerance {((100 * e.tolerance).toFixed(3))}%</>}
+          {e.widthMm !== undefined && <> · {e.widthMm} × {e.heightMm} mm</>}
+        </p>
+        <p class="chain-files">
+          <a href={`/api/cubic-chain/${e.id}.svg`}>open the SVG</a>
+          <span> · </span>
+          <code>{exportFiles(e.id).svg}</code>
+          {exportFiles(e.id).json && <><br /><code>{exportFiles(e.id).json}</code></>}
+        </p>
+      </article>
+    ))}
+  </div>
+
+  {rest.some((e) => e.kind === "working drawing") && (
+    <>
+      <h2>Working drawings</h2>
+      <div class="chain-cards">
+        {rest.filter((e) => e.kind === "working drawing").map((e) => (
+          <article class="chain-card" id={e.id}>
+            <h3>{e.title}</h3>
+            <div class="chain-svg" set:html={e.svg} />
+            <p class="chain-note">{e.note}</p>
+            <p class="chain-files">
+              <a href={`/api/cubic-chain/${e.id}.svg`}>open the SVG</a>
+              <span> · </span>
+              <code>{exportFiles(e.id).svg}</code>
+            </p>
+          </article>
+        ))}
+      </div>
+    </>
+  )}
+
+  <h2>The numbers</h2>
+  <p class="chain-lede">
+    The same figures as a table, so the set can be checked at a glance. A chain is the drawing; the
+    span count and the error are the price of drawing it with cubics.
+  </p>
+  <table class="chain-table">
+    <thead>
+      <tr><th>figure</th><th>spans</th><th>worst error</th><th>reference</th><th>tolerance</th></tr>
+    </thead>
+    <tbody>
+      {exports
+        .filter((e) => e.kind !== "working drawing")
+        .map((e) =>
+          e.chains.map((c, i) => (
+            <tr>
+              <td>{i === 0 ? e.title : `${e.title} · ${c.name}`}</td>
+              <td>{c.spans}</td>
+              <td>{c.percent.toFixed(4)}%</td>
+              <td>{c.reference}</td>
+              <td>{e.tolerance !== undefined ? `${(100 * e.tolerance).toFixed(3)}%` : "—"}</td>
+            </tr>
+          )),
+        )}
+    </tbody>
+  </table>
+
+  <p class="chain-links">
+    The rule and the pipeline: <a href="/chebyshev-search/#4a">/chebyshev-search/ §4a</a> ·
+    the generator: <code>scripts/export_cubic_chain.ts</code> · the basis:
+    <code>app/src/lib/bezier-form.ts</code>.
+  </p>
+</BaseLayout>
+
+<style is:global>
+  .chain-lede { max-width: 92ch; line-height: 1.6; margin: 0 0 14px; }
+  .chain-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 16px; margin: 10px 0 26px; }
+  .chain-card { border: 1px solid #e6dccb; background: #fffdf7; padding: 12px 14px 10px; }
+  .chain-card h3 { font: 600 16px Georgia, serif; color: #2a2118; margin: 0 0 8px; }
+  .chain-svg { max-width: 100%; }
+  .chain-svg svg { width: 100%; height: auto; display: block; }
+  .chain-formula { font: 12px/1.6 ui-monospace, Menlo, monospace; color: #4c4132; margin: 8px 0 4px; }
+  .chain-formula span { color: #6b5d49; }
+  .chain-note { font: 12px/1.5 ui-monospace, Menlo, monospace; color: #7a3b00; margin: 4px 0; }
+  .chain-numbers { font: 12px/1.6 ui-monospace, Menlo, monospace; color: #4c4132; margin: 6px 0 2px; }
+  .chain-files { font: 11px/1.6 ui-monospace, Menlo, monospace; color: #6b5d49; margin: 2px 0 0; }
+  .chain-table { border-collapse: collapse; width: auto; max-width: 100%; margin: 6px 0 22px; font: 12px/1.5 ui-monospace, Menlo, monospace; }
+  .chain-table th, .chain-table td { border: 1px solid #e6dccb; padding: 4px 10px; text-align: left; }
+  .chain-table th { background: #fffdf7; font-weight: 600; color: #4c4132; }
+  .chain-links { margin: 22px 0 0; font: 12px/1.7 ui-monospace, Menlo, monospace; color: #6b5d49; }
+</style>

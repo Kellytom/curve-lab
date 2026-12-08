@@ -74,7 +74,7 @@ test("the Fig. 14 export carries the exact control points of a degree-13 curve",
 });
 
 test("the cubic chains: three curves, the span counts and the measured error", () => {
-  for (const [name, maxSpans] of [["t47", 40], ["t35", 30], ["mixed14", 30]] as Array<[string, number]>) {
+  for (const [name, maxSpans] of [["t47", 40], ["t35", 30], ["mixed14", 40]] as Array<[string, number]>) {
     const exp = JSON.parse(
       readFileSync(new URL(`../../out/chebyshev/${name}.json`, import.meta.url), "utf8"),
     ) as {

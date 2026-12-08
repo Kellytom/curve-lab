@@ -10,9 +10,19 @@
     "the exact rows are the record",
     "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",
     "split by de Casteljau; each span matched by the cubic through its ends and end tangents",
-    "spans halved until the measured error is at most the tolerance"
+    "spans halved until the proven control-net bound is at most the tolerance"
   ],
   "tolerance": 0.001,
+  "errorReference": "long side",
+  "referenceSize": 2,
+  "box": {
+    "x0": -0.9999975246874999,
+    "y0": -1,
+    "x1": 1.0000000000000002,
+    "y1": 1,
+    "width": 1.9999975246875001,
+    "height": 2
+  },
   "bezierControls": {
     "x": [
       "1",
@@ -40,7 +50,7 @@
   "chain": {
     "spans": 28,
     "worstError": 0.00039376,
-    "worstPercentOfSize": 0.03938,
+    "worstPercentOfReference": 0.03938,
     "controls": [
       [
         [
@@ -577,5 +587,10 @@
       0.96194,
       0.98097
     ]
+  },
+  "svg": {
+    "longSideMm": 100,
+    "widthMm": 95.392,
+    "heightMm": 100
   }
 }
