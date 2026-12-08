@@ -1301,6 +1301,13 @@ the analysis); the maths is `app/src/lib/chebyshev-joins.ts` and
   object agrees: 0 of 440. Proof: `node scripts/chebyshev_analysis.ts --check`, the
   report `state/CHEBYSHEV-ANALYSIS-int.md` and its twin
   `app/public/chebyshev-analysis.html`.
+- [x] **The seven avenues — tried 2026-12-08.** Results and figures on `/chebyshev-search/`:
+  higher degrees 15–21 work and get denser; the cube is a new family, not a denser one; the bend keeps
+  PH at every strength; mixed pairs are combinations; a G3 join exists inside T4,T7 with T6,T7; the
+  station cross-ratio disagrees with T7's; the ring closes at R = 2. Proof: the page, 42 tests.
+- [x] **The Bézier form and the Fig. 14 export — 2026-12-08.** `app/src/lib/bezier-form.ts` converts
+  exactly; `out/chebyshev/fig14.svg` (48 cubic spans, 0.010% deviation) and `.json` (exact controls).
+- [ ] **The export takes a figure id** (next action): 14b–14d and the G3 pair, same chain and deviation.
 - [ ] **The next test: the stations.** A catalogue coordinate has **rational** stations;
   a Chebyshev's are `cos(kπ/n)`. Ask whether the catalogue's stations are a Chebyshev's
   extrema under a **rational** reparametrisation (not an affine one). Method and

@@ -4750,3 +4750,43 @@ coordinate to make legs — destroys the crossings (17 → 5).
 
 **Other session's work.** `state/PONDER-ARCHIVE-int.md` is modified and left; it is not this
 session's.
+
+## 2026-12-08 — the Chebyshev work becomes a page, an analysis and seven attempts
+
+**What landed.**
+
+- **`/chebyshev/`** — the exact family (`C_ab = (T_a, T_b)`), the legs and their integer vectors, the
+  joins (cross, eye, turned 45° at ×√2, eight arms, two curves at one leg, chains), the smoothness of a
+  join (G2 against itself, never G3 at a leg), counterbalance (the pull `(C·C′)/|C|`, the two pulls
+  added, the pair `T_a,T_b`/`T_b,T_a`, the diagonal factorisation as strips), and the integration rules
+  (ten named rules, only the square keeps a polynomial speed). 57 figures.
+- **`/chebyshev-search/`** — the seven avenues each tried, drawn and given a verdict, plus detail zooms
+  1b–7b, the keeper Fig. 14 and its siblings 14b–14d, the Bézier control polygon (Fig. 15), the interior
+  G3 join, the cross-ratio test and the ring at R = 4 and R = 2.
+- **Part II of `/chebyshev/`, `state/CHEBYSHEV-ANALYSIS-int.md` and its twin** — the catalogue test:
+  0 of 419 coordinates (degree ≥ 4) are affine or bent Chebyshev, against controls that pass; 0 of 316
+  degree-7..13 coordinates satisfy the exact one-coefficient form `4c/p_n = −n`; in the Chebyshev basis
+  our positions are dense sums; all 220 speed pairs are PH (90 station-form, 112 partial, 12 found,
+  6 decimal).
+- **`scripts/export_chebyshev_fig14.ts`** → `out/chebyshev/fig14.svg` and `.json`: 48 four-point cubic
+  spans, exact Bézier controls (x 14, y 10 elevated to 13), deviation 0.010% of the size.
+
+**Findings.** No Chebyshev curve is PH (`a⁴+b⁴` is never a square, so its leg speed is irrational);
+the Chebyshev's own speeds through the square rule give an exact PH curve whose speed is the square of
+the Chebyshev's; G3 joins exist at interior stations and are rare (T4,T7 with T6,T7 at t = −0.7639 /
+−0.7598); the cross-ratio of the critical points disagrees (1.3678 against 1.2897); the ring closes at
+R = 2 with gap √2·(R−2). Full notes: `state/CHEBYSHEV-int.md` §3, §3a–3d, §6.
+
+**Checks.** 42 unit tests (joins, catalogue, balance, Bézier form), `astro check` 0 errors, the three
+pages pass `check-pages`, the report twin is current. The register (`node --test
+tests/test_regressions.ts`) is run before this block.
+
+**Next move.** The Inkscape export is single-purpose: it writes Fig. 14 only. Make it take a figure id
+and export the keeper's siblings and the G3-joined pair the same way, so the operator can open each in
+Inkscape with its measured deviation.
+
+**Tried and rejected.** The Chebyshev-on-x mixed pair reads as a curve and a line; the bend gives it a
+loop but the leg still dominates, so it stays out of the collection. The cube rule is a new family, not
+a denser one. The station pattern under a rational reparametrisation is closed for c-0001's x.
+
+**Other session's work.** `state/PONDER-ARCHIVE-int.md` is modified and left; it is not this session's.
