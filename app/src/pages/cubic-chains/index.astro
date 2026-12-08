@@ -30,7 +30,9 @@ const ASKED = [
   "fig8",
   "fig9",
   "fig21",
-  ...["47", "48", "49", "50", "50b", "50c", "51", "52", "53", "54", "55"].map((n) => `fig${n}`),
+  // Figs 48, 51, 52, 53 and 54 are rule variants kept off the ledger; they live on
+  // /cubic-chains-notes/
+  ...["47", "49", "50", "50b", "50c", "55"].map((n) => `fig${n}`),
 ];
 // one list of groups, each id taken once, so a card cannot be listed twice
 const shown = new Set<string>();

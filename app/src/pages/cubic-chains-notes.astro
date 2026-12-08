@@ -1,0 +1,61 @@
+---
+// /cubic-chains-notes/ — the rule variants kept off the ledger.
+//
+// The operator, 2026-12-08: "take out Fig. 48, Fig. 51, Fig. 52, Fig. 53, Fig. 54 and put them in
+// cubic-chains-notes.html". They are the same machinery as the rules that stayed: each is the
+// square rule's variant applied to T4,T7's own speeds, and each keeps its export, its numbers and
+// its rating row here.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CubicCard from "../components/CubicCard.astro";
+import "../styles/figure-choice.css";
+import { cubicExports } from "../lib/cubic-exports.ts";
+import { readFigureNotes } from "../lib/figure-notes.ts";
+
+const KEPT = ["fig48", "fig51", "fig52", "fig53", "fig54"];
+const exports = cubicExports();
+const notes = new Map((await readFigureNotes()).figures.map((f) => [f.id, f]));
+const variants = KEPT.map((id) => exports.find((e) => e.id === id)).filter(
+  (e): e is (typeof exports)[number] => Boolean(e),
+);
+---
+
+<BaseLayout title="the cubic chain notes" pageTitle="The cubic chain notes: the rule variants kept off the ledger">
+  <h1>The cubic chain notes</h1>
+
+  <p class="chain-lede">
+    These five are the rule variants that did not go on <a href="/cubic-chains/">the ledger</a>:
+    Fig. 48 (the mirrored PH rule), Fig. 51 (each coordinate its own square), Fig. 52 (the
+    quarter-turned PH rule), Fig. 53 (the sum of squares) and Fig. 54 (the PH rule plus the speed).
+    Each is a different reading of the same speed pair, <code>u = 4·U3(t)</code>,
+    <code>v = 7·U6(t)</code>, and each keeps its SVG, its JSON, its span count and its rating row so
+    nothing is lost by moving it off the main page.
+  </p>
+
+  <div class="chain-cards">
+    {variants.map((e) => <CubicCard e={e} note={notes.get(e.id)} page="/cubic-chains-notes/" />)}
+  </div>
+
+  <p class="chain-links">
+    The ledger: <a href="/cubic-chains/">/cubic-chains/</a> · the pipeline:
+    <code>scripts/export_cubic_chain.ts</code> · the files: <code>out/chebyshev/</code>.
+  </p>
+</BaseLayout>
+
+<script>import "../scripts/figure-choice.ts";</script>
+
+<style is:global>
+  .chain-lede { max-width: 92ch; line-height: 1.6; margin: 0 0 14px; }
+  .chain-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 10px 0 26px; }
+  @media (max-width: 1100px) { .chain-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .chain-cards { grid-template-columns: 1fr; } }
+  .chain-card { border: 1px solid #e6dccb; background: #fffdf7; padding: 12px 14px 10px; }
+  .chain-card h3 { font: 600 16px Georgia, serif; color: #2a2118; margin: 0 0 8px; }
+  .chain-svg { height: var(--chain-fig-height, 210px); display: flex; align-items: center; justify-content: center; }
+  .chain-svg svg { max-width: 100%; max-height: 100%; width: auto; height: auto; display: block; }
+  .chain-formula { font: 12px/1.6 ui-monospace, Menlo, monospace; color: #4c4132; margin: 8px 0 4px; }
+  .chain-formula span { color: #6b5d49; }
+  .chain-note { font: 12px/1.5 ui-monospace, Menlo, monospace; color: #7a3b00; margin: 4px 0; }
+  .chain-numbers { font: 12px/1.6 ui-monospace, Menlo, monospace; color: #4c4132; margin: 6px 0 2px; }
+  .chain-files { font: 11px/1.6 ui-monospace, Menlo, monospace; color: #6b5d49; margin: 2px 0 0; }
+  .chain-links { margin: 22px 0 0; font: 12px/1.7 ui-monospace, Menlo, monospace; color: #6b5d49; }
+</style>
