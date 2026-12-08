@@ -15,6 +15,7 @@
     "spans halved until the proven control-net bound is at most the tolerance"
   ],
   "tolerance": 0.001,
+  "maxSpans": 40,
   "errorReference": "short side of each piece's own box",
   "spansTotal": 56,
   "chains": [
@@ -55,12 +56,17 @@
         ]
       },
       "placement": {
-        "rotation": 1.7605568352,
-        "station": [
-          -0.9441271283,
-          -0.1963584524
+        "matrix": [
+          -0.1886237078,
+          -0.9820494371,
+          0.9820494371,
+          -0.1886237078
         ],
-        "note": "a rigid placement: p′ = R(rotation)·(p − station); the chain's error is unchanged by it"
+        "shift": [
+          -0.3709184672,
+          0.8901416555
+        ],
+        "note": "a rigid placement: p′ = matrix·p + shift (rotation, or reflection, never a scale); the chain's error is unchanged by it"
       },
       "chain": {
         "spans": 28,
@@ -641,12 +647,17 @@
         ]
       },
       "placement": {
-        "rotation": 0.9027339151,
-        "station": [
-          -0.4487056505,
-          -0.2401583225
+        "matrix": [
+          0.6194660986,
+          -0.785023409,
+          0.785023409,
+          0.6194660986
         ],
-        "note": "a rigid placement: p′ = R(rotation)·(p − station); the chain's error is unchanged by it"
+        "shift": [
+          0.0894280336,
+          0.5010143785
+        ],
+        "note": "a rigid placement: p′ = matrix·p + shift (rotation, or reflection, never a scale); the chain's error is unchanged by it"
       },
       "chain": {
         "spans": 28,

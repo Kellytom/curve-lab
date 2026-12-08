@@ -23,6 +23,7 @@ const notes = new Map(figureNotes.map((f) => [f.id, f]));
 // so the ledger lists them by name, rating and page; this is the one place to see them
 const elsewhere = figureNotes.filter((f) => f.chosen && !exports.some((e) => e.id === f.id));
 const plates = await chosenCurves();
+const exportById = new Map(exports.map((e) => [e.id, e]));
 const tens = plates.filter((c) => c.importance === 10).length;
 // the mixed-pair family together: Fig. 14 and its three siblings, then the asked set
 const CHOSEN = ["14b", "14c", "14d", "mixed14"];
@@ -164,25 +165,33 @@ const choosePages = [
     request, so a new mark appears here without a rebuild.
   </p>
   <div class="chain-cards">
-    {plates.map((c) => (
-      <article class="chain-card" id={`plate-${c.uid}`}>
-        <h3>{c.uid} — {c.name ?? ""}</h3>
-        <FigureChoice
-          id={c.uid}
+    {plates.map((c) =>
+      exportById.has(c.uid) ? (
+        <CubicCard
+          e={exportById.get(c.uid)!}
+          note={{ stars: c.importance, chosen: true }}
           page="/cubic-chains/"
-          title={`${c.uid} ${c.name ?? ""}`.trim()}
-          stars={c.importance}
-          chosen
         />
-        <div class="chain-svg">
-          <img src={`/figures/${c.uid}.png`} alt={`${c.uid} ${c.name ?? ""}`} loading="lazy" />
-        </div>
-        <p class="chain-numbers">
-          {c.importance}/10 · picture only, no cubic chain yet ·{" "}
-          <a href={`/plates/#${c.uid}`}>the plate</a>
-        </p>
-      </article>
-    ))}
+      ) : (
+        <article class="chain-card" id={`plate-${c.uid}`}>
+          <h3>{c.uid} — {c.name ?? ""}</h3>
+          <FigureChoice
+            id={c.uid}
+            page="/cubic-chains/"
+            title={`${c.uid} ${c.name ?? ""}`.trim()}
+            stars={c.importance}
+            chosen
+          />
+          <div class="chain-svg">
+            <img src={`/figures/${c.uid}.png`} alt={`${c.uid} ${c.name ?? ""}`} loading="lazy" />
+          </div>
+          <p class="chain-numbers">
+            {c.importance}/10 · picture only, no cubic chain yet ·{" "}
+            <a href={`/plates/#${c.uid}`}>the plate</a>
+          </p>
+        </article>
+      ),
+    )}
   </div>
 
   {elsewhere.length > 0 && (

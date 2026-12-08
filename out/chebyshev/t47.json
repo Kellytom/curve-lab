@@ -13,6 +13,7 @@
     "spans halved until the proven control-net bound is at most the tolerance"
   ],
   "tolerance": 0.001,
+  "maxSpans": 40,
   "errorReference": "long side",
   "referenceSize": 2,
   "box": {

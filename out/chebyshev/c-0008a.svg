@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1"
+     width="100mm" height="75.961538mm"
+     viewBox="-0.013333 -0.513333 0.693333 0.526667">
+  <!-- c-0008a: x = ∫(u² − v²)dt, u = 1, 0, 0, 0, 0, 0; y = ∫2uv dt, v = -1, 2, 0, 0, 0, 0 (the record's speed rows; t ∈ [0,1]).
+       8 cubic spans,
+       worst error 0.0000% of the short side; long side 100 mm.
+       +y is up in the model; the flip happens once, in the group below. -->
+  <g transform="translate(0 -0.5) scale(1 -1)">
+    <path d="M 0 0 C 0 -0.025373, 0.000966 -0.049781, 0.002824 -0.073223 C 0.008115 -0.139981, 0.020641 -0.198906, 0.038706 -0.25 C 0.065741 -0.326467, 0.10518 -0.385393, 0.151332 -0.426777 C 0.205772 -0.475592, 0.269553 -0.5, 0.333333 -0.5 C 0.397114 -0.5, 0.460894 -0.475592, 0.515335 -0.426777 C 0.561487 -0.385393, 0.600926 -0.326467, 0.627961 -0.25 C 0.646026 -0.198906, 0.658552 -0.139981, 0.663843 -0.073223 C 0.665701 -0.049781, 0.666667 -0.025373, 0.666667 0" fill="none" stroke="#000000" stroke-width="0.001733"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -39,7 +39,7 @@
  * The SVG's long side is 100 mm; +y is up in the model and the flip happens once,
  * in the one group that holds every path.
  */
-import { writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { elevate, powerToBezier, qText } from "../app/src/lib/bezier-form.ts";
@@ -137,6 +137,8 @@ interface FigureSpec {
   maxSpans?: number;
   /** draw a square window of the curve, in model units, instead of the whole box */
   view?: { x: number; y: number; side: number };
+  /** the rows' own interval: the Chebyshev box t ∈ [−1,1], or a record's unit t ∈ [0,1] */
+  domain?: "unit";
   formula: { x: string; y: string; box: string };
   pieces: PieceSpec[];
   ref: "long" | "short";
@@ -179,6 +181,43 @@ function g3Pair(): { pieces: PieceSpec[]; join: ReturnType<typeof solveG3> } {
   return {
     pieces: [place("T4, T7", 4, 7, join.t1), place("T6, T7", 6, 7, join.t2)],
     join,
+  };
+}
+
+// a catalogue record's own speed rows, integrated exactly on its unit t ∈ [0,1]
+const REGISTRY: Array<{ uid: string; name?: string; speedX?: number[]; speedY?: number[] }> = (() => {
+  try {
+    return JSON.parse(readFileSync(path.join(root, "workbench/curve-registry.json"), "utf8")).curves ?? [];
+  } catch {
+    return [];
+  }
+})();
+const exact = (v: number): Qa =>
+  Number.isInteger(v) ? q(BigInt(v)) : q(BigInt(Math.round(v * 1e12)), 1000000000000n);
+
+function registrySpec(uid: string): FigureSpec | null {
+  const row = REGISTRY.find((r) => r.uid === uid);
+  if (!row || !Array.isArray(row.speedX) || !Array.isArray(row.speedY)) return null;
+  const u = row.speedX.map(exact);
+  const v = row.speedY.map(exact);
+  const c = speedCurve(u, v);
+  return {
+    id: uid,
+    formula: {
+      x: `x = ∫(u² − v²)dt, u = ${row.speedX.map((n) => String(n)).join(", ")}`,
+      y: `y = ∫2uv dt, v = ${row.speedY.map((n) => String(n)).join(", ")}`,
+      box: "the record's speed rows; t ∈ [0,1]",
+    },
+    pieces: [
+      {
+        name: row.name ?? uid,
+        xRows: c.xRows,
+        yRows: c.yRows,
+        formula: "x′ and y′ as the record stores them",
+      },
+    ],
+    ref: "short",
+    domain: "unit",
   };
 }
 
@@ -614,13 +653,18 @@ interface PieceExport {
   placement?: Placement;
 }
 
-function prepare(spec: PieceSpec, ref: "long" | "short", tol: number): PieceExport {
-  const xRows = onUnit(spec.xRows);
-  const yRows = onUnit(spec.yRows);
+function prepare(spec: PieceSpec, ref: "long" | "short", tol: number, domain?: "unit"): PieceExport {
+  const xRows = domain === "unit" ? spec.xRows : onUnit(spec.xRows);
+  const yRows = domain === "unit" ? spec.yRows : onUnit(spec.yRows);
   let bx = powerToBezier(xRows);
   let by = powerToBezier(yRows);
   while (by.length < bx.length) by = elevate(by);
   while (bx.length < by.length) bx = elevate(bx);
+  // a line or a quadratic is a degenerate cubic; raise both together to at least four
+  while (bx.length < 4) {
+    bx = elevate(bx);
+    by = elevate(by);
+  }
 
   const controls: Pt[] = bx.map((c, i) => [num(c), num(by[i])]);
 
@@ -678,6 +722,7 @@ let all = false;
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === "--all") all = true;
+  else if (a === "--chosen") ids.push("--chosen");
   else if (a === "--tol") {
     const v = argv[++i];
     if (v.includes("=")) {
@@ -694,9 +739,18 @@ for (let i = 0; i < argv.length; i++) {
     ids.push(a);
   }
 }
-const wanted = all ? FIGURES.map((f) => f.id) : ids.length ? ids : CHOSEN;
-const unknown = wanted.filter((id) => !FIGURES.some((f) => f.id === id));
-if (unknown.length) throw new Error(`no such figure: ${unknown.join(", ")}`);
+let wanted = all ? FIGURES.map((f) => f.id) : ids.length ? ids : CHOSEN;
+if (wanted.includes("--chosen")) {
+  // every curve marked ** on /plates/, in the mirror's order; rows records only for now
+  const mirror = JSON.parse(readFileSync(path.join(root, "workbench/curve-notes.json"), "utf8")) as {
+    curves: Array<{ uid: string; chosen?: boolean }>;
+  };
+  wanted = mirror.curves.filter((c) => c.chosen).map((c) => c.uid).filter((uid) => Boolean(registrySpec(uid)));
+  console.log(`--chosen: ${wanted.length} records with speed rows; paths are reported at the end`);
+}
+for (const id of wanted) {
+  if (!FIGURES.some((f) => f.id === id) && !registrySpec(id)) console.log(`skip ${id}: no exact rows`);
+}
 
 // ---------------------------------------------------------------- build, check, write
 
@@ -709,10 +763,11 @@ interface FigureExport {
   box: { x0: number; y0: number; x1: number; y1: number; width: number; height: number };
 }
 
-const built: FigureExport[] = wanted.map((id) => {
-  const spec = FIGURES.find((f) => f.id === id)!;
+let built: FigureExport[] = wanted.map((id) => {
+  const spec = FIGURES.find((f) => f.id === id) ?? registrySpec(id);
+  if (!spec) throw new Error(`no figure or exact rows for ${id}`);
   const tol = tols.get(id) ?? globalTol;
-  const pieces = spec.pieces.map((p) => prepare(p, spec.ref, tol));
+  const pieces = spec.pieces.map((p) => prepare(p, spec.ref, tol, spec.domain));
   let x0 = Infinity;
   let x1 = -Infinity;
   let y0 = Infinity;
@@ -748,8 +803,14 @@ const bad = built.flatMap((f) => {
     );
 });
 if (bad.length) {
-  console.error("refusing to write: a chain is over its cap or its tolerance\n  " + bad.join("\n  "));
-  process.exit(1);
+  if (built.length === 1) {
+    console.error("refusing to write: a chain is over its cap or its tolerance\n  " + bad.join("\n  "));
+    process.exit(1);
+  }
+  // a batch writes every figure that passes and names the ones that do not
+  const failed = new Set(bad.map((line) => line.split(" · ")[0]));
+  console.error(`${bad.length} figure(s) skipped:\n  ` + bad.join("\n  "));
+  built = built.filter((f) => !failed.has(f.spec.id));
 }
 
 mkdirSync(out, { recursive: true });
