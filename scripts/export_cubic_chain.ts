@@ -91,6 +91,9 @@ interface Span {
   controls: Pt[]; // Bernstein controls, degree n
   cubic: Pt[]; // the four-point cubic matching the ends and their tangents
   error: number;
+  /** the span's parameter interval, in the curve's own t */
+  u0: number;
+  u1: number;
 }
 
 /** de Casteljau: the point at u, and the two exact halves */
@@ -241,15 +244,19 @@ function partition(controls: Pt[], us: number[]): Pt[][] {
   return pieces;
 }
 
-function chain(controls: Pt[], tol: number, size: number, depth = 0): Span[] {
+function chain(controls: Pt[], tol: number, size: number, u0 = 0, u1 = 1, depth = 0): Span[] {
   const cubic = cubicOf(controls);
   const bound = controlBound(controls, cubic, size);
   if (bound <= tol || depth > 30) {
     const { error } = cubicError(controls, cubic, size);
-    return [{ controls, cubic, error }];
+    return [{ controls, cubic, error, u0, u1 }];
   }
+  const mid = (u0 + u1) / 2;
   const { left, right } = split(controls, 0.5);
-  return [...chain(left, tol, size, depth + 1), ...chain(right, tol, size, depth + 1)];
+  return [
+    ...chain(left, tol, size, u0, mid, depth + 1),
+    ...chain(right, tol, size, mid, u1, depth + 1),
+  ];
 }
 
 interface Export {
@@ -326,25 +333,34 @@ for (const spec of exportsUnderTest) {
   }
   const size = Math.max(x1 - x0, y1 - y0) || 1;
 
-  // the rule: at most 30° of tangent turn per span (π/6 radians)
+  // the turn comparison, at the angle the operator remembers (30° by default)
   const MAX_TURN = (Number(process.env.MAX_TURN ?? 30) * Math.PI) / 180;
   const turnUs = turnSplits(controls, MAX_TURN);
   const turnSpans = partition(controls, turnUs).map((p) => {
     const cubic = cubicOf(p);
     const { error } = cubicError(p, cubic, size);
-    return { controls: p, cubic, error };
+    return { controls: p, cubic, error, u0: 0, u1: 0 };
   });
-  const boundSpans = chain(controls, TOL, size);
-  // the old search, kept for the comparison
+
+  // the exported chain: first cut evenly in θ (the Chebyshev clock), then halve on
+  // the control bound inside each piece, recording every span's parameter interval
   const N0 = 8;
   const us = Array.from({ length: N0 - 1 }, (_, i) => (1 + Math.cos((Math.PI * (N0 - 1 - i)) / N0)) / 2);
-  const searchSpans = partition(controls, us).flatMap((p) => chain(p, TOL, size));
-  const spans = boundSpans;
+  const seeds = partition(controls, us);
+  const bounds = [...us, 1];
+  const spans: Span[] = [];
+  let prev = 0;
+  for (let i = 0; i < seeds.length; i++) {
+    const a = prev;
+    const b = bounds[i];
+    spans.push(...chain(seeds[i], TOL, size, a, b));
+    prev = b;
+  }
   const turnWorst = Math.max(...turnSpans.map((s) => s.error));
-  const boundWorst = Math.max(...boundSpans.map((s) => s.error));
+  const boundWorst = Math.max(...spans.map((s) => s.error));
   console.log(
     `  ${process.env.MAX_TURN ?? 30}° by turn: ${turnSpans.length} spans, worst ${(100 * turnWorst).toFixed(4)}% · ` +
-      `halving on the control bound: ${boundSpans.length} spans, worst ${(100 * boundWorst).toFixed(4)}%`,
+      `θ first cut + control bound: ${spans.length} spans, worst ${(100 * boundWorst).toFixed(4)}%`,
   );
   const worst = Math.max(...spans.map((s) => s.error));
 
@@ -387,6 +403,7 @@ for (const spec of exportsUnderTest) {
       worstError: Number(worst.toFixed(8)),
       worstPercentOfSize: Number((100 * worst).toFixed(5)),
       controls: spans.map((s) => s.cubic.map((p) => [Number(p[0].toFixed(6)), Number(p[1].toFixed(6))])),
+      splits: spans.map((s) => Number(s.u0.toFixed(6))),
     },
   };
   writeFileSync(path.join(out, `${spec.name}.svg`), svg);

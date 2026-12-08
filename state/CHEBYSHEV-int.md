@@ -234,9 +234,20 @@ over to inkscape".
   under-scaled the tangents and inflated the chains to ~960 spans. With the correct `n/3`, the same
   curves take 14–26. The fault is worth remembering: a cubic span is reproduced exactly only when its
   degree is 3, and the factor is the one that makes that true.
-- **Files:** `out/chebyshev/t47.{svg,json}`, `t35.{svg,json}`, `mixed14.{svg,json}` (each JSON holds the
-  exact controls, the chain, the worst error); the earlier `fig14.{svg,json}` uses the station-based
-  chain at 0.010% with 48 spans.
+- **Where the cuts are.** Each span's parameter interval is recorded (`chain.splits` in the JSON). The
+  first division is even in θ (the Chebyshev clock, `u = (1 + cos θ)/2`), so the cuts are dense where
+  the curve moves fastest and sparse where it is a long leg; halving adds a cut inside a piece only
+  when the control bound says it must. Every cut is one point shared by two cubics, so the chain is
+  continuous by construction. `out/chebyshev/mixed14-splits.svg` draws the 14 cuts on the curve.
+- **Fig. 14 is 43:1 elongated — that is why it looked tricky.** Measured 2026-12-08: its own box is
+  95.78 wide by 2.23 high (aspect 43.0), with all its structure compressed at the t = 0 end. The
+  nearest-distance error of the drawn chains is 0.0018% of the long side (48 spans) and 0.0102%
+  (14 spans); against the **short** side those are 0.077% and 0.44%. So the tolerance must be judged
+  against the short side or the local feature, never the long side alone, or an elongated curve passes
+  a test and prints with a visible vertical wiggle.
+- **Files:** `out/chebyshev/t47.{svg,json}`, `t35.{svg,json}`, `mixed14.{svg,json}`,
+  `mixed14-splits.svg` (each JSON holds the exact controls, the chain, the split parameters and the
+  worst error); the earlier `fig14.{svg,json}` uses the station-based chain at 0.010% with 48 spans.
 - **Page:** `/chebyshev-search/` §4a.
 
 ## 4 · The measured family (this is the evidence table)
