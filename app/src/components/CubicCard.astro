@@ -11,8 +11,10 @@ interface Props {
   e: CubicExport;
   note?: { stars?: number; chosen?: boolean } | undefined;
   page?: string;
+  /** an exception to the ledger's default drawing height, in px */
+  figHeight?: number;
 }
-const { e, note, page = "/cubic-chains/" } = Astro.props;
+const { e, note, page = "/cubic-chains/", figHeight } = Astro.props;
 const files = exportFiles(e.id);
 
 const spansText = (): string => {
@@ -27,7 +29,7 @@ const errorText = (): string => {
 };
 ---
 
-<article class="chain-card" id={e.id}>
+<article class="chain-card" id={e.id} style={figHeight ? `--chain-fig-height: ${figHeight}px` : undefined}>
   <h3>{e.title}</h3>
   {e.kind !== "working drawing" && (
     <FigureChoice

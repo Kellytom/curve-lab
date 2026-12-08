@@ -233,8 +233,12 @@ const choosePages = [
   @media (max-width: 720px) { .chain-cards { grid-template-columns: 1fr; } }
   .chain-card { border: 1px solid #e6dccb; background: #fffdf7; padding: 12px 14px 10px; }
   .chain-card h3 { font: 600 16px Georgia, serif; color: #2a2118; margin: 0 0 8px; }
-  .chain-svg { max-width: 100%; }
-  .chain-svg svg { width: 100%; height: auto; display: block; }
+  /* A default drawing height, not a law. Some figures are tall slivers (Fig. 50 is
+     6.7:1); at full card width one of them stretched its whole row. The default makes a
+     row even at one scale, and a card that needs another height sets --chain-fig-height
+     on its article (CubicCard's figHeight prop) without touching the rest. */
+  .chain-svg { height: var(--chain-fig-height, 210px); display: flex; align-items: center; justify-content: center; }
+  .chain-svg svg { max-width: 100%; max-height: 100%; width: auto; height: auto; display: block; }
   .chain-formula { font: 12px/1.6 ui-monospace, Menlo, monospace; color: #4c4132; margin: 8px 0 4px; }
   .chain-formula span { color: #6b5d49; }
   .chain-note { font: 12px/1.5 ui-monospace, Menlo, monospace; color: #7a3b00; margin: 4px 0; }

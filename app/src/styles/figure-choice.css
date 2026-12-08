@@ -10,15 +10,19 @@
 .figure-choice .choice-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 6px;
+  align-items: flex-start;
+  gap: 2px 8px;
   font: 12px/1.5 ui-monospace, Menlo, monospace;
   color: #6b5d49;
 }
 
+/* two rows of five, large and tight: ten stars in one line were too small to read */
 .figure-choice .choice-stars {
-  display: inline-flex;
-  gap: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1.3em);
+  grid-auto-rows: 1.15em;
+  font-size: 20px;
+  line-height: 1;
 }
 
 .figure-choice button {
@@ -44,8 +48,11 @@
 .figure-choice .choice-star {
   border-color: transparent;
   background: transparent;
-  font-size: 14px;
-  padding: 0 1px;
+  font-size: inherit;
+  line-height: 1;
+  padding: 0;
+  width: 1.3em;
+  height: 1.15em;
 }
 
 .figure-choice .choice-star.on {
