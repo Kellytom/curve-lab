@@ -54,7 +54,10 @@ export interface Turn {
 export interface Spiral {
   theta0: number;
   theta1: number;
+  /** the clock's arrow at each station: unit vectors, exact rational points */
   points: Vec2[];
+  /** the walk: the arrow's step accumulated, which is the S the page draws */
+  walk: Vec2[];
   turns: Turn[];
   /** the worst rational-turn error, degrees */
   worstTurnError: number;
@@ -90,10 +93,15 @@ export function turnVector(p: number, q: number): Vec2 {
 export function rationalSpiral(t0: number, t1: number, steps = 24, maxQ = 64): Spiral {
   const turns: Turn[] = [];
   const points: Vec2[] = [];
+  const walk: Vec2[] = [];
   // the start is a rational approximation of the clock's first angle
   const start = rationalTurn(rsTheta(t0), maxQ);
   let p0: Vec2 = turnVector(start.p, start.q);
   points.push([p0[0], p0[1]]);
+  // the walk starts at the origin and steps along the arrow: the turning direction
+  // reverses at 2π, which is the S
+  let at: Vec2 = [0, 0];
+  walk.push([at[0], at[1]]);
   let worst = 0;
   for (let k = 0; k < steps; k++) {
     const a = t0 + ((t1 - t0) * k) / steps;
@@ -103,6 +111,8 @@ export function rationalSpiral(t0: number, t1: number, steps = 24, maxQ = 64): S
     const v = turnVector(r.p, r.q);
     p0 = [p0[0] * v[0] - p0[1] * v[1], p0[0] * v[1] + p0[1] * v[0]];
     points.push([p0[0], p0[1]]);
+    at = [at[0] + p0[0], at[1] + p0[1]];
+    walk.push([at[0], at[1]]);
     worst = Math.max(worst, r.error);
     turns.push({
       t0: a,
@@ -120,6 +130,7 @@ export function rationalSpiral(t0: number, t1: number, steps = 24, maxQ = 64): S
     theta0: rsTheta(t0),
     theta1: rsTheta(t1),
     points,
+    walk,
     turns,
     worstTurnError: (worst * 180) / Math.PI,
     endMiss,

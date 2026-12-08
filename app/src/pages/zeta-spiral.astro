@@ -11,6 +11,8 @@
 // measured, not the construction.
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ChebFigure from "../components/ChebFigure.astro";
+import FigureChoice from "../components/FigureChoice.astro";
+import "../styles/figure-choice.css";
 import { draw } from "../lib/chebyshev-joins.ts";
 import { rationalSpiral, rsTheta, ZERO_HEIGHTS, type Turn } from "../lib/zeta-spiral.ts";
 
@@ -24,25 +26,25 @@ const nearest = (t: number): number => {
   const step = T2 / STEPS;
   return Math.min(STEPS, Math.max(0, Math.round(t / step)));
 };
-const mark = (t: number, label: string) => {
+const mark = (t: number, label: string, dx: number, dy: number) => {
   const k = nearest(t);
-  const p = spiral.points[k];
-  return { x: p[0], y: p[1], label, dx: 10, dy: -8, kind: "join" as const };
+  const p = spiral.walk[k];
+  return { x: p[0], y: p[1], label, dx, dy, kind: "join" as const };
 };
-const reversal = spiral.points[nearest(2 * Math.PI)];
+const reversal = spiral.walk[nearest(2 * Math.PI)];
 const deg = (rad: number): string => `${((rad * 180) / Math.PI).toFixed(1)}°`;
 
 const fig = draw(
-  [{ name: "the rational spiral", points: spiral.points, tone: 0 }],
+  [{ name: "the rational spiral", points: spiral.walk, tone: 0 }],
   {
-    width: 640,
-    height: 480,
-    pad: 56,
+    width: 720,
+    height: 520,
+    pad: 64,
     stations: 400,
     marks: [
       { x: reversal[0], y: reversal[1], label: "t = 2π — the turn reverses", dx: 10, dy: 20, kind: "point" },
-      mark(T1, `t = ${T1} — first zero, ${deg(rsTheta(T1))}`),
-      mark(T2, `t = ${T2} — second zero, ${deg(rsTheta(T2))}`),
+      mark(T1, `t = ${T1} — first zero, ${deg(rsTheta(T1))}`, -44, 26),
+      mark(T2, `t = ${T2} — second zero, ${deg(rsTheta(T2))}`, 12, -14),
     ],
   },
 );
@@ -91,11 +93,22 @@ const table = (list: Turn[]): Turn[] => list;
   <ChebFigure
     fig={fig}
     n="Fig. 1"
-    title="the clock from 0 to 21.022040"
-    sub={`${STEPS} rational turns, the largest turn error ${spiral.worstTurnError.toFixed(3)}°, the end miss ${spiral.endMiss.toExponential(1)} of the unit radius`}
-    legend={[{ label: "the rational spiral", tone: 0 }]}
+    title="the clock's walk, the S, from 0 to 21.022040"
+    sub="each step is a rational turn; the walk turns down, reverses at 2π, and climbs back"
+    foot="sampled · rational turns, exact at the stations · +y up"
+    legend={[{ label: "the walk of the clock's arrow", tone: 0 }]}
+    note={`${STEPS} steps · worst turn error ${spiral.worstTurnError.toFixed(3)}°`}
     below={`the clock starts at ${deg(spiral.theta0)}, reaches ${deg(rsTheta(T1))} at the first zero, and ends at ${deg(spiral.theta1)}`}
   />
+
+  <div class="zeta-choice">
+    <FigureChoice
+      id="zeta-spiral"
+      page="/zeta-spiral/"
+      title="the Riemann–Siegel spiral, from rational turns"
+      source="app/src/lib/zeta-spiral.ts"
+    />
+  </div>
 
   <h2>The turns, step by step</h2>
   <p class="zeta-lede">
