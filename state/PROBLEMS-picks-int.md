@@ -66,3 +66,23 @@ edit, and the two AGENTS files carry it.
 Not a fault: the catalogue build added "The chains to Inkscape". Recorded here because
 the page gained a section and the spec's layout order changed with it. The earlier
 page, before that section, had no chain data at all.
+
+## 2026-12-08 — the formulae table squeezed its long curves
+
+**What was wrong.** The operator: "the table after 'One content step is two degree
+steps' is messed up, since there is not enough width for some formulae". The table put
+`x(t)` and `y(t)` in two of eight equal-ish columns. Most picks are short polynomials and
+fitted fine, but `c-0015`, `c-0017` and `c-0018` are degree-15 formulas of about a
+thousand characters, mostly 30-digit exact fractions. In a ~150 px column each fraction
+broke across several lines and the row became a thirty-line tower of digits; the centre
+column did the same for those three.
+
+**The fix.** Fixed columns, with the two formula columns taking 30% each. A formula over
+200 characters is shown in full on its own line spanning the table, with the fraction
+left unbroken; the row itself says `long formula · below`. A centre value over 30
+characters is treated the same way. Short formulas are unchanged.
+
+**The guard.** By eye at 1400 px, and measured: the table is 1280 px wide inside a
+1281 px wrapper, no cell overflows its column (`scrollWidth == clientWidth` on every
+cell), and the page does not scroll sideways. The wrapper still scrolls if a future
+formula outgrows the width.

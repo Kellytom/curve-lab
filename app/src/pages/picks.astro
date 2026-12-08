@@ -646,25 +646,59 @@ const centreLabel = (one: any) =>
       the content is the highest power left after the split, so it is the real measure of how
       much curve there is. One content step is two degree steps.</p>
 
-    <table class="formulae">
+    <div class="pk-scroll">
+    <table class="formulae pk-formulae">
       <thead>
         <tr><th>uid</th><th>name</th><th>x(t)</th><th>y(t)</th><th>origin</th><th>centre (t = 1/2)</th><th>mirror</th><th>degree / content</th></tr>
       </thead>
       <tbody>
         {formulae.map((one: any) => (
-          <tr>
-            <td><a href={`/plates/#${one.uid}`}><code>{one.uid}</code></a></td>
-            <td>{one.name}</td>
-            <td><code>{one.x_text}</code></td>
-            <td><code>{one.y_text}</code></td>
-            <td>({one.origin[0]}, {one.origin[1]})</td>
-            <td>({one.mid[0]}, {one.mid[1]})</td>
-            <td>{one.axis ?? "none"}</td>
-            <td>{one.degree} / {one.content}</td>
-          </tr>
+          <>
+            <tr>
+              <td><a href={`/plates/#${one.uid}`}><code>{one.uid}</code></a></td>
+              <td>{one.name}</td>
+              <td>
+                {one.x_text.length > 200
+                  ? <span class="pk-long-note">long formula · below</span>
+                  : <code>{one.x_text}</code>}
+              </td>
+              <td>
+                {one.y_text.length > 200
+                  ? <span class="pk-long-note">long formula · below</span>
+                  : <code>{one.y_text}</code>}
+              </td>
+              <td>({one.origin[0]}, {one.origin[1]})</td>
+              <td>
+                {`${one.mid[0]}, ${one.mid[1]}`.length > 30
+                  ? <span class="pk-long-note">long · below</span>
+                  : `(${one.mid[0]}, ${one.mid[1]})`}
+              </td>
+              <td>{one.axis ?? "none"}</td>
+              <td>{one.degree} / {one.content}</td>
+            </tr>
+            {one.x_text.length > 200 && (
+              <tr class="pk-long">
+                <td colspan="8"><span class="pk-long-label">{one.uid} · x(t)</span><code>{one.x_text}</code></td>
+              </tr>
+            )}
+            {one.y_text.length > 200 && (
+              <tr class="pk-long">
+                <td colspan="8"><span class="pk-long-label">{one.uid} · y(t)</span><code>{one.y_text}</code></td>
+              </tr>
+            )}
+            {`${one.mid[0]}, ${one.mid[1]}`.length > 30 && (
+              <tr class="pk-long">
+                <td colspan="8">
+                  <span class="pk-long-label">{one.uid} · centre (t = 1/2)</span>
+                  <code>({one.mid[0]}, {one.mid[1]})</code>
+                </td>
+              </tr>
+            )}
+          </>
         ))}
       </tbody>
     </table>
+    </div>
 
     <h2>The chains to Inkscape</h2>
 
@@ -810,6 +844,61 @@ const centreLabel = (one: any) =>
     }
     .pk-control output {
       font-variant-numeric: tabular-nums;
+    }
+    /* The operator, 2026-12-08: "the table after 'One content step is two degree
+       steps' is messed up, since there is not enough width for some formulae". A
+       formula is one expression: it stays on one line, and the table scrolls inside
+       the page rather than squeezing its columns or widening the page. */
+    .pk-scroll {
+      overflow-x: auto;
+      max-width: 100%;
+      margin: 0.4rem 0 1.2rem;
+    }
+    /* Fixed columns, with the two formula columns taking most of the width. Some
+       picks are degree-15 polynomials of a thousand characters, so a formula wraps
+       inside its own cell and a long fraction may break; nothing spills into its
+       neighbour. */
+    .pk-formulae {
+      table-layout: fixed;
+      width: 100%;
+      margin: 0;
+    }
+    .pk-formulae th:nth-child(1), .pk-formulae td:nth-child(1) { width: 6%; }
+    .pk-formulae th:nth-child(2), .pk-formulae td:nth-child(2) { width: 8%; }
+    .pk-formulae th:nth-child(3), .pk-formulae td:nth-child(3) { width: 30%; }
+    .pk-formulae th:nth-child(4), .pk-formulae td:nth-child(4) { width: 30%; }
+    .pk-formulae th:nth-child(5), .pk-formulae td:nth-child(5) { width: 7%; }
+    .pk-formulae th:nth-child(6), .pk-formulae td:nth-child(6) { width: 8%; }
+    .pk-formulae th:nth-child(7), .pk-formulae td:nth-child(7) { width: 5%; }
+    .pk-formulae th:nth-child(8), .pk-formulae td:nth-child(8) { width: 6%; }
+    .pk-formulae td {
+      overflow-wrap: anywhere;
+      vertical-align: top;
+    }
+    .pk-formulae td code {
+      font-size: 0.78rem;
+    }
+    /* a formula too long for its column is shown in full on its own line, at the
+       table's width, so a 30-digit fraction is never broken in half */
+    .pk-long td {
+      background: #fffdf7;
+      padding-top: 0.1rem;
+      padding-bottom: 0.4rem;
+    }
+    .pk-long code {
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      overflow-wrap: normal;
+    }
+    .pk-long-note {
+      color: #9c8a6a;
+      font: 11px/1.6 ui-monospace, Menlo, monospace;
+      font-style: italic;
+    }
+    .pk-long-label {
+      color: #7a3b00;
+      font: 11px/1.6 ui-monospace, Menlo, monospace;
+      margin-right: 0.5rem;
     }
   </style>
 

@@ -107,6 +107,11 @@ markers, so the client cannot disagree with the drawing.
   Check: the test compares the printed string with the report's value.
 - **Every figure is legible at the page's width**: the SVG has a `viewBox` and `width:
   100%`, and no text is smaller than 12 units at the figure's natural width.
+- **The formulae table gives the formulas the width.** Fixed columns, the two
+  `x(t)`/`y(t)` columns at 30% each; a formula over 200 characters is shown in full on
+  its own line spanning the table, with the fractions unbroken, and the row says
+  `long formula · below`; a centre over 30 characters is treated the same. Check: by
+  eye at 1400 px, and no cell's `scrollWidth` exceeds its `clientWidth`.
 
 ## Inherited invariants (from the last page specs)
 
