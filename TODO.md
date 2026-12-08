@@ -1425,3 +1425,11 @@ across 86,084 files, while `app/public` totals about 160 MB and no single output
 the dev server on 4321 is the working instance. First step: run the build with `DEBUG` and watch
 which path count grows (the plates, figures, frames, ornaments and photos folders are the
 candidates), and check `vite.publicDir` and any `copyPublicDir` option.
+
+## Deferred — Fig. 50's rule term disagrees with the export — 2026-12-08
+
+`RULES.fourth` in `app/src/lib/chebyshev-joins.ts` writes the y velocity as `4u³v − 4uv²`; the
+fourth power of `(u + iv)` has `4u³v − 4uv³`. The page's Fig. 50 is drawn from the first, the
+cubic export from the second, so the two figures are different curves (their boxes are 17,015 and
+103,744 tall). The algebra says `4uv³` is right; fix the rule, re-run `/chebyshev/` Fig. 50 and
+the export in one commit, and say which figure the record follows.

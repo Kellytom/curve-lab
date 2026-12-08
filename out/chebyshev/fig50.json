@@ -931,7 +931,13 @@
   },
   "svg": {
     "longSideMm": 100,
-    "widthMm": 18.323,
-    "heightMm": 100
+    "widthMm": 100,
+    "heightMm": 100,
+    "view": {
+      "x": 0,
+      "y": 0,
+      "side": 15500
+    },
+    "note": "a square window on the model; the whole chain is in this file"
   }
 }

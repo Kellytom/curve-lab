@@ -42,7 +42,7 @@ export interface CubicExport {
 
 /** the operator's chosen figures lead; the earlier experiments follow */
 const ORDER = [
-  "14b", "14c", "14d", "g3pair",
+  "14b", "14c", "14d",
   "fig13", "fig4", "fig6", "fig8", "fig9", "fig21",
   "fig47", "fig48", "fig49", "fig50", "fig51", "fig52", "fig53", "fig54", "fig55", "fig57",
   "t47", "t35", "mixed14", "fig14", "mixed14-splits",
@@ -118,7 +118,9 @@ export function cubicExports(): CubicExport[] {
   if (!existsSync(dir)) return [];
   const ids = readdirSync(dir)
     .filter((f) => f.endsWith(".svg"))
-    .map((f) => f.replace(/\.svg$/, ""));
+    .map((f) => f.replace(/\.svg$/, ""))
+    // the G3 pair is not chosen: it stays on disk but is not listed
+    .filter((id) => id !== "g3pair");
   const rank = (id: string) => {
     const at = ORDER.indexOf(id);
     return at === -1 ? ORDER.length : at;

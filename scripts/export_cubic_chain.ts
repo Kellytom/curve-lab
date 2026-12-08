@@ -135,6 +135,8 @@ interface FigureSpec {
   id: string;
   /** the span cap for this figure; 40 unless the curve needs a few more for 0.1% */
   maxSpans?: number;
+  /** draw a square window of the curve, in model units, instead of the whole box */
+  view?: { x: number; y: number; side: number };
   formula: { x: string; y: string; box: string };
   pieces: PieceSpec[];
   ref: "long" | "short";
@@ -400,7 +402,13 @@ const EXTRA: FigureSpec[] = [
   ruleFigure("fig47", "square", "x = u² − v²; y = 2uv"),
   ruleFigure("fig48", "conjugate", "x = u² − v²; y = −2uv"),
   ruleFigure("fig49", "cube", "x = u³ − 3uv²; y = 3u²v − v³"),
-  { ...ruleFigure("fig50", "fourth", "x = u⁴ − 6u²v² + v⁴; y = 4u³v − 4uv³"), maxSpans: 48 },
+  {
+    ...ruleFigure("fig50", "fourth", "x = u⁴ − 6u²v² + v⁴; y = 4u³v − 4uv³"),
+    maxSpans: 48,
+    // the whole curve is a fish 15,500 wide and 103,744 tall; the middle (t = 0) sits at
+    // the top of that display, so the square is centred there at the curve's own width
+    view: { x: 0, y: 0, side: 15500 },
+  },
   ruleFigure("fig51", "coordinate", "x = u²; y = v²"),
   ruleFigure("fig52", "quarter", "x = 2uv; y = u² − v²"),
   ruleFigure("fig53", "hyperbolic", "x = u² + v²; y = 2uv"),
@@ -705,7 +713,11 @@ function placePoint(p: Pt, placement?: Placement): Pt {
 const f6 = (v: number): string => Number(v.toFixed(6)).toString();
 
 for (const f of built) {
-  const vb = [f.box.x0, f.box.y0, f.box.width, f.box.height];
+  let vb = [f.box.x0, f.box.y0, f.box.width, f.box.height];
+  if (f.spec.view) {
+    const { x, y, side } = f.spec.view;
+    vb = [x - side / 2, y - side / 2, side, side];
+  }
   const pad = Math.max(vb[2], vb[3]) * 0.02;
   vb[0] -= pad;
   vb[1] -= pad;
@@ -782,7 +794,12 @@ ${paths}
           box: f.pieces[0].box,
           bezierControls: pieceJson[0].bezierControls,
           chain: pieceJson[0].chain,
-          svg: { longSideMm: 100, widthMm: Number((vb[2] * kMM).toFixed(3)), heightMm: Number((vb[3] * kMM).toFixed(3)) },
+          svg: {
+            longSideMm: 100,
+            widthMm: Number((vb[2] * kMM).toFixed(3)),
+            heightMm: Number((vb[3] * kMM).toFixed(3)),
+            ...(f.spec.view ? { view: f.spec.view, note: "a square window on the model; the whole chain is in this file" } : {}),
+          },
         }
       : {
           format: "curve-lab.cubic-chain/1",
@@ -801,7 +818,12 @@ ${paths}
           errorReference: "short side of each piece's own box",
           spansTotal: f.spansTotal,
           chains: pieceJson,
-          svg: { longSideMm: 100, widthMm: Number((vb[2] * kMM).toFixed(3)), heightMm: Number((vb[3] * kMM).toFixed(3)) },
+          svg: {
+            longSideMm: 100,
+            widthMm: Number((vb[2] * kMM).toFixed(3)),
+            heightMm: Number((vb[3] * kMM).toFixed(3)),
+            ...(f.spec.view ? { view: f.spec.view, note: "a square window on the model; the whole chain is in this file" } : {}),
+          },
         };
 
   writeFileSync(path.join(out, `${f.spec.id}.svg`), svg);

@@ -19,7 +19,7 @@ const exports = cubicExports();
 const notes = new Map((await readFigureNotes()).figures.map((f) => [f.id, f]));
 const plates = await chosenCurves();
 const tens = plates.filter((c) => c.importance === 10).length;
-const chosen = exports.filter((e) => ["14b", "14c", "14d", "g3pair"].includes(e.id));
+const chosen = exports.filter((e) => ["14b", "14c", "14d"].includes(e.id));
 
 /** the sixteen the operator named on 2026-12-08, from /chebyshev/ and /chebyshev-search/ */
 const ASKED = [
@@ -93,7 +93,7 @@ const choosePages = [
     long side hides a visible wiggle.
   </p>
   <p class="chain-lede">
-    The four the operator chose lead: Figs 14b–14d and the G3 figure. Then the sixteen asked for by
+    The three the operator chose lead: Figs 14b–14d. Then the sixteen asked for by
     name: Fig. 13, the three family pairs, the eye, the join, the nine rules and Fig. 57. The earlier
     experiments follow, and the split-points drawing comes last. The SVG is the artboard Inkscape
     receives, so it carries no axes or ticks; the formula, the span count and the measured error are
@@ -226,7 +226,11 @@ const choosePages = [
 
 <style is:global>
   .chain-lede { max-width: 92ch; line-height: 1.6; margin: 0 0 14px; }
-  .chain-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 16px; margin: 10px 0 26px; }
+  /* four across at a wide window: every drawing here is shown full size on its own
+     page, so the ledger can be a contact sheet rather than a gallery */
+  .chain-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 10px 0 26px; }
+  @media (max-width: 1180px) { .chain-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .chain-cards { grid-template-columns: 1fr; } }
   .chain-card { border: 1px solid #e6dccb; background: #fffdf7; padding: 12px 14px 10px; }
   .chain-card h3 { font: 600 16px Georgia, serif; color: #2a2118; margin: 0 0 8px; }
   .chain-svg { max-width: 100%; }

@@ -18,7 +18,7 @@ const list = cubicExports();
 test("the chosen figures lead the page, and each has its SVG and JSON", () => {
   assert.deepEqual(
     list.slice(0, 4).map((e) => e.id),
-    ["14b", "14c", "14d", "g3pair"],
+    ["14b", "14c", "14d", "fig13"],
   );
   for (const e of list) {
     const files = exportFiles(e.id);
