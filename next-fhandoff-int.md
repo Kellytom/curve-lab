@@ -1,6 +1,6 @@
 ```text
 Read state/HANDOFF-int.md. Read app/src/content/docs/docs/handover.md only for durable detail.
-The previous run did not land the per-figure export, so you are running `scripts/export_cubic_chain.ts` over the operator's chosen figures (14b–14d and the G3-joined pair first), with the tolerance as a per-figure argument.
-Proves: each chosen figure writes one SVG and one JSON; every JSON names its formula, a chain of at most 40 spans and an error under 0.1% of its short side or local feature; each SVG opens at 100 mm with +y up in one flip group; `node --test tests/js/bezier-form.test.ts` and `npx astro check` pass.
+You are reconstructing the 49 remaining chosen curves from their parents' formulae: read the parent wonk's formula in workbench/wonkies.json (formula.plain/internal/middle), apply the stored p/q cut, half and block exactly, mirror across y = x for a double, and export each to a cubic chain.
+Proves: each of the 49 chosen uids writes one SVG and one JSON that names its source formula and its cut interval, with an error under 0.1% of its short side; `node --test tests/js/cubic-exports.test.ts` passes and `node app/scripts/check-pages.mjs /cubic-chains/` is ok.
 ```
-Source: state/HANDOFF-int.md · 2026-12-08 · commit e58ede50
+Source: state/HANDOFF-int.md · 2026-12-08 · commit d3e720e9
