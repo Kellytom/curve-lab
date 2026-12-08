@@ -13,11 +13,28 @@ interface State {
   chosen: boolean;
 }
 
+const REGISTRY_UID = /^c-\d{4}[a-z]?$/;
+
 const post = async (body: Record<string, unknown>): Promise<void> => {
-  const response = await fetch("/api/figure-notes", {
+  // a catalogue curve already has a Note: the plates' stars and pick live there, so a
+  // rating on another page is the same record, not a second one
+  const uid = String(body.id || "");
+  const registry = REGISTRY_UID.test(uid);
+  const payload = registry
+    ? {
+        curves: [
+          {
+            uid,
+            ...(body.stars !== undefined ? { importance: body.stars } : {}),
+            ...(body.chosen !== undefined ? { chosen: body.chosen } : {}),
+          },
+        ],
+      }
+    : { figures: [body] };
+  const response = await fetch(registry ? "/api/curve-notes" : "/api/figure-notes", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ figures: [body] }),
+    body: JSON.stringify(payload),
   });
   if (!response.ok) {
     const data = (await response.json().catch(() => ({}))) as { error?: string };
@@ -25,7 +42,10 @@ const post = async (body: Record<string, unknown>): Promise<void> => {
   }
 };
 
-function build(host: HTMLElement): void {
+/** the row's repaint, so a fetch can fill a saved value after the first paint */
+type Fill = (note: { stars?: number; chosen?: boolean }) => void;
+
+function build(host: HTMLElement): Fill {
   const id = host.dataset.id || "";
   const page = host.dataset.page || "";
   const title = host.dataset.title || id;
@@ -123,8 +143,39 @@ function build(host: HTMLElement): void {
   chosen.addEventListener("click", () => void save({ chosen: !state.chosen }));
 
   paint();
+
+  return (note) => {
+    state = { stars: note.stars ?? 0, chosen: note.chosen === true };
+    paint();
+  };
 }
 
+const fills: Array<{ id: string; fill: Fill }> = [];
 for (const host of Array.from(document.querySelectorAll<HTMLElement>("[data-figure-note]"))) {
-  build(host);
+  fills.push({ id: host.dataset.id || "", fill: build(host) });
+}
+
+// A page that draws a hundred panels cannot read a row for each on the server, so
+// any host still at zero is filled from one read of the table. A host the server
+// already filled is left alone: its value is the same row.
+if (fills.length) {
+  const figureRead = fetch("/api/figure-notes")
+    .then((response) => (response.ok ? response.json() : null))
+    .catch(() => null);
+  const curveRead = fetch("/api/curve-notes")
+    .then((response) => (response.ok ? response.json() : null))
+    .catch(() => null);
+  void Promise.all([figureRead, curveRead]).then(([figures, curves]) => {
+    const byId = new Map<string, { stars: number; chosen: boolean }>();
+    for (const f of (figures as { figures?: Array<{ id: string; stars: number; chosen: boolean }> } | null)?.figures ?? []) {
+      byId.set(f.id, { stars: f.stars, chosen: f.chosen });
+    }
+    for (const c of (curves as { curves?: Array<{ uid: string; importance?: number; chosen?: boolean }> } | null)?.curves ?? []) {
+      byId.set(c.uid, { stars: c.importance ?? 0, chosen: c.chosen === true });
+    }
+    for (const { id, fill } of fills) {
+      const note = byId.get(id);
+      if (note) fill(note);
+    }
+  });
 }

@@ -13,6 +13,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ExpPanel from "../components/ExpPanel.astro";
 import { CURVES, measure, figure, phFactor, formulaText, speedFigure, arcFigure, angleFigure, qAxis, speedCurve, loopRuns, crossings, numericCurve, polyAtD, zoomFigure, curveFromRoots } from "../lib/exp-family.ts";
 import { repoRoot } from "../lib/gallery.js";
+import "../styles/figure-choice.css";
 
 const mainGroup = (c) => (c.group ?? "main") === "main";
 const order = [
@@ -905,3 +906,5 @@ stretch  g(t) = (t + c·t³)/(1+c) + A·t³   runs past the ends, which become l
   .exp-index ul { margin: 0; padding-left: 18px; }
   .exp-links { margin: 18px 0 0; font: 12px/1.6 ui-monospace, Menlo, monospace; color: #6b5d49; }
 </style>
+
+<script>import "../scripts/figure-choice.ts";</script>

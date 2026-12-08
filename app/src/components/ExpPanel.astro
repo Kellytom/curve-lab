@@ -1,4 +1,5 @@
 ---
+import FigureChoice from "./FigureChoice.astro";
 // One curve panel on /exp/: the figure, the formula, the PH badge, the speed strip.
 // All of the numbers come from app/src/lib/exp-family.ts; this file only renders them.
 const { p } = Astro.props;
@@ -115,6 +116,13 @@ const { c, f, m, ph, form, sp, arc, ang, n } = p;
       ? <span class="exp-badge exp-yes">PH · p and q exist</span>
       : <span class="exp-badge exp-no">not PH · no p, q</span>}
   </figcaption>
+
+  <FigureChoice
+    id={c.uid}
+    page="/exp/"
+    title={`${c.name} (${c.uid})`}
+    source="exp/rows.json"
+  />
 
   {p.formula
     ? <p class="exp-formula">{p.formula}</p>
