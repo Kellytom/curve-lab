@@ -11,7 +11,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CubicCard from "../../components/CubicCard.astro";
 import "../../styles/figure-choice.css";
-import { cubicExports } from "../../lib/cubic-exports.ts";
+import { cubicExports, ledgerLabel } from "../../lib/cubic-exports.ts";
 import { readFigureNotes } from "../../lib/figure-notes.ts";
 import { chosenCurves } from "../../lib/curve-notes.ts";
 
@@ -53,6 +53,12 @@ const groups = [
   { title: "The earlier experiments", items: pick(["t47", "t35"]) },
   { title: "Working drawings", items: pick(["mixed14-splits"]) },
 ];
+// the page's own numbering, in display order; the source figure stays in the title
+let figNo = 0;
+const numbered = groups.map((g) => ({
+  title: g.title,
+  items: g.items.map((e) => ({ e, n: e.kind === "working drawing" ? null : ++figNo })),
+}));
 
 // The pages where a curve can be chosen. Measured, not guessed: the export count is
 // this page's own list; the others are the pages the figures were built on.
@@ -166,11 +172,11 @@ const choosePages = [
     </tbody>
   </table>
 
-  {groups.map((g) => (
+  {numbered.map((g) => (
     <>
       <h2>{g.title}</h2>
       <div class="chain-cards">
-        {g.items.map((e) =>
+        {g.items.map(({ e, n }) =>
           e.kind === "working drawing" ? (
             <article class="chain-card" id={e.id}>
               <h3>{e.title}</h3>
@@ -183,7 +189,7 @@ const choosePages = [
               </p>
             </article>
           ) : (
-            <CubicCard e={e} note={notes.get(e.id)} />
+            <CubicCard e={e} note={notes.get(e.id)} n={n ?? undefined} />
           ),
         )}
       </div>
@@ -200,13 +206,13 @@ const choosePages = [
       <tr><th>figure</th><th>spans</th><th>worst error</th><th>reference</th><th>tolerance</th></tr>
     </thead>
     <tbody>
-      {groups
+      {numbered
         .flatMap((g) => g.items)
-        .filter((e) => e.kind !== "working drawing")
-        .map((e) =>
+        .filter(({ e }) => e.kind !== "working drawing")
+        .map(({ e, n }) =>
           e.chains.map((c, i) => (
             <tr>
-              <td>{i === 0 ? e.title : `${e.title} · ${c.name}`}</td>
+              <td>{i === 0 ? ledgerLabel(e.title, n ?? 0) : `${ledgerLabel(e.title, n ?? 0)} · ${c.name}`}</td>
               <td>{c.spans}</td>
               <td>{c.percent.toFixed(4)}%</td>
               <td>{c.reference}</td>

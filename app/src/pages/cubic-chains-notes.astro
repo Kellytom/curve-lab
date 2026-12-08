@@ -32,7 +32,7 @@ const variants = KEPT.map((id) => exports.find((e) => e.id === id)).filter(
   </p>
 
   <div class="chain-cards">
-    {variants.map((e) => <CubicCard e={e} note={notes.get(e.id)} page="/cubic-chains-notes/" />)}
+    {variants.map((e, i) => <CubicCard e={e} note={notes.get(e.id)} page="/cubic-chains-notes/" n={i + 1} />)}
   </div>
 
   <p class="chain-links">

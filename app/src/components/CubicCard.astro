@@ -5,7 +5,7 @@
 // The numbers are read from the export's JSON by app/src/lib/cubic-exports.ts; the
 // card formats them and computes nothing.
 import FigureChoice from "./FigureChoice.astro";
-import { exportFiles, type CubicExport } from "../lib/cubic-exports.ts";
+import { exportFiles, ledgerLabel, type CubicExport } from "../lib/cubic-exports.ts";
 
 interface Props {
   e: CubicExport;
@@ -13,8 +13,10 @@ interface Props {
   page?: string;
   /** an exception to the ledger's default drawing height, in px */
   figHeight?: number;
+  /** its number on this page; the source figure stays in the title as provenance */
+  n?: number;
 }
-const { e, note, page = "/cubic-chains/", figHeight } = Astro.props;
+const { e, note, page = "/cubic-chains/", figHeight, n } = Astro.props;
 const files = exportFiles(e.id);
 
 const spansText = (): string => {
@@ -30,7 +32,7 @@ const errorText = (): string => {
 ---
 
 <article class="chain-card" id={e.id} style={figHeight ? `--chain-fig-height: ${figHeight}px` : undefined}>
-  <h3>{e.title}</h3>
+  <h3>{n ? ledgerLabel(e.title, n) : e.title}</h3>
   {e.kind !== "working drawing" && (
     <FigureChoice
       id={e.id}

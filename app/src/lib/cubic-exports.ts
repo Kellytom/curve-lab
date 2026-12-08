@@ -58,7 +58,7 @@ const TITLES: Record<string, string> = {
   fig9: "Fig. 9 — the eye of T2, T3",
   fig21: "Fig. 21 — T2, T3 joined to T4, T5 at (1, 1)",
   fig13: "Fig. 13 — u = 4·U3, v = a bent station cubic",
-  fig47: "Fig. 47 — the PH rule, (u + iv)²",
+  fig47: "Fig. 47 — the PH rule, (u + iv)² (Fig. 57 is this same curve)",
   fig48: "Fig. 48 — the PH rule, mirrored: (u − iv)²",
   fig49: "Fig. 49 — the cube, (u + iv)³",
   fig50: "Fig. 50 — the fourth power, y′ = 4u³v − 4uv³ (the algebra)",
@@ -72,7 +72,7 @@ const TITLES: Record<string, string> = {
   fig57: "Fig. 57 — the PH curve of T4, T7's own speed pair",
   t47: "T4, T7 — the Chebyshev pair",
   t35: "T3, T5 — the Chebyshev pair",
-  mixed14: "Fig. 14 — the mixed pair",
+  mixed14: "Fig. 14 — the mixed pair, the same curve as the 48-span fig14 export",
   fig14: "Fig. 14 — the station-based export (48 spans)",
   "mixed14-splits": "the split points — where the chain is cut",
 };
@@ -121,8 +121,11 @@ export function cubicExports(): CubicExport[] {
   const ids = readdirSync(dir)
     .filter((f) => f.endsWith(".svg"))
     .map((f) => f.replace(/\.svg$/, ""))
-    // the G3 pair is not chosen: it stays on disk but is not listed
-    .filter((id) => id !== "g3pair");
+    // The G3 pair is not chosen, and two pairs are the same curve twice: Fig. 57 is
+    // Fig. 47's geometry, and fig14 is the earlier 48-span export of mixed14. The
+    // files stay on disk (tests and /chebyshev-search/ read them); the ledger lists
+    // each curve once.
+    .filter((id) => !["g3pair", "fig57", "fig14"].includes(id));
   const rank = (id: string) => {
     const at = ORDER.indexOf(id);
     return at === -1 ? ORDER.length : at;
@@ -208,4 +211,17 @@ export function exportFiles(id: string): { svg: string; json: string | null } {
     svg: `${dir}/${id}.svg`,
     json: existsSync(path.join(repoRoot(), dir, `${id}.json`)) ? `${dir}/${id}.json` : null,
   };
+}
+
+/**
+ * The card's display number on a ledger page, with the source figure kept as provenance:
+ * "Fig. 14b — the station quartic with 7·U6" shown as
+ * "Fig. 3 — the station quartic with 7·U6 (page Fig. 14b)".
+ * The id, the files and the saved rating are untouched by this.
+ */
+export function ledgerLabel(title: string, n: number): string {
+  const m = title.match(/^Fig\.\s*([0-9]+[a-z]?)\s*—\s*(.+)$/);
+  if (m) return `Fig. ${n} — ${m[2]} (page Fig. ${m[1]})`;
+  // a title that is not a figure, e.g. "T2, T3 — family card 4": the dash becomes a bracket
+  return `Fig. ${n} — ${title.replace(/^(.+?) — (.+)$/, "$1 ($2)")}`;
 }
