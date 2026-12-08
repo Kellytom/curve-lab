@@ -1307,7 +1307,11 @@ the analysis); the maths is `app/src/lib/chebyshev-joins.ts` and
   station cross-ratio disagrees with T7's; the ring closes at R = 2. Proof: the page, 42 tests.
 - [x] **The Bézier form and the Fig. 14 export — 2026-12-08.** `app/src/lib/bezier-form.ts` converts
   exactly; `out/chebyshev/fig14.svg` (48 cubic spans, 0.010% deviation) and `.json` (exact controls).
-- [ ] **The export takes a figure id** (next action): 14b–14d and the G3 pair, same chain and deviation.
+- [x] **The cubic chain by a proven bound — 2026-12-08.** `scripts/export_cubic_chain.ts`; T4,T7 28
+  spans at 0.039%, T3,T5 20 at 0.032%, Fig. 14 14 at 0.082% of the long side; splits recorded and drawn.
+- [x] **The Riemann–Siegel spiral from rational turns — 2026-12-08.** `/zeta-spiral/`, 24 p/q turns,
+  worst 0.69°, the S caused by θ′ = ½·ln(t/2π) at 2π.
+- [ ] **The export takes a figure id** (next action): 14b–14d and the G3 pair, tolerance per figure.
 - [ ] **The next test: the stations.** A catalogue coordinate has **rational** stations;
   a Chebyshev's are `cos(kπ/n)`. Ask whether the catalogue's stations are a Chebyshev's
   extrema under a **rational** reparametrisation (not an affine one). Method and

@@ -22,7 +22,7 @@ code{font:12px ui-monospace,Menlo,monospace;background:#f2ead8;padding:1px 4px}
 a{color:#8c6a21}
 .progress{background:#fffdf7;border:1px solid #d8ccae;padding:14px 16px;margin:0 0 22px}
 .bar{height:12px;background:#efe7d3;border:1px solid #d8ccae;margin:0 0 8px}
-.fill{height:100%;background:#8c6a21;width:63.1%}
+.fill{height:100%;background:#8c6a21;width:63.4%}
 .count{font:11px ui-monospace,Menlo,monospace;color:#7b6c4e}
 .tablewrap{overflow-x:auto;margin:0 0 18px}
 table{border-collapse:collapse;width:100%;font:11px/1.45 ui-monospace,Menlo,monospace}
@@ -35,7 +35,7 @@ tr:nth-child(even) td{background:#fcf8ee}
 <h1>Todo</h1>
 <div class="progress">
 <div class="bar"><div class="fill"></div></div>
-<div class="count">137 / 217 done · 63% · read-only twin of
+<div class="count">142 / 224 done · 63% · read-only twin of
 <a href="../TODO.md">TODO.md</a> · regenerate with <code>scripts/todo.py</code></div>
 </div>
 <h1>Focused todo</h1>
@@ -672,6 +672,21 @@ tr:nth-child(even) td{background:#fcf8ee}
 <p>(DeepSeek2&#x27;s migration). Decide the reading and amend the test with the reason.</p>
 <label class="task"><input type="checkbox" disabled><span><strong>A tile&#x27;s leg distance is per curve</strong> (500/600/750). Decide whether the series wants one</span></label>
 <p>number (500) — it costs 17 % on amper and 33 % on knot-loop-6. Rule: <code>state/LACE-int.md</code>.</p>
+<h2>The Chebyshev basis — answered 2026-12-07 (the analysis is done)</h2>
+<p>The operator: &quot;we are investigating how modified cheb curves might be the basis for all the curves we have found&quot;. The object, the exact legs, the joins, the smoothness and the test are in <code>state/CHEBYSHEV-int.md</code>; the page is <code>/chebyshev/</code> (Part I the curves, Part II the analysis); the maths is <code>app/src/lib/chebyshev-joins.ts</code> and <code>app/src/lib/chebyshev-catalogue.ts</code>; the guards are <code>tests/js/chebyshev-joins.test.ts</code> and <code>tests/js/chebyshev-catalogue.test.ts</code>.</p>
+<label class="task"><input type="checkbox" checked disabled><span><strong>Run the catalogue test — done 2026-12-07.</strong> 419 coordinates of degree ≥ 4:</span></label>
+<p><strong>0 affine Chebyshev, 0 bent</strong>, against controls that pass at residual 0 (the Chebyshev coordinates are affine; the composed <code>/exp/</code> curves are bent). The rows object agrees: 0 of 440. Proof: <code>node scripts/chebyshev_analysis.ts --check</code>, the report <code>state/CHEBYSHEV-ANALYSIS-int.md</code> and its twin <code>app/public/chebyshev-analysis.html</code>.</p>
+<label class="task"><input type="checkbox" checked disabled><span><strong>The seven avenues — tried 2026-12-08.</strong> Results and figures on <code>/chebyshev-search/</code>:</span></label>
+<p>higher degrees 15–21 work and get denser; the cube is a new family, not a denser one; the bend keeps PH at every strength; mixed pairs are combinations; a G3 join exists inside T4,T7 with T6,T7; the station cross-ratio disagrees with T7&#x27;s; the ring closes at R = 2. Proof: the page, 42 tests.</p>
+<label class="task"><input type="checkbox" checked disabled><span><strong>The Bézier form and the Fig. 14 export — 2026-12-08.</strong> <code>app/src/lib/bezier-form.ts</code> converts</span></label>
+<p>exactly; <code>out/chebyshev/fig14.svg</code> (48 cubic spans, 0.010% deviation) and <code>.json</code> (exact controls).</p>
+<label class="task"><input type="checkbox" checked disabled><span><strong>The cubic chain by a proven bound — 2026-12-08.</strong> <code>scripts/export_cubic_chain.ts</code>; T4,T7 28</span></label>
+<p>spans at 0.039%, T3,T5 20 at 0.032%, Fig. 14 14 at 0.082% of the long side; splits recorded and drawn.</p>
+<label class="task"><input type="checkbox" checked disabled><span><strong>The Riemann–Siegel spiral from rational turns — 2026-12-08.</strong> <code>/zeta-spiral/</code>, 24 p/q turns,</span></label>
+<p>worst 0.69°, the S caused by θ′ = ½·ln(t/2π) at 2π.</p>
+<label class="task"><input type="checkbox" disabled><span><strong>The export takes a figure id</strong> (next action): 14b–14d and the G3 pair, tolerance per figure.</span></label>
+<label class="task"><input type="checkbox" disabled><span><strong>The next test: the stations.</strong> A catalogue coordinate has <strong>rational</strong> stations;</span></label>
+<p>a Chebyshev&#x27;s are <code>cos(kπ/n)</code>. Ask whether the catalogue&#x27;s stations are a Chebyshev&#x27;s extrema under a <strong>rational</strong> reparametrisation (not an affine one). Method and falsifier to be written in <code>state/CHEBYSHEV-int.md</code> before the run.</p>
 <h2>Open — the mixed border print — 2026-12-04</h2>
 <label class="task"><input type="checkbox" disabled><span><strong>The live <code>/rotator-mixed/</code> border</strong>: a print-size control and an SVG/PNG export at the</span></label>
 <p>stated text width; the joins 120° (60°), 150° (30°) and 135°/150° (15°) printed beside the figure. Rule and state: <code>state/SPEC-rotator-mixed-int.md</code>, <code>state/HANDOFF-int.md</code>.</p>

@@ -1,3 +1,28 @@
+## 2026-12-08 — the per-figure export (next; the previous run did not complete it)
+
+The export pipeline exists and is proven on three curves. Run it over the operator's chosen figures
+— 14b–14d and the G3-joined pair first — with the tolerance as a per-figure argument, so each figure
+writes an SVG and a JSON holding its exact controls, its chain and its measured error. The previous
+action named this and did not finish it.
+
+Proves: each chosen figure writes one SVG and one JSON; every JSON names its formula, a chain of at
+most 40 spans and an error under 0.1% of its *short* side or local feature; each SVG opens at 100 mm
+with +y up in one flip group; `node --test tests/js/bezier-form.test.ts` and `npx astro check` pass.
+
+## 2026-12-08 — the Chebyshev session (landed: the page, the analysis, the seven attempts, the chain, the zeta spiral)
+
+The operator's redirect from the /exp/ zoom to the Chebyshev family. Landed: `/chebyshev/` (57
+figures), `/chebyshev-search/` (the seven attempts with verdicts and zooms), Part II with the exact
+catalogue test and its twin, the integration rules, the Bézier form, `scripts/export_cubic_chain.ts`
+with the control-net bound and three exports, `/zeta-spiral/` from rational turns, and the curve
+vocabulary in `LTMemory-int.md`.
+
+Proves: 47 unit tests in `tests/js/chebyshev-*.test.ts`, `tests/js/bezier-form.test.ts`,
+`tests/js/zeta-spiral.test.ts`; `node app/scripts/check-pages.mjs /chebyshev/ /chebyshev-search/
+/zeta-spiral/`; `npx astro check`; `scripts/chebyshev_analysis.ts --check`.
+
+## 2026-12-07 — the zoom frames the crossing cluster (queued; pushed by the Chebyshev redirect)
+
 ## 2026-12-07 — the zoom frames the crossing cluster (next)
 
 The previous action did not land: the detail zooms on `/exp/` frame the bounding box of all

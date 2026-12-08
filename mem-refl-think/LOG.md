@@ -20,6 +20,16 @@ Rules:
 
 ---
 
+## 2026-12-08 · logged late: the /focus change at 21aab7e2 — 21aab7e2
+
+Recorded on 2026-12-08 because the change landed on 2026-12-03 without its line here, and the
+CommandLog check was red on it. Commit `21aab7e2`, "focus: the reading lives in focus; fhandon
+carries only the action": `/focus` now carries the reading order and `/fhandon` carries only the one
+action. No doorway change; the project copies are the truth and `scripts/restore_commands.py --write`
+regenerates the register. The fault was a missing line, not a missing file.
+
+---
+
 ## 2026-12-01 08:10 · /said and /dsaid are back, and every command has a register — 6352eccf
 
 The operator: "give me the / commands back, all of them. and at least / said for both

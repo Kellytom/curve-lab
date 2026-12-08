@@ -4781,9 +4781,44 @@ R = 2 with gap √2·(R−2). Full notes: `state/CHEBYSHEV-int.md` §3, §3a–3
 pages pass `check-pages`, the report twin is current. The register (`node --test
 tests/test_regressions.ts`) is run before this block.
 
-**Next move.** The chain export exists (`scripts/export_cubic_chain.ts`, three curves, 14–26 spans at
-0.1%); the next step is to run it on the figures the operator chooses — 14b–14d and the G3-joined pair
-— and to let the tolerance be set per figure, so each SVG opens in Inkscape with its measured error.
+**Next move.** The previous action did **not** land: the export was built and run on three curves
+(T4,T7; T3,T5; Fig. 14's pair), but not on the figures the operator chose (14b–14d and the G3-joined
+pair) and without a per-figure tolerance argument. The next step is that remainder: run
+`scripts/export_cubic_chain.ts` over those figures with the tolerance as an argument, so each writes
+an SVG and a JSON with its exact controls, its chain and its measured error.
+
+**Later the same day (2026-12-08).** After the block above was written the session went on:
+
+- **`scripts/export_cubic_chain.ts`** — the Inkscape pipeline with a **proven bound**, not a sampled
+  search: exact rows → exact Bernstein → de Casteljau, then halve a span while the *control-net bound*
+  (the cubic raised exactly to the span's degree, largest control-to-control distance) is over 0.1% of
+  the curve's size. T4,T7 28 spans at 0.039%, T3,T5 20 at 0.032%, Fig. 14's pair 14 at 0.082% of the
+  long side. Every span's parameter interval is in `chain.splits`, and `out/chebyshev/mixed14-splits.svg`
+  draws the 14 cuts on the curve.
+- **The 45°/90° turn-only rule was measured and rejected**: splitting by tangent turn alone gives
+  45° → 1.63 / 0.81 / 4.23%, 90° → 3.84 / 2.79 / 4.33% of the curve's size. The error depends on the
+  span's length as well as its turn, so the bound, not the angle, is the rule. No 45° cubic-span rule
+  was found in the record; the 45° entries are the integer rotation and the plate preset.
+- **Fig. 14 is 43:1 elongated** (95.78 × 2.23). Against the long side its chains err 0.0018% (48 spans)
+  and 0.0102% (14 spans); against the **short** side those are 0.077% and 0.44%. The tolerance must be
+  judged against the short side or the local feature.
+- **`/zeta-spiral/`** — the Riemann–Siegel clock from 0 to 21.022040 built from **rational turns**: each
+  step's true turn replaced by the closest p/q, position multiplied by the p-triple unit vector; 24
+  steps, worst turn error 0.69°, end drift 0.006. The S has one cause: θ′(t) = ½·ln(t/2π) changes sign
+  at t = 2π; the clock reaches −99.1° at the first zero (14.134725) and +102.6° at the second
+  (21.022040). Sine and cosine are not used in the construction; θ only says how far to turn.
+- **The curve vocabulary** is in `LTMemory-int.md` §Curve vocabulary: algebraic/transcendental, rational
+  genus 0, regular/singular (a cusp is singular where the velocity vanishes), proper/improper, PH,
+  real-rooted (station form), simple/closed/self-intersecting, rotation index and accumulated turn,
+  single span/piecewise with G1/G2/G3, representation (power/Bernstein/Chebyshev), and the tier
+  (exact/fitted/sampled).
+
+**Checks, corrected.** The fast suite's 14 modules are green after regenerating the hub stills
+(`node scripts/hub_shots.mjs`) and the marginalia manifest (`node scripts/marginalia.mjs`) — both were
+stale from other work, not from this session. `npm --prefix app test` green. The register is 44/45:
+the CommandLog red was a missing line for the 2026-12-03 command change at `21aab7e2`, logged in this
+commit; the remaining red is MemoryStaleness (the said roll's newest message is 2026-12-03 against a
+2026-12-08 commit), the carried defect the operator said to ignore on 2026-12-07.
 
 **Tried and rejected.** The Chebyshev-on-x mixed pair reads as a curve and a line; the bend gives it a
 loop but the leg still dominates, so it stays out of the collection. The cube rule is a new family, not

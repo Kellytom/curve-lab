@@ -29,11 +29,11 @@ A session that reads only the files named in the message has skipped Tier 0.
 | 0 | `state/SPRINT-int.md` | 170 | the sprint plan: found curves → integers → offsets → plates, one session per sprint |
 | 1 | `state/ASKS-int.md` | 54 | the operator's asks in their own words, with status and proof; a repeated ask means the first answer failed |
 | 2 | `senior-dev.md` | 63 | twelve working rules: verify where the operator looks, one number one definition, never write after a failed read, commit then stop |
-| 3 | `LTMemory-int.md` | 515 | the map, the invariants, what is settled and what is open |
-| 4 | `next-fhandoff-int.md` | 6 | the default next action, when the operator has not set one |
-| 5 | `state/PLAN-int.md` | 451 | the next few sessions, one action each, with what is parked and why |
-| 6 | `state/HANDOFF-int.md` | 4,752 | current truth — **read the tail (~80 lines), not the whole file** |
-| 7 | `TODO.md` | 1367 | the real checklist: grades, workstreams, open decisions. `workbench/todo.html` is its generated twin; load one, never both |
+| 3 | `LTMemory-int.md` | 561 | the map, the invariants, what is settled and what is open |
+| 4 | `next-fhandoff-int.md` | 10 | the default next action, when the operator has not set one |
+| 5 | `state/PLAN-int.md` | 476 | the next few sessions, one action each, with what is parked and why |
+| 6 | `state/HANDOFF-int.md` | 4,827 | current truth — **read the tail (~80 lines), not the whole file** |
+| 7 | `TODO.md` | 1398 | the real checklist: grades, workstreams, open decisions. `workbench/todo.html` is its generated twin; load one, never both |
 | 8 | `goals.md` | 266 | the long arc and the offset tiers (also Tier 1) |
 | 9 | `state/ACHIEVEMENTS-int.md` | 118 | what is proved, with the command that re-derives it; stops rework |
 | 10 | `state/DESIGN-int.md` | 1940 | decisions already taken on controls, pages and naming, and why; stops the same argument twice |
@@ -106,11 +106,12 @@ plant-forms that becomes the ornament grammar, not a gallery of drawings.
 | the rotator lab: the lettered chain, the two lattices, the regular tiles | `state/SPEC-rotator-lab-int.md`, `state/PROBLEMS-rotator-lab-int.md`, `app/src/lib/chain.ts`, `app/src/lib/regularize.ts`, `app/src/lib/rotator.ts`, `app/src/lib/rotator-record.ts`, `app/src/scripts/rotator-lab.ts`, `app/src/pages/rotator-lab.astro`, `app/src/pages/api/rotator-lab.ts`, `tests/js/chain.test.ts`, `tests/js/regularize.test.ts`, `tests/js/rotator.test.ts`, `tests/js/rotator-record.test.ts`, `app/scripts/check-rotator-lab.mjs`, `app/scripts/regularize-tiles.mjs`, `app/scripts/make-triangle-tile.mjs`, `workbench/triangle-list.json` |
 | the prime mover: circle-driven parametrics, p-triple points, the closure fact | `state/PRIME-MOVER-int.md` |
 | future exploration (the pendulum mobile, Gaussian transforms, tails, the review) | `state/EXPLORATION-int.md` |
+| the Riemann–Siegel spiral built from rational turns | `app/src/lib/zeta-spiral.ts`, `app/src/pages/zeta-spiral.astro`, `tests/js/zeta-spiral.test.ts` |
 | the gallery's clean-up and order | `scripts/moved_notes.py`, `workbench/moved-curves.json`, `workbench/curve-figures.html` |
 | finding curves / the census | `scripts/family_census.py`, `scripts/related_families.py`, `scripts/import_found.py`, `workbench/family-census.json`, `scripts/direction_curves.py` |
 | part 2, the fitted gallery | `scripts/ph_nth_sandbox2.py`, `scripts/ph_fit_showcase.py`, `workbench/ph-fitted-curves.json`, `tests/test_ph_nth_sandbox2.py` |
 | the complementary curve and its crossings | `scripts/ph_crossings.py`, `scripts/ph_nth_panels.js` (the grey curve), `workbench/ph-nth-sandbox.html` |
-| Chebyshev curves — the exact legs, the joins, the measured counts, and the catalogue analysis "are our curves modified Chebyshev?" | `state/CHEBYSHEV-int.md`, `state/CHEBYSHEV-ANALYSIS-int.md`, `app/public/chebyshev-analysis.html`, `state/SPEC-chebyshev-int.md`, `state/PROBLEMS-chebyshev-int.md`, `app/src/lib/chebyshev-joins.ts`, `app/src/lib/chebyshev-catalogue.ts`, `app/src/lib/chebyshev-balance.ts`, `app/src/lib/bezier-form.ts`, `app/src/components/ChebStrip.astro`, `scripts/export_chebyshev_fig14.ts`, `out/chebyshev/fig14.svg`, `out/chebyshev/fig14.json`, `tests/js/bezier-form.test.ts`, `app/src/pages/chebyshev.astro`, `app/src/pages/chebyshev-search.astro`, `scripts/chebyshev_analysis.ts`, `tests/js/chebyshev-joins.test.ts`, `tests/js/chebyshev-catalogue.test.ts`, `app/src/lib/exp-family.ts` (`chebyshevRows`, `composedCurve`), `exp/composed.ts` |
+| Chebyshev curves — the exact legs, the joins, the measured counts, and the catalogue analysis "are our curves modified Chebyshev?" | `state/CHEBYSHEV-int.md`, `state/CHEBYSHEV-ANALYSIS-int.md`, `app/public/chebyshev-analysis.html`, `state/SPEC-chebyshev-int.md`, `state/PROBLEMS-chebyshev-int.md`, `app/src/lib/chebyshev-joins.ts`, `app/src/lib/chebyshev-catalogue.ts`, `app/src/lib/chebyshev-balance.ts`, `app/src/lib/bezier-form.ts`, `app/src/components/ChebStrip.astro`, `scripts/export_chebyshev_fig14.ts`, `scripts/export_cubic_chain.ts`, `app/src/lib/bezier-form.ts`, `out/chebyshev/`, `out/chebyshev/fig14.svg`, `out/chebyshev/fig14.json`, `tests/js/bezier-form.test.ts`, `app/src/pages/chebyshev.astro`, `app/src/pages/chebyshev-search.astro`, `scripts/chebyshev_analysis.ts`, `tests/js/chebyshev-joins.test.ts`, `tests/js/chebyshev-catalogue.test.ts`, `app/src/lib/exp-family.ts` (`chebyshevRows`, `composedCurve`), `exp/composed.ts` |
 | finding curves by count | `scripts/ph_find.py`, `scripts/ph_quintic_metrics.py` (`inflections`), `scripts/ph_crossings.py` |
 | arches from genus 1+ curves | `scripts/arches.py`, `tests/test_arches.py` |
 | Maclaurin trisectrix | `scripts/maclaurin.py`, `tests/test_maclaurin.py` |
