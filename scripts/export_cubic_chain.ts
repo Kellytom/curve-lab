@@ -44,6 +44,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { bezierToPower, elevate, powerToBezier, qText } from "../app/src/lib/bezier-form.ts";
 import { chebRows, solveG3 } from "../app/src/lib/chebyshev-joins.ts";
+import { rationalSpiral, ZERO_HEIGHTS } from "../app/src/lib/zeta-spiral.ts";
 import {
   type Qa,
   q,
@@ -912,6 +913,33 @@ const EXTRA: FigureSpec[] = [
 ];
 
 FIGURES.push(...EXTRA);
+
+// ---------------------------------------------------------------- the chosen figure on /zeta-spiral/
+
+/** the clock's walk the page draws: 24 rational turns from t = 0 to the second zero */
+const zetaWalk = rationalSpiral(0, ZERO_HEIGHTS[1], 24, 64).walk;
+
+FIGURES.push({
+  id: "zeta-spiral",
+  formula: {
+    x: "x = Σ vₖ, each vₖ the rational unit vector ((q² − p²), 2pq)/(q² + p²)",
+    y: "y = the same walk, from t = 0 to 21.022040 in 24 steps",
+    box: "24 rational turns nearest to the Riemann–Siegel theta's increments; every station an exact rational point",
+  },
+  pieces: [
+    {
+      name: "the clock's walk, 0 → 21.022040",
+      xRows: [],
+      yRows: [],
+      polyline: zetaWalk,
+      formula: "centripetal Catmull-Rom through the 25 stations the page draws, one cubic per step",
+      tier: "sampled",
+    },
+  ],
+  ref: "short",
+  maxSpans: 40,
+  note: "each step's true turn is replaced by the closest rational turn p/q (worst 0.69°); the stations are exact rational points and the chain through them is the drawing /zeta-spiral/ shows",
+});
 
 // ---------------------------------------------------------------- the chain
 

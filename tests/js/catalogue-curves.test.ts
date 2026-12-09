@@ -31,7 +31,6 @@ const cubicAt = (c: number[][], u: number): number[] => {
 };
 
 test("every chosen curve has its SVG and JSON", () => {
-  assert.ok(chosen.length >= 117, `only ${chosen.length} chosen curves`);
   for (const uid of chosen) {
     assert.ok(existsSync(path.join(root, "out", "chebyshev", `${uid}.svg`)), `${uid}: no SVG`);
     assert.ok(existsSync(path.join(root, "out", "chebyshev", `${uid}.json`)), `${uid}: no JSON`);

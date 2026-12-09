@@ -136,11 +136,10 @@ export function cubicExports(): CubicExport[] {
   const ids = readdirSync(dir)
     .filter((f) => f.endsWith(".svg"))
     .map((f) => f.replace(/\.svg$/, ""))
-    // The G3 pair is not chosen, and two pairs are the same curve twice: Fig. 57 is
-    // Fig. 47's geometry, and fig14 is the earlier 48-span export of mixed14. The
-    // files stay on disk (tests and /chebyshev-search/ read them); the ledger lists
-    // each curve once.
-    .filter((id) => !["g3pair", "fig57", "fig14"].includes(id));
+    // The G3 pair was taken off at the operator's word, and fig14 is the earlier 48-span
+    // export of mixed14 (the same curve twice). Fig. 57 is Fig. 47's geometry, but the
+    // operator asked for it by name, so it is listed.
+    .filter((id) => !["g3pair", "fig14"].includes(id));
   const rank = (id: string) => {
     const at = ORDER.indexOf(id);
     return at === -1 ? ORDER.length : at;
