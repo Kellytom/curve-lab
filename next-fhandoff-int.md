@@ -1,6 +1,6 @@
 ```text
 Read state/HANDOFF-int.md. Read app/src/content/docs/docs/handover.md only for durable detail.
-You are reconstructing the 49 remaining chosen curves from their parents' formulae: read the parent wonk's formula in workbench/wonkies.json (formula.plain/internal/middle), apply the stored p/q cut, half and block exactly, mirror across y = x for a double, and export each to a cubic chain.
-Proves: each of the 49 chosen uids writes one SVG and one JSON that names its source formula and its cut interval, with an error under 0.1% of its short side; `node --test tests/js/cubic-exports.test.ts` passes and `node app/scripts/check-pages.mjs /cubic-chains/` is ok.
+You are exporting the chosen /exp/ figures to cubic chains: all 26 chosen panel uids built from their own panel formulae (app/src/lib/exp-family.ts and exp/rows.json, not from the registry rows), plus the two details the operator named — "Fig. 5 centre — c-0057-thirteenth" (a centre window) and "Fig. 36 detail — T4(t + t³), T7 rotated · lower crossing, zoomed out slightly" — and listing them in a group at the foot of /cubic-chains/.
+Proves: each of the 26 chosen uids from workbench/figure-notes.json (page /exp/) writes one SVG and one JSON in out/chebyshev naming its panel formula, plus the two detail files; the "From /exp/" group lists them at the foot of /cubic-chains/; `node --test tests/js/cubic-exports.test.ts` passes and `node app/scripts/check-pages.mjs /cubic-chains/` is ok.
 ```
-Source: state/HANDOFF-int.md · 2026-12-08 · commit d3e720e9
+Source: state/HANDOFF-int.md · 2026-12-08 · commit cd88bf30
