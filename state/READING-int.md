@@ -27,16 +27,16 @@ A session that reads only the files named in the message has skipped Tier 0.
 |---|---|---|---|
 | ★ | `redo.md` | 217 | the redo plan the operator named: the object, the fold theorem, the steps as linear conditions, the work order and its log |
 | 0 | `state/SPRINT-int.md` | 170 | the sprint plan: found curves → integers → offsets → plates, one session per sprint |
-| 1 | `state/ASKS-int.md` | 59 | the operator's asks in their own words, with status and proof; a repeated ask means the first answer failed |
+| 1 | `state/ASKS-int.md` | 65 | the operator's asks in their own words, with status and proof; a repeated ask means the first answer failed |
 | 2 | `senior-dev.md` | 63 | twelve working rules: verify where the operator looks, one number one definition, never write after a failed read, commit then stop |
-| 3 | `LTMemory-int.md` | 561 | the map, the invariants, what is settled and what is open |
+| 3 | `LTMemory-int.md` | 567 | the map, the invariants, what is settled and what is open |
 | 4 | `next-fhandoff-int.md` | 6 | the default next action, when the operator has not set one |
 | 5 | `state/PLAN-int.md` | 476 | the next few sessions, one action each, with what is parked and why |
-| 6 | `state/HANDOFF-int.md` | 4,892 | current truth — **read the tail (~80 lines), not the whole file** |
-| 7 | `TODO.md` | 1443 | the real checklist: grades, workstreams, open decisions. `workbench/todo.html` is its generated twin; load one, never both |
+| 6 | `state/HANDOFF-int.md` | 5,000 | current truth — **read the tail (~80 lines), not the whole file** |
+| 7 | `TODO.md` | 1473 | the real checklist: grades, workstreams, open decisions. `workbench/todo.html` is its generated twin; load one, never both |
 | 8 | `goals.md` | 266 | the long arc and the offset tiers (also Tier 1) |
 | 9 | `state/ACHIEVEMENTS-int.md` | 118 | what is proved, with the command that re-derives it; stops rework |
-| 10 | `state/DESIGN-int.md` | 1940 | decisions already taken on controls, pages and naming, and why; stops the same argument twice |
+| 10 | `state/DESIGN-int.md` | 1990 | decisions already taken on controls, pages and naming, and why; stops the same argument twice |
 | 11 | `state/REGRESSIONS-int.md` | 172 | fixed faults and the test that guards each; read before changing a control, run before a handoff |
 
 If an action names a file, that file joins the load. Nothing else joins it.
@@ -112,7 +112,7 @@ plant-forms that becomes the ornament grammar, not a gallery of drawings.
 | part 2, the fitted gallery | `scripts/ph_nth_sandbox2.py`, `scripts/ph_fit_showcase.py`, `workbench/ph-fitted-curves.json`, `tests/test_ph_nth_sandbox2.py` |
 | the complementary curve and its crossings | `scripts/ph_crossings.py`, `scripts/ph_nth_panels.js` (the grey curve), `workbench/ph-nth-sandbox.html` |
 | Chebyshev curves — the exact legs, the joins, the measured counts, and the catalogue analysis "are our curves modified Chebyshev?" | `state/CHEBYSHEV-int.md`, `state/CHEBYSHEV-ANALYSIS-int.md`, `app/public/chebyshev-analysis.html`, `state/SPEC-chebyshev-int.md`, `state/PROBLEMS-chebyshev-int.md`, `app/src/lib/chebyshev-joins.ts`, `app/src/lib/chebyshev-catalogue.ts`, `app/src/lib/chebyshev-balance.ts`, `app/src/lib/bezier-form.ts`, `app/src/components/ChebStrip.astro`, `scripts/export_chebyshev_fig14.ts`, `scripts/export_cubic_chain.ts`, `app/src/lib/bezier-form.ts`, `out/chebyshev/`, `out/chebyshev/fig14.svg`, `out/chebyshev/fig14.json`, `tests/js/bezier-form.test.ts`, `app/src/pages/chebyshev.astro`, `app/src/pages/chebyshev-search.astro`, `scripts/chebyshev_analysis.ts`, `tests/js/chebyshev-joins.test.ts`, `tests/js/chebyshev-catalogue.test.ts`, `app/src/lib/exp-family.ts` (`chebyshevRows`, `composedCurve`), `exp/composed.ts` |
-| the cubic chains exported for Inkscape, and their ledger page | `state/SPEC-cubic-chains-int.md`, `state/PROBLEMS-cubic-chains-int.md`, `scripts/export_cubic_chain.ts`, `app/src/lib/cubic-exports.ts`, `app/src/pages/cubic-chains/index.astro`, `app/src/pages/api/cubic-chain/[id].svg.ts`, `tests/js/cubic-exports.test.ts` |
+| the cubic chains exported for Inkscape, and their ledger page | `state/SPEC-cubic-chains-int.md`, `state/PROBLEMS-cubic-chains-int.md`, `scripts/export_cubic_chain.ts`, `app/src/lib/catalogue-family.ts`, `app/src/lib/exact-rational.ts`, `app/src/lib/cubic-exports.ts`, `app/src/pages/cubic-chains/index.astro`, `app/src/pages/api/cubic-chain/[id].svg.ts`, `tests/js/cubic-exports.test.ts`, `tests/js/catalogue-curves.test.ts` |
 | finding curves by count | `scripts/ph_find.py`, `scripts/ph_quintic_metrics.py` (`inflections`), `scripts/ph_crossings.py` |
 | arches from genus 1+ curves | `scripts/arches.py`, `tests/test_arches.py` |
 | Maclaurin trisectrix | `scripts/maclaurin.py`, `tests/test_maclaurin.py` |
