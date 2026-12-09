@@ -8,6 +8,7 @@
   },
   "tier": "exact",
   "derivedFrom": "formula",
+  "formulaKind": "polynomial",
   "copyOf": "fig50b",
   "zoom": true,
   "pipeline": [

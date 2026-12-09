@@ -47,9 +47,9 @@ warning on those rows says so.
 | `c-0010` | `formula` | exact |
 | `c-0012` | `formula` | exact |
 | `c-0013` | `formula` | exact |
-| `c-0015` | `formula` | exact |
-| `c-0017` | `formula` | exact |
-| `c-0018` | `formula` | exact |
+| `c-0015` | `formula` | fitted |
+| `c-0017` | `formula` | fitted |
+| `c-0018` | `formula` | fitted |
 | `c-0019` | `formula` | exact |
 | `c-0020` | `formula` | exact |
 | `c-0022` | `formula` | exact |

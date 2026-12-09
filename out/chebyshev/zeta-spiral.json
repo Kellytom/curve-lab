@@ -8,6 +8,8 @@
   },
   "tier": "sampled",
   "derivedFrom": "drawing",
+  "formulaKind": "sampled",
+  "note": "each step's true turn is replaced by the closest rational turn p/q (worst 0.69°); the stations are exact rational points and the chain through them is the drawing /zeta-spiral/ shows",
   "pipeline": [
     "the formula is evaluated directly; the stored path is not used",
     "the formula contains cos and sin and the lap's endpoint is irrational, so the curve is sampled, never claimed exact",

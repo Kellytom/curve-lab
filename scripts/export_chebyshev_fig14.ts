@@ -162,6 +162,7 @@ const svg = `<?xml version="1.0" encoding="UTF-8"?>
 const json = {
   format: "curve-lab.chebyshev-export/1",
   derivedFrom: "formula",
+  formulaKind: "polynomial",
   figure: "Fig. 14 of /chebyshev-search/",
   formula: {
     u: "7·(t−1/6)(t−1/2)(t−5/6)",

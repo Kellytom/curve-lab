@@ -8,6 +8,8 @@
   },
   "tier": "fitted",
   "derivedFrom": "formula",
+  "formulaKind": "rational",
+  "note": "P = x^2 + 10x^3y^2 + 10x^2y^3 + y^2. The curve is a rational function of t; the cubic chain is a fit with a measured error.",
   "pipeline": [
     "the formula is a ratio of polynomials in t, written exactly in app/src/lib/catalogue-family.ts",
     "each interval is an exact rational Bezier: the projective map u = t/(1+t) brings t = infinity to a control point",

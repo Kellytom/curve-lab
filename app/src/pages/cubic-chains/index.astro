@@ -63,11 +63,20 @@ const earlier = pick(["t47", "t35"]);
 // They are divided by what the chain actually is, because that is the difference a reader acts
 // on: an exact curve can be trusted span by span, a fitted one carries a measured error, and a
 // sampled one follows a drawing rather than a formula.
-const catalogueAll = exports.filter((e) => !shown.has(e.id) && e.kind === "chain" && /^c-\d{4}[a-z]?$/.test(e.id));
-const byTier = (tier: string) => catalogueAll.filter((e) => (e.tier ?? "exact") === tier);
-const catalogueExact = byTier("exact");
-const catalogueFitted = byTier("fitted");
-const catalogueSampled = byTier("sampled");
+// only curves the operator has actually chosen: a file on disk is not a choice. `c-0269` (a sin
+// function) and `c-0008a` are no longer marked and must not be drawn here (operator, 2026-12-08:
+// "did i or did i not say to take Fig. 134 — mobile-k3-equal (c-0269) off? it is a sin function").
+const chosenUids = new Set(plates.map((c) => c.uid));
+const catalogueAll = exports.filter(
+  (e) => !shown.has(e.id) && e.kind === "chain" && /^c-\d{4}[a-z]?$/.test(e.id) && chosenUids.has(e.id),
+);
+// the groups describe the FORMULA, not the chain: every formula here is exact except the three
+// carried on /euler-log-chains/, while the cubic chain is a fit for every curve above degree 3
+// (the operator, 2026-12-08: "the formulae are exact, the beziers are fitted for all of them, right?")
+const byKind = (kind: string) => catalogueAll.filter((e) => (e.formulaKind ?? "polynomial") === kind);
+const cataloguePolynomial = byKind("polynomial");
+const catalogueRational = byKind("rational");
+const catalogueSampled = [...byKind("sampled"), ...byKind("drawing")];
 // a copy or a zoom sits immediately after the curve it comes from, so the pair is read together
 const withCopies = (items: typeof exports): typeof exports => {
   const byId = new Map(items.map((e) => [e.id, e]));
@@ -97,23 +106,23 @@ const groups = [
   { id: "asked", title: "The figures you asked for", lede: "", items: withCopies(asked) },
   {
     id: "exact",
-    title: `The chosen catalogue curves — exact rows and control points (${catalogueExact.length})`,
+    title: `The chosen catalogue curves — polynomial formulae (${cataloguePolynomial.length})`,
     lede:
-      "The record holds the formula as speed rows or as Bézier control points, and the chain is written from those numbers alone. The error is the proven control-net bound; a curve of degree three or less is reproduced exactly.",
-    items: withCopies(catalogueExact),
+      "The formula is x(t), y(t) as a polynomial with rational coefficients: exact. The cubic chain reproduces it exactly only when its degree is three or less; above that the chain is a fit with the proven control-net bound, and the card prints its measured error.",
+    items: withCopies(cataloguePolynomial),
   },
   {
     id: "fitted",
-    title: `The chosen catalogue curves — a rational formula, fitted (${catalogueFitted.length})`,
+    title: `The chosen catalogue curves — rational formulae (${catalogueRational.length})`,
     lede:
-      "These are images of the rational circle: x and y are ratios of polynomials, so no chain of cubics can reproduce a span. Each chain is fitted and the error is measured at 65 points per span.",
-    items: withCopies(catalogueFitted),
+      "The formula is exact: x and y are ratios of polynomials (images of the rational circle). A ratio is not a polynomial, so no cubic can reproduce a span and every chain here is a fit; the card prints the error measured at 65 points per span.",
+    items: withCopies(catalogueRational),
   },
   {
     id: "sampled",
-    title: `The chosen catalogue curves — sampled or stored drawings (${catalogueSampled.length})`,
+    title: `The chosen catalogue curves — sampled formulae and stored drawings (${catalogueSampled.length})`,
     lede:
-      "The formula holds cos or sin, or the record is a stored drawing whose formula was cut by a desk. The chain follows that drawing and says so; the number is the largest distance from a stored station to its chain.",
+      "The formula itself is a drawing: a stored path, or a construction through stations. The chain follows it and prints the largest distance from a stored station to its chain.",
     items: withCopies(catalogueSampled),
   },
   { id: "earlier", title: "The earlier experiments", lede: "", items: earlier },
@@ -185,6 +194,12 @@ const choosePages = [
     long side hides a visible wiggle.
   </p>
   <p class="chain-lede">
+    Every curve below is its formula, and every formula here is exact except the three carried on
+    <a href="/euler-log-chains/">the euler and log chains</a>. The cubic <em>chain</em> is another
+    matter: four control points reproduce a degree-7 curve only as a fit, so the card prints each
+    chain's measured error, and only the curves of degree three or less show 0.0000%.
+  </p>
+  <p class="chain-lede">
     The chosen figures lead: Figs 14b–14d, the mixed pair, and the zeta spiral's walk. Then the sixteen asked for by
     name: Fig. 13, the three family pairs, the eye, the join, the nine rules of Figs 47–55 and Fig. 57. After them
     come every chosen catalogue curve — the ones marked <strong>**</strong> on the plates — then the
@@ -236,8 +251,9 @@ const choosePages = [
     <p class="chain-lede"><strong>none</strong> — every chosen curve has a cubic chain.</p>
   ) : null}
   <p class="chain-lede">
-    Three chosen curves are kept on their own page until their construction is recovered: the
-    involute of a circle, the Euler spiral and the log spiral — see
+    Four curves are kept on their own page: the involute, the Euler spiral and the log spiral, whose
+    records are fits to be replaced by the chained Pythagorean construction, and the gothic arch,
+    whose chain follows the desk's cut and mirror — see
     <a href="/euler-log-chains/">the euler and log chains</a>.
   </p>
   {platesWithoutChain.length > 0 && (

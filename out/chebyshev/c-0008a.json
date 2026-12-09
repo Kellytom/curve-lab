@@ -8,6 +8,8 @@
   },
   "tier": "sampled",
   "derivedFrom": "drawing",
+  "formulaKind": "drawing",
+  "note": "the arch is the parent's arm mirrored at the cut, so it is not the parent's formula; the chain passes through every stored station (centripetal Catmull-Rom between them).",
   "pipeline": [
     "the formula is evaluated directly; the stored path is not used",
     "the formula contains cos and sin and the lap's endpoint is irrational, so the curve is sampled, never claimed exact",

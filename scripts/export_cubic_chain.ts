@@ -141,6 +141,8 @@ interface PieceSpec {
   tier?: "exact" | "fitted" | "sampled";
   /** which object of the record the chain was built from: the curve's own formula is "formula" */
   derivedFrom?: "formula" | "control" | "rows" | "drawing";
+  /** what the formula IS: a polynomial, a ratio, stored controls, a sampled formula, a drawing */
+  formulaKind?: "polynomial" | "rational" | "fit" | "sampled" | "drawing";
 }
 
 interface FigureSpec {
@@ -273,6 +275,27 @@ function parsePolynomialText(text: string): Qa[] | null {
   return rows;
 }
 
+/** does the record's own speed pair integrate exactly to the printed position formula? */
+function rowsIntegrateTo(uid: string, x: Qa[], y: Qa[]): boolean {
+  const row = REGISTRY.find((r) => r.uid === uid);
+  if (!row || !Array.isArray(row.speedX) || !Array.isArray(row.speedY) || !row.speedX.length) return true;
+  const u = row.speedX.map(exact);
+  const v = row.speedY.map(exact);
+  const sq = (a: Qa[]) => polyMul(a, a);
+  const xi = polyIntegral(polySub(sq(u), sq(v)));
+  const yi = polyIntegral(polyMul(u, v).map((c) => qmul(c, q(2n))));
+  const same = (a: Qa[], b: Qa[]) => {
+    const n = Math.max(a.length, b.length);
+    for (let i = 0; i < n; i++) {
+      const left = a[i] ?? ZERO;
+      const right = b[i] ?? ZERO;
+      if (left.n !== right.n || left.d !== right.d) return false;
+    }
+    return true;
+  };
+  return same(xi, x) && same(yi, y);
+}
+
 /** the record's printed x(t), y(t) from data/curves.json, parsed exactly; null when not polynomial */
 function printedPolynomial(uid: string): { x: Qa[]; y: Qa[]; text: string } | null {
   const plain = DATA_ROWS.find((r) => r.uid === uid)?.formula?.plain;
@@ -380,6 +403,7 @@ function controlPointSpec(
           yRows,
           formula: "the stored control points, subdivided to cubics",
           derivedFrom: "control",
+          formulaKind: "polynomial",
         },
       ],
       ref: "short",
@@ -413,10 +437,10 @@ function registrySpec(uid: string): FigureSpec | null {
       box = `${printedText.text.trim()} — trimmed to t ∈ [${cutParams0.from}, ${cutParams0.to}]`;
     }
     const halves = printedText.text.split(";");
-    // A fitted record's printed formula is a fit: its rows are decimals, and the curve is a
-    // measured approximation, never "exact" (the tier says so, the note says why).
-    const fitted = /-fit$/.test(String(row.name ?? "")) || (row.speedX ?? []).some((v) => !Number.isInteger(v)) ||
-      (row.speedY ?? []).some((v) => !Number.isInteger(v));
+    // A fit is a record whose rows do not integrate to its printed formula — measured exactly,
+    // not judged by a decimal or a name. 37 of the 40 row curves agree; the involute, the Euler
+    // spiral and the log spiral do not, and they are the fits (redo.md R7, corrected 2026-12-08).
+    const fitted = !rowsIntegrateTo(uid, printedText.x, printedText.y);
     return {
       id: uid,
       zoom: Boolean(subRange0),
@@ -431,6 +455,7 @@ function registrySpec(uid: string): FigureSpec | null {
           subRange: subRange0,
           derivedFrom: "formula",
           tier: fitted ? "fitted" : "exact",
+          formulaKind: fitted ? "fit" : "polynomial",
         },
       ],
       ref: "short",
@@ -553,6 +578,7 @@ function registrySpec(uid: string): FigureSpec | null {
         subRange,
         // the record stores a derivative; the curve is its integral. Named so a reader can tell.
         derivedFrom: "rows",
+        formulaKind: "polynomial",
       },
     ],
     ref: "short",
@@ -674,6 +700,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
           formula: "the record's gothic drawing, station by station",
           tier: "sampled",
           derivedFrom: "drawing",
+          formulaKind: "drawing",
         },
       ],
       note: "the arch is the parent's arm mirrored at the cut, so it is not the parent's formula; the chain passes through every stored station (centripetal Catmull-Rom between them).",
@@ -702,6 +729,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
             formula: `${curve.formula.x}, ${curve.formula.y}, ${middle}; t over the whole circle`,
             tier: "fitted",
             derivedFrom: "formula",
+            formulaKind: "rational",
           },
         ],
         note: `${middle || "the hybrid of the rational circle"}. The curve is a rational function of t; the cubic chain is a fit with a measured error.`,
@@ -727,6 +755,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
           formula: `${curve.formula.x}, ${curve.formula.y}, ${middle}; the ${half} half cut at t = ${t0} and t = ${t1} and mirrored in y = x, as the record stores it`,
           tier: "sampled",
           derivedFrom: "drawing",
+          formulaKind: "drawing",
         },
       ],
       note: `${middle}. The chain follows the record's stored path. That path and the formula's own arc at these cuts disagree by several per cent, so this one is named in TODO.md rather than silently refitted.`,
@@ -742,7 +771,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
       id: uid,
       formula: { x: polynomialText("x", xRows), y: polynomialText("y", yRows), box: "the septic family; t ∈ [−1,1]" },
       ref: "short",
-      pieces: [{ name, xRows, yRows, formula: "x = Q − P, y = Q + P with P and Q the family's own polynomials", tier: "exact", derivedFrom: "formula" }],
+      pieces: [{ name, xRows, yRows, formula: "x = Q − P, y = Q + P with P and Q the family's own polynomials", tier: "exact", derivedFrom: "formula", formulaKind: "polynomial" }],
     };
   }
   if (definition && definition.family === "solved-crossings") {
@@ -751,7 +780,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
       id: uid,
       formula: { x: polynomialText("x", xRows), y: polynomialText("y", yRows), box: "the solved-crossing family; t ∈ [−1,1]" },
       ref: "short",
-      pieces: [{ name, xRows, yRows, formula: "x = Q − P, y = Q + P with the crossing's own coefficients", tier: "exact", derivedFrom: "formula" }],
+      pieces: [{ name, xRows, yRows, formula: "x = Q − P, y = Q + P with the crossing's own coefficients", tier: "exact", derivedFrom: "formula", formulaKind: "polynomial" }],
     };
   }
 
@@ -794,7 +823,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
         box: "one base lap t ∈ [0, 2π]; the endpoint is irrational, so the curve is sampled",
       },
       ref: "short",
-      pieces: [{ name, xRows: [], yRows: [], sampled: { at, t0: 0, t1: 2 * Math.PI }, formula: "P(t) = (cos t, sin t) + (cos 8t/3, sin 8t/3)", tier: "sampled", derivedFrom: "formula" }],
+      pieces: [{ name, xRows: [], yRows: [], sampled: { at, t0: 0, t1: 2 * Math.PI }, formula: "P(t) = (cos t, sin t) + (cos 8t/3, sin 8t/3)", tier: "sampled", derivedFrom: "formula", formulaKind: "sampled" }],
       note: "sampled: the formula contains cos and sin, and the lap's endpoint is irrational (−√3/2). The chain is a fit to the formula, not to the stored points.",
     };
   }
@@ -806,7 +835,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
       id: uid,
       formula: curve.formula,
       ref: "short",
-      pieces: [{ name, xRows: [], yRows: [], rational: curve, formula: `${curve.formula.x}, ${curve.formula.y}; t over the whole circle`, tier: "fitted", derivedFrom: "formula" }],
+      pieces: [{ name, xRows: [], yRows: [], rational: curve, formula: `${curve.formula.x}, ${curve.formula.y}; t over the whole circle`, tier: "fitted", derivedFrom: "formula", formulaKind: "rational" }],
       note: "the image of the rational circle under a whole-number map; the cubic chain is a fit.",
     };
   }
@@ -1138,6 +1167,7 @@ FIGURES.push({
       yRows: [],
       polyline: zetaWalk,
       derivedFrom: "drawing",
+      formulaKind: "sampled",
       formula: "centripetal Catmull-Rom through the 25 stations the page draws, one cubic per step",
       tier: "sampled",
     },
@@ -1285,6 +1315,7 @@ interface PieceExport {
   exact?: { xh: Qa[]; yh: Qa[]; w: Qa[] };
   tier: "exact" | "fitted" | "sampled";
   derivedFrom: "formula" | "control" | "rows" | "drawing";
+  formulaKind: "polynomial" | "rational" | "fit" | "sampled" | "drawing";
   spans: Span[];
   worst: number;
   placement?: Placement;
@@ -1335,6 +1366,7 @@ function prepareRational(spec: PieceSpec, ref: "long" | "short", tol: number): P
     exact: { xh: curve.xh, yh: curve.yh, w: curve.w },
     tier: spec.tier ?? "fitted",
     derivedFrom: spec.derivedFrom ?? "formula",
+    formulaKind: spec.formulaKind ?? "rational",
     spans,
     worst: Math.max(...spans.map((s) => s.error)),
     placement: spec.placement,
@@ -1366,6 +1398,7 @@ function prepareSampled(spec: PieceSpec, ref: "long" | "short", tol: number): Pi
     bezier: { x: [], y: [] },
     tier: "sampled",
     derivedFrom: spec.derivedFrom ?? "drawing",
+    formulaKind: spec.formulaKind ?? "sampled",
     spans,
     worst: Math.max(...spans.map((s) => s.error)),
     placement: spec.placement,
@@ -1441,6 +1474,7 @@ function preparePolyline(spec: PieceSpec, ref: "long" | "short", tol: number): P
     bezier: { x: [], y: [] },
     tier: "sampled",
     derivedFrom: spec.derivedFrom ?? "drawing",
+    formulaKind: spec.formulaKind ?? "sampled",
     spans,
     worst: Math.max(...spans.map((s) => s.error)),
     placement: spec.placement,
@@ -1620,6 +1654,7 @@ function prepare(spec: PieceSpec, ref: "long" | "short", tol: number, domain?: "
     bezier: { x: bx, y: by },
     tier: spec.tier ?? "exact",
     derivedFrom: spec.derivedFrom ?? "formula",
+    formulaKind: spec.formulaKind ?? "polynomial",
     spans,
     worst: Math.max(...spans.map((s) => s.error)),
     placement: spec.placement,
@@ -1885,6 +1920,7 @@ ${paths}
           formula: f.spec.formula,
           tier: f.pieces[0].tier,
           derivedFrom: f.pieces[0].derivedFrom,
+          formulaKind: f.pieces[0].formulaKind,
           ...(f.spec.note ? { note: f.spec.note } : {}),
           ...(f.spec.copyOf ? { copyOf: f.spec.copyOf, zoom: Boolean(f.spec.zoom) } : {}),
           pipeline: pipelineFor(f.pieces[0]),
@@ -1909,6 +1945,7 @@ ${paths}
           formula: f.spec.formula,
           tier: f.pieces[0].tier,
           derivedFrom: f.pieces[0].derivedFrom,
+          formulaKind: f.pieces[0].formulaKind,
           ...(f.spec.copyOf ? { copyOf: f.spec.copyOf, zoom: Boolean(f.spec.zoom) } : {}),
           note: f.spec.note,
           pipeline: [

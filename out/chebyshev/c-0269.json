@@ -8,6 +8,8 @@
   },
   "tier": "sampled",
   "derivedFrom": "formula",
+  "formulaKind": "sampled",
+  "note": "sampled: the formula contains cos and sin, and the lap's endpoint is irrational (−√3/2). The chain is a fit to the formula, not to the stored points.",
   "pipeline": [
     "the formula is evaluated directly; the stored path is not used",
     "the formula contains cos and sin and the lap's endpoint is irrational, so the curve is sampled, never claimed exact",

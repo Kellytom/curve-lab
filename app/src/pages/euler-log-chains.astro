@@ -15,7 +15,9 @@ import "../styles/figure-choice.css";
 import { cubicExport } from "../lib/cubic-exports.ts";
 import { loadRegistry } from "../lib/registry.ts";
 
-const FITTED = ["c-0015", "c-0017", "c-0018"];
+// the three fitted curves, and the gothic arch: the operator, 2026-12-08: "move Fig. 133 —
+// u-bowl-gothic (c-0008a) to the same one with the euler spiral and log"
+const FITTED = ["c-0015", "c-0017", "c-0018", "c-0008a"];
 const exports = FITTED.map((uid) => cubicExport(uid));
 const registry = await loadRegistry();
 const recordOf = new Map(registry.curves.map((c) => [c.uid, c]));
@@ -29,13 +31,17 @@ const cards = FITTED.map((uid) => ({
       ? "the involute of a circle"
       : uid === "c-0017"
         ? "the Euler spiral (the clothoid)"
-        : "the logarithmic spiral",
+        : uid === "c-0018"
+          ? "the logarithmic spiral"
+          : "u-bowl-gothic — the arch",
   why:
     uid === "c-0015"
       ? "x = r(cos t + t sin t), y = r(sin t − t cos t) — the t outside the sine and cosine is what makes it transcendental"
       : uid === "c-0017"
         ? "x = ∫cos(s²)ds, y = ∫sin(s²)ds — the Fresnel pair, the curve whose turn grows with the arc"
-        : "x = e^{kt}cos t, y = e^{kt}sin t — the curve whose radius and turn grow together",
+        : uid === "c-0018"
+          ? "x = e^{kt}cos t, y = e^{kt}sin t — the curve whose radius and turn grow together"
+          : "one arm of u-bowl (c-0008), the middle cut out and the arm mirrored in the apex — a construction, and its chain follows the stored drawing",
 }));
 ---
 
@@ -43,10 +49,11 @@ const cards = FITTED.map((uid) => ({
   <h1>The involute, the Euler spiral and the log spiral</h1>
 
   <p class="el-lede">
-    These three curves are <strong>not exact constructions in their current records</strong>. Each is
-    transcendental — no rational <code>x(t), y(t)</code> is the curve — so the record holds a
-    polynomial fit through sampled points, and its speed rows are decimals. The fit is what the cubic
-    chain on this page follows. It is not the work.
+    The three transcendental curves here are <strong>not exact constructions in their current
+    records</strong>: the involute, the Euler spiral and the log spiral. Each is transcendental — no
+    rational <code>x(t), y(t)</code> is the curve — so the record holds a polynomial fit through
+    sampled points, and its speed rows are decimals. The fit is what the cubic chain follows. It is
+    not the work.
   </p>
   <p class="el-lede">
     The work was the <strong>chained Pythagorean construction</strong>: rational turns from p-triples,
@@ -59,7 +66,13 @@ const cards = FITTED.map((uid) => ({
     by the exact ones and their spans are drawn from the construction, not from a fit.
   </p>
 
-  <h2>The three, with the chain that stands in for them</h2>
+  <p class="el-lede">
+    The <strong>gothic arch</strong> is here for a different reason: its middle is cut out and one arm
+    mirrored in the apex, so it is a construction of the desk, and its chain follows the stored
+    drawing rather than a formula with one object.
+  </p>
+
+  <h2>The cards, with the chain that stands in for each</h2>
   <div class="el-cards">
     {cards.map((card) => (
       <section class="el-card" id={card.uid}>
@@ -88,7 +101,7 @@ const cards = FITTED.map((uid) => ({
 
 <style is:global>
   .el-lede { max-width: 92ch; line-height: 1.6; margin: 0 0 14px; }
-  .el-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 16px 0 22px; }
+  .el-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 16px 0 22px; }
   @media (max-width: 1100px) { .el-cards { grid-template-columns: 1fr; } }
   .el-card { border: 1px solid #e6dccb; background: #fffdf7; padding: 14px; }
   .el-card h3 { font: 600 17px Georgia, serif; color: #2a2118; margin: 0 0 6px; }

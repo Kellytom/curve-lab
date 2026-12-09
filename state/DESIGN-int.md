@@ -2038,3 +2038,26 @@ those numbers cant be right... take them out of this page, make a separate page 
 - The reason the exposed evidence matters: these are the only three of 40 row curves whose rows do
   not integrate to their printed formula, and that was the clue that the formula, not the rows, is
   the object.
+
+## 2026-12-08 — the ledger groups by the formula, and only chosen curves are drawn
+
+The operator: "the formulae are exact, the beziers are fitted for all of them, right?" and "did i or
+did i not say to take Fig. 134 — mobile-k3-equal (c-0269) off? it is a sin function", then "move
+Fig. 133 — u-bowl-gothic (c-0008a) to the same one with the euler spiral and log".
+
+- **Two facts, kept apart.** The **formula** is exact for every chosen curve except the three fits;
+  the **cubic chain** is a fit for every curve whose degree is above 3, because four control points
+  cannot reproduce a degree-7 Bézier. The ledger's groups therefore name the *formula* (polynomial,
+  rational, sampled/drawing), each with one sentence saying that the chain's error is on the card,
+  and a curve of degree three or less is the only case that reads 0.0000%.
+- **The data says it too.** Each export's JSON carries `formulaKind` (polynomial, rational, fit,
+  sampled, drawing) beside `tier` (the chain) and `derivedFrom`. A fit is decided by measurement:
+  the record's rows do not integrate to its printed formula (the three), never by a decimal in the
+  row or a `-fit` name.
+- **Only chosen curves are drawn.** The ledger listed every `c-` file on disk, so `c-0269` (the
+  two-vane mobile, a cos/sin formula) and `c-0008a` stayed after their choice was removed. The
+  groups now filter on `Note.chosen`; a file on disk is not a choice.
+- **The gothic arch is carried with the fitted three.** `/euler-log-chains/` holds the four curves
+  whose chains are not drawn from an exact one-object formula: the involute, the Euler spiral, the
+  log spiral (fits, to be replaced by the chained Pythagorean construction) and `c-0008a` (a cut
+  middle and a mirrored arm, whose chain follows the desk's drawing).

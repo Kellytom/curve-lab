@@ -8,6 +8,7 @@
   },
   "tier": "exact",
   "derivedFrom": "formula",
+  "formulaKind": "polynomial",
   "pipeline": [
     "each piece's own formula is the record",
     "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",

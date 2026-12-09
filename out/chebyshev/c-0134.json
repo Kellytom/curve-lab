@@ -8,6 +8,8 @@
   },
   "tier": "fitted",
   "derivedFrom": "formula",
+  "formulaKind": "rational",
+  "note": "each vane is a rational rotation of the rational circle; the curve is a ratio of polynomials and the cubic chain is a fit.",
   "pipeline": [
     "the formula is a ratio of polynomials in t, written exactly in app/src/lib/catalogue-family.ts",
     "each interval is an exact rational Bezier: the projective map u = t/(1+t) brings t = infinity to a control point",

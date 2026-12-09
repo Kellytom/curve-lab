@@ -33,6 +33,8 @@ export interface CubicExport {
   maxSpans?: number;
   /** what the chain is against the record: exact rows, a rational fit, or a sampled drawing */
   tier?: "exact" | "fitted" | "sampled";
+  /** what the formula IS: polynomial, rational function, a decimal fit, sampled, or a drawing */
+  formulaKind?: "polynomial" | "rational" | "fit" | "sampled" | "drawing";
   /** the id this card copies or zooms; it sits beside that one and carries [CZ] */
   copyOf?: string;
   zoom?: boolean;
@@ -57,7 +59,7 @@ const catalogueNames = (() => {
 })();
 
 /** the three fitted curves: their chains live on /euler-log-chains/ until the construction is recovered */
-export const CARRIED_ELSEWHERE = ["c-0015", "c-0017", "c-0018"] as const;
+export const CARRIED_ELSEWHERE = ["c-0015", "c-0017", "c-0018", "c-0008a"] as const;
 
 /** the operator's chosen figures lead; the earlier experiments follow */
 const ORDER = [
@@ -107,6 +109,7 @@ interface ChainJson {
   tier?: "exact" | "fitted" | "sampled";
   copyOf?: string;
   zoom?: boolean;
+  formulaKind?: "polynomial" | "rational" | "fit" | "sampled" | "drawing";
   errorReference?: string;
   spansTotal?: number;
   chain?: { spans?: number; worstPercentOfReference?: number };
@@ -235,6 +238,7 @@ function exportFor(id: string): CubicExport {
       tier: j.tier,
       copyOf: j.copyOf,
       zoom: j.zoom,
+      formulaKind: j.formulaKind,
       svg,
       widthMm: j.svg?.widthMm,
       heightMm: j.svg?.heightMm,

@@ -8,6 +8,8 @@
   },
   "tier": "sampled",
   "derivedFrom": "drawing",
+  "formulaKind": "drawing",
+  "note": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2. The chain follows the record's stored path. That path and the formula's own arc at these cuts disagree by several per cent, so this one is named in TODO.md rather than silently refitted.",
   "pipeline": [
     "the formula is evaluated directly; the stored path is not used",
     "the formula contains cos and sin and the lap's endpoint is irrational, so the curve is sampled, never claimed exact",

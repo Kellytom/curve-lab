@@ -8,6 +8,7 @@
   },
   "tier": "fitted",
   "derivedFrom": "formula",
+  "formulaKind": "fit",
   "note": "a fitted curve: its formula is a measured fit, not an exact construction; the chain follows the printed formula",
   "pipeline": [
     "the formula is a ratio of polynomials in t, written exactly in app/src/lib/catalogue-family.ts",

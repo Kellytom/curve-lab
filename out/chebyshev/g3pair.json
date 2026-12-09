@@ -8,6 +8,7 @@
   },
   "tier": "exact",
   "derivedFrom": "formula",
+  "formulaKind": "polynomial",
   "note": "the join is at t = -0.7639 and t = -0.7598; Δκ 3.7e-8, Δ(dκ/ds) 5.6e-8",
   "pipeline": [
     "each piece's own formula is the record",
