@@ -127,6 +127,33 @@ test("the degree rule: at most power + 1 spans, and a big error shows the blue c
   }
 });
 
+test("the plain ledger is the 0.1% set: no rule, no blue, a 0.25 mm line", () => {
+  // the operator, 2026-12-09: keep /cubic-chains/ as it was; the experiments belong on the simple page.
+  for (const e of list.filter((x) => x.kind === "chain")) {
+    assert.equal(e.spanRule, undefined, `${e.id}: the degree rule leaked into the plain ledger`);
+    assert.equal(e.underlay, undefined, `${e.id}: a blue underlay leaked into the plain ledger`);
+    assert.ok(!e.svg.includes("chain-underlay"), `${e.id}: the plain SVG has a blue path`);
+    assert.ok(e.svg.includes('stroke-width="0.25"'), `${e.id}: the plain line is not 0.25 mm`);
+    for (const c of e.chains) {
+      assert.ok(e.tolerance !== undefined && c.percent / 100 < e.tolerance, `${e.id}: ${c.percent}% over the 0.1% ledger`);
+    }
+  }
+});
+
+test("the simple set is the rule's own: its own folder, 2 pt line, blue comparison", () => {
+  for (const e of simpleList.filter((x) => x.kind === "chain")) {
+    assert.ok(e.svg.includes('stroke-width="0.705556"'), `${e.id}: the simple line is not 2 pt`);
+    const files = exportFiles(e.id, "out/chebyshev-simple");
+    assert.ok(files.svg.startsWith("out/chebyshev-simple/"), `${e.id}: the simple card points at the wrong folder`);
+    assert.ok(existsSync(path.join(repoRoot(), files.svg)), `${e.id}: ${files.svg} missing`);
+  }
+  // the plain ledger's c-0058a must not be the simple one
+  const plain = list.find((e) => e.id === "c-0058a");
+  const simple = simpleList.find((e) => e.id === "c-0058a");
+  assert.ok(plain && simple);
+  assert.ok(plain.spans > simple.spans, "the plain c-0058a is not the finer chain");
+});
+
 test("a trim keeps its parent and its zoom badge", () => {  // re-exporting the five trims once dropped copyOf from their JSONs, and five [CZ] badges
   // disappeared while the cards stayed; this names the six pairs so it cannot happen silently
   const pairs: Array<[string, string]> = [
