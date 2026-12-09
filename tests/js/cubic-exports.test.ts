@@ -14,6 +14,7 @@ import { cubicExports, exportFiles } from "../../app/src/lib/cubic-exports.ts";
 import { repoRoot } from "../../app/src/lib/gallery.js";
 
 const list = cubicExports();
+const simpleList = cubicExports("out/chebyshev-simple");
 
 test("the chosen figures lead the page, and each has its SVG and JSON", () => {
   assert.deepEqual(
@@ -110,7 +111,7 @@ test("the two /exp/ details are windows, and the parent that exists sits beside 
 test("the degree rule: at most power + 1 spans, and a big error shows the blue chain", () => {
   // the operator, 2026-12-09: "no more than the highest power+1 for the number of beziers...
   // if the error is big, you can show the old curve as 50% gray behind the new curve black"
-  const ruled = list.filter((e) => e.kind === "chain" && e.spanRule);
+  const ruled = simpleList.filter((e) => e.kind === "chain" && e.spanRule);
   assert.ok(ruled.length > 0, "no export records the span rule");
   for (const e of ruled) {
     const r = e.spanRule!;

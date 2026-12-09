@@ -43,7 +43,8 @@ export function parseMonomial(text: string): Term[] | null {
   // the card prints `x(t) = …` or `x = …`; the label is not part of the formula
   const raw = text.trim().replace(/^[xy]\s*(?:\(\s*t\s*\))?\s*=\s*/, "");
   if (/[()=∫Σ]|cos|sin|\bw\b|\bu\b|[ₖ]/.test(raw)) return null;
-  const s = raw.replace(/[−–]/g, "-").replace(/\s+/g, "");
+  // the cards have printed "+ -12t" in the past; the two signs are one minus
+  const s = raw.replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/\+-/g, "-");
   if (!s) return null;
   const chunks = s.split(/(?=[+-])/).filter(Boolean);
   const terms: Term[] = [];

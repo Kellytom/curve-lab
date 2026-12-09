@@ -2,7 +2,7 @@
  * scripts/degree_rule.ts — the operator's span rule, as the exports record it.
  *
  * The rule (2026-12-09): a chain has no more spans than the highest position power plus
- * one — x^7 takes at most 8 cubic Beziers. `scripts/export_cubic_chain.ts` applies it and
+ * one — x^7 takes at most 8 cubic Beziers. `scripts/export_cubic_chain.ts --every --out-dir out/chebyshev-simple` applies it and
  * writes `spanRule` (degree, target, previous spans and error, new error) into each JSON.
  * This script reads those records: it does not fit anything itself, so a trimmed or placed
  * piece reports the exporter's own measured number.
@@ -22,7 +22,7 @@ interface Row {
   underlay: boolean;
 }
 
-const dir = path.resolve("out/chebyshev");
+const dir = path.resolve("out/chebyshev-simple");
 const rows: Row[] = [];
 let withoutRule = 0;
 let multiPiece = 0;

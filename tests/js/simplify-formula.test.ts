@@ -69,6 +69,14 @@ test("a formula that is not a monomial is refused, never guessed", () => {
   assert.equal(simplifyCoefficients("∫(u² − v²)dt"), null);
 });
 
+test("a plus-then-minus term (the cards once printed it) is read as one sign", () => {
+  const terms = parseMonomial("−821807959/16777216·t + -28875/131072·t^2 + 154447147/196608·t^3");
+  assert.ok(terms);
+  assert.equal(terms.length, 3);
+  assert.ok(terms[1].coef < 0);
+  assert.ok(terms[2].coef > 0);
+});
+
 test("plain powers, a dot, and a zero term", () => {
   const terms = parseMonomial("t + 2t^3 − 0.5t");
   assert.ok(terms);

@@ -15,11 +15,24 @@ interface Props {
   figHeight?: number;
   /** its number on this page; the source figure stays in the title as provenance */
   n?: number;
-  /** /cubic-chains-simple/: a button that redraws the chain with fewer spans */
+  /** /cubic-chains-simple/: the formula buttons and the [simple] accept */
   simplify?: boolean;
+  /** the export folder this page reads; the simple page has its own set */
+  dir?: string;
+  /** the API prefix that serves that folder */
+  apiBase?: string;
 }
-const { e, note, page = "/cubic-chains/", figHeight, n, simplify = false } = Astro.props;
-const files = exportFiles(e.id);
+const {
+  e,
+  note,
+  page = "/cubic-chains/",
+  figHeight,
+  n,
+  simplify = false,
+  dir = "out/chebyshev",
+  apiBase = "/api/cubic-chain",
+} = Astro.props;
+const files = exportFiles(e.id, dir);
 
 const spansText = (): string => {
   if (e.kind === "working drawing") return "a working drawing";
@@ -48,7 +61,7 @@ const errorText = (): string => {
       {e.copyOf || e.zoom ? (
         <span class="cz-badge" title={e.copyOf ? `${e.zoom ? "a zoom of" : "a copy of"} ${e.copyOf}` : "a window on the curve, zoomed out"}>[CZ]</span>
       ) : null}
-      {e.underlay?.shown ? (
+      {simplify && e.underlay?.shown ? (
         <button
           type="button"
           class="chain-accept"
@@ -94,7 +107,7 @@ const errorText = (): string => {
     </p>
   )}
   {e.note && <p class="chain-note">{e.note}</p>}
-  {e.underlay?.shown ? (
+  {simplify && e.underlay?.shown ? (
     <p class="chain-note chain-underlay-note">
       the previous 0.1% chain is behind in 50% blue.{" "}
       {e.spanRule
@@ -111,7 +124,7 @@ const errorText = (): string => {
   </p>
   {simplify ? <p class="chain-simplified" data-for={e.id} hidden></p> : null}
   <p class="chain-files">
-    <a href={`/api/cubic-chain/${e.id}.svg`}>open the SVG</a>
+    <a href={`${apiBase}/${e.id}.svg`}>open the SVG</a>
     <span> · </span>
     <code>{files.svg}</code>
     {files.json && <><br /><code>{files.json}</code></>}

@@ -1,0 +1,193 @@
+{
+  "format": "curve-lab.cubic-chain/1",
+  "name": "c-0026",
+  "formula": {
+    "x": "x(t) = −8t + 48t² − 352/3t³ + 128t⁴ − 256/5t⁵",
+    "y": "y(t) = −6t + 16t² − 32/3t³",
+    "box": "t ∈ [0,1]; the record's printed formula"
+  },
+  "tier": "exact",
+  "derivedFrom": "formula",
+  "formulaKind": "polynomial",
+  "note": "built from the record's printed formula, not from its stored speed rows",
+  "pipeline": [
+    "the exact rows are the record",
+    "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",
+    "split by de Casteljau; each span matched by the cubic through its ends and end tangents",
+    "spans halved until the proven control-net bound is at most the tolerance"
+  ],
+  "tolerance": 0.001,
+  "maxSpans": 40,
+  "errorReference": "short side",
+  "referenceSize": 0.533333,
+  "box": {
+    "x0": -0.5333333333333333,
+    "y0": -0.6666666666666666,
+    "x1": 0,
+    "y1": 0,
+    "width": 0.5333333333333333,
+    "height": 0.6666666666666666
+  },
+  "bezierControls": {
+    "x": [
+      "0",
+      "-8/5",
+      "8/5",
+      "-32/15",
+      "16/15",
+      "-8/15"
+    ],
+    "y": [
+      "0",
+      "-6/5",
+      "-4/5",
+      "2/15",
+      "8/15",
+      "-2/3"
+    ]
+  },
+  "chain": {
+    "spans": 6,
+    "worstError": 0.0147159,
+    "worstPercentOfReference": 1.47159,
+    "controls": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          -0.178633,
+          -0.133975
+        ],
+        [
+          -0.286282,
+          -0.244017
+        ],
+        [
+          -0.353269,
+          -0.333333
+        ]
+      ],
+      [
+        [
+          -0.353269,
+          -0.333333
+        ],
+        [
+          -0.536282,
+          -0.57735
+        ],
+        [
+          -0.444338,
+          -0.666667
+        ],
+        [
+          -0.383333,
+          -0.666667
+        ]
+      ],
+      [
+        [
+          -0.383333,
+          -0.666667
+        ],
+        [
+          -0.3,
+          -0.666667
+        ],
+        [
+          -0.266667,
+          -0.5
+        ],
+        [
+          -0.266667,
+          -0.333333
+        ]
+      ],
+      [
+        [
+          -0.266667,
+          -0.333333
+        ],
+        [
+          -0.266667,
+          -0.166667
+        ],
+        [
+          -0.233333,
+          0
+        ],
+        [
+          -0.15,
+          0
+        ]
+      ],
+      [
+        [
+          -0.15,
+          0
+        ],
+        [
+          -0.088996,
+          0
+        ],
+        [
+          0.002949,
+          -0.089316
+        ],
+        [
+          -0.180064,
+          -0.333333
+        ]
+      ],
+      [
+        [
+          -0.180064,
+          -0.333333
+        ],
+        [
+          -0.247051,
+          -0.42265
+        ],
+        [
+          -0.354701,
+          -0.532692
+        ],
+        [
+          -0.533333,
+          -0.666667
+        ]
+      ]
+    ],
+    "splits": [
+      0,
+      0.066987,
+      0.25,
+      0.5,
+      0.75,
+      0.933013
+    ]
+  },
+  "spanRule": {
+    "rule": "spans <= highest position power + 1",
+    "degree": 5,
+    "target": 6,
+    "previousSpans": 14,
+    "previousWorstPercent": 0.04063,
+    "errorPercent": 1.47159
+  },
+  "underlay": {
+    "shown": true,
+    "spans": 14,
+    "worstPercent": 0.04063,
+    "colour": "#0000ff",
+    "opacity": 0.5,
+    "note": "the previous 0.1% chain, drawn behind in 50% blue"
+  },
+  "svg": {
+    "longSideMm": 100,
+    "widthMm": 81.62,
+    "heightMm": 100
+  }
+}

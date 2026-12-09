@@ -36,6 +36,7 @@ export interface PlateRow {
 }
 
 export interface Ledger {
+  dir: string;
   groups: LedgerGroup[];
   choosePages: ChoosePage[];
   notes: Map<string, LedgerNote>;
@@ -63,8 +64,8 @@ const ASKED = [
   ...["47", "48", "49", "50", "50b", "50c", "51", "52", "53", "54", "55", "57"].map((n) => `fig${n}`),
 ];
 
-export async function cubicLedger(self = "/cubic-chains/"): Promise<Ledger> {
-  const exports = cubicExports();
+export async function cubicLedger(self = "/cubic-chains/", exportDir = "out/chebyshev"): Promise<Ledger> {
+  const exports = cubicExports(exportDir);
   const figureNotes = (await readFigureNotes()).figures as Array<{
     id: string;
     page?: string;
@@ -264,6 +265,7 @@ export async function cubicLedger(self = "/cubic-chains/"): Promise<Ledger> {
   ];
 
   return {
+    dir: exportDir,
     groups,
     choosePages,
     notes,

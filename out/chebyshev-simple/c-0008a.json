@@ -1,0 +1,329 @@
+{
+  "format": "curve-lab.cubic-chain/1",
+  "name": "c-0008a",
+  "formula": {
+    "x": "x(t) = x(t) = 2t² − 4/3t³, the arm on t ∈ [0, 0.4500], mirrored in x = 0.2835",
+    "y": "y(t) = −2t + 2t²",
+    "box": "cut 10% each side of the middle, vertical mirror, apex 156.8°; the parent's printed formula"
+  },
+  "tier": "exact",
+  "derivedFrom": "formula",
+  "formulaKind": "polynomial",
+  "note": "the gothic arch: one arm of u-bowl and its mirror at the apex (y = -0.495 on the arm's end); built from the parent's formula, not its drawing.",
+  "pipeline": [
+    "each piece's own formula is the record",
+    "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",
+    "split by de Casteljau; each span matched by the cubic through its ends and end tangents",
+    "spans halved until the proven control-net bound is at most the tolerance",
+    "each piece placed by a rigid map (rotation or reflection), never a scale"
+  ],
+  "tolerance": 0.001,
+  "maxSpans": 200,
+  "errorReference": "short side of each piece's own box",
+  "spansTotal": 10,
+  "underlayShown": false,
+  "chains": [
+    {
+      "name": "u-bowl-gothic — the arm",
+      "tier": "exact",
+      "box": {
+        "x0": 0.02133333333333331,
+        "y0": 0.2200000000000001,
+        "x1": 3.3333333333333335,
+        "y1": 4,
+        "width": 3.3120000000000003,
+        "height": 3.78
+      },
+      "errorReference": "short side",
+      "referenceSize": 3.312,
+      "bezierControls": {
+        "x": [
+          "10/3",
+          "-2/3",
+          "-2/3",
+          "2/3",
+          "2/3"
+        ],
+        "y": [
+          "4",
+          "1",
+          "-2/3",
+          "-1",
+          "0"
+        ]
+      },
+      "chain": {
+        "spans": 5,
+        "worstError": 0,
+        "worstPercentOfReference": 0,
+        "controls": [
+          [
+            [
+              3.333333,
+              4
+            ],
+            [
+              3.104154,
+              3.828115
+            ],
+            [
+              2.889746,
+              3.661155
+            ],
+            [
+              2.689265,
+              3.499118
+            ]
+          ],
+          [
+            [
+              2.689265,
+              3.499118
+            ],
+            [
+              2.164397,
+              3.074901
+            ],
+            [
+              1.734978,
+              2.684433
+            ],
+            [
+              1.385821,
+              2.327716
+            ]
+          ],
+          [
+            [
+              1.385821,
+              2.327716
+            ],
+            [
+              0.954238,
+              1.886789
+            ],
+            [
+              0.645285,
+              1.497428
+            ],
+            [
+              0.430277,
+              1.159632
+            ]
+          ],
+          [
+            [
+              0.430277,
+              1.159632
+            ],
+            [
+              0.256332,
+              0.886349
+            ],
+            [
+              0.143876,
+              0.646817
+            ],
+            [
+              0.077721,
+              0.441034
+            ]
+          ],
+          [
+            [
+              0.077721,
+              0.441034
+            ],
+            [
+              0.052452,
+              0.362432
+            ],
+            [
+              0.033938,
+              0.288754
+            ],
+            [
+              0.021333,
+              0.22
+            ]
+          ]
+        ],
+        "splits": [
+          0,
+          0.095492,
+          0.345492,
+          0.654508,
+          0.904508
+        ]
+      },
+      "spanRule": {
+        "rule": "spans <= highest position power + 1",
+        "degree": 4,
+        "target": 5,
+        "previousSpans": 8,
+        "previousWorstPercent": 0,
+        "errorPercent": 0
+      }
+    },
+    {
+      "name": "u-bowl-gothic — the arm mirrored in the apex",
+      "tier": "exact",
+      "box": {
+        "x0": 0.02133333333333331,
+        "y0": 0.2200000000000001,
+        "x1": 3.3333333333333335,
+        "y1": 4,
+        "width": 3.3120000000000003,
+        "height": 3.78
+      },
+      "errorReference": "short side",
+      "referenceSize": 3.312,
+      "bezierControls": {
+        "x": [
+          "10/3",
+          "-2/3",
+          "-2/3",
+          "2/3",
+          "2/3"
+        ],
+        "y": [
+          "4",
+          "1",
+          "-2/3",
+          "-1",
+          "0"
+        ]
+      },
+      "placement": {
+        "matrix": [
+          -1,
+          0,
+          0,
+          1
+        ],
+        "shift": [
+          0.567,
+          0
+        ],
+        "note": "a rigid placement: p′ = matrix·p + shift (rotation, or reflection, never a scale); the chain's error is unchanged by it"
+      },
+      "chain": {
+        "spans": 5,
+        "worstError": 0,
+        "worstPercentOfReference": 0,
+        "controls": [
+          [
+            [
+              3.333333,
+              4
+            ],
+            [
+              3.104154,
+              3.828115
+            ],
+            [
+              2.889746,
+              3.661155
+            ],
+            [
+              2.689265,
+              3.499118
+            ]
+          ],
+          [
+            [
+              2.689265,
+              3.499118
+            ],
+            [
+              2.164397,
+              3.074901
+            ],
+            [
+              1.734978,
+              2.684433
+            ],
+            [
+              1.385821,
+              2.327716
+            ]
+          ],
+          [
+            [
+              1.385821,
+              2.327716
+            ],
+            [
+              0.954238,
+              1.886789
+            ],
+            [
+              0.645285,
+              1.497428
+            ],
+            [
+              0.430277,
+              1.159632
+            ]
+          ],
+          [
+            [
+              0.430277,
+              1.159632
+            ],
+            [
+              0.256332,
+              0.886349
+            ],
+            [
+              0.143876,
+              0.646817
+            ],
+            [
+              0.077721,
+              0.441034
+            ]
+          ],
+          [
+            [
+              0.077721,
+              0.441034
+            ],
+            [
+              0.052452,
+              0.362432
+            ],
+            [
+              0.033938,
+              0.288754
+            ],
+            [
+              0.021333,
+              0.22
+            ]
+          ]
+        ],
+        "splits": [
+          0,
+          0.095492,
+          0.345492,
+          0.654508,
+          0.904508
+        ]
+      },
+      "spanRule": {
+        "rule": "spans <= highest position power + 1",
+        "degree": 4,
+        "target": 5,
+        "previousSpans": 8,
+        "previousWorstPercent": 0,
+        "errorPercent": 0
+      }
+    }
+  ],
+  "svg": {
+    "longSideMm": 100,
+    "widthMm": 100,
+    "heightMm": 63.433
+  }
+}

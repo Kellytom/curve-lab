@@ -42,7 +42,7 @@
  * The SVG's long side is 100 mm; +y is up in the model and the flip happens once,
  * in the one group that holds every path.
  */
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { bezierToPower, elevate, powerToBezier, qText } from "../app/src/lib/bezier-form.ts";
@@ -655,7 +655,7 @@ function polynomialText(prefix: string, rows: Qa[]): string {
     const coef = qText(c);
     const term = k === 0 ? "" : k === 1 ? "t" : `t^${k}`;
     const body = k === 0 ? coef : `${coef === "1" ? "" : coef === "-1" ? "−" : `${coef}·`}${term}`;
-    parts.push((parts.length && !body.startsWith("−") ? "+ " : "") + body);
+    parts.push((parts.length && !/^[-−]/.test(body) ? "+ " : "") + body);
   });
   return `${prefix} = ${parts.join(" ") || "0"}`;
 }
@@ -1955,11 +1955,13 @@ let maxSpans = 40;
 let all = false;
 let exp = false;
 let every = false;
+let outDir = out;
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === "--all") all = true;
   else if (a === "--exp") exp = true;
   else if (a === "--every") every = true;
+  else if (a === "--out-dir") outDir = path.resolve(root, argv[++i]);
   else if (a === "--chosen") ids.push("--chosen");
   else if (a === "--tol") {
     const v = argv[++i];
@@ -1980,8 +1982,9 @@ for (let i = 0; i < argv.length; i++) {
 let wanted = all ? FIGURES.map((f) => f.id) : ids.length ? ids : CHOSEN;
 if (exp) wanted = EXP_SPECS.map((s) => s.id);
 if (every) {
-  // every export already on disk, by its own id: the rule reaches the whole ledger
-  wanted = readdirSync(out)
+  // every export already on disk, by its own id: the rule reaches the whole set
+  const from = existsSync(outDir) ? outDir : out;
+  wanted = readdirSync(from)
     .filter((f) => f.endsWith(".json"))
     .map((f) => f.replace(/\.json$/, ""));
 }
@@ -2092,7 +2095,7 @@ if (bad.length) {
   built = built.filter((f) => !failed.has(f.spec.id));
 }
 
-mkdirSync(out, { recursive: true });
+mkdirSync(outDir, { recursive: true });
 
 function placePoint(p: Pt, placement?: Placement): Pt {
   if (!placement) return p;
@@ -2164,12 +2167,26 @@ for (const f of built) {
     })
     .join("\n");
 
+  // The operator, 2026-12-09: a card presents x(t), y(t), never a speed pair. The Chebyshev
+  // figures are DEFINED as a pair (u, v); expanding their exact integral gives the position
+  // polynomial, so the card prints that instead of the integral it came from.
+  const shownFormula = (() => {
+    const piece0 = f.spec.pieces[0];
+    const single = f.pieces.length === 1;
+    const expand = (text: string, rows: Qa[] | undefined, letter: "x" | "y"): string =>
+      single && text.includes("∫") && Array.isArray(rows) && rows.length > 1 ? polynomialText(`${letter}(t)`, rows) : text;
+    return {
+      ...f.spec.formula,
+      x: expand(f.spec.formula.x, piece0?.xRows, "x"),
+      y: expand(f.spec.formula.y, piece0?.yRows, "y"),
+    };
+  })();
   const note = f.spec.note ? `\n     ${f.spec.note}.` : "";
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1"
      width="${f6(wMM)}mm" height="${f6(hMM)}mm"
      viewBox="0 0 ${f6(wMM)} ${f6(hMM)}">
-  <!-- ${f.spec.id}: ${f.spec.formula.x}; ${f.spec.formula.y} (${f.spec.formula.box}).${note}
+  <!-- ${f.spec.id}: ${shownFormula.x}; ${shownFormula.y} (${shownFormula.box}).${note}
        ${f.pieces.length === 1 ? `${f.pieces[0].spans.length} cubic spans` : `${f.pieces.map((p) => `${p.name}: ${p.spans.length} spans`).join("; ")}`},
        worst error ${(100 * f.worst).toFixed(4)}% of the ${f.pieces[0].referenceKind}; long side 100 mm.
        +y is up in the model; the flip happens once, in the group below. -->
@@ -2249,7 +2266,7 @@ ${paths}
           name: f.spec.id,
           ...(f.spec.title ? { title: f.spec.title } : {}),
           ...(f.spec.collection ? { collection: f.spec.collection } : {}),
-          formula: f.spec.formula,
+          formula: shownFormula,
           tier: f.pieces[0].tier,
           derivedFrom: f.pieces[0].derivedFrom,
           formulaKind: f.pieces[0].formulaKind,
@@ -2279,7 +2296,7 @@ ${paths}
           name: f.spec.id,
           ...(f.spec.title ? { title: f.spec.title } : {}),
           ...(f.spec.collection ? { collection: f.spec.collection } : {}),
-          formula: f.spec.formula,
+          formula: shownFormula,
           tier: f.pieces[0].tier,
           derivedFrom: f.pieces[0].derivedFrom,
           formulaKind: f.pieces[0].formulaKind,
@@ -2305,8 +2322,8 @@ ${paths}
           },
         };
 
-  writeFileSync(path.join(out, `${f.spec.id}.svg`), svg);
-  writeFileSync(path.join(out, `${f.spec.id}.json`), `${JSON.stringify(json, null, 2)}\n`);
+  writeFileSync(path.join(outDir, `${f.spec.id}.svg`), svg);
+  writeFileSync(path.join(outDir, `${f.spec.id}.json`), `${JSON.stringify(json, null, 2)}\n`);
   console.log(
     `${f.spec.id}: ${f.pieces.map((p) => `${p.spans.length} spans`).join(" + ")}, ` +
       `worst ${(100 * f.worst).toFixed(4)}% of the ${f.pieces[0].referenceKind}` +

@@ -14,8 +14,9 @@ import "../../styles/figure-choice.css";
 import { cubicLedger } from "../../lib/cubic-ledger.ts";
 import { ledgerLabel } from "../../lib/cubic-exports.ts";
 
-const { groups, choosePages, notes, elsewhere, platesWithoutChain, platesCount, tens } = await cubicLedger(
+const { groups, choosePages, notes, elsewhere, platesWithoutChain, platesCount, tens, dir } = await cubicLedger(
   "/cubic-chains-simple/",
+  "out/chebyshev-simple",
 );
 ---
 
@@ -180,7 +181,7 @@ const { groups, choosePages, notes, elsewhere, platesWithoutChain, platesCount, 
               </p>
             </article>
           ) : (
-            <CubicCard e={e} note={notes.get(e.id)} n={n ?? undefined} simplify page="/cubic-chains/" />
+            <CubicCard e={e} note={notes.get(e.id)} n={n ?? undefined} simplify page="/cubic-chains/" dir={dir} apiBase="/api/cubic-chain-simple" />
           ),
         )}
       </div>

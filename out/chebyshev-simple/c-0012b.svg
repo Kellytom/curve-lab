@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1"
+     width="91.550563mm" height="100mm"
+     viewBox="0 0 91.550563 100">
+  <!-- c-0012b: x = the record's 10-point Bezier x-controls, exact; y = the record's 10-point Bezier y-controls, exact (the stored Bernstein control points; t ∈ [0,1]).
+       9 cubic spans,
+       worst error 0.0677% of the short side; long side 100 mm.
+       +y is up in the model; the flip happens once, in the group below. -->
+  <g transform="translate(0 100) scale(1 -1)">
+    <path d="M 89.627486 93.824146 C 85.391154 94.961042, 81.29754 95.797925, 77.340695 96.390217 C 66.072555 98.076923, 55.897863 97.824182, 46.859192 96.355562 C 33.331864 94.157619, 22.326715 89.122562, 14.747266 82.918505 C 5.806697 75.600321, 1.923077 66.794794, 3.832727 59.683528 C 4.787553 56.127894, 7.143683 52.981927, 10.481575 50.250501 C 13.819467 47.519074, 18.137295 45.201254, 22.556443 42.857214 C 30.04919 38.882852, 37.805186 34.637046, 39.895247 27.22263 C 41.291781 22.268475, 40.09886 15.792, 35.071968 8.975221 C 33.306758 6.581487, 31.07731 4.174658, 28.360107 1.923077" fill="none" stroke="#000000" stroke-width="0.705556"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

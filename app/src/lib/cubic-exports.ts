@@ -169,8 +169,8 @@ const chainPieces = (j: ChainJson): ExportChain[] => {
   return [];
 };
 
-export function cubicExports(): CubicExport[] {
-  const dir = path.join(repoRoot(), "out", "chebyshev");
+export function cubicExports(exportDir = "out/chebyshev"): CubicExport[] {
+  const dir = path.join(repoRoot(), exportDir);
   if (!existsSync(dir)) return [];
   const ids = readdirSync(dir)
     .filter((f) => f.endsWith(".svg"))
@@ -187,19 +187,19 @@ export function cubicExports(): CubicExport[] {
   };
   ids.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 
-  return ids.map(exportFor);
+  return ids.map((id) => exportFor(id, exportDir));
 }
 
 /** one export by id, whether or not the ledger lists it (the fitted three are carried elsewhere) */
-export function cubicExport(id: string): CubicExport | null {
-  const dir = path.join(repoRoot(), "out", "chebyshev");
+export function cubicExport(id: string, exportDir = "out/chebyshev"): CubicExport | null {
+  const dir = path.join(repoRoot(), exportDir);
   if (!existsSync(path.join(dir, `${id}.svg`))) return null;
-  return exportFor(id);
+  return exportFor(id, exportDir);
 }
 
-function exportFor(id: string): CubicExport {
+function exportFor(id: string, exportDir = "out/chebyshev"): CubicExport {
   {
-    const dir = path.join(repoRoot(), "out", "chebyshev");
+    const dir = path.join(repoRoot(), exportDir);
     const raw = readFileSync(path.join(dir, `${id}.svg`), "utf8");
     const start = raw.indexOf("<svg");
     const end = raw.lastIndexOf("</svg>");
@@ -284,11 +284,10 @@ function exportFor(id: string): CubicExport {
 }
 
 /** the export's own files, for the links under a card */
-export function exportFiles(id: string): { svg: string; json: string | null } {
-  const dir = path.join("out", "chebyshev");
+export function exportFiles(id: string, exportDir = "out/chebyshev"): { svg: string; json: string | null } {
   return {
-    svg: `${dir}/${id}.svg`,
-    json: existsSync(path.join(repoRoot(), dir, `${id}.json`)) ? `${dir}/${id}.json` : null,
+    svg: `${exportDir}/${id}.svg`,
+    json: existsSync(path.join(repoRoot(), exportDir, `${id}.json`)) ? `${exportDir}/${id}.json` : null,
   };
 }
 

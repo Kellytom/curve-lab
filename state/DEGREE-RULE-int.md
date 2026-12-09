@@ -74,10 +74,11 @@ own: measure the object the record holds, not a nearby one.
 ## Reproduce
 
 ```sh
-node scripts/export_cubic_chain.ts --every     # apply the rule to every export on disk
+node scripts/export_cubic_chain.ts --every --out-dir out/chebyshev-simple   # apply the rule to its own set
 node scripts/degree_rule.ts                    # read the rule's own numbers; writes workbench/degree-rule.json
 node --test tests/js/cubic-exports.test.ts      # the rule and the blue chain
 ```
 
-The page and the button: `/cubic-chains/` and `/cubic-chains-simple/`; the script is
+The rule set lives in `out/chebyshev-simple/`, separate from the plain ledger's `out/chebyshev/`.
+The page and the button: `/cubic-chains-simple/`; the script is
 `app/src/scripts/chain-accept.ts`.

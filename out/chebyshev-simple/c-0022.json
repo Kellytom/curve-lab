@@ -1,0 +1,235 @@
+{
+  "format": "curve-lab.cubic-chain/1",
+  "name": "c-0022",
+  "formula": {
+    "x": "x(t) = −24t + 230t² − 3196/3t³ + 2664t⁴ − 18288/5t⁵ + 2592t⁶ − 5184/7t⁷",
+    "y": "y(t) = −10t + 46t² − 72t³ + 36t⁴",
+    "box": "t ∈ [0,1]; the record's printed formula"
+  },
+  "tier": "exact",
+  "derivedFrom": "formula",
+  "formulaKind": "polynomial",
+  "note": "built from the record's printed formula, not from its stored speed rows",
+  "pipeline": [
+    "the exact rows are the record",
+    "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",
+    "split by de Casteljau; each span matched by the cubic through its ends and end tangents",
+    "spans halved until the proven control-net bound is at most the tolerance"
+  ],
+  "tolerance": 0.001,
+  "maxSpans": 40,
+  "errorReference": "short side",
+  "referenceSize": 0.694442,
+  "box": {
+    "x0": -1.5047619047619047,
+    "y0": -0.6944416631933594,
+    "x1": 0,
+    "y1": 0,
+    "width": 1.5047619047619047,
+    "height": 0.6944416631933594
+  },
+  "bezierControls": {
+    "x": [
+      "0",
+      "-24/7",
+      "86/21",
+      "-118/15",
+      "668/105",
+      "-28/5",
+      "202/105",
+      "-158/105"
+    ],
+    "y": [
+      "0",
+      "-10/7",
+      "-2/3",
+      "8/35",
+      "8/35",
+      "-2/3",
+      "-10/7",
+      "0"
+    ]
+  },
+  "chain": {
+    "spans": 8,
+    "worstError": 0.01616894,
+    "worstPercentOfReference": 1.61689,
+    "controls": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          -0.304482,
+          -0.126867
+        ],
+        [
+          -0.499582,
+          -0.231548
+        ],
+        [
+          -0.633701,
+          -0.317862
+        ]
+      ],
+      [
+        [
+          -0.633701,
+          -0.317862
+        ],
+        [
+          -1.015641,
+          -0.563661
+        ],
+        [
+          -0.95614,
+          -0.661953
+        ],
+        [
+          -0.924528,
+          -0.6875
+        ]
+      ],
+      [
+        [
+          -0.924528,
+          -0.6875
+        ],
+        [
+          -0.877216,
+          -0.725734
+        ],
+        [
+          -0.843527,
+          -0.605629
+        ],
+        [
+          -0.846414,
+          -0.494638
+        ]
+      ],
+      [
+        [
+          -0.846414,
+          -0.494638
+        ],
+        [
+          -0.849819,
+          -0.363716
+        ],
+        [
+          -0.816162,
+          -0.25
+        ],
+        [
+          -0.752381,
+          -0.25
+        ]
+      ],
+      [
+        [
+          -0.752381,
+          -0.25
+        ],
+        [
+          -0.6886,
+          -0.25
+        ],
+        [
+          -0.654943,
+          -0.363716
+        ],
+        [
+          -0.658348,
+          -0.494638
+        ]
+      ],
+      [
+        [
+          -0.658348,
+          -0.494638
+        ],
+        [
+          -0.661235,
+          -0.605629
+        ],
+        [
+          -0.627546,
+          -0.725734
+        ],
+        [
+          -0.580234,
+          -0.6875
+        ]
+      ],
+      [
+        [
+          -0.580234,
+          -0.6875
+        ],
+        [
+          -0.548621,
+          -0.661953
+        ],
+        [
+          -0.489121,
+          -0.563661
+        ],
+        [
+          -0.87106,
+          -0.317862
+        ]
+      ],
+      [
+        [
+          -0.87106,
+          -0.317862
+        ],
+        [
+          -1.00518,
+          -0.231548
+        ],
+        [
+          -1.20028,
+          -0.126867
+        ],
+        [
+          -1.504762,
+          0
+        ]
+      ]
+    ],
+    "splits": [
+      0,
+      0.03806,
+      0.146447,
+      0.308658,
+      0.5,
+      0.691342,
+      0.853553,
+      0.96194
+    ]
+  },
+  "spanRule": {
+    "rule": "spans <= highest position power + 1",
+    "degree": 7,
+    "target": 8,
+    "previousSpans": 20,
+    "previousWorstPercent": 0.06982,
+    "errorPercent": 1.61689
+  },
+  "underlay": {
+    "shown": true,
+    "spans": 20,
+    "worstPercent": 0.06982,
+    "colour": "#0000ff",
+    "opacity": 0.5,
+    "note": "the previous 0.1% chain, drawn behind in 50% blue"
+  },
+  "svg": {
+    "longSideMm": 100,
+    "widthMm": 100,
+    "heightMm": 50.22
+  }
+}

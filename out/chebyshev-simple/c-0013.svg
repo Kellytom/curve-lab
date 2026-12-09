@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1"
+     width="59.354762mm" height="100mm"
+     viewBox="0 0 59.354762 100">
+  <!-- c-0013: x(t) = −8t + 16t² − 8t³; y(t) = −6t + 2t² + 10/3t³ (t ∈ [0,1]; the record's printed formula).
+     built from the record's printed formula, not from its stored speed rows.
+       4 cubic spans,
+       worst error 0.0000% of the short side; long side 100 mm.
+       +y is up in the model; the flip happens once, in the group below. -->
+  <g transform="translate(0 100) scale(1 -1)">
+    <path d="M 57.431685 98.076923 C 40.817268 85.61611, 29.0691 73.763577, 21.118214 62.96473 C 1.923077 36.894007, 4.860119 16.964609, 14.887807 9.443843 C 24.915495 1.923077, 42.03383 6.810942, 51.201279 30.374743 C 54.99856 40.135189, 57.431685 53.09992, 57.431685 69.714337" fill="none" stroke="#000000" stroke-width="0.705556"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

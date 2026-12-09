@@ -1,0 +1,143 @@
+{
+  "format": "curve-lab.cubic-chain/1",
+  "name": "c-0013",
+  "formula": {
+    "x": "x(t) = −8t + 16t² − 8t³",
+    "y": "y(t) = −6t + 2t² + 10/3t³",
+    "box": "t ∈ [0,1]; the record's printed formula"
+  },
+  "tier": "exact",
+  "derivedFrom": "formula",
+  "formulaKind": "polynomial",
+  "note": "built from the record's printed formula, not from its stored speed rows",
+  "pipeline": [
+    "the exact rows are the record",
+    "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",
+    "split by de Casteljau; each span matched by the cubic through its ends and end tangents",
+    "spans halved until the proven control-net bound is at most the tolerance"
+  ],
+  "tolerance": 0.001,
+  "maxSpans": 40,
+  "errorReference": "short side",
+  "referenceSize": 1.185184,
+  "box": {
+    "x0": -1.1851837968749999,
+    "y0": -2.16,
+    "x1": 0,
+    "y1": 0,
+    "width": 1.1851837968749999,
+    "height": 2.16
+  },
+  "bezierControls": {
+    "x": [
+      "0",
+      "-8/3",
+      "0",
+      "0"
+    ],
+    "y": [
+      "0",
+      "-2",
+      "-10/3",
+      "-2/3"
+    ]
+  },
+  "chain": {
+    "spans": 4,
+    "worstError": 0,
+    "worstPercentOfReference": 0,
+    "controls": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          -0.390524,
+          -0.292893
+        ],
+        [
+          -0.666667,
+          -0.571489
+        ],
+        [
+          -0.853553,
+          -0.825317
+        ]
+      ],
+      [
+        [
+          -0.853553,
+          -0.825317
+        ],
+        [
+          -1.304738,
+          -1.438113
+        ],
+        [
+          -1.235702,
+          -1.906557
+        ],
+        [
+          -1,
+          -2.083333
+        ]
+      ],
+      [
+        [
+          -1,
+          -2.083333
+        ],
+        [
+          -0.764298,
+          -2.26011
+        ],
+        [
+          -0.361929,
+          -2.14522
+        ],
+        [
+          -0.146447,
+          -1.59135
+        ]
+      ],
+      [
+        [
+          -0.146447,
+          -1.59135
+        ],
+        [
+          -0.057191,
+          -1.361929
+        ],
+        [
+          0,
+          -1.057191
+        ],
+        [
+          0,
+          -0.666667
+        ]
+      ]
+    ],
+    "splits": [
+      0,
+      0.146447,
+      0.5,
+      0.853553
+    ]
+  },
+  "spanRule": {
+    "rule": "spans <= highest position power + 1",
+    "degree": 3,
+    "target": 4,
+    "previousSpans": 8,
+    "previousWorstPercent": 0,
+    "errorPercent": 0
+  },
+  "svg": {
+    "longSideMm": 100,
+    "widthMm": 59.355,
+    "heightMm": 100
+  }
+}

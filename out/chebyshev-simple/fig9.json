@@ -1,0 +1,341 @@
+{
+  "format": "curve-lab.cubic-chain/1",
+  "name": "fig9",
+  "formula": {
+    "x": "x = T2(t) = 2t² − 1",
+    "y": "y = T3(t) = 4t³ − 3t",
+    "box": "one copy shifted to put the chord on the y-axis, the second reflected in x; t ∈ [−1,1]"
+  },
+  "tier": "exact",
+  "derivedFrom": "formula",
+  "formulaKind": "polynomial",
+  "pipeline": [
+    "each piece's own formula is the record",
+    "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",
+    "split by de Casteljau; each span matched by the cubic through its ends and end tangents",
+    "spans halved until the proven control-net bound is at most the tolerance",
+    "each piece placed by a rigid map (rotation or reflection), never a scale"
+  ],
+  "tolerance": 0.001,
+  "maxSpans": 40,
+  "errorReference": "short side of each piece's own box",
+  "spansTotal": 10,
+  "underlayShown": false,
+  "chains": [
+    {
+      "name": "legs up",
+      "tier": "exact",
+      "box": {
+        "x0": -1,
+        "y0": -1,
+        "x1": 1,
+        "y1": 1,
+        "width": 2,
+        "height": 2
+      },
+      "errorReference": "short side",
+      "referenceSize": 2,
+      "bezierControls": {
+        "x": [
+          "1",
+          "-1",
+          "-5/3",
+          "-1",
+          "1"
+        ],
+        "y": [
+          "-1",
+          "7/2",
+          "0",
+          "-7/2",
+          "1"
+        ]
+      },
+      "placement": {
+        "matrix": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "shift": [
+          -1,
+          0
+        ],
+        "note": "a rigid placement: p′ = matrix·p + shift (rotation, or reflection, never a scale); the chain's error is unchanged by it"
+      },
+      "chain": {
+        "spans": 5,
+        "worstError": 0,
+        "worstPercentOfReference": 0,
+        "controls": [
+          [
+            [
+              1,
+              -1
+            ],
+            [
+              0.745356,
+              -0.427051
+            ],
+            [
+              0.515028,
+              0
+            ],
+            [
+              0.309017,
+              0.309017
+            ]
+          ],
+          [
+            [
+              0.309017,
+              0.309017
+            ],
+            [
+              -0.230328,
+              1.118034
+            ],
+            [
+              -0.603006,
+              1.118034
+            ],
+            [
+              -0.809017,
+              0.809017
+            ]
+          ],
+          [
+            [
+              -0.809017,
+              0.809017
+            ],
+            [
+              -1.063661,
+              0.427051
+            ],
+            [
+              -1.063661,
+              -0.427051
+            ],
+            [
+              -0.809017,
+              -0.809017
+            ]
+          ],
+          [
+            [
+              -0.809017,
+              -0.809017
+            ],
+            [
+              -0.603006,
+              -1.118034
+            ],
+            [
+              -0.230328,
+              -1.118034
+            ],
+            [
+              0.309017,
+              -0.309017
+            ]
+          ],
+          [
+            [
+              0.309017,
+              -0.309017
+            ],
+            [
+              0.515028,
+              0
+            ],
+            [
+              0.745356,
+              0.427051
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "splits": [
+          0,
+          0.095492,
+          0.345492,
+          0.654508,
+          0.904508
+        ]
+      },
+      "spanRule": {
+        "rule": "spans <= highest position power + 1",
+        "degree": 4,
+        "target": 5,
+        "previousSpans": 8,
+        "previousWorstPercent": 0,
+        "errorPercent": 0
+      }
+    },
+    {
+      "name": "legs down",
+      "tier": "exact",
+      "box": {
+        "x0": -1,
+        "y0": -1,
+        "x1": 1,
+        "y1": 1,
+        "width": 2,
+        "height": 2
+      },
+      "errorReference": "short side",
+      "referenceSize": 2,
+      "bezierControls": {
+        "x": [
+          "1",
+          "-1",
+          "-5/3",
+          "-1",
+          "1"
+        ],
+        "y": [
+          "-1",
+          "7/2",
+          "0",
+          "-7/2",
+          "1"
+        ]
+      },
+      "placement": {
+        "matrix": [
+          -1,
+          0,
+          0,
+          1
+        ],
+        "shift": [
+          1,
+          0
+        ],
+        "note": "a rigid placement: p′ = matrix·p + shift (rotation, or reflection, never a scale); the chain's error is unchanged by it"
+      },
+      "chain": {
+        "spans": 5,
+        "worstError": 0,
+        "worstPercentOfReference": 0,
+        "controls": [
+          [
+            [
+              1,
+              -1
+            ],
+            [
+              0.745356,
+              -0.427051
+            ],
+            [
+              0.515028,
+              0
+            ],
+            [
+              0.309017,
+              0.309017
+            ]
+          ],
+          [
+            [
+              0.309017,
+              0.309017
+            ],
+            [
+              -0.230328,
+              1.118034
+            ],
+            [
+              -0.603006,
+              1.118034
+            ],
+            [
+              -0.809017,
+              0.809017
+            ]
+          ],
+          [
+            [
+              -0.809017,
+              0.809017
+            ],
+            [
+              -1.063661,
+              0.427051
+            ],
+            [
+              -1.063661,
+              -0.427051
+            ],
+            [
+              -0.809017,
+              -0.809017
+            ]
+          ],
+          [
+            [
+              -0.809017,
+              -0.809017
+            ],
+            [
+              -0.603006,
+              -1.118034
+            ],
+            [
+              -0.230328,
+              -1.118034
+            ],
+            [
+              0.309017,
+              -0.309017
+            ]
+          ],
+          [
+            [
+              0.309017,
+              -0.309017
+            ],
+            [
+              0.515028,
+              0
+            ],
+            [
+              0.745356,
+              0.427051
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "splits": [
+          0,
+          0.095492,
+          0.345492,
+          0.654508,
+          0.904508
+        ]
+      },
+      "spanRule": {
+        "rule": "spans <= highest position power + 1",
+        "degree": 4,
+        "target": 5,
+        "previousSpans": 8,
+        "previousWorstPercent": 0,
+        "errorPercent": 0
+      }
+    }
+  ],
+  "svg": {
+    "longSideMm": 100,
+    "widthMm": 100,
+    "heightMm": 55.94
+  }
+}

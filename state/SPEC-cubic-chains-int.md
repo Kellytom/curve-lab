@@ -200,7 +200,10 @@ these are the numbers i am talking about: x(t) = −363/25t + 2178/25t² − …
 (c-0002); also fig 29, 32, 49 etc."
 
 `/cubic-chains-simple/` is the same ledger — same groups, order, numbering, tables and cards — with
-two buttons on every card. The two pages share one definition: `app/src/lib/cubic-ledger.ts`.
+two formula buttons, the span rule, the 50% blue previous chain and `[simple]`. The two pages share
+one definition, `app/src/lib/cubic-ledger.ts`, and each reads its own export folder:
+`out/chebyshev/` is the 0.1% ledger and is not changed by the rule; `out/chebyshev-simple/` is the
+rule's set. The API follows: `/api/cubic-chain/` and `/api/cubic-chain-simple/`.
 
 - [x] **The two pages cannot drift.** Both call `cubicLedger()`; the simple page adds only the
   buttons. Check: `node app/scripts/check-pages.mjs /cubic-chains/ /cubic-chains-simple/` (both
