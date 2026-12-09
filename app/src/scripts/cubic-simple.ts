@@ -9,6 +9,7 @@
 import {
   parseMonomial,
   simplifyCoefficients,
+  simplifyScalar,
   simplifyTerms,
   type Simplified,
   type Term,
@@ -22,6 +23,9 @@ interface Axis {
   exact: string;
   orig: Term[] | null;
   out: Simplified | null;
+  /** [simplify c] produced the exact scalar form, not decimals */
+  scalarForm: boolean;
+  scalar?: string;
 }
 
 interface State {
@@ -101,6 +105,7 @@ function apply(card: HTMLElement, state: State): void {
   let kept = 0;
   let total = 0;
   let failed = 0;
+  const scalars: string[] = [];
   state.codes.slice(0, 2).forEach((code, i) => {
     const exact = state.exact[i];
     // the card prints `x(t) = …`; the label is kept, the body is what is simplified
@@ -108,17 +113,22 @@ function apply(card: HTMLElement, state: State): void {
     const prefix = label ? `${label[1]} ` : "";
     const body = label ? exact.slice(label[0].length) : exact;
     const orig = parseMonomial(body);
-    const out = state.f ? simplifyTerms(body) : simplifyCoefficients(body);
+    // [simplify c] first tries the exact scalar form; only a modest scalar is accepted.
+    // [simplify f] always drops terms, so it is a decimal sketch by construction.
+    let out: Simplified | null = state.f ? simplifyTerms(body) : simplifyScalar(body);
+    const scalarForm = Boolean(out?.exact);
+    if (!out) out = state.f ? simplifyTerms(body) : simplifyCoefficients(body);
     if (!orig || !out) {
       code.textContent = exact;
       failed += 1;
-      axes.push({ code, prefix, exact, orig: null, out: null });
+      axes.push({ code, prefix, exact, orig: null, out: null, scalarForm: false });
       return;
     }
+    if (scalarForm && out.scalar) scalars.push(out.scalar);
     code.textContent = prefix + out.text;
     kept += out.kept;
     total += out.total;
-    axes.push({ code, prefix, exact, orig, out });
+    axes.push({ code, prefix, exact, orig, out, scalarForm, scalar: out.scalar });
   });
 
   if (!readout) return;
@@ -131,10 +141,20 @@ function apply(card: HTMLElement, state: State): void {
   } else {
     costText = "the curve's size is not in the file, so the cost cannot be measured";
   }
-  const what = state.f ? `both axes: kept ${kept} of ${total} terms` : "every term kept on both axes";
+  const exactAxes = axes.filter((a) => a.scalarForm).length;
+  if (!state.f && exactAxes === 2) {
+    readout.hidden = false;
+    readout.textContent =
+      `every term kept, exact: the same curve, written as one scalar × integers` +
+      (scalars.length === 2 && scalars[0] !== scalars[1] ? ` (1/${scalars[0]} and 1/${scalars[1]})` : scalars[0] ? ` (1/${scalars[0]})` : "") +
+      `; the exact fraction formula is in the JSON` +
+      (failed ? ` — ${failed} axis could not be read as a monomial and is unchanged` : "");
+    return;
+  }
+  const what = state.f ? `both axes: kept ${kept} of ${total} terms` : "every term kept";
   readout.hidden = false;
   readout.textContent =
-    `${what}, coefficients to 3 decimals; ${costText}; the exact fraction formula is in the JSON` +
+    `${what}${!state.f && exactAxes ? " (one axis exact as a scalar × integers)" : ""}, coefficients to 3 decimals; ${costText}; the exact fraction formula is in the JSON` +
     (failed ? ` — ${failed} axis could not be read as a monomial and is unchanged` : "");
 }
 

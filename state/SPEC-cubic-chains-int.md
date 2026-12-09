@@ -208,9 +208,13 @@ rule's set. The API follows: `/api/cubic-chain/` and `/api/cubic-chain-simple/`.
 - [x] **The two pages cannot drift.** Both call `cubicLedger()`; the simple page adds only the
   buttons. Check: `node app/scripts/check-pages.mjs /cubic-chains/ /cubic-chains-simple/` (both
   routes are in the list).
-- [x] **`[simplify c]` shows the coefficients as decimals, every term kept.** The axis label
-  (`x(t) =`) is kept; the exact fraction formula stays in the export's JSON. Check:
-  `tests/js/simplify-formula.test.ts` on the operator's own x and y for c-0002.
+- [x] **`[simplify c]` writes the same curve exactly when it can, decimals otherwise.** It pulls
+  one scalar out of the coefficients (one scalar times integers) when the common denominator is at
+  most 1,000 and the largest integer at most 5,000 — e.g. `c-0010` x as `1/15 · (−120t + 720t² − …)`
+  — so no term changes; otherwise it writes decimals, and the readout states the movement. The axis
+  label (`x(t) =`) is kept; the exact fraction formula stays in the export's JSON. Check:
+  `tests/js/simplify-formula.test.ts` (the exact form, a decimal refused, a large scalar refused) and
+  the browser read of `c-0010` ("exact: the same curve") and `c-0002` (decimals, 0.00%).
 - [x] **`[simplify f]` drops the terms under 1% of the largest, shows decimals, and states how
   many of how many it kept across both axes.** The largest term is always kept. Check: the same
   test at a 10% share (5 of 9 terms), and the browser click on c-0002.

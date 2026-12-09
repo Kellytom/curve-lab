@@ -26,6 +26,10 @@ export interface Simplified {
   terms: Term[];
   /** for [simplify f]: the largest dropped term as a share of the largest term kept or dropped */
   largestDroppedShare?: number;
+  /** for [simplify c]: the exact form is one scalar times integers; no term changed */
+  exact?: boolean;
+  /** the scalar's denominator, when the exact form was used */
+  scalar?: string;
 }
 
 const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
@@ -113,5 +117,84 @@ export function simplifyTerms(text: string, share = 0.01, digits = 3): Simplifie
     total: parsed.length,
     terms: kept,
     largestDroppedShare: dropped.length ? Math.max(...dropped.map((t) => Math.abs(t.coef))) / max : 0,
+  };
+}
+
+
+// ---------------------------------------------------------------- the exact scalar form
+
+interface ExactTerm {
+  n: bigint;
+  d: bigint;
+  power: number;
+}
+
+const int = (v: string): bigint => BigInt(v);
+const bigGcd = (a: bigint, b: bigint): bigint => (b ? bigGcd(b, a % b) : a < 0n ? -a : a);
+const bigLcm = (a: bigint, b: bigint): bigint => (a / bigGcd(a, b)) * b;
+
+/**
+ * Read a monomial with exact rational coefficients. A decimal coefficient returns null:
+ * a decimal is a sample of a fraction, and this form is about being exact.
+ */
+export function parseMonomialExact(text: string): ExactTerm[] | null {
+  if (!text) return null;
+  const raw = text.trim().replace(/^[xy]\s*(?:\(\s*t\s*\))?\s*=\s*/, "");
+  if (/[()=∫Σ.]|cos|sin|\bw\b|\bu\b|[ₖ]/.test(raw)) return null;
+  const s = raw.replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/\+-/g, "-");
+  const out: ExactTerm[] = [];
+  for (const chunk of s.split(/(?=[+-])/).filter(Boolean)) {
+    const sign = chunk.startsWith("-") ? -1n : 1n;
+    const body = chunk.replace(/^[+-]/, "");
+    const m = /^(\d+(?:\/\d+)?)?(?:·|\*)?(t(?:\^(\d+)|([⁰¹²³⁴⁵⁶⁷⁸⁹]+))?)?$/.exec(body);
+    if (!m || body === "") return null;
+    const [, coefText, tText, caret, sup] = m;
+    let n = 1n;
+    let d = 1n;
+    if (coefText) {
+      const [a, b] = coefText.split("/");
+      n = int(a);
+      d = b ? int(b) : 1n;
+    }
+    let power = 0;
+    if (tText) {
+      if (caret) power = Number(caret);
+      else if (sup) power = Number([...sup].map((c) => SUP.indexOf(c)).join(""));
+      else power = 1;
+    }
+    out.push({ n: sign * n, d, power });
+  }
+  return out.length ? out : null;
+}
+
+/**
+ * Write the same curve as one scalar times integer coefficients — exact, no approximation.
+ * Used only when the common denominator is modest: a scalar of 1/126,000 with terms in the
+ * millions is not simpler, and the decimals are then the readable form.
+ */
+export function simplifyScalar(
+  text: string,
+  maxDenominator = 1000n,
+  maxInteger = 5000n,
+  digits = 3,
+): Simplified | null {
+  const exact = parseMonomialExact(text);
+  if (!exact) return null;
+  const terms = exact.filter((t) => t.n !== 0n);
+  if (!terms.length) return null;
+  const L = terms.reduce((acc, t) => bigLcm(acc, t.d), 1n);
+  if (L <= 1n || L > maxDenominator) return null;
+  const integers = terms.map((t) => ({ n: t.n * (L / t.d), d: 1n, power: t.power }));
+  const maxInt = integers.reduce((m, t) => (t.n < 0n ? -t.n : t.n) > m ? (t.n < 0n ? -t.n : t.n) : m, 0n);
+  if (maxInt > maxInteger) return null;
+  const numeric: Term[] = integers.map((t) => ({ coef: Number(t.n), power: t.power }));
+  const body = renderMonomial(numeric, digits);
+  return {
+    text: `1/${L} · (${body})`,
+    kept: terms.length,
+    total: terms.length,
+    terms: numeric,
+    exact: true,
+    scalar: L.toString(),
   };
 }

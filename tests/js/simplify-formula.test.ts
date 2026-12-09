@@ -7,6 +7,7 @@ import {
   parseMonomial,
   renderMonomial,
   simplifyCoefficients,
+  simplifyScalar,
   simplifyTerms,
 } from "../../app/src/lib/simplify-formula.ts";
 
@@ -89,4 +90,20 @@ test("plain powers, a dot, and a zero term", () => {
   assert.ok(clean);
   assert.equal(clean.text, "t");
   assert.equal(renderMonomial([{ coef: 1, power: 1 }]), "t");
+});
+
+
+test("[simplify c] is exact when the common denominator is modest", () => {
+  const out = simplifyScalar("−4/5t + 8/15t²");
+  assert.ok(out);
+  assert.equal(out.exact, true);
+  assert.equal(out.scalar, "15");
+  assert.equal(out.text, "1/15 · (−12t + 8t²)");
+});
+
+test("a scalar too large falls back to decimals, and a decimal is never called exact", () => {
+  const c0002 = "−363/25t + 2178/25t² − 3146/15t³ + 23353/100t⁴ − 13794/125t⁵ + 1936/75t⁶ − 1089/100t⁷ + 2057/400t⁸ − 121/150t⁹";
+  assert.equal(simplifyScalar(c0002), null); // 1/126,000 with terms in the millions
+  assert.equal(simplifyScalar("0.5t + 2t²"), null);
+  assert.equal(simplifyScalar("t + 2t²"), null); // already integers: nothing to pull out
 });
