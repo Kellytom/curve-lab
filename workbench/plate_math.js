@@ -1,3 +1,6 @@
+// SPEED ROWS ARE THE DERIVATIVE, NOT THE CURVE (operator, 2026-12-08; AGENTS.md THE SECOND RULE).
+// A curve is x(t), y(t) and an origin; speedX/speedY are its derivative. This file reads
+// them only as derivative data. On a sandbox page the rows are the INPUT the operator types; a description, an export or a figure must present the formula, never the pair.
 // Plate maths in JS: the saved curve, its character rails, the caps that close
 // the ribbon, and the cross/leaf/arch/frame designs.
 //
