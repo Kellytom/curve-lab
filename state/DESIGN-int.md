@@ -1980,6 +1980,15 @@ fractions give **37 of 40 equal**, with only `involute-fit`, `euler-fit` and `lo
 fits) differing. `redo.md` R7 is corrected in place, and the lesson is `AGENTS.md` THE SECOND RULE:
 a mathematical claim is computed before it is written down.
 
+**The page was the deep half of the fault.** Fixing the description generator changed nothing on
+`/plates` because the generated sentence had been **written into 212 database notes** in an earlier
+run, and the page printed the note. `app/scripts/clean-generated-notes.mjs` removed exactly that
+block (backup: `workbench/curve-notes.before-generated-clean.json`; no operator text was in it), and
+the plate now prints the curve's **formula**, computed exactly from the record's own data by
+`app/src/lib/formula.js` when the Note's `formula` slot is empty. `loadRegistry` also reads that slot.
+A generated sentence must never be written back into the operator's note: the note is their words,
+the description is generated on the page.
+
 **The warning is data, not prose.** Every record with a speed pair (220 of them) carries
 `speedNote`: "DO NOT USE FOR BEZIERS — these rows are the curve's derivative, not the curve…".
 `scripts/warn_speed_rows.ts` sets it and `--check` fails when a rows record loses it; the chain

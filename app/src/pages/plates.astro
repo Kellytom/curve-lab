@@ -7,6 +7,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { loadRegistry } from "../lib/registry.ts";
 import { repoRoot } from "../lib/gallery.js";
 import { isKept, provenanceFor } from "../lib/provenance.js";
+import { formulaFor } from "../lib/formula.js";
 import { orderPlates } from "../lib/plate-order.js";
 import { prisma } from "../lib/db.js";
 
@@ -19,7 +20,9 @@ const rows = orderPlates(registry.curves.filter((curve) => isKept(curve, byUid))
     uid: curve.uid,
     name: curve.name,
     provenance: provenanceFor(curve, byUid),
-    formula: curve.formula?.plain || "",
+    // the curve is its formula: the Note slot when it has one, else computed exactly from the
+    // record's own data (app/src/lib/formula.js). The speed rows are never the description.
+    formula: curve.formula?.plain || formulaFor(curve, {}).plain || "",
     turn: curve.transform?.degrees || 0,
     exported: existsSync(path.join(print, `${curve.uid}-3000-grey-300dpi.png`)),
     web: existsSync(path.join(repoRoot(), "app", "public", "plates-web", `${curve.uid}-1600-grey.png`)),

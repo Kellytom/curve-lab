@@ -62,6 +62,14 @@ export async function loadRegistry(base?: string): Promise<Registry> {
     record.savedName = note.name || null;
     // the note saved with the curve is the provenance the plates page prints
     if (note.note) record.note = note.note;
+    // the printed formula is a slot on the Note row; the plate prints it, never the speed rows
+    if (note.formula) {
+      try {
+        record.formula = JSON.parse(note.formula);
+      } catch {
+        /* a damaged slot is left alone; the formula box stays empty rather than wrong */
+      }
+    }
     if (note.perSide) record.perSide = note.perSide;
     if (note.borderTurn) record.borderTurn = note.borderTurn;
     if (note.offsets) record.offsets = note.offsets;

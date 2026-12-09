@@ -8,7 +8,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:02:11.787Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0001a",
@@ -16,12 +21,55 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": true,
    "widthPct": 1,
    "plus": 2,
+   "minus": 0,
    "profile": "bow",
-   "chosen": true,
+   "note": "variant of c-0001 (amper) · width 1% · bow plus 2.5 minus 0.1 · turn 0°",
    "updated": "2026-11-30T23:02:13.190Z"
+  },
+  {
+   "uid": "c-0001b",
+   "name": "amper-1200",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0001 (amper): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-04T01:27:44.634Z"
+  },
+  {
+   "uid": "c-0001c",
+   "name": "amper-500r",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0001 (amper): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-04T04:50:33.857Z"
+  },
+  {
+   "uid": "c-0001d",
+   "name": "tri-arch-500",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0001 (amper): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-04T06:33:05.201Z"
   },
   {
    "uid": "c-0002",
@@ -29,7 +77,13 @@
    "importance": 3,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.694Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0003",
@@ -37,7 +91,13 @@
    "importance": 4,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.698Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0004",
@@ -45,7 +105,13 @@
    "importance": 3,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.701Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0005",
@@ -53,7 +119,13 @@
    "importance": 3,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.704Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0006",
@@ -62,7 +134,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:02:37.298Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0007",
@@ -70,7 +147,13 @@
    "importance": 3,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.713Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0008",
@@ -78,7 +161,13 @@
    "importance": 2,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.716Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0008a",
@@ -86,11 +175,13 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
    "widthPct": 1,
    "plus": 2,
+   "minus": 0,
    "profile": "bow",
-   "updated": "2026-11-23T23:18:52.706Z"
+   "note": "gothic arch from c-0008 (u-bowl) · cut 10% each side of the middle · vertical mirror · apex 156.8° · 631 stored points, exact there, approximate between them",
+   "updated": "2026-12-09T00:12:15.522Z"
   },
   {
    "uid": "c-0009",
@@ -98,7 +189,13 @@
    "importance": 2,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.720Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0010",
@@ -107,7 +204,82 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:02:24.914Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
+  },
+  {
+   "uid": "c-0010b",
+   "name": "pringle",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": true,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0010 (m-arch): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-08T19:57:20.124Z"
+  },
+  {
+   "uid": "c-0010ba",
+   "name": "pringle-1200",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0010b (pringle): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-04T02:54:56.239Z"
+  },
+  {
+   "uid": "c-0010bb",
+   "name": "pringle-500r",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0010b (pringle): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-04T04:50:39.398Z"
+  },
+  {
+   "uid": "c-0010c",
+   "name": "m-arch-line-1200",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": true,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0010 (m-arch): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-08T19:57:21.623Z"
+  },
+  {
+   "uid": "c-0010d",
+   "name": "m-arch-line-500r",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0010 (m-arch): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-04T04:50:34.931Z"
   },
   {
    "uid": "c-0011",
@@ -115,7 +287,13 @@
    "importance": 2,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.727Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0012",
@@ -124,7 +302,82 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:02:41.841Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
+  },
+  {
+   "uid": "c-0012a",
+   "name": "squiggle",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": true,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0012 (m-coarse): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-08T19:57:40.715Z"
+  },
+  {
+   "uid": "c-0012b",
+   "name": "squiggle2",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": true,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0012 (m-coarse): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-08T19:57:39.391Z"
+  },
+  {
+   "uid": "c-0012c",
+   "name": "squiggle3",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": true,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0012 (m-coarse): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-08T19:57:42.636Z"
+  },
+  {
+   "uid": "c-0012d",
+   "name": "m-side-wave-1200",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": true,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0012 (m-coarse): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-08T19:57:45.873Z"
+  },
+  {
+   "uid": "c-0012e",
+   "name": "m-side-wave-500r",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": true,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0012 (m-coarse): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-08T19:57:47.455Z"
   },
   {
    "uid": "c-0013",
@@ -132,7 +385,13 @@
    "importance": 3,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.733Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0014",
@@ -140,8 +399,13 @@
    "importance": 8,
    "rotation": 0,
    "pieces": 1,
-   "border_uid": "c-0002",
-   "updated": "2026-11-22T22:32:35.736Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0015",
@@ -150,7 +414,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:03:08.656Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0016",
@@ -158,7 +427,13 @@
    "importance": 3,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.752Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0017",
@@ -167,7 +442,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:02:48.535Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0018",
@@ -176,7 +456,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:02:45.806Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0019",
@@ -184,9 +469,41 @@
    "importance": 2,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 21,
    "chosen": true,
-   "updated": "2026-11-30T23:03:10.107Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
+  },
+  {
+   "uid": "c-0019a",
+   "name": "knot-loop-6-1200",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": true,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0019 (knot-6): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-08T19:58:22.554Z"
+  },
+  {
+   "uid": "c-0019b",
+   "name": "knot-loop-6-500r",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": true,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0019 (knot-6): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-08T19:58:23.826Z"
   },
   {
    "uid": "c-0020",
@@ -194,7 +511,13 @@
    "importance": 2,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.766Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0021",
@@ -202,8 +525,13 @@
    "importance": 2,
    "rotation": 0,
    "pieces": 1,
-   "borderTurn": 90,
-   "updated": "2026-11-22T22:32:35.769Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0022",
@@ -212,7 +540,12 @@
    "rotation": 180,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:56:09.886Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0022a",
@@ -220,12 +553,153 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": true,
    "widthPct": 1,
    "plus": 2,
+   "minus": 0,
    "profile": "bow",
-   "chosen": true,
+   "note": "trimmed from c-0022 (wave3) · t 200/10001 → 9801/10001 · 675 stored points, exact there, approximate between them",
    "updated": "2026-11-30T22:57:08.075Z"
+  },
+  {
+   "uid": "c-0022b",
+   "name": "wave3-balance-500r",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-04T04:50:33.097Z"
+  },
+  {
+   "uid": "c-0022c",
+   "name": "wave3-nonic",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-03T23:57:15.284Z"
+  },
+  {
+   "uid": "c-0022d",
+   "name": "wave3-nonic-test",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-03T23:57:46.398Z"
+  },
+  {
+   "uid": "c-0022e",
+   "name": "wave3-simple",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-04T00:01:16.536Z"
+  },
+  {
+   "uid": "c-0022f",
+   "name": "wave3-simple-2",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-04T00:03:17.619Z"
+  },
+  {
+   "uid": "c-0022g",
+   "name": "wave-900x450",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-04T00:18:27.720Z"
+  },
+  {
+   "uid": "c-0022h",
+   "name": "wave-centred",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-04T00:29:41.220Z"
+  },
+  {
+   "uid": "c-0022i",
+   "name": "wave-12x12",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-04T00:59:19.788Z"
+  },
+  {
+   "uid": "c-0022j",
+   "name": "wave-1200",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-04T01:08:11.995Z"
+  },
+  {
+   "uid": "c-0022k",
+   "name": "wave3-balance-1200",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0022 (wave3): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-04T01:27:51.172Z"
   },
   {
    "uid": "c-0023",
@@ -233,7 +707,13 @@
    "importance": 2,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.774Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0024",
@@ -241,7 +721,13 @@
    "importance": 2,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.776Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0025",
@@ -249,7 +735,13 @@
    "importance": 3,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.781Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0026",
@@ -258,7 +750,40 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:03:17.055Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
+  },
+  {
+   "uid": "c-0026a",
+   "name": "w-arch-knot-big-1200",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": true,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0026 (w-arch): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-08T19:58:33.205Z"
+  },
+  {
+   "uid": "c-0026b",
+   "name": "w-arch-knot-big-500r",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": true,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of c-0026 (w-arch): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-08T19:58:34.864Z"
   },
   {
    "uid": "c-0027",
@@ -266,7 +791,13 @@
    "importance": 4,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.788Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0028",
@@ -275,7 +806,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:56:18.049Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0028a",
@@ -283,11 +819,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": true,
    "widthPct": 1,
    "plus": 2,
+   "minus": 0,
    "profile": "bow",
-   "chosen": true,
+   "note": "trimmed from c-0028 (lace-2-eight-3) · t 1/25 → 24/25 · 645 stored points, exact there, approximate between them",
    "updated": "2026-11-30T22:58:54.005Z"
   },
   {
@@ -297,7 +834,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:58:55.576Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0030",
@@ -306,7 +848,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:58:57.036Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0031",
@@ -314,15 +861,27 @@
    "importance": 3,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.798Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0032",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.800Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0033",
@@ -330,7 +889,13 @@
    "importance": 2,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.803Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0034",
@@ -338,7 +903,13 @@
    "importance": 10,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.805Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0035",
@@ -346,48 +917,83 @@
    "importance": 9,
    "rotation": 0,
    "pieces": 1,
-   "borderTurn": 90,
-   "updated": "2026-11-22T22:32:35.808Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0036",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.810Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0037",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.814Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0038",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.817Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0039",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.819Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0040",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.821Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0041",
@@ -395,15 +1001,27 @@
    "importance": 5,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.824Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0042",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.826Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0043",
@@ -412,23 +1030,40 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:01.798Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0044",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.831Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0045",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.833Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0046",
@@ -437,7 +1072,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:04.078Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0047",
@@ -445,7 +1085,13 @@
    "importance": 3,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.839Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0048",
@@ -453,39 +1099,69 @@
    "importance": 3,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.841Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0049",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.843Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0050",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.847Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0051",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.850Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0052",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.852Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0053",
@@ -493,15 +1169,27 @@
    "importance": 7,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.855Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0054",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.857Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0055",
@@ -510,7 +1198,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:03:26.107Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0056",
@@ -518,7 +1211,13 @@
    "importance": 9,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.861Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0057",
@@ -527,7 +1226,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:08.345Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0057a",
@@ -535,11 +1239,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": true,
    "widthPct": 1,
    "plus": 2,
+   "minus": 0,
    "profile": "bow",
-   "chosen": true,
+   "note": "trimmed from c-0057 (lace-1of12-1of3-1) · t 200/10001 → 9801/10001 · 675 stored points, exact there, approximate between them",
    "updated": "2026-11-30T22:59:10.024Z"
   },
   {
@@ -548,11 +1253,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": true,
    "widthPct": 1,
    "plus": 2,
+   "minus": 0,
    "profile": "bow",
-   "chosen": true,
+   "note": "trimmed from c-0057 (lace-1of12-1of3-1) · t 0 → 1 · 701 stored points, exact there, approximate between them",
    "updated": "2026-11-30T22:59:11.646Z"
   },
   {
@@ -561,11 +1267,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": true,
    "widthPct": 1,
    "plus": 2,
+   "minus": 0,
    "profile": "bow",
-   "chosen": true,
+   "note": "trimmed from c-0057b (lace-heart-drop-1-full) · t 200/10001 → 9801/10001 · 675 stored points, exact there, approximate between them",
    "updated": "2026-11-30T22:59:15.915Z"
   },
   {
@@ -575,7 +1282,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:17.555Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0058a",
@@ -583,11 +1295,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": true,
    "widthPct": 1,
    "plus": 2,
+   "minus": 0,
    "profile": "bow",
-   "chosen": true,
+   "note": "trimmed from c-0058 (lace-1of10-1of4-1) · t 1/25 → 24/25 · 645 stored points, exact there, approximate between them",
    "updated": "2026-11-30T22:59:19.038Z"
   },
   {
@@ -597,7 +1310,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:25.318Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0060",
@@ -606,7 +1324,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:26.968Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0061",
@@ -615,7 +1338,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:28.603Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0062",
@@ -624,7 +1352,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:34.210Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0063",
@@ -633,7 +1366,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:36.857Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0064",
@@ -642,7 +1380,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:39.086Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0065",
@@ -651,7 +1394,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:43.425Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0066",
@@ -660,7 +1408,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:45.356Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0067",
@@ -669,7 +1422,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:47.660Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0068",
@@ -678,7 +1436,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:51.957Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0069",
@@ -687,15 +1450,26 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:55.576Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0070",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.897Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0071",
@@ -704,7 +1478,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T22:59:56.994Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0072",
@@ -713,7 +1492,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:00:00.894Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0073",
@@ -722,7 +1506,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:00:02.076Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0074",
@@ -731,7 +1520,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:00:03.242Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0075",
@@ -740,15 +1534,26 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:00:14.886Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0076",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.910Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0077",
@@ -757,7 +1562,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:00:16.808Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0078",
@@ -766,47 +1576,82 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:00:18.626Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0079",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.917Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0080",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.920Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0081",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.922Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0082",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.925Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0083",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.926Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0084",
@@ -815,7 +1660,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:00:23.058Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0085",
@@ -824,7 +1674,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:00:24.551Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0086",
@@ -833,7 +1688,12 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:01:47.005Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0087",
@@ -842,31 +1702,54 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
-   "updated": "2026-11-30T23:00:26.187Z"
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0088",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.938Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "ph-3-4-5-rotated-mirror-slope-minus3of4 (c-0088) is a stored outline from the ph-symmetric family. It is stored as 401 points, made by the ph-symmetric construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:35.938Z"
   },
   {
    "uid": "c-0089",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.940Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "bend45-t1of2 (c-0089) is a stored outline from the septic family. It is stored as 321 points, made by the septic construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 2 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:35.940Z"
   },
   {
    "uid": "c-0090",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.942Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "bend45-b-1-t1of2 (c-0090) is a stored outline from the septic family. It is stored as 321 points, made by the septic construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 2 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:35.942Z"
   },
   {
    "uid": "c-0091",
@@ -874,7 +1757,13 @@
    "importance": 5,
    "rotation": -70,
    "pieces": 1,
-   "updated": "2026-11-30T22:51:10.923Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "loop-t1of2-3of4 (c-0091) is a stored outline from the septic family. It is stored as 321 points, made by the septic construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it -70.68° (the 45° diagonal carries √2, so the turn is not exact). The outside rail crosses itself 2 time(s); each crossing is a future cut point.",
+   "updated": "2026-12-08T19:57:00.422Z"
   },
   {
    "uid": "c-0092",
@@ -882,7 +1771,13 @@
    "importance": 5,
    "rotation": -48,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.946Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "loop-t1of3-2of3 (c-0092) is a stored outline from the septic family. It is stored as 321 points, made by the septic construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it -48.86° (the 45° diagonal carries √2, so the turn is not exact). The outside rail crosses itself 2 time(s); each crossing is a future cut point.",
+   "updated": "2026-12-08T19:57:02.820Z"
   },
   {
    "uid": "c-0093",
@@ -890,7 +1785,13 @@
    "importance": 5,
    "rotation": -49,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.949Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "loop-t1of4-3of4 (c-0093) is a stored outline from the septic family. It is stored as 321 points, made by the septic construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it -49.08° (the 45° diagonal carries √2, so the turn is not exact). The outside rail crosses itself 6 time(s); each crossing is a future cut point.",
+   "updated": "2026-12-08T19:57:03.952Z"
   },
   {
    "uid": "c-0094",
@@ -898,55 +1799,97 @@
    "importance": 5,
    "rotation": 0,
    "pieces": 1,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "cross-45deg-t1of4 (c-0094) is a stored outline from the septic family. It is stored as 321 points, made by the septic construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 6 time(s); each crossing is a future cut point.",
    "updated": "2026-11-22T22:32:35.951Z"
   },
   {
    "uid": "c-0095",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.954Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "term-a-plus-1 (c-0095) is a stored outline from the septic family. It is stored as 321 points, made by the septic construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:35.954Z"
   },
   {
    "uid": "c-0096",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.956Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "term-c-minus1 (c-0096) is a stored outline from the septic family. It is stored as 321 points, made by the septic construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:35.956Z"
   },
   {
    "uid": "c-0097",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.958Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "term-e-plus-1 (c-0097) is a stored outline from the septic family. It is stored as 321 points, made by the septic construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:35.958Z"
   },
   {
    "uid": "c-0098",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.960Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "term-a-c-e-mixed (c-0098) is a stored outline from the septic family. It is stored as 321 points, made by the septic construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:35.960Z"
   },
   {
    "uid": "c-0099",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.963Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "line-q-0 (c-0099) is a stored outline from the septic family. It is stored as 321 points, made by the septic construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:35.963Z"
   },
   {
    "uid": "c-0100",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.965Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "term-c-10-middle (c-0100) is a stored outline from the septic family. It is stored as 321 points, made by the septic construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:35.965Z"
   },
   {
    "uid": "c-0101",
@@ -954,263 +1897,461 @@
    "importance": 5,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.967Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "cross-2of5-4of5 (c-0101) is a stored outline from the solved-crossings family. It is stored as 321 points, made by the solved-crossings construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 2 time(s); each crossing is a future cut point.",
+   "updated": "2026-12-08T19:57:07.942Z"
   },
   {
    "uid": "c-0102",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.969Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "cross-1of5-4of5 (c-0102) is a stored outline from the solved-crossings family. It is stored as 321 points, made by the solved-crossings construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 2 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:35.969Z"
   },
   {
    "uid": "c-0103",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.972Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "cross-1of3-3of4 (c-0103) is a stored outline from the solved-crossings family. It is stored as 321 points, made by the solved-crossings construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 4 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:35.972Z"
   },
   {
    "uid": "c-0104",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.978Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "cross-1of4-3of4 (c-0104) is a stored outline from the solved-crossings family. It is stored as 321 points, made by the solved-crossings construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 6 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:35.978Z"
   },
   {
    "uid": "c-0105",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.980Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "cross-1of2-3of4 (c-0105) is a stored outline from the solved-crossings family. It is stored as 321 points, made by the solved-crossings construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 2 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:35.980Z"
   },
   {
    "uid": "c-0106",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.982Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "cross-1of3-2of3 (c-0106) is a stored outline from the solved-crossings family. It is stored as 321 points, made by the solved-crossings construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 2 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:35.982Z"
   },
   {
    "uid": "c-0107",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.985Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "cross-1of5-3of5 (c-0107) is a stored outline from the solved-crossings family. It is stored as 321 points, made by the solved-crossings construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 3 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:35.985Z"
   },
   {
    "uid": "c-0108",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.987Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "cross-2of5-3of5 (c-0108) is a stored outline from the solved-crossings family. It is stored as 321 points, made by the solved-crossings construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 2 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:35.987Z"
   },
   {
    "uid": "c-0109",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.989Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "weighted-balance-exp-balance-t1of4 (c-0109) is a stored outline from the weighted-balance family. It is stored as 321 points, made by the weighted-balance construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 1 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:35.989Z"
   },
   {
    "uid": "c-0110",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.991Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "weighted-balance-exp-balance-t1of2 (c-0110) is a stored outline from the weighted-balance family. It is stored as 321 points, made by the weighted-balance construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 1 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:35.991Z"
   },
   {
    "uid": "c-0111",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.994Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "weighted-balance-exp-balance-t3of4 (c-0111) is a stored outline from the weighted-balance family. It is stored as 321 points, made by the weighted-balance construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 1 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:35.994Z"
   },
   {
    "uid": "c-0112",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.997Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "weighted-balance-parabola-balance-t1of4 (c-0112) is a stored outline from the weighted-balance family. It is stored as 321 points, made by the weighted-balance construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 1 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:35.997Z"
   },
   {
    "uid": "c-0113",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:35.998Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "weighted-balance-parabola-balance-t1of2 (c-0113) is a stored outline from the weighted-balance family. It is stored as 321 points, made by the weighted-balance construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 1 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:35.998Z"
   },
   {
    "uid": "c-0114",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.002Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "weighted-balance-parabola-balance-t3of4 (c-0114) is a stored outline from the weighted-balance family. It is stored as 321 points, made by the weighted-balance construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 1 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:36.002Z"
   },
   {
    "uid": "c-0115",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.007Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "weighted-balance-flat-balance-t1of4 (c-0115) is a stored outline from the weighted-balance family. It is stored as 321 points, made by the weighted-balance construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 3 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:36.007Z"
   },
   {
    "uid": "c-0116",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.010Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "weighted-balance-flat-balance-t1of2 (c-0116) is a stored outline from the weighted-balance family. It is stored as 321 points, made by the weighted-balance construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 2 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:36.010Z"
   },
   {
    "uid": "c-0117",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.013Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "weighted-balance-flat-balance-t3of4 (c-0117) is a stored outline from the weighted-balance family. It is stored as 321 points, made by the weighted-balance construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.013Z"
   },
   {
    "uid": "c-0118",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.015Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "bounded-3-4-5-gentle (c-0118) is a stored outline from the bounded family. It is stored as 701 points, made by the bounded construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.015Z"
   },
   {
    "uid": "c-0119",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.017Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "bounded-3-4-5-crossed (c-0119) is a stored outline from the bounded family. It is stored as 701 points, made by the bounded construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.017Z"
   },
   {
    "uid": "c-0120",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.020Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "bounded-5-12-13-gentle (c-0120) is a stored outline from the bounded family. It is stored as 701 points, made by the bounded construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.020Z"
   },
   {
    "uid": "c-0121",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.022Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "bounded-5-12-13-crossed (c-0121) is a stored outline from the bounded family. It is stored as 701 points, made by the bounded construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.022Z"
   },
   {
    "uid": "c-0122",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.024Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "bounded-8-15-17-crossed (c-0122) is a stored outline from the bounded family. It is stored as 701 points, made by the bounded construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.024Z"
   },
   {
    "uid": "c-0123",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.026Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "bounded-3-4-5-tight (c-0123) is a stored outline from the bounded family. It is stored as 701 points, made by the bounded construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.026Z"
   },
   {
    "uid": "c-0124",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.029Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "bounded-limacon-1-plus-2cos (c-0124) is a stored outline from the bounded family. It is stored as 701 points, made by the bounded construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 1 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:36.029Z"
   },
   {
    "uid": "c-0125",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.033Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "bounded-limacon-1-plus-3cos (c-0125) is a stored outline from the bounded family. It is stored as 701 points, made by the bounded construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 1 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:36.033Z"
   },
   {
    "uid": "c-0126",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.036Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "bounded-limacon-2-plus-3cos (c-0126) is a stored outline from the bounded family. It is stored as 701 points, made by the bounded construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 1 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:36.036Z"
   },
   {
    "uid": "c-0127",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.038Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "mobile-two-vanes-1-1of2 (c-0127) is a stored outline from the mobile family. It is stored as 601 points, made by the mobile construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.038Z"
   },
   {
    "uid": "c-0128",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.041Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "mobile-two-vanes-1-1of3 (c-0128) is a stored outline from the mobile family. It is stored as 601 points, made by the mobile construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.041Z"
   },
   {
    "uid": "c-0129",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.044Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "mobile-three-vanes-1-1of2-1of4 (c-0129) is a stored outline from the mobile family. It is stored as 601 points, made by the mobile construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.044Z"
   },
   {
    "uid": "c-0130",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.046Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "mobile-three-vanes-big-small (c-0130) is a stored outline from the mobile family. It is stored as 601 points, made by the mobile construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.046Z"
   },
   {
    "uid": "c-0131",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.051Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "mobile-exact-one-vane-3-4-5 (c-0131) is a stored outline from the mobile-exact family. It is stored as 721 points, made by the mobile-exact construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.051Z"
   },
   {
    "uid": "c-0132",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.053Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "mobile-exact-3-4-5-plus-half-2-turns (c-0132) is a stored outline from the mobile-exact family. It is stored as 721 points, made by the mobile-exact construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.053Z"
   },
   {
    "uid": "c-0133",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.056Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "mobile-exact-3-4-5-plus-third-3-turns (c-0133) is a stored outline from the mobile-exact family. It is stored as 721 points, made by the mobile-exact construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.056Z"
   },
   {
    "uid": "c-0134",
@@ -1218,191 +2359,335 @@
    "importance": 5,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.058Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "mobile-exact-1-1of2-1of5-1-2-5 (c-0134) is a stored outline from the mobile-exact family. It is stored as 721 points, made by the mobile-exact construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-12-08T19:57:08.994Z"
   },
   {
    "uid": "c-0135",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.060Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "mobile-arcs-arc-0-to-1of2 (c-0135) is a stored outline from the mobile-arcs family. It is stored as 481 points, made by the mobile-arcs construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.060Z"
   },
   {
    "uid": "c-0136",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.064Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "mobile-arcs-arc-minus1of2-to-1of2 (c-0136) is a stored outline from the mobile-arcs family. It is stored as 481 points, made by the mobile-arcs construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.064Z"
   },
   {
    "uid": "c-0137",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.066Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "mobile-arcs-arc-0-to-1 (c-0137) is a stored outline from the mobile-arcs family. It is stored as 481 points, made by the mobile-arcs construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.066Z"
   },
   {
    "uid": "c-0138",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.069Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "mobile-arcs-arc-minus1-to-1 (c-0138) is a stored outline from the mobile-arcs family. It is stored as 481 points, made by the mobile-arcs construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.069Z"
   },
   {
    "uid": "c-0139",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.073Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "rose-k-2-a-1-b-1 (c-0139) is a stored outline from the roses-rational family. It is stored as 721 points, made by the roses-rational construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.073Z"
   },
   {
    "uid": "c-0140",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.075Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "rose-k-2-a-1-b-minus1 (c-0140) is a stored outline from the roses-rational family. It is stored as 721 points, made by the roses-rational construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.075Z"
   },
   {
    "uid": "c-0141",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.076Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "rose-k-3-a-1-b-1 (c-0141) is a stored outline from the roses-rational family. It is stored as 721 points, made by the roses-rational construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 2 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:36.076Z"
   },
   {
    "uid": "c-0142",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.079Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "rose-k-4-a-1-b-1 (c-0142) is a stored outline from the roses-rational family. It is stored as 721 points, made by the roses-rational construction; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 2 time(s); each crossing is a future cut point.",
+   "updated": "2026-11-22T22:32:36.079Z"
   },
   {
    "uid": "c-0143",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.081Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "graphs-y-x-2-as-t2-cover (c-0143) is a stored outline from the graphs family. It is stored as 241 points; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
+   "updated": "2026-11-22T22:32:36.081Z"
   },
   {
    "uid": "c-0144",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.083Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0145",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.085Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0146",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.088Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0147",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.091Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0148",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.094Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0149",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.097Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0150",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.099Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0151",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.102Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0152",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.105Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0153",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.107Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0154",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.110Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0155",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.114Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0156",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.116Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0157",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.120Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0158",
@@ -1410,23 +2695,41 @@
    "importance": 2,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.122Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0159",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.125Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0160",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.127Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0161",
@@ -1434,15 +2737,27 @@
    "importance": 9,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.130Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0162",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.133Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0163",
@@ -1450,15 +2765,27 @@
    "importance": 9,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.136Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0164",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.138Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0165",
@@ -1466,55 +2793,97 @@
    "importance": 6,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.140Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0166",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.143Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0167",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.145Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0168",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.147Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0169",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.150Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0170",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.152Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0171",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.156Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0172",
@@ -1522,7 +2891,13 @@
    "importance": 7,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.158Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0173",
@@ -1530,23 +2905,41 @@
    "importance": 10,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.162Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0174",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.165Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0175",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.167Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0176",
@@ -1554,7 +2947,13 @@
    "importance": 4,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.169Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0177",
@@ -1562,7 +2961,13 @@
    "importance": 3,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.172Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0178",
@@ -1570,7 +2975,13 @@
    "importance": 4,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.174Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0179",
@@ -1578,247 +2989,433 @@
    "importance": 2,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.176Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0180",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.180Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0181",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.182Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0182",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.185Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0183",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.187Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0184",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.189Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0185",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.192Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0186",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.194Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0187",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.197Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0188",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.199Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0189",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.201Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0190",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.203Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0191",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.206Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0192",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.208Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0193",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.210Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0194",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.213Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0195",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.216Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0196",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.218Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0197",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.222Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0198",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.225Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0199",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.227Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0200",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.229Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0201",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.231Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0202",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.233Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0203",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.236Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0204",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.239Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0205",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.247Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0206",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.249Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0207",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.252Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0208",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.254Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0209",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.257Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0210",
@@ -1826,15 +3423,27 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.259Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0211",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.261Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0212",
@@ -1842,7 +3451,13 @@
    "importance": 8,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.264Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0213",
@@ -1850,31 +3465,55 @@
    "importance": 5,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.267Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0214",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.269Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0215",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.271Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0216",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.274Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0217",
@@ -1882,23 +3521,41 @@
    "importance": 9,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.276Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0218",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.278Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0219",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.280Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0220",
@@ -1906,87 +3563,153 @@
    "importance": 3,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.282Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0221",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.284Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0222",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.287Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0223",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.290Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0224",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.292Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0225",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.294Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0226",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.296Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0227",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.298Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0228",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.301Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0229",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.303Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0230",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.306Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0231",
@@ -1994,39 +3717,69 @@
    "importance": 10,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.308Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0232",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.310Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0233",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.313Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0234",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.316Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0235",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.319Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0236",
@@ -2034,199 +3787,349 @@
    "importance": 10,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.321Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0237",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.323Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0238",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.325Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0239",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.327Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0240",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.330Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0241",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.332Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0242",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.334Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0243",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.337Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0244",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.340Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0245",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.342Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0246",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.344Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0247",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.347Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0248",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.349Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0249",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.351Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0250",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.353Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0251",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.356Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0252",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.359Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0253",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.361Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0254",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.363Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0255",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.366Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0256",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.373Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0257",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.376Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0258",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.379Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0259",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.381Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0260",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.383Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0261",
@@ -2234,15 +4137,27 @@
    "importance": 3,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.386Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0262",
+   "name": null,
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.389Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0263",
@@ -2250,7 +4165,13 @@
    "importance": 9,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.391Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0264",
@@ -2258,7 +4179,13 @@
    "importance": 9,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.393Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0265",
@@ -2266,7 +4193,13 @@
    "importance": 9,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.396Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0266",
@@ -2274,7 +4207,13 @@
    "importance": 9,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.399Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0267",
@@ -2282,7 +4221,13 @@
    "importance": 9,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.401Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0268",
@@ -2290,7 +4235,13 @@
    "importance": 9,
    "rotation": 0,
    "pieces": 1,
-   "updated": "2026-11-22T22:32:36.405Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": null,
+   "updated": "2026-12-09T01:51:24.958Z"
   },
   {
    "uid": "c-0269",
@@ -2298,8 +4249,13 @@
    "importance": 8,
    "rotation": 0,
    "pieces": 1,
-   "chosen": true,
-   "updated": "2026-11-30T23:01:58.201Z"
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "mobile-k3-equal (c-0269) is a stored outline from the mobile-k3 family. It is stored as 901 points; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 1 time(s); each crossing is a future cut point.",
+   "updated": "2026-12-09T00:14:34.333Z"
   },
   {
    "uid": "c-0270",
@@ -2308,6 +4264,11 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "lens-56-783-785 (c-0270) is a stored outline from the lens family. It is stored as 89 points; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
    "updated": "2026-11-30T23:02:04.598Z"
   },
   {
@@ -2317,6 +4278,11 @@
    "rotation": 0,
    "pieces": 1,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "four-fold-56-783-785 (c-0271) is a stored outline from the four-fold family. It is stored as 89 points; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly.",
    "updated": "2026-11-30T23:02:07.854Z"
   },
   {
@@ -2325,6 +4291,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "lace-2-eight-3-circle-parameter (c-0272) is a stored outline from the lace family. It is stored as 61 points; the exact points are in the registry. No exact measurement is recorded yet for this curve. The plate turns it 0° exactly. The outside rail crosses itself 5 time(s); each crossing is a future cut point.",
    "updated": "2026-11-22T22:32:36.416Z"
   },
   {
@@ -2333,7 +4305,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-1 (NW-1), mirrored across the line y = x. x = cos^1(t), y = sin^3(t)",
    "updated": "2026-11-22T21:00:48.663Z"
   },
   {
@@ -2342,7 +4319,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-1 (SE-1), mirrored across the line y = x. x = cos^1(t), y = sin^3(t)",
    "updated": "2026-11-22T21:00:48.666Z"
   },
   {
@@ -2351,10 +4333,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
    "widthPct": 1,
    "plus": 2,
+   "minus": 0,
    "profile": "bow",
+   "note": "cut from c-0274 (double-1-se-1) at cusp undefined · kept the long arc · 63 stored points, exact there, approximate between them",
    "updated": "2026-11-24T12:12:07.627Z"
   },
   {
@@ -2363,10 +4347,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
    "widthPct": 1,
    "plus": 2,
+   "minus": 0,
    "profile": "bow",
+   "note": "cut from c-0274 (double-1-se-1) at cusp undefined · kept the long arc · 63 stored points, exact there, approximate between them",
    "updated": "2026-11-24T12:12:38.487Z"
   },
   {
@@ -2375,7 +4361,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-10 (NW-1), mirrored across the line y = x. x = cos^5(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.668Z"
   },
   {
@@ -2384,7 +4375,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-10 (SE-1), mirrored across the line y = x. x = cos^5(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.671Z"
   },
   {
@@ -2393,7 +4389,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-11 (NW-1), mirrored across the line y = x. x = cos^1(t), y = sin^3(t)",
    "updated": "2026-11-22T21:00:48.673Z"
   },
   {
@@ -2402,7 +4403,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-11 (SE-1), mirrored across the line y = x. x = cos^1(t), y = sin^3(t)",
    "updated": "2026-11-22T21:00:48.676Z"
   },
   {
@@ -2411,7 +4417,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-12 (NW-1), mirrored across the line y = x. x = cos^1(t), y = sin^5(t)",
    "updated": "2026-11-22T21:00:48.678Z"
   },
   {
@@ -2420,7 +4431,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-12 (SE-1), mirrored across the line y = x. x = cos^1(t), y = sin^5(t)",
    "updated": "2026-11-22T21:00:48.680Z"
   },
   {
@@ -2429,7 +4445,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-13 (NW-1), mirrored across the line y = x. x = cos^1(t), y = sin^7(t)",
    "updated": "2026-11-22T21:00:48.682Z"
   },
   {
@@ -2438,7 +4459,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-13 (SE-1), mirrored across the line y = x. x = cos^1(t), y = sin^7(t)",
    "updated": "2026-11-22T21:00:48.684Z"
   },
   {
@@ -2447,7 +4473,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-14 (NW-1), mirrored across the line y = x. x = cos^3(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.687Z"
   },
   {
@@ -2456,7 +4487,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-14 (SE-1), mirrored across the line y = x. x = cos^3(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.689Z"
   },
   {
@@ -2465,7 +4501,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-15 (NW-1), mirrored across the line y = x. x = cos^5(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.692Z"
   },
   {
@@ -2474,7 +4515,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-15 (SE-1), mirrored across the line y = x. x = cos^5(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.694Z"
   },
   {
@@ -2483,7 +4529,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-16 (NW-1), mirrored across the line y = x. x = cos^7(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.697Z"
   },
   {
@@ -2492,7 +4543,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-16 (SE-1), mirrored across the line y = x. x = cos^7(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.699Z"
   },
   {
@@ -2501,8 +4557,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-17 (NW-1), mirrored across the line y = x. x = cos^1(t), y = sin^3(t)",
    "updated": "2026-11-30T23:00:43.042Z"
   },
   {
@@ -2511,7 +4571,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-17 (SE-1), mirrored across the line y = x. x = cos^1(t), y = sin^3(t)",
    "updated": "2026-11-22T21:00:48.704Z"
   },
   {
@@ -2520,7 +4585,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-18 (NW-1), mirrored across the line y = x. x = cos^1(t), y = sin^5(t)",
    "updated": "2026-11-22T21:00:48.707Z"
   },
   {
@@ -2529,7 +4599,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-18 (SE-1), mirrored across the line y = x. x = cos^1(t), y = sin^5(t)",
    "updated": "2026-11-22T21:00:48.710Z"
   },
   {
@@ -2538,7 +4613,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-19 (NW-1), mirrored across the line y = x. x = cos^1(t), y = sin^7(t)",
    "updated": "2026-11-22T21:00:48.712Z"
   },
   {
@@ -2547,7 +4627,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-19 (SE-1), mirrored across the line y = x. x = cos^1(t), y = sin^7(t)",
    "updated": "2026-11-22T21:00:48.714Z"
   },
   {
@@ -2556,7 +4641,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-2 (NW-1), mirrored across the line y = x. x = cos^1(t), y = sin^5(t)",
    "updated": "2026-11-22T21:00:48.716Z"
   },
   {
@@ -2565,7 +4655,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-2 (SE-1), mirrored across the line y = x. x = cos^1(t), y = sin^5(t)",
    "updated": "2026-11-22T21:00:48.719Z"
   },
   {
@@ -2574,7 +4669,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-20 (NW-1), mirrored across the line y = x. x = cos^3(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.721Z"
   },
   {
@@ -2583,8 +4683,13 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-22T21:00:48.724Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-20 (SE-1), mirrored across the line y = x. x = cos^3(t), y = sin^1(t)",
+   "updated": "2026-12-08T19:52:08.920Z"
   },
   {
    "uid": "c-0299",
@@ -2592,7 +4697,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-21 (NW-1), mirrored across the line y = x. x = cos^5(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.726Z"
   },
   {
@@ -2601,7 +4711,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-21 (SE-1), mirrored across the line y = x. x = cos^5(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.729Z"
   },
   {
@@ -2610,7 +4725,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-22 (NW-1), mirrored across the line y = x. x = cos^7(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.731Z"
   },
   {
@@ -2619,7 +4739,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-22 (SE-1), mirrored across the line y = x. x = cos^7(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.733Z"
   },
   {
@@ -2628,8 +4753,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-23 (NW-1), mirrored across the line y = x. x = cos^1(t), y = sin^3(t)",
    "updated": "2026-11-30T23:00:50.837Z"
   },
   {
@@ -2638,7 +4767,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-23 (SE-1), mirrored across the line y = x. x = cos^1(t), y = sin^3(t)",
    "updated": "2026-11-22T21:00:48.738Z"
   },
   {
@@ -2647,7 +4781,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-24 (NW-1), mirrored across the line y = x. x = cos^1(t), y = sin^5(t)",
    "updated": "2026-11-22T21:00:48.740Z"
   },
   {
@@ -2656,7 +4795,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-24 (SE-1), mirrored across the line y = x. x = cos^1(t), y = sin^5(t)",
    "updated": "2026-11-22T21:00:48.743Z"
   },
   {
@@ -2665,7 +4809,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-25 (NW-1), mirrored across the line y = x. x = cos^1(t), y = sin^7(t)",
    "updated": "2026-11-22T21:00:48.746Z"
   },
   {
@@ -2674,7 +4823,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-25 (SE-1), mirrored across the line y = x. x = cos^1(t), y = sin^7(t)",
    "updated": "2026-11-22T21:00:48.748Z"
   },
   {
@@ -2683,7 +4837,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-26 (SE-1), mirrored across the line y = x. x = cos^3(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.750Z"
   },
   {
@@ -2692,8 +4851,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-26 (SE-2), mirrored across the line y = x. x = cos^3(t), y = sin^1(t)",
    "updated": "2026-11-30T23:00:58.595Z"
   },
   {
@@ -2702,7 +4865,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-27 (SE-1), mirrored across the line y = x. x = cos^5(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.755Z"
   },
   {
@@ -2711,8 +4879,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-27 (SE-2), mirrored across the line y = x. x = cos^5(t), y = sin^1(t)",
    "updated": "2026-11-30T23:01:01.786Z"
   },
   {
@@ -2721,7 +4893,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-28 (NW-1), mirrored across the line y = x. x = cos^7(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.761Z"
   },
   {
@@ -2730,7 +4907,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-28 (SE-1), mirrored across the line y = x. x = cos^7(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.763Z"
   },
   {
@@ -2739,7 +4921,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-3 (NW-1), mirrored across the line y = x. x = cos^1(t), y = sin^7(t)",
    "updated": "2026-11-22T21:00:48.765Z"
   },
   {
@@ -2748,7 +4935,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-3 (SE-1), mirrored across the line y = x. x = cos^1(t), y = sin^7(t)",
    "updated": "2026-11-22T21:00:48.768Z"
   },
   {
@@ -2757,7 +4949,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-4 (NW-1), mirrored across the line y = x. x = cos^3(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.770Z"
   },
   {
@@ -2766,7 +4963,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-4 (SE-1), mirrored across the line y = x. x = cos^3(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.772Z"
   },
   {
@@ -2775,7 +4977,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-5 (NW-1), mirrored across the line y = x. x = cos^5(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.774Z"
   },
   {
@@ -2784,7 +4991,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-5 (SE-1), mirrored across the line y = x. x = cos^5(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.776Z"
   },
   {
@@ -2793,7 +5005,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-6 (NW-1), mirrored across the line y = x. x = cos^7(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.780Z"
   },
   {
@@ -2802,7 +5019,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-6 (SE-1), mirrored across the line y = x. x = cos^7(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.784Z"
   },
   {
@@ -2811,7 +5033,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-7 (NW-1), mirrored across the line y = x. x = cos^1(t), y = sin^3(t)",
    "updated": "2026-11-22T21:00:48.786Z"
   },
   {
@@ -2820,7 +5047,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-7 (SE-1), mirrored across the line y = x. x = cos^1(t), y = sin^3(t)",
    "updated": "2026-11-22T21:00:48.789Z"
   },
   {
@@ -2829,7 +5061,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-8 (NW-1), mirrored across the line y = x. x = cos^1(t), y = sin^5(t)",
    "updated": "2026-11-22T21:00:48.791Z"
   },
   {
@@ -2838,7 +5075,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-8 (SE-1), mirrored across the line y = x. x = cos^1(t), y = sin^5(t)",
    "updated": "2026-11-22T21:00:48.793Z"
   },
   {
@@ -2847,7 +5089,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-9 (NW-1), mirrored across the line y = x. x = cos^3(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.796Z"
   },
   {
@@ -2856,7 +5103,12 @@
    "importance": 10,
    "rotation": 135,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "DW: the mirrored half of wonk-9 (SE-1), mirrored across the line y = x. x = cos^3(t), y = sin^1(t)",
    "updated": "2026-11-22T21:00:48.798Z"
   },
   {
@@ -2865,7 +5117,12 @@
    "importance": 7,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "P tints the curve; the shape is set by p and q alone",
    "updated": "2026-11-20T17:40:28.563Z"
   },
   {
@@ -2874,7 +5131,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "P tints the curve; the shape is set by p and q alone",
    "updated": "2026-11-20T17:40:28.567Z"
   },
   {
@@ -2883,7 +5145,12 @@
    "importance": 1,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "P tints the curve; the shape is set by p and q alone",
    "updated": "2026-11-22T01:22:11.123Z"
   },
   {
@@ -2892,7 +5159,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "P tints the curve; the shape is set by p and q alone",
    "updated": "2026-11-20T17:40:28.579Z"
   },
   {
@@ -2901,8 +5173,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the cubic middle terms of (x + y)^n",
    "updated": "2026-11-30T23:01:11.940Z"
   },
   {
@@ -2911,8 +5187,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the cubic-and-quintic middle terms of (x + y)^n",
    "updated": "2026-11-30T23:01:13.405Z"
   },
   {
@@ -2921,8 +5201,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the every-term middle terms of (x + y)^n",
    "updated": "2026-11-30T23:01:16.208Z"
   },
   {
@@ -2931,8 +5215,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quintic-all-four middle terms of (x + y)^n",
    "updated": "2026-11-30T23:01:17.597Z"
   },
   {
@@ -2941,8 +5229,12 @@
    "importance": 10,
    "rotation": -45,
    "pieces": 1,
-   "perSide": 9,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quintic-central middle terms of (x + y)^n",
    "updated": "2026-11-30T23:01:21.107Z"
   },
   {
@@ -2951,8 +5243,13 @@
    "importance": 10,
    "rotation": -90,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-22T21:17:05.519Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the cubic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:53:10.022Z"
   },
   {
    "uid": "c-0339",
@@ -2960,7 +5257,12 @@
    "importance": 1,
    "rotation": -90,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the cubic-and-quintic middle terms of (x + y)^n",
    "updated": "2026-11-22T21:17:05.522Z"
   },
   {
@@ -2969,8 +5271,13 @@
    "importance": 10,
    "rotation": -90,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-22T21:17:05.525Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the every-term middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:54:01.403Z"
   },
   {
    "uid": "c-0341",
@@ -2978,8 +5285,13 @@
    "importance": 2,
    "rotation": -90,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-22T21:17:05.528Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quadratic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:58:40.605Z"
   },
   {
    "uid": "c-0342",
@@ -2987,8 +5299,13 @@
    "importance": 2,
    "rotation": -90,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-22T21:17:05.530Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quintic-all-four middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:58:41.824Z"
   },
   {
    "uid": "c-0346",
@@ -2996,8 +5313,12 @@
    "importance": 10,
    "rotation": -90,
    "pieces": 1,
-   "perSide": 9,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quadratic middle terms of (x + y)^n",
    "updated": "2026-11-30T23:01:25.957Z"
   },
   {
@@ -3006,8 +5327,13 @@
    "importance": 10,
    "rotation": -90,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-22T21:17:05.535Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the cubic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:54:04.739Z"
   },
   {
    "uid": "c-0350",
@@ -3015,8 +5341,13 @@
    "importance": 10,
    "rotation": -90,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-22T21:17:05.539Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the every-term middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:54:08.523Z"
   },
   {
    "uid": "c-0351",
@@ -3024,8 +5355,13 @@
    "importance": 10,
    "rotation": -90,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-22T21:17:05.542Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quadratic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:54:10.470Z"
   },
   {
    "uid": "c-0355",
@@ -3033,8 +5369,12 @@
    "importance": 10,
    "rotation": -90,
    "pieces": 1,
-   "perSide": 9,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quadratic middle terms of (x + y)^n",
    "updated": "2026-11-30T23:01:31.435Z"
   },
   {
@@ -3043,8 +5383,13 @@
    "importance": 5,
    "rotation": -90,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-22T21:17:05.547Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the cubic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:57:12.972Z"
   },
   {
    "uid": "c-0359",
@@ -3052,8 +5397,13 @@
    "importance": 8,
    "rotation": -90,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-22T21:17:05.549Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the cubic-and-quintic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:56:02.621Z"
   },
   {
    "uid": "c-0360",
@@ -3061,8 +5411,13 @@
    "importance": 10,
    "rotation": -90,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-22T21:17:05.551Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quadratic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:54:13.140Z"
   },
   {
    "uid": "c-0364",
@@ -3070,8 +5425,12 @@
    "importance": 10,
    "rotation": -90,
    "pieces": 1,
-   "perSide": 9,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quadratic middle terms of (x + y)^n",
    "updated": "2026-11-30T23:01:33.689Z"
   },
   {
@@ -3080,8 +5439,13 @@
    "importance": 10,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-22T02:00:57.652Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the cubic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:54:18.840Z"
   },
   {
    "uid": "c-0367",
@@ -3089,8 +5453,13 @@
    "importance": 10,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-20T17:40:28.738Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the every-term middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:55:06.672Z"
   },
   {
    "uid": "c-0368",
@@ -3098,8 +5467,13 @@
    "importance": 5,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-20T17:40:28.741Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quadratic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:57:13.673Z"
   },
   {
    "uid": "c-0369",
@@ -3107,8 +5481,13 @@
    "importance": 8,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-20T17:40:28.745Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quintic-central middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:56:04.891Z"
   },
   {
    "uid": "c-0373",
@@ -3116,8 +5495,12 @@
    "importance": 10,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quadratic middle terms of (x + y)^n",
    "updated": "2026-11-30T23:01:37.142Z"
   },
   {
@@ -3126,8 +5509,13 @@
    "importance": 2,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-20T17:40:28.771Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the cubic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:58:46.068Z"
   },
   {
    "uid": "c-0377",
@@ -3135,8 +5523,13 @@
    "importance": 3,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-20T17:40:28.776Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the cubic-and-quintic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:58:05.756Z"
   },
   {
    "uid": "c-0378",
@@ -3144,8 +5537,13 @@
    "importance": 2,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-20T17:40:28.780Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the cubic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:58:49.116Z"
   },
   {
    "uid": "c-0379",
@@ -3153,8 +5551,12 @@
    "importance": 3,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quadratic middle terms of (x + y)^n",
    "updated": "2026-11-30T23:03:03.057Z"
   },
   {
@@ -3163,8 +5565,13 @@
    "importance": 10,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-20T17:40:28.788Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the every-term middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:55:11.423Z"
   },
   {
    "uid": "c-0381",
@@ -3172,8 +5579,13 @@
    "importance": 2,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-20T17:40:28.794Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quadratic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:58:50.244Z"
   },
   {
    "uid": "c-0382",
@@ -3181,7 +5593,12 @@
    "importance": 7,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quintic-all-four middle terms of (x + y)^n",
    "updated": "2026-11-20T17:40:28.799Z"
   },
   {
@@ -3190,8 +5607,13 @@
    "importance": 10,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-20T17:40:28.802Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quintic-central middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:54:28.592Z"
   },
   {
    "uid": "c-0386",
@@ -3199,8 +5621,13 @@
    "importance": 10,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-20T17:40:28.813Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quadratic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:54:30.551Z"
   },
   {
    "uid": "c-0389",
@@ -3208,8 +5635,13 @@
    "importance": 8,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-20T17:40:28.830Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the cubic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:56:06.674Z"
   },
   {
    "uid": "c-0390",
@@ -3217,8 +5649,13 @@
    "importance": 10,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-20T17:40:28.833Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the every-term middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:54:49.943Z"
   },
   {
    "uid": "c-0391",
@@ -3226,8 +5663,13 @@
    "importance": 4,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-20T17:40:28.837Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quadratic middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:57:26.738Z"
   },
   {
    "uid": "c-0392",
@@ -3235,8 +5677,13 @@
    "importance": 8,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-20T17:40:28.841Z"
+   "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quintic-central middle terms of (x + y)^n",
+   "updated": "2026-12-08T19:56:08.342Z"
   },
   {
    "uid": "c-0396",
@@ -3244,8 +5691,12 @@
    "importance": 10,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
    "chosen": true,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "each station is multiplied by P, the quadratic middle terms of (x + y)^n",
    "updated": "2026-11-30T23:01:41.605Z"
   },
   {
@@ -3254,7 +5705,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "the Tschirnhausen cubic · x = t² − 3, y = t(t² − 3) · the node is at t = ±√3, so its crossing point has no rational parameter",
    "updated": "2026-11-23T23:21:11.674Z"
   },
   {
@@ -3263,7 +5719,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "the Tschirnhausen cubic at half size · same equation, every station halved",
    "updated": "2026-11-23T23:21:11.692Z"
   },
   {
@@ -3272,7 +5733,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "the Tschirnhausen cubic turned 45° · sampled: the turn carries √2, so the stations are not exact",
    "updated": "2026-11-23T23:21:11.698Z"
   },
   {
@@ -3281,7 +5747,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "the Tschirnhausen cubic mirrored across x = 0 · a file MIRROR_CURVE action reproduces it from the base record",
    "updated": "2026-11-23T23:21:11.699Z"
   },
   {
@@ -3290,7 +5761,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "astroid — (x² + y² − 1)³ + 27x²y² = 0 · x^(2/3) + y^(2/3) = 1 · four cusps · rational sextic",
    "updated": "2026-11-23T23:21:11.701Z"
   },
   {
@@ -3299,7 +5775,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "cardioid — (x² + y²)² + 2x(x² + y²) − y² = 0 · rational quartic · r = 1 − cos φ · one cusp, one scoop",
    "updated": "2026-11-23T23:21:11.703Z"
   },
   {
@@ -3308,7 +5789,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "deltoid — x = 2cos θ + cos 2θ,  y = 2sin θ − sin 2θ · hypocycloid k = 3 · three cusps · r = 1 + 2cos θ",
    "updated": "2026-11-23T23:21:11.708Z"
   },
   {
@@ -3317,7 +5803,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "nephroid — z ↦ z³ + 3z on the unit circle · two cusps · rational sextic · x = 6cos φ − 4cos³φ",
    "updated": "2026-11-23T23:21:11.711Z"
   },
   {
@@ -3326,7 +5817,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "trifolium — (x² + y²)² − x³ + 3xy² = 0 · three-petaled rose · rational quartic · r = −cos 3θ",
    "updated": "2026-11-23T23:21:11.714Z"
   },
   {
@@ -3335,7 +5831,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "quadrifolium — (x² + y²)³ = (x² − y²)² · four-petaled rose · r = cos 2θ · rational sextic",
    "updated": "2026-11-23T23:21:11.717Z"
   },
   {
@@ -3344,7 +5845,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "epicycloid k=3 — x = 4cos θ − cos 4θ,  y = 4sin θ − sin 4θ · epicycloid R = 3r · four cusps · rational, degree 8",
    "updated": "2026-11-23T23:21:11.718Z"
   },
   {
@@ -3353,7 +5859,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "epicycloid k=5 — x = 6cos θ − cos 6θ,  y = 6sin θ − sin 6θ · epicycloid R = 5r · six cusps · rational, degree 12",
    "updated": "2026-11-23T23:21:11.720Z"
   },
   {
@@ -3362,7 +5873,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "hypocycloid k=5 — x = 4cos θ + cos 4θ,  y = 4sin θ − sin 4θ · hypocycloid k = 5 · five cusps · rational, degree 8",
    "updated": "2026-11-23T23:21:11.722Z"
   },
   {
@@ -3371,7 +5887,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "bow — x⁴ = x²y − y³ · triple point at the origin · genus 0",
    "updated": "2026-11-23T23:21:11.725Z"
   },
   {
@@ -3380,7 +5901,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "bicorn — y²(1 − x²) = (x² + 2y − 1)² · rational quartic · two branches, joined at (±1, 0) · closed",
    "updated": "2026-11-23T23:21:11.727Z"
   },
   {
@@ -3389,7 +5915,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "gerono — x⁴ − x² + y² = 0 · lemniscate of Gerono · rational quartic · one figure eight",
    "updated": "2026-11-23T23:21:11.731Z"
   },
   {
@@ -3398,7 +5929,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "nodal — y² = x²(x + 1) · nodal cubic · node angle 90° · not the PH one",
    "updated": "2026-11-23T23:21:11.732Z"
   },
   {
@@ -3407,7 +5943,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "bernoulli — (x² + y²)² = x² − y² · lemniscate of Bernoulli · rational quartic · two lobes",
    "updated": "2026-11-23T23:21:11.735Z"
   },
   {
@@ -3416,7 +5957,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "cruciform — x²y² − b²x² − a²y² = 0 · rational quartic · x = a sec t, y = b csc t · one full arm, mirrored four times · tails unbounded",
    "updated": "2026-11-23T23:21:11.737Z"
   },
   {
@@ -3425,7 +5971,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "piriform — x⁴ − 2x³ + y² = 0 · a water drop · x = 2/(1+u²), y = 4u/(1+u²)² · mirrored on x",
    "updated": "2026-11-23T23:21:11.739Z"
   },
   {
@@ -3434,7 +5985,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "abs(x) gerono — x⁴ − x² + y² = 0, x ≥ 0 · the figure-eight folded by |x| · one closed lobe · x = (1−u²)/(1+u²), y = 2u(1−u²)/(1+u²)²",
    "updated": "2026-11-23T23:21:11.741Z"
   },
   {
@@ -3443,7 +5999,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "cissoid — y²(2 − x) = x³ · cissoid of Diocles · cusp at the origin · asymptote x = 2",
    "updated": "2026-11-23T23:21:11.742Z"
   },
   {
@@ -3452,7 +6013,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "semicubical — y² = x³ · Neile's parabola · the evolute of a parabola · cusp at the origin",
    "updated": "2026-11-23T23:21:11.748Z"
   },
   {
@@ -3461,7 +6027,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "kappa — (x² + y²)y² = x² · Gutschoven's kappa curve · r = cot θ · genus 0 · the radial of the tractrix",
    "updated": "2026-11-23T23:21:11.749Z"
   },
   {
@@ -3470,7 +6041,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "strophoid — y²(1 + x) = x²(1 − x) · right strophoid · loop closes at the node t = ±1",
    "updated": "2026-11-23T23:21:11.751Z"
   },
   {
@@ -3479,7 +6055,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "pear — x² = y³(1 − y) · rational after all · y = sin² t, x = sin³ t cos t",
    "updated": "2026-11-23T23:21:11.752Z"
   },
   {
@@ -3488,7 +6069,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "piriform 2x — x⁴ − 2x³ + y² = 0, x → 2x · a longer water drop · the piriform stretched 2× on x",
    "updated": "2026-11-23T23:21:11.754Z"
   },
   {
@@ -3497,7 +6083,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "bean — x⁴ + x²y² + y⁴ = x(x² + y²) · rational quartic · r = cosθ / (1 − ¼sin²2θ) · mirrored on x",
    "updated": "2026-11-23T23:21:11.756Z"
   },
   {
@@ -3506,7 +6097,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "heart — (x² + y² − 1)³ = x²y³ · sextic, three cusps · genus 4 · sampled",
    "updated": "2026-11-23T23:21:11.759Z"
   },
   {
@@ -3515,7 +6111,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "squircle — |x|⁴ + |y|⁴ = 1 · superellipse n = 4 · Lamé's special quartic · genus 3, sampled",
    "updated": "2026-11-23T23:21:11.767Z"
   },
   {
@@ -3524,7 +6125,12 @@
    "importance": 0,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "rounded square — four edges and four quarter arcs · assembled · every piece exact · corner radius 1, half-side 3",
    "updated": "2026-11-23T23:21:11.769Z"
   },
   {
@@ -3533,9 +6139,41 @@
    "importance": 2,
    "rotation": 0,
    "pieces": 1,
-   "perSide": 9,
-   "updated": "2026-11-24T16:19:02.995Z",
-   "candidate": true
+   "chosen": false,
+   "widthPct": 0,
+   "plus": 0,
+   "minus": 0,
+   "profile": null,
+   "note": "four-bar coupler curve · crank 1.364 · coupler 4.102 · rocker 4.007 · ground 1.652 · point (2.322, 0.376) · two double points, mirror gap 1.7% of its size · sampled: the cos and sin of the crank angle, so the path is approximate between stations",
+   "updated": "2026-11-24T16:19:02.995Z"
+  },
+  {
+   "uid": "q9-lab-drafta",
+   "name": "leaf-a",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of q9-lab-draft (sandbox draft): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-02T02:56:45.431Z"
+  },
+  {
+   "uid": "q9-lab-draftb",
+   "name": "simple-knot",
+   "importance": 0,
+   "rotation": 0,
+   "pieces": 1,
+   "chosen": false,
+   "widthPct": 1,
+   "plus": 2,
+   "minus": 0,
+   "profile": "bow",
+   "note": "nonic of q9-lab-draft (sandbox draft): ten control points, exact formula on the store grid; the path is sampled from them",
+   "updated": "2026-12-04T00:21:54.260Z"
   }
  ]
 }
