@@ -203,3 +203,15 @@ test("every linked record is built from its printed formula, not its rows", () =
     assert.ok(String(json.formula.x).startsWith("x(t) = "), `${link.uid}: the formula is not the printed x(t)`);
   }
 });
+
+test("the registry seed carries every curve's formula, so a rebuild keeps it", () => {
+  // the operator, 2026-12-08: "what does this mean? The registry seed carries no formula slot".
+  // A seed record without its formula would rebuild a database of derivatives.
+  const seed = JSON.parse(readFileSync(path.join(root, "workbench", "curve-registry.json"), "utf8")).curves as Array<{
+    uid: string;
+    formula?: { plain?: string };
+  }>;
+  assert.ok(seed.length > 400, `only ${seed.length} seed records`);
+  const missing = seed.filter((r) => !r.formula?.plain).map((r) => r.uid);
+  assert.deepEqual(missing, [], `seed records without their formula (run scripts/seed_formulae.ts --write): ${missing.slice(0, 8).join(" ")}`);
+});

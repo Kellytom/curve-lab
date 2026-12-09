@@ -119,6 +119,24 @@
    "updated": "2026-12-08T22:14:31.617Z"
   },
   {
+   "id": "fig55",
+   "page": "/cubic-chains/",
+   "title": "Fig. 55 — the difference: (u² − v², u v)",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig55.json",
+   "updated": "2026-12-08T23:23:19.569Z"
+  },
+  {
+   "id": "fig57",
+   "page": "/cubic-chains/",
+   "title": "Fig. 57 — the PH curve of T4, T7's own speed pair",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig57.json",
+   "updated": "2026-12-09T00:52:45.038Z"
+  },
+  {
    "id": "fig6",
    "page": "/cubic-chains/",
    "title": "T3, T4 — family card 6",
@@ -162,6 +180,15 @@
    "chosen": true,
    "source": "out/chebyshev/t6g.json",
    "updated": "2026-12-08T23:23:00.770Z"
+  },
+  {
+   "id": "s-x2-3-5-y1-2-3-10",
+   "page": "/exp-survey/",
+   "title": "10 crossings, 6 lobes — x t·(t²−4)(t²−9)(t²−25) / y (t²−1)(t²−4)(t²−9)",
+   "stars": 3,
+   "chosen": false,
+   "source": "{\"uid\":\"s-x2-3-5-y1-2-3-10\",\"name\":\"10 crossings, 6 lobes — x t·(t²−4)(t²−9)(t²−25) / y (t²−1)(t²−4)(t²−9)\",\"domain\":[-5,5],\"xRoots\":[2,3,5],\"yRoots\":[1,2,3],\"xT\":true,\"yT\":false,\"lobes\":6,\"crossings\":10,\"axial\":6,\"offAxis\":4,\"aspect\":0.98,\"speedRatio\":741,\"midShare\":4.2,\"stars\":0,\"chosen\":false}",
+   "updated": "2026-12-09T01:01:16.067Z"
   },
   {
    "id": "zeta-spiral",

@@ -58,6 +58,8 @@ await prisma.$transaction(async (tx) => {
         rotation: note.rotation ?? 0,
         pieces: note.pieces ?? 1,
         borderUid: note.border_uid ?? null,
+        // the curve is its formula: the seed carries it, so a rebuild keeps it
+        formula: record.formula ? JSON.stringify(record.formula) : null,
       },
       update: {
         name: note.name ?? null,
@@ -65,6 +67,7 @@ await prisma.$transaction(async (tx) => {
         rotation: note.rotation ?? 0,
         pieces: note.pieces ?? 1,
         borderUid: note.border_uid ?? null,
+        formula: record.formula ? JSON.stringify(record.formula) : null,
       },
     });
   }
