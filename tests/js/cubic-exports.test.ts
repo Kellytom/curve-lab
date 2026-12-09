@@ -8,7 +8,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { cubicExports, exportFiles } from "../../app/src/lib/cubic-exports.ts";
 import { repoRoot } from "../../app/src/lib/gallery.js";
@@ -57,5 +57,69 @@ test("the artboard is written in millimetres, not store-grid units", () => {
   for (const e of list.filter((x) => x.kind === "chain")) {
     assert.ok(e.svg.includes('viewBox="0 0 '), `${e.id}: viewBox does not start at 0 0`);
     assert.equal(e.svg.match(/scale\(1 -1\)/g)?.length, 1, `${e.id}: the flip is not exactly once`);
+  }
+});
+
+// ---------------------------------------------------------------- the chosen /exp/ panels
+
+const expChosen = (() => {
+  const notes = JSON.parse(
+    readFileSync(path.join(repoRoot(), "workbench", "figure-notes.json"), "utf8"),
+  ) as { figures: Array<{ id: string; page?: string; chosen?: boolean }> };
+  return notes.figures.filter((f) => f.page === "/exp/" && f.chosen).map((f) => f.id);
+})();
+
+test("every chosen /exp/ panel is exported from its position formula", () => {
+  // the operator, 2026-12-08: "at the bottom add some more from exp. first of all all the newly
+  // chosen ones". A card that prints a speed pair would break THE SECOND RULE: a curve is x(t), y(t).
+  assert.ok(expChosen.length >= 26, `only ${expChosen.length} chosen /exp/ panels in the mirror`);
+  for (const id of expChosen) {
+    const e = list.find((x) => x.id === id);
+    assert.ok(e, `${id}: no export card`);
+    assert.equal(e.collection, "exp", `${id}: not in the From /exp/ group`);
+    assert.ok(e.formula.x.startsWith("x = "), `${id}: x(t) is not printed`);
+    assert.ok(e.formula.y.startsWith("y = "), `${id}: y(t) is not printed`);
+    assert.doesNotMatch(`${e.formula.x} ${e.formula.y}`, /[xy]′|speed/i, `${id}: the curve is presented as a derivative`);
+    assert.ok(e.chains.length > 0, `${id}: no chain`);
+  }
+});
+
+test("the two /exp/ details are windows, and the parent that exists sits beside its detail", () => {
+  // Fig. 5 is a window on a chosen curve, so it is placed after that card and marked [CZ].
+  // Fig. 36's panel is not a chosen figure, so its window stands alone: it is marked [CZ],
+  // but there is no parent card to sit beside.
+  const cases: Array<{ id: string; parent?: string }> = [
+    { id: "exp-detail-fig5-centre-c-0057-thirteenth", parent: "c-0057-thirteenth" },
+    { id: "exp-detail-fig36-composed-t4-g-t7-rot" },
+  ];
+  for (const { id, parent } of cases) {
+    const e = list.find((x) => x.id === id);
+    assert.ok(e, `${id}: the detail export is missing`);
+    assert.equal(e.zoom, true, `${id}: not marked a zoom`);
+    if (parent) {
+      assert.equal(e.copyOf, parent, `${id}: parent is not ${parent}`);
+      assert.ok(list.some((x) => x.id === parent), `${parent}: the parent has no card`);
+    } else {
+      assert.equal(e.copyOf, undefined, `${id}: names a parent that is not on the page`);
+    }
+  }
+});
+
+test("a trim keeps its parent and its zoom badge", () => {
+  // re-exporting the five trims once dropped copyOf from their JSONs, and five [CZ] badges
+  // disappeared while the cards stayed; this names the six pairs so it cannot happen silently
+  const pairs: Array<[string, string]> = [
+    ["c-0022a", "c-0022"],
+    ["c-0028a", "c-0028"],
+    ["c-0057a", "c-0057"],
+    ["c-0057c", "c-0057b"],
+    ["c-0058a", "c-0058"],
+    ["fig50c", "fig50b"],
+  ];
+  for (const [id, parent] of pairs) {
+    const e = list.find((x) => x.id === id);
+    assert.ok(e, `${id}: no card`);
+    assert.equal(e.zoom, true, `${id}: not marked a zoom`);
+    assert.equal(e.copyOf, parent, `${id}: parent is not ${parent}`);
   }
 });

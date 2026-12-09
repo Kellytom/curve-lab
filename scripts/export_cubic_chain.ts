@@ -50,6 +50,16 @@ import { chebRows, solveG3 } from "../app/src/lib/chebyshev-joins.ts";
 import { rationalSpiral, ZERO_HEIGHTS } from "../app/src/lib/zeta-spiral.ts";
 import { doubleIntervals } from "../app/src/lib/double-curve.ts";
 import {
+  CURVES as EXP_CURVES,
+  qAxis,
+  speedCurve as expSpeedCurve,
+  formulaText,
+  numericCurve,
+  crossings,
+  polyAtD,
+  type Curve as ExpCurve,
+} from "../app/src/lib/exp-family.ts";
+import {
   type Qa,
   q,
   qadd,
@@ -67,6 +77,7 @@ import {
   polyDeriv,
   polyIntegral,
   evalQ,
+  evalExact,
 } from "../app/src/lib/exact-rational.ts";
 import {
   parseQ,
@@ -104,14 +115,17 @@ const speedCurve = (u: Qa[], v: Qa[]): { xRows: Qa[]; yRows: Qa[] } => {
   return { xRows: polyIntegral(xp), yRows: polyIntegral(yp) };
 };
 
-/** substitute t = 2u − 1: the curve on the Bézier's own interval u ∈ [0,1] */
-const onUnit = (rows: Qa[]): Qa[] => {
+/** substitute t = a·u + b, exactly: the row on the Bézier's own interval u ∈ [0,1] */
+const substitute = (rows: Qa[], a: Qa, b: Qa): Qa[] => {
   let res: Qa[] = [ZERO];
   for (let i = rows.length - 1; i >= 0; i--) {
-    res = polyAdd(polyMul(res, [q(-1n), q(2n)]), [rows[i]]);
+    res = polyAdd(polyMul(res, [b, a]), [rows[i]]);
   }
   return res;
 };
+
+/** substitute t = 2u − 1: the Chebyshev box on the Bézier's own interval u ∈ [0,1] */
+const onUnit = (rows: Qa[]): Qa[] => substitute(rows, q(2n), q(-1n));
 
 // ---------------------------------------------------------------- the figures
 
@@ -144,10 +158,16 @@ interface PieceSpec {
   derivedFrom?: "formula" | "control" | "rows" | "drawing";
   /** what the formula IS: a polynomial, a ratio, stored controls, a sampled formula, a drawing */
   formulaKind?: "polynomial" | "rational" | "fit" | "sampled" | "drawing";
+  /** the file's own account of how the chain was built, when the default wording would misname it */
+  pipeline?: string[];
 }
 
 interface FigureSpec {
   id: string;
+  /** the card's title; the panel's own name for a /exp/ figure */
+  title?: string;
+  /** the collection the card belongs to; "exp" is listed in its own group at the foot */
+  collection?: "exp";
   /** the id this one copies or zooms; the card sits beside that one and carries [CZ] */
   copyOf?: string;
   zoom?: boolean;
@@ -155,8 +175,9 @@ interface FigureSpec {
   maxSpans?: number;
   /** draw a square window of the curve, in model units, instead of the whole box */
   view?: { x: number; y: number; side: number };
-  /** the rows' own interval: the Chebyshev box t ∈ [−1,1], or a record's unit t ∈ [0,1] */
-  domain?: "unit";
+  /** the rows' own interval: the Chebyshev box t ∈ [−1,1] (the default), a record's unit
+      t ∈ [0,1] ("unit"), or any interval the panel draws, given as [lo, hi] */
+  domain?: "unit" | [number, number];
   formula: { x: string; y: string; box: string };
   pieces: PieceSpec[];
   ref: "long" | "short";
@@ -437,6 +458,10 @@ function registrySpec(uid: string): FigureSpec | null {
       subRange0 = [num(parseQ(cutParams0.from)), num(parseQ(cutParams0.to))];
       box = `${printedText.text.trim()} — trimmed to t ∈ [${cutParams0.from}, ${cutParams0.to}]`;
     }
+    // a trim is a zoom of its parent, and a full 0..1 trim is the same curve re-saved, not a
+    // copy (operator, 2026-12-08: "c-0057b is full not CZ"). A re-export must keep both fields.
+    const shortened0 = Boolean(subRange0 && !(subRange0[0] === 0 && subRange0[1] === 1));
+    const copyOf0 = shortened0 && cutParams0 && "of" in cutParams0 ? String((cutParams0 as { of?: string }).of ?? "") : undefined;
     const halves = printedText.text.split(";");
     // A fit is a record whose rows do not integrate to its printed formula — measured exactly,
     // not judged by a decimal or a name. 37 of the 40 row curves agree; the involute, the Euler
@@ -444,7 +469,8 @@ function registrySpec(uid: string): FigureSpec | null {
     const fitted = !rowsIntegrateTo(uid, printedText.x, printedText.y);
     return {
       id: uid,
-      zoom: Boolean(subRange0),
+      zoom: shortened0,
+      copyOf: copyOf0 || undefined,
       cuts: [],
       formula: { x: halves[0].trim(), y: halves[1].trim(), box },
       pieces: [
@@ -480,10 +506,12 @@ function registrySpec(uid: string): FigureSpec | null {
       subRangeP = [num(parseQ(cutParams.from)), num(parseQ(cutParams.to))];
       formulaText = printed.x_text + "; " + printed.y_text + `; the printed formula trimmed to t ∈ [${cutParams.from}, ${cutParams.to}]`;
     }
+    const shortenedP = Boolean(subRangeP && !(subRangeP[0] === 0 && subRangeP[1] === 1));
+    const copyOfP = shortenedP && cutParams && "of" in cutParams ? String((cutParams as { of?: string }).of ?? "") : undefined;
     return {
       id: uid,
-      copyOf: undefined,
-      zoom: Boolean(subRangeP),
+      copyOf: copyOfP || undefined,
+      zoom: shortenedP,
       cuts: [],
       formula: {
         x: printed.x_text,
@@ -1188,7 +1216,7 @@ FIGURES.push({
       yRows: [],
       polyline: zetaWalk,
       derivedFrom: "drawing",
-      formulaKind: "sampled",
+      formulaKind: "drawing",
       formula: "centripetal Catmull-Rom through the 25 stations the page draws, one cubic per step",
       tier: "sampled",
     },
@@ -1601,12 +1629,14 @@ function evalPoint(cubic: Pt[], u: number): Pt {
   ];
 }
 
-function prepare(spec: PieceSpec, ref: "long" | "short", tol: number, domain?: "unit"): PieceExport {
+function prepare(spec: PieceSpec, ref: "long" | "short", tol: number, domain?: "unit" | [number, number]): PieceExport {
   if (spec.rational) return prepareRational(spec, ref, tol);
   if (spec.sampled) return prepareSampled(spec, ref, tol);
   if (spec.polyline) return preparePolyline(spec, ref, tol);
-  const xRows = domain === "unit" ? spec.xRows : onUnit(spec.xRows);
-  const yRows = domain === "unit" ? spec.yRows : onUnit(spec.yRows);
+  const [lo, hi] = domain === undefined ? [-1, 1] : domain === "unit" ? [0, 1] : domain;
+  if (!(hi > lo)) throw new Error(`degenerate parameter interval [${lo}, ${hi}]`);
+  const xRows = domain === "unit" ? spec.xRows : substitute(spec.xRows, q(BigInt(hi - lo)), q(BigInt(lo)));
+  const yRows = domain === "unit" ? spec.yRows : substitute(spec.yRows, q(BigInt(hi - lo)), q(BigInt(lo)));
   let bx = powerToBezier(xRows);
   let by = powerToBezier(yRows);
   while (by.length < bx.length) by = elevate(by);
@@ -1682,6 +1712,202 @@ function prepare(spec: PieceSpec, ref: "long" | "short", tol: number, domain?: "
   };
 }
 
+// ---------------------------------------------------------------- the /exp/ panels
+
+/**
+ * The 26 chosen `/exp/` panels, as chains of their own position formulae.
+ *
+ * Three sources, one rule: the card prints x(t), y(t) and never a speed pair.
+ *
+ *  - `exp/rows.json` and `CURVES` in `app/src/lib/exp-family.ts` hold position rows
+ *    (x(t), y(t) coefficients) already; nothing is integrated.
+ *  - `exp/driven.json` holds the desk's definition — the p row, the flat spots and the
+ *    amplitude. There the position is the exact integral of `x′ = p² − q², y′ = 2pq`,
+ *    computed once here in exact fractions, and the file's note says so. This is the
+ *    one case the formula rule allows: the record stores nothing else.
+ */
+interface ExpRow {
+  uid: string;
+  name: string;
+  domain?: [number, number];
+  x: string[];
+  y: string[];
+}
+interface ExpDriven {
+  uid: string;
+  name: string;
+  roots: string;
+  amp: number;
+  p: string[];
+}
+
+const EXP_ROWS = (() => {
+  try {
+    return JSON.parse(readFileSync(path.join(root, "exp/rows.json"), "utf8")) as ExpRow[];
+  } catch {
+    return [] as ExpRow[];
+  }
+})();
+const EXP_DRIVEN = (() => {
+  try {
+    return JSON.parse(readFileSync(path.join(root, "exp/driven.json"), "utf8")) as ExpDriven[];
+  } catch {
+    return [] as ExpDriven[];
+  }
+})();
+/** the chosen ids on /exp/, from the mirror the page's rating row writes */
+const EXP_CHOSEN = (() => {
+  const notes = JSON.parse(readFileSync(path.join(root, "workbench/figure-notes.json"), "utf8")) as {
+    figures?: Array<{ id: string; page?: string; chosen?: boolean }>;
+  };
+  return (notes.figures ?? []).filter((f) => f.page === "/exp/" && f.chosen).map((f) => f.id);
+})();
+
+/** the panel's position curve, from whichever of the three sources holds its formula */
+function expCurve(uid: string): ExpCurve | null {
+  const row = EXP_ROWS.find((r) => r.uid === uid);
+  if (row) return { uid, name: row.name, domain: row.domain ?? [-1, 1], x: row.x, y: row.y };
+  const driven = EXP_DRIVEN.find((d) => d.uid === uid);
+  if (driven) {
+    const q = qAxis(String(driven.roots).split(/[, ]+/).filter(Boolean), Number(driven.amp));
+    const built = expSpeedCurve(driven.p, q);
+    return { ...built, uid, name: driven.name };
+  }
+  const known = EXP_CURVES.find((c) => c.uid === uid);
+  return known ? { ...known, domain: known.domain ?? [0, 1] } : null;
+}
+
+/** the exact position rows of a panel, as Qa polynomials on its own interval */
+function expRows(uid: string): { x: Qa[]; y: Qa[]; domain: [number, number] } | null {
+  const c = expCurve(uid);
+  if (!c) return null;
+  const domain = c.domain ?? [0, 1];
+  if (c.x && c.y) return { x: c.x.map(parseQ), y: c.y.map(parseQ), domain };
+  // the even-odd form: X = w·Σ Ox[k]u^k, Y = Σ Ey[k]u^k, with w = 2t − 1 and u = w².
+  // Expanding it here gives the same position rows x(t) = c + X, y(t) = Y; nothing is sampled.
+  if (c.Ox && c.Ey) {
+    const w = [q(-1n), q(2n)];
+    const maxDeg = Math.max((c.Ox.length - 1) * 2 + 1, (c.Ey.length - 1) * 2);
+    const powers: Qa[][] = [[ONE]];
+    for (let i = 1; i <= maxDeg; i++) powers.push(polyMul(powers[i - 1], w));
+    const sum = (rows: string[], offset: number): Qa[] => {
+      const out: Qa[] = [];
+      rows.forEach((value, k) => {
+        const coeff = parseQ(value);
+        const power = powers[offset + 2 * k];
+        const term = power.map((p) => qmul(p, coeff));
+        for (let i = 0; i < term.length; i++) out[i] = qadd(out[i] ?? ZERO, term[i]);
+      });
+      return out;
+    };
+    const X = sum(c.Ox, 1);
+    const Y = sum(c.Ey, 0);
+    const cx = c.c ? parseQ(c.c) : ZERO;
+    X[0] = qadd(X[0] ?? ZERO, cx);
+    return { x: X, y: Y, domain };
+  }
+  return null;
+}
+
+function expSpec(uid: string): FigureSpec {
+  const c = expCurve(uid);
+  const rows = expRows(uid);
+  if (!c || !rows) throw new Error(`/exp/ panel ${uid}: no position formula`);
+  const form = formulaText(c);
+  const driven = EXP_DRIVEN.find((d) => d.uid === uid);
+  const note = driven
+    ? `position integrated exactly from the desk's definition: p = [${driven.p.join(", ")}], flat spots ${driven.roots}, amplitude ${driven.amp}`
+    : c.Ox && c.Ey
+      ? "the panel's even-odd position form X = w·O(u), Y = E(u) with w = 2t − 1 and u = w²; expanded exactly to x(t), y(t), nothing integrated or sampled"
+      : "the /exp/ panel's own position rows x(t), y(t); nothing is integrated";
+  return {
+    id: uid,
+    title: `${c.name} (from /exp/)`,
+    collection: "exp",
+    formula: {
+      x: `x = ${form.x}`,
+      y: `y = ${form.y}`,
+      box:
+        form.note === "monomial in t"
+          ? `t ∈ [${rows.domain[0]}, ${rows.domain[1]}]`
+          : `t ∈ [${rows.domain[0]}, ${rows.domain[1]}]; ${form.note}`,
+    },
+    pieces: [{ name: c.name, xRows: rows.x, yRows: rows.y, formula: `${form.x}; ${form.y}` }],
+    ref: "short",
+    maxSpans: 200,
+    domain: rows.domain,
+    note,
+  };
+}
+
+/** the two details the operator named: a centre window and a lower-crossing window */
+function expDetails(): FigureSpec[] {
+  const details: FigureSpec[] = [];
+
+  // Fig. 5 centre — c-0057-thirteenth: the same 3-unit window the page draws at t = 1/2
+  const thirteenth = expSpec("c-0057-thirteenth");
+  {
+    const rows = expRows("c-0057-thirteenth")!;
+    const cx = num(evalExact(rows.x, rat(1, 2)));
+    const cy = num(evalExact(rows.y, rat(1, 2)));
+    details.push({
+      ...thirteenth,
+      id: "exp-detail-fig5-centre-c-0057-thirteenth",
+      title: "Fig. 5 centre — c-0057-thirteenth (from /exp/)",
+      copyOf: "c-0057-thirteenth",
+      zoom: true,
+      view: { x: cx, y: cy, side: 3 },
+      note: "a square window 3 units across, centred on the curve at t = 1/2; the whole chain is in the file",
+    });
+  }
+
+  // Fig. 36 detail — T4(t + t³), T7 rotated · lower crossing, zoomed out slightly.
+  // The whole rotated panel is not a chosen figure, so this window has no parent card on the
+  // page; it stands alone and says it is a window.
+  const rot = expSpec("composed-t4-g-t7-rot");
+  {
+    const c = expCurve("composed-t4-g-t7-rot")!;
+    const nc = numericCurve(c);
+    const points = crossings(nc, c.domain ?? [-1, 1], 240).map(([a]) => [
+      polyAtD(nc.x, a),
+      polyAtD(nc.y, a),
+    ]);
+    const lower = points.filter((p) => p[1] < 2);
+    if (!lower.length) throw new Error("composed-t4-g-t7-rot: no lower crossings to frame");
+    const xs = lower.map((p) => p[0]);
+    const ys = lower.map((p) => p[1]);
+    // the page frames this cluster at ×1.7; "zoomed out slightly" is ×2.0
+    const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 2;
+    details.push({
+      ...rot,
+      id: "exp-detail-fig36-composed-t4-g-t7-rot",
+      title: "Fig. 36 detail — T4(t + t³), T7 rotated · lower crossing (from /exp/)",
+      zoom: true,
+      view: {
+        x: (Math.min(...xs) + Math.max(...xs)) / 2,
+        y: (Math.min(...ys) + Math.max(...ys)) / 2,
+        side: span,
+      },
+      note: "a square window on the lower crossing cluster, a little wider than the page's zoom; the whole chain is in the file",
+    });
+  }
+
+  return details;
+}
+
+/** the page's own display order: its CURVES, then the desk's saves, then the literal rows */
+const EXP_SPECS: FigureSpec[] = [
+  ...EXP_CURVES.filter((c) => EXP_CHOSEN.includes(c.uid)).map((c) => expSpec(c.uid)),
+  ...EXP_DRIVEN.filter((d) => EXP_CHOSEN.includes(d.uid)).map((d) => expSpec(d.uid)),
+  ...EXP_ROWS.filter((r) => EXP_CHOSEN.includes(r.uid)).map((r) => expSpec(r.uid)),
+  ...expDetails(),
+];
+{
+  const missing = EXP_CHOSEN.filter((id) => !EXP_SPECS.some((s) => s.id === id));
+  if (missing.length) throw new Error(`/exp/ panels with no formula: ${missing.join(", ")}`);
+}
+const expById = new Map(EXP_SPECS.map((s) => [s.id, s]));
+
 // ---------------------------------------------------------------- the command line
 
 const argv = process.argv.slice(2);
@@ -1690,9 +1916,11 @@ const tols = new Map<string, number>();
 let globalTol = 0.001;
 let maxSpans = 40;
 let all = false;
+let exp = false;
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === "--all") all = true;
+  else if (a === "--exp") exp = true;
   else if (a === "--chosen") ids.push("--chosen");
   else if (a === "--tol") {
     const v = argv[++i];
@@ -1711,6 +1939,7 @@ for (let i = 0; i < argv.length; i++) {
   }
 }
 let wanted = all ? FIGURES.map((f) => f.id) : ids.length ? ids : CHOSEN;
+if (exp) wanted = EXP_SPECS.map((s) => s.id);
 if (wanted.includes("--chosen")) {
   // every curve marked ** on /plates/, in the mirror's order; rows records only for now
   const mirror = JSON.parse(readFileSync(path.join(root, "workbench/curve-notes.json"), "utf8")) as {
@@ -1730,7 +1959,7 @@ const resolveSpec = (id: string): FigureSpec | null => {
     const arch = catalogueSpec(id);
     if (arch) return arch;
   }
-  const known = FIGURES.find((f) => f.id === id) ?? registrySpec(id);
+  const known = FIGURES.find((f) => f.id === id) ?? expById.get(id) ?? registrySpec(id);
   if (known) return known;
   const catalogue = catalogueSpec(id);
   // a catalogue curve is a rational curve of its own degree, not one of the eight display
@@ -1938,13 +2167,16 @@ ${paths}
       ? {
           format: "curve-lab.cubic-chain/1",
           name: f.spec.id,
+          ...(f.spec.title ? { title: f.spec.title } : {}),
+          ...(f.spec.collection ? { collection: f.spec.collection } : {}),
           formula: f.spec.formula,
           tier: f.pieces[0].tier,
           derivedFrom: f.pieces[0].derivedFrom,
           formulaKind: f.pieces[0].formulaKind,
+          ...(f.spec.copyOf ? { copyOf: f.spec.copyOf } : {}),
           ...(f.spec.note ? { note: f.spec.note } : {}),
-          ...(f.spec.copyOf ? { copyOf: f.spec.copyOf, zoom: Boolean(f.spec.zoom) } : {}),
-          pipeline: pipelineFor(f.pieces[0]),
+          ...(f.spec.zoom ? { zoom: true } : {}),
+          pipeline: f.spec.pipeline ?? pipelineFor(f.pieces[0]),
           tolerance: f.tol,
           maxSpans: f.spec.maxSpans ?? maxSpans,
           errorReference: f.pieces[0].referenceKind,
@@ -1963,13 +2195,16 @@ ${paths}
       : {
           format: "curve-lab.cubic-chain/1",
           name: f.spec.id,
+          ...(f.spec.title ? { title: f.spec.title } : {}),
+          ...(f.spec.collection ? { collection: f.spec.collection } : {}),
           formula: f.spec.formula,
           tier: f.pieces[0].tier,
           derivedFrom: f.pieces[0].derivedFrom,
           formulaKind: f.pieces[0].formulaKind,
-          ...(f.spec.copyOf ? { copyOf: f.spec.copyOf, zoom: Boolean(f.spec.zoom) } : {}),
-          note: f.spec.note,
-          pipeline: [
+          ...(f.spec.copyOf ? { copyOf: f.spec.copyOf } : {}),
+          ...(f.spec.note ? { note: f.spec.note } : {}),
+          ...(f.spec.zoom ? { zoom: true } : {}),
+          pipeline: f.spec.pipeline ?? [
             "each piece's own formula is the record",
             ...pipelineFor(f.pieces[0]).slice(1),
             "each piece placed by a rigid map (rotation or reflection), never a scale",

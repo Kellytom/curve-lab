@@ -9,7 +9,9 @@
   "tier": "exact",
   "derivedFrom": "formula",
   "formulaKind": "polynomial",
+  "copyOf": "c-0028",
   "note": "built from the curve's own printed formula, not from its stored speed rows",
+  "zoom": true,
   "pipeline": [
     "the exact rows are the record",
     "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",

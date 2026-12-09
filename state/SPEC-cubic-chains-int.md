@@ -38,8 +38,9 @@ At the top is **where there are curves to choose**: one table naming the pages t
 choosable figures (`/chebyshev/`, `/chebyshev-search/`, this page, `/picks/`, `/exp/`,
 `/plates/`, `/zeta-spiral/`), what is on each, and why a choice belongs there. Then the
 figures the operator chose lead — Figs 14b–14d and the G3 figure — the earlier experiments
-follow, then the one working drawing (the split points). A table at the foot repeats the
-numbers so the whole set can be checked at a glance.
+follow, then the one working drawing (the split points), and the chosen `/exp/` panels close
+the page in their own group. A table at the foot repeats the numbers so the whole set can be
+checked at a glance.
 
 ## Rules, each with a check
 
@@ -156,11 +157,39 @@ copies and zoomed ... and put all the copy zooms next to the originals."
   that is the same curve over a shorter parameter interval (a trim) or a square window on it (a
   view) carries `[CZ]`; a record whose chain happens to coincide is its own curve. The operator,
   2026-12-08: "c-0001a is a curve with offset curves included, not a CZ", "c-0057b is full not CZ",
-  "Fig. 57 ... is not a CZ". The six are `c-0022a`, `c-0028a`, `c-0057a`, `c-0057c`, `c-0058a`,
-  `fig50c`. Check: each carries `zoom: true` in its JSON and sits immediately after its parent.
+  "Fig. 57 ... is not a CZ". The six trims are `c-0022a`, `c-0028a`, `c-0057a`, `c-0057c`,
+  `c-0058a`, `fig50c`; the two `/exp/` details carry it as windows, the Fig. 5 window after
+  `c-0057-thirteenth` and the Fig. 36 window standing alone because its panel is not a chosen card.
+  Check: each carries `zoom: true` in its JSON, and a `copyOf` whose parent is on the page.
 - [x] **The artboard is millimetres.** The SVG's viewBox is `0 0 <w> <h>` in mm, so the path
   coordinates are 0–100; the record's store-grid numbers stay in the JSON's `exact` block. Check:
   the `viewBox` starts `0 0` and the flip (`scale(1 -1)`) appears once.
+
+## The chosen /exp/ panels — 2026-12-08 (the operator's next ask)
+
+The operator: "at the bottom add some more from exp. first of all all the newly chosen ones, and
+also Fig. 5 centre — c-0057-thirteenth and Fig. 36 detail — T4(t + t³), T7 rotated · lower crossing,
+zoomed out slightly. obviously grab the formulas from the original..."
+
+Every chosen `FigureNote` whose page is `/exp/` (26 today) now has one SVG and one JSON in
+`out/chebyshev/`, and the page lists them in a group at the foot, "From /exp/".
+
+- [x] **One card per chosen panel.** The ids are the panel uids. Check:
+  `tests/js/cubic-exports.test.ts` walks `workbench/figure-notes.json` and asserts a card exists for
+  each chosen `/exp/` id.
+- [x] **The card prints position formulae, never a speed pair.** `formula.x` and `formula.y` are
+  `x(t)`, `y(t)`: the literal rows from `exp/rows.json` or `CURVES`, the even–odd form expanded
+  exactly for `c-0057-thirteenth`, and, for the 12 desk saves, the position integrated once from the
+  desk's `p`, flat spots and amplitude — the file's note says so. Check: the same test fails if a
+  formula contains `x′`, `y′` or "speed".
+- [x] **A detail is a window beside its parent.** `exp-detail-fig5-centre-c-0057-thirteenth` is a
+  3-unit square centred at `t = 1/2`, a copy of `c-0057-thirteenth`;
+  `exp-detail-fig36-composed-t4-g-t7-rot` frames the lower crossing cluster a little wider than the
+  page's zoom, a copy of `composed-t4-g-t7-rot`. Both carry `zoom: true` and sit after the parent.
+  Check: the same test.
+- [x] **The export is `--exp`.** `node scripts/export_cubic_chain.ts --exp` writes the 26 panels and
+  the two details; the cap is 200 spans and the reference is the short side. Check: the run's own
+  refusal, and the 28 files in `out/chebyshev/`.
 
 ## Inherited invariants
 

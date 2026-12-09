@@ -43,9 +43,9 @@ const errorText = (): string => {
         stars={note?.stars ?? 0}
         chosen={note?.chosen ?? false}
       />
-      {e.copyOf && (
-        <span class="cz-badge" title={`${e.zoom ? "a zoom of" : "a copy of"} ${e.copyOf}`}>[CZ]</span>
-      )}
+      {e.copyOf || e.zoom ? (
+        <span class="cz-badge" title={e.copyOf ? `${e.zoom ? "a zoom of" : "a copy of"} ${e.copyOf}` : "a window on the curve, zoomed out"}>[CZ]</span>
+      ) : null}
     </div>
   )}
   <div class="chain-svg" set:html={e.svg} />

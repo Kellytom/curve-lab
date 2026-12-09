@@ -38,6 +38,8 @@ export interface CubicExport {
   /** the id this card copies or zooms; it sits beside that one and carries [CZ] */
   copyOf?: string;
   zoom?: boolean;
+  /** a collection that gets its own group at the foot of the page: the /exp/ panels */
+  collection?: "exp";
   /** the SVG markup alone: no XML prolog, so it can sit inline in the page */
   svg: string;
   widthMm?: number;
@@ -102,6 +104,8 @@ const TITLES: Record<string, string> = {
 interface ChainJson {
   format?: string;
   name?: string;
+  title?: string;
+  collection?: string;
   formula?: { x?: string; y?: string; u?: string; v?: string; rule?: string; box?: string };
   note?: string;
   tolerance?: number;
@@ -177,12 +181,12 @@ function exportFor(id: string): CubicExport {
     const end = raw.lastIndexOf("</svg>");
     const svg = start === -1 ? "" : raw.slice(start, end + 6);
     const jsonPath = path.join(dir, `${id}.json`);
-    const title = TITLES[id] ?? (catalogueNames.has(id) ? `${catalogueNames.get(id)} (${id})` : id);
+    const fallbackTitle = TITLES[id] ?? (catalogueNames.has(id) ? `${catalogueNames.get(id)} (${id})` : id);
 
     if (!existsSync(jsonPath)) {
       return {
         id,
-        title,
+        title: fallbackTitle,
         formula: { x: "", y: "", box: "" },
         note: "a working drawing: it shows the cuts, it is not a curve of its own",
         spans: 0,
@@ -193,6 +197,9 @@ function exportFor(id: string): CubicExport {
     }
 
     const j = JSON.parse(readFileSync(jsonPath, "utf8")) as ChainJson;
+    // an export writes its own title and collection; a panel name beats a bare uid
+    const title = j.title ?? fallbackTitle;
+    const collection = j.collection === "exp" ? ("exp" as const) : undefined;
 
     if (j.format === "curve-lab.chebyshev-export/1") {
       const u = j.formula?.u ?? "";
@@ -239,6 +246,7 @@ function exportFor(id: string): CubicExport {
       copyOf: j.copyOf,
       zoom: j.zoom,
       formulaKind: j.formulaKind,
+      collection,
       svg,
       widthMm: j.svg?.widthMm,
       heightMm: j.svg?.heightMm,

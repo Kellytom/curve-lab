@@ -18,6 +18,9 @@ interface Spec {
   xT?: boolean;
   yT?: boolean;
   xLead?: number;
+  /** the rating row's values, read from the database and painted on the card */
+  stars?: number;
+  chosen?: boolean;
 }
 
 const grid = document.getElementById("sv-grid");

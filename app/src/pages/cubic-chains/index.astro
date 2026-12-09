@@ -78,6 +78,8 @@ const cataloguePolynomial = byKind("polynomial");
 const catalogueRational = byKind("rational");
 const catalogueSampledOnly = byKind("sampled");
 const catalogueDrawings = byKind("drawing");
+// the chosen /exp/ panels, each from its own position formula; listed at the foot
+const expPanels = exports.filter((e) => e.collection === "exp" && !shown.has(e.id));
 // a copy or a zoom sits immediately after the curve it comes from, so the pair is read together
 const withCopies = (items: typeof exports): typeof exports => {
   const byId = new Map(items.map((e) => [e.id, e]));
@@ -143,6 +145,15 @@ const groups = [
     : []),
   { id: "earlier", title: "The earlier experiments", lede: "", items: earlier },
   { id: "drawings", title: "Working drawings", lede: "", items: pick(["mixed14-splits"]) },
+  ...(expPanels.length
+    ? [{
+        id: "exp",
+        title: `From /exp/ — the chosen composed curves (${expPanels.filter((e) => !e.zoom).length} panels, two details)`,
+        lede:
+          "The panels chosen on /exp/, each written from its own position formula x(t), y(t): the composed Chebyshev pairs with their bend, the blends, the pasted curves, and the curves saved on the desk. A desk curve's file says its position was integrated exactly from the desk's p and flat spots, because that is all the desk stores; nothing here draws from a speed row. The two details the operator named are square windows, a little wider than the page's zooms, and sit beside their parents.",
+        items: withCopies(expPanels),
+      }]
+    : []),
 ];
 // the page's own numbering, in display order; the source figure stays in the title
 let figNo = 0;
@@ -219,7 +230,8 @@ const choosePages = [
     The chosen figures lead: Figs 14b–14d, the mixed pair, and the zeta spiral's walk. Then the sixteen asked for by
     name: Fig. 13, the three family pairs, the eye, the join, the nine rules of Figs 47–55 and Fig. 57. After them
     come every chosen catalogue curve — the ones marked <strong>**</strong> on the plates — then the
-    earlier experiments, and the split-points drawing comes last. The SVG is the artboard Inkscape
+    earlier experiments, then the working drawing, and the chosen <a href="/exp/">/exp/</a> panels come
+    last, each from its own position formula. The SVG is the artboard Inkscape
     receives, so it carries no axes or ticks; the formula, the span count and the measured error are
     on the card.
   </p>
@@ -355,18 +367,23 @@ const choosePages = [
 
   <h2>The numbers</h2>
   <p class="chain-lede">
-    The same curves as a table, one row per chain. The formula is the curve; the chain is the
-    approximation. <strong>spans</strong> is how many cubic segments it took, and
-    <strong>worst error</strong> is the measured distance from the formula, as a share of the
-    reference named in its own column — the figure's short side, so a long thin curve cannot hide a
-    visible wiggle. <strong>tolerance</strong> is the limit the export was allowed. A curve of
-    degree three or less reads 0.0000% because four control points reproduce it exactly. The four
-    curves carried on <a href="/euler-log-chains/">the euler and log chains</a> are in that page's
-    cards, not here.
+    The same curves as a table, so the set can be checked at a glance. Two different facts sit in
+    it, and they are not the same fact. <strong>The formula</strong> is the curve: it is
+    <em>exact</em> when the record holds a position polynomial or an exact ratio of polynomials, and
+    it is <em>sampled</em> when the formula contains cos or sin, or <em>a drawing</em> when the
+    record holds stations only. <strong>The chain</strong> is the drawing of that formula: it is
+    <em>exact</em> only when the curve's degree is three or less, because four control points
+    reproduce a cubic and nothing higher; above that the chain is a <em>fit</em>, and its
+    <strong>worst error</strong> is what it costs, measured against the reference named in its own
+    column — the figure's short side, so a long thin curve cannot hide a visible wiggle.
+    <strong>tolerance</strong> is the limit the export was allowed. So an exact formula does not
+    make a fitted chain exact, and the chain column earns its word from the measured 0.0000%, never
+    from the formula's label. The four curves carried on
+    <a href="/euler-log-chains/">the euler and log chains</a> are in that page's cards, not here.
   </p>
   <table class="chain-table">
     <thead>
-      <tr><th>figure</th><th>the chain</th><th>spans</th><th>worst error</th><th>reference</th><th>tolerance</th></tr>
+      <tr><th>figure</th><th>the formula</th><th>the chain</th><th>spans</th><th>worst error</th><th>reference</th><th>tolerance</th></tr>
     </thead>
     <tbody>
       {numbered
@@ -376,7 +393,28 @@ const choosePages = [
           e.chains.map((c, i) => (
             <tr>
               <td>{i === 0 ? ledgerLabel(e.title, n ?? 0) : `${ledgerLabel(e.title, n ?? 0)} · ${c.name}`}</td>
-              <td>{e.tier === "fitted" ? "a fit" : e.tier === "sampled" ? "sampled" : "exact"}</td>
+              <td>
+                {e.kind === "earlier export"
+                  ? "an exact integral of a speed pair"
+                  : e.formulaKind === "rational"
+                    ? "exact rational"
+                    : e.formulaKind === "fit"
+                      ? "a fit (decimal coefficients)"
+                      : e.formulaKind === "sampled"
+                        ? "sampled (cos or sin)"
+                        : e.formulaKind === "drawing"
+                          ? "a drawing"
+                          : "exact polynomial"}
+              </td>
+              <td>
+                {e.formulaKind === "drawing"
+                  ? "follows the drawing"
+                  : e.formulaKind === "sampled"
+                    ? "a fit"
+                    : c.percent === 0
+                      ? "exact"
+                      : "a fit"}
+              </td>
               <td>{c.spans}</td>
               <td>{c.percent.toFixed(4)}%</td>
               <td>{c.reference}</td>

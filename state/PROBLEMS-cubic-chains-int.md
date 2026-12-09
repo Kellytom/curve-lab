@@ -123,3 +123,34 @@ curve as Fig. 47", in the formula box.
 
 **The guard.** The count of `[CZ]` badges on the rendered page is 6, and each is a card whose JSON
 has `zoom: true`.
+
+## 9 · Five `[CZ]` badges vanished on a re-export — 2026-12-08
+
+**What was wrong.** The six zoom cards are `c-0022a`, `c-0028a`, `c-0057a`, `c-0057c`,
+`c-0058a` and `fig50c`. A later re-export of the five trims wrote their JSONs with `zoom: true`
+but no `copyOf`, because the printed-formula branch of `catalogueSpec` computed the shortened
+interval and forgot the parent. The page reads both fields from the file, so five badges
+disappeared while the cards stayed. Nothing failed: a missing badge is not a broken page.
+
+**The fix.** `catalogueSpec` now sets `copyOf` from the record's own `params.cut.of` whenever the
+trim is shortened, in both printed-formula branches, so a re-export keeps the badge. A full
+`0..1` trim is still not a copy: `c-0057b` is the full curve re-saved.
+
+**The guard.** `tests/js/cubic-exports.test.ts` ("a trim keeps its parent and its zoom badge")
+names the six pairs and fails on a missing `copyOf`, a missing `zoom`, or a wrong parent.
+
+## 10 · The numbers table called a formula and a chain by one word — 2026-12-08
+
+**What was wrong.** The table at the foot had one column, "the chain", filled from `tier`. But
+`tier` says what the *formula* is (exact rows, a rational ratio), while the chain above degree
+three is a fit whatever the formula is. The operator: "so what is exact is exact etc...." A row
+could read "exact" beside a chain with a measured error.
+
+**The fix.** Two columns: "the formula" (exact polynomial, exact rational, a fit, sampled, a
+drawing, or an exact integral of a speed pair) and "the chain", which says `exact` only when the
+measured error is 0.0000% and `a fit` otherwise. The lede states both facts and why an exact
+formula does not make a fitted chain exact.
+
+**The guard.** The chain column is computed from the measured percentage, never from a label, so
+it cannot disagree with the error printed beside it. The formula column is computed from each
+file's own `formulaKind` (and `kind` for the earlier export), so it cannot drift from the record.
