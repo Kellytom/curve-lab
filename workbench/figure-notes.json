@@ -2,6 +2,15 @@
  "format": "curve-lab.figure-notes/1",
  "figures": [
   {
+   "id": "14b",
+   "page": "/cubic-chains/",
+   "title": "Fig. 14b — the station quartic with 7·U6",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/14b.json",
+   "updated": "2026-12-08T23:22:54.294Z"
+  },
+  {
    "id": "14c",
    "page": "/cubic-chains/",
    "title": "Fig. 14c — the asymmetric station cubic with 7·U6",
@@ -20,6 +29,15 @@
    "updated": "2026-12-08T19:05:40.175Z"
   },
   {
+   "id": "fig13",
+   "page": "/cubic-chains/",
+   "title": "Fig. 13 — u = 4·U3, v = a bent station cubic",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig13.json",
+   "updated": "2026-12-08T23:22:59.419Z"
+  },
+  {
    "id": "fig14",
    "page": "/cubic-chains/",
    "title": "Fig. 14 — the station-based export (48 spans)",
@@ -29,6 +47,123 @@
    "updated": "2026-12-08T19:05:58.465Z"
   },
   {
+   "id": "fig21",
+   "page": "/cubic-chains/",
+   "title": "Fig. 21 — T2, T3 joined to T4, T5 at (1, 1)",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig21.json",
+   "updated": "2026-12-08T23:23:09.165Z"
+  },
+  {
+   "id": "fig4",
+   "page": "/cubic-chains/",
+   "title": "T2, T3 — family card 4",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig4.json",
+   "updated": "2026-12-08T23:23:01.885Z"
+  },
+  {
+   "id": "fig47",
+   "page": "/cubic-chains/",
+   "title": "Fig. 47 — the PH rule, (u + iv)² (Fig. 57 is this same curve)",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig47.json",
+   "updated": "2026-12-08T23:23:10.354Z"
+  },
+  {
+   "id": "fig49",
+   "page": "/cubic-chains/",
+   "title": "Fig. 49 — the cube, (u + iv)³",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig49.json",
+   "updated": "2026-12-08T23:23:13.436Z"
+  },
+  {
+   "id": "fig50",
+   "page": "/cubic-chains/",
+   "title": "Fig. 50 — the fourth power, y′ = 4u³v − 4uv³ (the algebra)",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig50.json",
+   "updated": "2026-12-08T23:23:14.462Z"
+  },
+  {
+   "id": "fig50b",
+   "page": "/cubic-chains/",
+   "title": "Fig. 50b — the page's rule, y′ = 4u³v − 4uv²",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig50b.json",
+   "updated": "2026-12-08T23:23:15.479Z"
+  },
+  {
+   "id": "fig50c",
+   "page": "/cubic-chains/",
+   "title": "Fig. 50c — the page's rule, y′ = 4u³v − 4uv²",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig50c.json",
+   "updated": "2026-12-08T23:23:16.654Z"
+  },
+  {
+   "id": "fig52",
+   "page": "/cubic-chains/",
+   "title": "Fig. 52 — the PH rule, quarter-turned: (2uv, u² − v²)",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig52.json",
+   "updated": "2026-12-08T22:14:31.617Z"
+  },
+  {
+   "id": "fig55",
+   "page": "/cubic-chains/",
+   "title": "Fig. 55 — the difference: (u² − v², u v)",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig55.json",
+   "updated": "2026-12-08T23:23:19.569Z"
+  },
+  {
+   "id": "fig57",
+   "page": "/cubic-chains/",
+   "title": "Fig. 57 — the PH curve of T4, T7's own speed pair",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig57.json",
+   "updated": "2026-12-09T00:52:45.038Z"
+  },
+  {
+   "id": "fig6",
+   "page": "/cubic-chains/",
+   "title": "T3, T4 — family card 6",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig6.json",
+   "updated": "2026-12-08T23:23:02.923Z"
+  },
+  {
+   "id": "fig8",
+   "page": "/cubic-chains/",
+   "title": "T4, T5 — family card 8",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig8.json",
+   "updated": "2026-12-08T23:23:06.934Z"
+  },
+  {
+   "id": "fig9",
+   "page": "/cubic-chains/",
+   "title": "Fig. 9 — the eye of T2, T3",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/fig9.json",
+   "updated": "2026-12-08T23:23:08.215Z"
+  },
+  {
    "id": "mixed14",
    "page": "/cubic-chains/",
    "title": "Fig. 14 — the mixed pair",
@@ -36,6 +171,24 @@
    "chosen": true,
    "source": "out/chebyshev/mixed14.json",
    "updated": "2026-12-08T19:05:54.919Z"
+  },
+  {
+   "id": "t6g",
+   "page": "/cubic-chains/",
+   "title": "the exp notes' bend — x = T6(g), g = (t + t³)/2 (17 crossings, degree 18)",
+   "stars": 0,
+   "chosen": true,
+   "source": "out/chebyshev/t6g.json",
+   "updated": "2026-12-08T23:23:00.770Z"
+  },
+  {
+   "id": "s-x2-3-5-y1-2-3-10",
+   "page": "/exp-survey/",
+   "title": "10 crossings, 6 lobes — x t·(t²−4)(t²−9)(t²−25) / y (t²−1)(t²−4)(t²−9)",
+   "stars": 0,
+   "chosen": false,
+   "source": "{\"uid\":\"s-x2-3-5-y1-2-3-10\",\"name\":\"10 crossings, 6 lobes — x t·(t²−4)(t²−9)(t²−25) / y (t²−1)(t²−4)(t²−9)\",\"domain\":[-5,5],\"xRoots\":[2,3,5],\"yRoots\":[1,2,3],\"xT\":true,\"yT\":false,\"lobes\":6,\"crossings\":10,\"axial\":6,\"offAxis\":4,\"aspect\":0.98,\"speedRatio\":741,\"midShare\":4.2,\"stars\":3,\"chosen\":false}",
+   "updated": "2026-12-09T01:01:28.734Z"
   },
   {
    "id": "zeta-spiral",
