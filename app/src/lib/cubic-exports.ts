@@ -31,6 +31,8 @@ export interface CubicExport {
   tolerance?: number;
   /** the span cap the export declared for this figure */
   maxSpans?: number;
+  /** what the chain is against the record: exact rows, a rational fit, or a sampled drawing */
+  tier?: "exact" | "fitted" | "sampled";
   /** the SVG markup alone: no XML prolog, so it can sit inline in the page */
   svg: string;
   widthMm?: number;
@@ -96,6 +98,7 @@ interface ChainJson {
   note?: string;
   tolerance?: number;
   maxSpans?: number;
+  tier?: "exact" | "fitted" | "sampled";
   errorReference?: string;
   spansTotal?: number;
   chain?: { spans?: number; worstPercentOfReference?: number };
@@ -208,6 +211,7 @@ export function cubicExports(): CubicExport[] {
       chains,
       tolerance: j.tolerance,
       maxSpans: j.maxSpans,
+      tier: j.tier,
       svg,
       widthMm: j.svg?.widthMm,
       heightMm: j.svg?.heightMm,

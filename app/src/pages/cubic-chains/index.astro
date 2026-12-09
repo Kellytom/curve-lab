@@ -54,14 +54,42 @@ const pick = (ids: string[]) =>
     });
 const chosen = pick(CHOSEN);
 const asked = pick(ASKED);
-// every chosen catalogue curve: the 49 rebuilt from their formulae and the 68 already exported
-const catalogue = exports.filter((e) => !shown.has(e.id) && e.kind === "chain");
+const earlier = pick(["t47", "t35"]);
+// every chosen catalogue curve: the 49 rebuilt from their formulae and the 68 already exported.
+// They are divided by what the chain actually is, because that is the difference a reader acts
+// on: an exact curve can be trusted span by span, a fitted one carries a measured error, and a
+// sampled one follows a drawing rather than a formula.
+const catalogueAll = exports.filter((e) => !shown.has(e.id) && e.kind === "chain" && /^c-\d{4}[a-z]?$/.test(e.id));
+const byTier = (tier: string) => catalogueAll.filter((e) => (e.tier ?? "exact") === tier);
+const catalogueExact = byTier("exact");
+const catalogueFitted = byTier("fitted");
+const catalogueSampled = byTier("sampled");
 const groups = [
-  { title: "The chosen figures", items: chosen },
-  { title: "The figures you asked for", items: asked },
-  { title: "The chosen catalogue curves", items: catalogue },
-  { title: "The earlier experiments", items: pick(["t47", "t35"]) },
-  { title: "Working drawings", items: pick(["mixed14-splits"]) },
+  { id: "chosen", title: "The chosen figures", lede: "", items: chosen },
+  { id: "asked", title: "The figures you asked for", lede: "", items: asked },
+  {
+    id: "exact",
+    title: `The chosen catalogue curves — exact rows and control points (${catalogueExact.length})`,
+    lede:
+      "The record holds the formula as speed rows or as Bézier control points, and the chain is written from those numbers alone. The error is the proven control-net bound; a curve of degree three or less is reproduced exactly.",
+    items: catalogueExact,
+  },
+  {
+    id: "fitted",
+    title: `The chosen catalogue curves — a rational formula, fitted (${catalogueFitted.length})`,
+    lede:
+      "These are images of the rational circle: x and y are ratios of polynomials, so no chain of cubics can reproduce a span. Each chain is fitted and the error is measured at 65 points per span.",
+    items: catalogueFitted,
+  },
+  {
+    id: "sampled",
+    title: `The chosen catalogue curves — sampled or stored drawings (${catalogueSampled.length})`,
+    lede:
+      "The formula holds cos or sin, or the record is a stored drawing whose formula was cut by a desk. The chain follows that drawing and says so; the number is the largest distance from a stored station to its chain.",
+    items: catalogueSampled,
+  },
+  { id: "earlier", title: "The earlier experiments", lede: "", items: earlier },
+  { id: "drawings", title: "Working drawings", lede: "", items: pick(["mixed14-splits"]) },
 ];
 // the page's own numbering, in display order; the source figure stays in the title
 let figNo = 0;
@@ -88,7 +116,7 @@ const choosePages = [
   {
     href: "/cubic-chains/",
     title: "the cubic chains (this page)",
-    what: `${exports.length} drawings: the chosen exports, the sixteen asked for, the chosen catalogue curves, the earlier ones and the split points`,
+    what: `${groups.reduce((n, g) => n + g.items.length, 0)} drawings: the chosen exports, the sixteen asked for, the chosen catalogue curves, the earlier ones and the split points`,
     why: "the curves already written for Inkscape, with their span count and measured error",
   },
   {
@@ -135,6 +163,15 @@ const choosePages = [
     earlier experiments, and the split-points drawing comes last. The SVG is the artboard Inkscape
     receives, so it carries no axes or ticks; the formula, the span count and the measured error are
     on the card.
+  </p>
+
+  <p class="chain-jump">
+    On this page: {groups.map((g, i) => (
+      <>
+        {i > 0 ? <span> · </span> : null}
+        <a href={`#${g.id}`}>{g.title}</a>
+      </>
+    ))}
   </p>
 
   <h2>Where there are curves to choose</h2>
@@ -224,7 +261,8 @@ const choosePages = [
 
   {numbered.map((g) => (
     <>
-      <h2>{g.title}</h2>
+      <h2 id={g.id}>{g.title}</h2>
+      {g.lede ? <p class="chain-lede">{g.lede}</p> : null}
       <div class="chain-cards">
         {g.items.map(({ e, n }) =>
           e.kind === "working drawing" ? (
@@ -253,7 +291,7 @@ const choosePages = [
   </p>
   <table class="chain-table">
     <thead>
-      <tr><th>figure</th><th>spans</th><th>worst error</th><th>reference</th><th>tolerance</th></tr>
+      <tr><th>figure</th><th>chain</th><th>spans</th><th>worst error</th><th>reference</th><th>tolerance</th></tr>
     </thead>
     <tbody>
       {numbered
@@ -263,6 +301,7 @@ const choosePages = [
           e.chains.map((c, i) => (
             <tr>
               <td>{i === 0 ? ledgerLabel(e.title, n ?? 0) : `${ledgerLabel(e.title, n ?? 0)} · ${c.name}`}</td>
+              <td>{e.tier ?? "exact"}</td>
               <td>{c.spans}</td>
               <td>{c.percent.toFixed(4)}%</td>
               <td>{c.reference}</td>
@@ -284,6 +323,8 @@ const choosePages = [
 
 <style is:global>
   .chain-lede { max-width: 92ch; line-height: 1.6; margin: 0 0 14px; }
+  .chain-jump { max-width: 92ch; margin: 0 0 20px; font-size: 15px; line-height: 1.8; color: #4c4132; }
+  .chain-jump a { color: #7a2f1f; }
   /* four across at a wide window: every drawing here is shown full size on its own
      page, so the ledger can be a contact sheet rather than a gallery */
   .chain-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 10px 0 26px; }
