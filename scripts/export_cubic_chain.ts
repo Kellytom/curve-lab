@@ -168,6 +168,8 @@ interface FigureSpec {
   title?: string;
   /** the collection the card belongs to; "exp" is listed in its own group at the foot */
   collection?: "exp";
+  /** show the title exactly as written, without the ledger's page numbering */
+  fixedTitle?: boolean;
   /** the id this one copies or zooms; the card sits beside that one and carries [CZ] */
   copyOf?: string;
   zoom?: boolean;
@@ -1168,6 +1170,16 @@ const EXTRA: FigureSpec[] = [
   {
     ...ruleFigure("fig50b", "fourthPage", "x = u⁴ − 6u²v² + v⁴; y = 4u³v − 4uv²"),
     maxSpans: 48,
+  },
+  {
+    ...ruleFigure("fig50d", "fourth", "x = u⁴ − 6u²v² + v⁴; y = 4u³v − 4uv³"),
+    title: "Fig. 17b — the fourth power, zoomed in (page Fig. 50)",
+    fixedTitle: true,
+    copyOf: "fig50",
+    zoom: true,
+    maxSpans: 48,
+    // the crossing weave near the middle of the fish: x −1460…1740, y −400…2800
+    view: { x: 140, y: 1200, side: 3200 },
   },
   {
     ...ruleFigure("fig50c", "fourthPage", "x = u⁴ − 6u²v² + v⁴; y = 4u³v − 4uv²"),
@@ -2277,6 +2289,7 @@ ${paths}
           format: "curve-lab.cubic-chain/1",
           name: f.spec.id,
           ...(f.spec.title ? { title: f.spec.title } : {}),
+          ...(f.spec.fixedTitle ? { fixedTitle: true } : {}),
           ...(f.spec.collection ? { collection: f.spec.collection } : {}),
           formula: shownFormula,
           tier: f.pieces[0].tier,
@@ -2307,6 +2320,7 @@ ${paths}
           format: "curve-lab.cubic-chain/1",
           name: f.spec.id,
           ...(f.spec.title ? { title: f.spec.title } : {}),
+          ...(f.spec.fixedTitle ? { fixedTitle: true } : {}),
           ...(f.spec.collection ? { collection: f.spec.collection } : {}),
           formula: shownFormula,
           tier: f.pieces[0].tier,

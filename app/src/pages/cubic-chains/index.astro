@@ -200,7 +200,11 @@ const { groups, choosePages, notes, elsewhere, platesWithoutChain, platesCount, 
         .map(({ e, n }) =>
           e.chains.map((c, i) => (
             <tr>
-              <td>{i === 0 ? ledgerLabel(e.title, n ?? 0) : `${ledgerLabel(e.title, n ?? 0)} · ${c.name}`}</td>
+              <td>
+                {i === 0
+                  ? e.fixedTitle ? e.title : ledgerLabel(e.title, n ?? 0)
+                  : `${e.fixedTitle ? e.title : ledgerLabel(e.title, n ?? 0)} · ${c.name}`}
+              </td>
               <td>
                 {e.kind === "earlier export"
                   ? "an exact integral of a speed pair"

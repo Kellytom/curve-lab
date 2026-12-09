@@ -100,6 +100,8 @@ export async function cubicLedger(self = "/cubic-chains/", exportDir = "out/cheb
         shown.add(e.id);
         return true;
       });
+  // Fig. 17b sits immediately after Fig. 17 (fig50): the same curve, zoomed in
+  ASKED.splice(ASKED.indexOf("fig50") + 1, 0, "fig50d");
   const chosen = pick(CHOSEN);
   const asked = pick(ASKED);
   const earlier = pick(["t47", "t35"]);

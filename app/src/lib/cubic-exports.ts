@@ -49,6 +49,8 @@ export interface CubicExport {
   underlay?: { shown: boolean; spans?: number; worstPercent?: number };
   /** true when the degree rule was applied, including a multi-piece figure whose rule is per piece */
   ruleApplied?: boolean;
+  /** the title is shown exactly as written; the ledger does not renumber it */
+  fixedTitle?: boolean;
   /** the id this card copies or zooms; it sits beside that one and carries [CZ] */
   copyOf?: string;
   zoom?: boolean;
@@ -119,6 +121,7 @@ interface ChainJson {
   format?: string;
   name?: string;
   title?: string;
+  fixedTitle?: boolean;
   collection?: string;
   formula?: { x?: string; y?: string; u?: string; v?: string; rule?: string; box?: string };
   note?: string;
@@ -272,6 +275,7 @@ function exportFor(id: string, exportDir = "out/chebyshev"): CubicExport {
       zoom: j.zoom,
       formulaKind: j.formulaKind,
       collection,
+      fixedTitle: j.fixedTitle,
       spanRule: j.spanRule,
       underlay: j.underlay ?? (j.underlayShown ? { shown: true } : undefined),
       ruleApplied: Boolean(j.spanRule) || Boolean(j.chains?.some((c) => c.spanRule)) || Boolean(j.underlayShown),
