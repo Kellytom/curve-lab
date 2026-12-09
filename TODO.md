@@ -1472,12 +1472,12 @@ file in one commit and say which record was kept.
 ## Deferred — the five doubles' stored path and their formula disagree — 2026-12-08
 
 The five chosen doubles (`c-0289`, `c-0298`, `c-0303`, `c-0310`, `c-0312`) name a parent wonky and
-a p/q cut in `params`, but their stored paths do not lie on that formula's arc between the cuts:
-every candidate interval misses by 4.5–25% of the figure (measured 2026-12-08, before the
-`export_cubic_chain.ts` fallback). Their chains therefore follow the stored drawing and say
-`tier: sampled`. First step: compare each stored path with the wonky it names
-(`workbench/wonkies.json`) and with the parent's other half, then either repair `params` or re-cut
-the double from the formula the path matches.
+a p/q cut in `params`, and the formula is the record: their chains are now built from it (the half
+between the stored cuts, mirrored in y = x), 21–31 spans a side at 0.042–0.047% of the short side.
+**The stored paths are the fault**: they lie 4.5–25% of the figure away from their own formula
+(measured 2026-12-08), so the plate and figure drawn from those paths show a different object. First
+step: re-draw the five paths from the formula (or delete them), and re-render their plates; the
+chain's `note` already says the path is the fault.
 
 ## Deferred — the gothic arch's cut parameter is not in the record — 2026-12-08
 

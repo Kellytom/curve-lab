@@ -12,7 +12,7 @@ chain is built from that printed `x(t), y(t)`. A chain built from a record's `ro
 integral of its speed pair — the only route left for a record with no printed formula, and the
 warning on those rows says so.
 
-**Measured 2026-12-09:** 145 chains — 11 `control`, 7 `drawing`, 127 `formula`.
+**Measured 2026-12-09:** 145 chains — 11 `control`, 1 `drawing`, 133 `formula`.
 
 | chain | built from | tier |
 |---|---|---|
@@ -27,12 +27,6 @@ warning on those rows says so.
 | `c-0019b` | `control` | exact |
 | `c-0026a` | `control` | exact |
 | `c-0026b` | `control` | exact |
-| `c-0008a` | `drawing` | sampled |
-| `c-0289` | `drawing` | sampled |
-| `c-0298` | `drawing` | sampled |
-| `c-0303` | `drawing` | sampled |
-| `c-0310` | `drawing` | sampled |
-| `c-0312` | `drawing` | sampled |
 | `zeta-spiral` | `drawing` | sampled |
 | `14b` | `formula` | exact |
 | `14c` | `formula` | exact |
@@ -44,6 +38,7 @@ warning on those rows says so.
 | `c-0004` | `formula` | exact |
 | `c-0005` | `formula` | exact |
 | `c-0006` | `formula` | exact |
+| `c-0008a` | `formula` | exact |
 | `c-0010` | `formula` | exact |
 | `c-0012` | `formula` | exact |
 | `c-0013` | `formula` | exact |
@@ -101,6 +96,11 @@ warning on those rows says so.
 | `c-0269` | `formula` | sampled |
 | `c-0270` | `formula` | fitted |
 | `c-0271` | `formula` | fitted |
+| `c-0289` | `formula` | fitted |
+| `c-0298` | `formula` | fitted |
+| `c-0303` | `formula` | fitted |
+| `c-0310` | `formula` | fitted |
+| `c-0312` | `formula` | fitted |
 | `c-0333` | `formula` | fitted |
 | `c-0334` | `formula` | fitted |
 | `c-0335` | `formula` | fitted |

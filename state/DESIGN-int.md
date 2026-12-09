@@ -2061,3 +2061,17 @@ Fig. 133 — u-bowl-gothic (c-0008a) to the same one with the euler spiral and l
   whose chains are not drawn from an exact one-object formula: the involute, the Euler spiral, the
   log spiral (fits, to be replaced by the chained Pythagorean construction) and `c-0008a` (a cut
   middle and a mirrored arm, whose chain follows the desk's drawing).
+
+## 2026-12-08 — the doubles and the gothic arch come from the formula too
+
+The operator: "the formulae are right there. just use the formulae."
+
+- **A double** is the named half of its hybrid, cut between the record's two `t` values, then that
+  half mirrored in `y = x`: `c-0289`, `c-0298`, `c-0303`, `c-0310`, `c-0312` are built that way again
+  (21–31 spans a side, 0.042–0.047% of the short side). Their **stored paths** lie 4.5–25% away from
+  their own formula, so the path is the fault; `TODO.md` carries the repair.
+- **The gothic arch** `c-0008a` is one arm of its parent's printed formula on
+  `t ∈ [0, 0.5 − share/2]`, reflected in the vertical line through the apex (8 + 8 spans, 0.0000%):
+  the desk's drawing is no longer the chain's source.
+- **Only the zeta walk remains a drawing** among the exports: its stations are exact rational
+  points and the chain is the page's centripetal Catmull-Rom through them.

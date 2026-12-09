@@ -76,7 +76,8 @@ const catalogueAll = exports.filter(
 const byKind = (kind: string) => catalogueAll.filter((e) => (e.formulaKind ?? "polynomial") === kind);
 const cataloguePolynomial = byKind("polynomial");
 const catalogueRational = byKind("rational");
-const catalogueSampled = [...byKind("sampled"), ...byKind("drawing")];
+const catalogueSampledOnly = byKind("sampled");
+const catalogueDrawings = byKind("drawing");
 // a copy or a zoom sits immediately after the curve it comes from, so the pair is read together
 const withCopies = (items: typeof exports): typeof exports => {
   const byId = new Map(items.map((e) => [e.id, e]));
@@ -104,27 +105,42 @@ const withCopies = (items: typeof exports): typeof exports => {
 const groups = [
   { id: "chosen", title: "The chosen figures", lede: "", items: withCopies(chosen) },
   { id: "asked", title: "The figures you asked for", lede: "", items: withCopies(asked) },
-  {
-    id: "exact",
-    title: `The chosen catalogue curves — polynomial formulae (${cataloguePolynomial.length})`,
-    lede:
-      "The formula is x(t), y(t) as a polynomial with rational coefficients: exact. The cubic chain reproduces it exactly only when its degree is three or less; above that the chain is a fit with the proven control-net bound, and the card prints its measured error.",
-    items: withCopies(cataloguePolynomial),
-  },
-  {
-    id: "fitted",
-    title: `The chosen catalogue curves — rational formulae (${catalogueRational.length})`,
-    lede:
-      "The formula is exact: x and y are ratios of polynomials (images of the rational circle). A ratio is not a polynomial, so no cubic can reproduce a span and every chain here is a fit; the card prints the error measured at 65 points per span.",
-    items: withCopies(catalogueRational),
-  },
-  {
-    id: "sampled",
-    title: `The chosen catalogue curves — sampled formulae and stored drawings (${catalogueSampled.length})`,
-    lede:
-      "The formula itself is a drawing: a stored path, or a construction through stations. The chain follows it and prints the largest distance from a stored station to its chain.",
-    items: withCopies(catalogueSampled),
-  },
+  ...(cataloguePolynomial.length
+    ? [{
+        id: "exact",
+        title: `The chosen catalogue curves — polynomial formulae (${cataloguePolynomial.length})`,
+        lede:
+          "The formula is x(t), y(t) as a polynomial with rational coefficients: exact. The cubic chain reproduces it exactly only when its degree is three or less; above that the chain is a fit with the proven control-net bound, and the card prints its measured error.",
+        items: withCopies(cataloguePolynomial),
+      }]
+    : []),
+  ...(catalogueRational.length
+    ? [{
+        id: "fitted",
+        title: `The chosen catalogue curves — rational formulae (${catalogueRational.length})`,
+        lede:
+          "The formula is exact: x and y are ratios of polynomials (images of the rational circle). A ratio is not a polynomial, so no cubic can reproduce a span and every chain here is a fit; the card prints the error measured at 65 points per span.",
+        items: withCopies(catalogueRational),
+      }]
+    : []),
+  ...(catalogueSampledOnly.length
+    ? [{
+        id: "sampled",
+        title: `The chosen catalogue curves — sampled formulae (${catalogueSampledOnly.length})`,
+        lede:
+          "The formula contains cos or sin, so it is sampled: the chain is a fit to the formula, never an exact reproduction.",
+        items: withCopies(catalogueSampledOnly),
+      }]
+    : []),
+  ...(catalogueDrawings.length
+    ? [{
+        id: "drawings",
+        title: `The chosen catalogue curves — stored drawings (${catalogueDrawings.length})`,
+        lede:
+          "Each record is a drawing: a half of a curve and its mirror, cut at the line y = x. The chain follows the stored stations (centripetal Catmull-Rom between them), and the card says so.",
+        items: withCopies(catalogueDrawings),
+      }]
+    : []),
   { id: "earlier", title: "The earlier experiments", lede: "", items: earlier },
   { id: "drawings", title: "Working drawings", lede: "", items: pick(["mixed14-splits"]) },
 ];
@@ -339,12 +355,18 @@ const choosePages = [
 
   <h2>The numbers</h2>
   <p class="chain-lede">
-    The same figures as a table, so the set can be checked at a glance. A chain is the drawing; the
-    span count and the error are the price of drawing it with cubics.
+    The same curves as a table, one row per chain. The formula is the curve; the chain is the
+    approximation. <strong>spans</strong> is how many cubic segments it took, and
+    <strong>worst error</strong> is the measured distance from the formula, as a share of the
+    reference named in its own column — the figure's short side, so a long thin curve cannot hide a
+    visible wiggle. <strong>tolerance</strong> is the limit the export was allowed. A curve of
+    degree three or less reads 0.0000% because four control points reproduce it exactly. The four
+    curves carried on <a href="/euler-log-chains/">the euler and log chains</a> are in that page's
+    cards, not here.
   </p>
   <table class="chain-table">
     <thead>
-      <tr><th>figure</th><th>chain</th><th>spans</th><th>worst error</th><th>reference</th><th>tolerance</th></tr>
+      <tr><th>figure</th><th>the chain</th><th>spans</th><th>worst error</th><th>reference</th><th>tolerance</th></tr>
     </thead>
     <tbody>
       {numbered
@@ -354,7 +376,7 @@ const choosePages = [
           e.chains.map((c, i) => (
             <tr>
               <td>{i === 0 ? ledgerLabel(e.title, n ?? 0) : `${ledgerLabel(e.title, n ?? 0)} · ${c.name}`}</td>
-              <td>{e.tier ?? "exact"}</td>
+              <td>{e.tier === "fitted" ? "a fit" : e.tier === "sampled" ? "sampled" : "exact"}</td>
               <td>{c.spans}</td>
               <td>{c.percent.toFixed(4)}%</td>
               <td>{c.reference}</td>

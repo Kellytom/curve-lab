@@ -678,8 +678,54 @@ function catalogueSpec(uid: string): FigureSpec | null {
   const name = row.name ?? uid;
   const params = typeof row.params === "string" ? JSON.parse(row.params) : (row.params ?? null);
 
-  // ---- a gothic arch: the middle is cut out and one arm is mirrored, so it is not the
-  // parent's curve. Its stored drawing is the arch; the chain passes through every station.
+  // ---- a gothic arch from its parent's formula: the arm on [0, 0.5 − share/2], then that arm
+  // mirrored in the vertical line through the apex. The formula is the record; the stored drawing
+  // is a product of it (operator, 2026-12-08: "the formulae are right there. just use the formulae").
+  if (params && params.cut && String(params.cut.mode) === "gothic") {
+    const cut = params.cut as { of?: string; ofName?: string; share?: number; axis?: string; apexAngle?: number };
+    const parent = REGISTRY.find((r) => r.uid === cut.of);
+    const parentPrinted = parent ? printedPolynomial(parent.uid) : null;
+    if (parentPrinted) {
+      const share = Number(cut.share ?? 0.1);
+      const tCut = 0.5 - share / 2;
+      const apexX = evalQ(parentPrinted.x, tCut);
+      const apexY = evalQ(parentPrinted.y, tCut);
+      return {
+        id: uid,
+        formula: {
+          x: `x(t) = ${parentPrinted.text.split(";")[0].trim()}, the arm on t ∈ [0, ${tCut.toFixed(4)}], mirrored in x = ${Number(apexX.toFixed(6))}`,
+          y: parentPrinted.text.split(";")[1]?.trim() ?? "y(t) as printed",
+          box: `cut ${(100 * share).toFixed(0)}% each side of the middle, ${cut.axis ?? "vertical"} mirror, apex ${Number(cut.apexAngle ?? 0).toFixed(1)}°; the parent's printed formula`,
+        },
+        ref: "short",
+        maxSpans: 200,
+        pieces: [
+          {
+            name: `${name} — the arm`,
+            xRows: parentPrinted.x,
+            yRows: parentPrinted.y,
+            subRange: [0, tCut],
+            formula: `the parent's formula on t ∈ [0, ${tCut.toFixed(4)}]`,
+            tier: "exact",
+            derivedFrom: "formula",
+            formulaKind: "polynomial",
+          },
+          {
+            name: `${name} — the arm mirrored in the apex`,
+            xRows: parentPrinted.x,
+            yRows: parentPrinted.y,
+            subRange: [0, tCut],
+            placement: { matrix: [-1, 0, 0, 1], shift: [2 * apexX, 0] },
+            formula: `the same arm reflected in x = ${Number(apexX.toFixed(6))}`,
+            tier: "exact",
+            derivedFrom: "formula",
+            formulaKind: "polynomial",
+          },
+        ],
+        note: `the gothic arch: one arm of ${cut.ofName ?? cut.of} and its mirror at the apex (y = ${Number(apexY.toFixed(6))} on the arm's end); built from the parent's formula, not its drawing.`,
+      };
+    }
+  }
   if (params && params.cut && String(params.cut.mode) === "gothic" && Array.isArray(row.path)) {
     const cut = params.cut as { ofName?: string; share?: number; axis?: string; apexAngle?: number };
     return {
@@ -737,28 +783,43 @@ function catalogueSpec(uid: string): FigureSpec | null {
     }
     const cuts = (params.cuts as Array<{ t: number }>).map((c) => Number(c.t)).sort((a, b) => a - b);
     const [t0, t1] = [cuts[0], cuts[cuts.length - 1]];
+    // The formula is the record: a double is the named half of the hybrid, cut between its two
+    // t values, then that half mirrored in y = x. The stored path is a product and does not lie on
+    // this arc (measured 4.5–25% away), so the path is the fault — the chain follows the formula
+    // (operator, 2026-12-08: "the formulae are right there. just use the formulae").
     const half = String(params.half ?? "");
-    const path = (row.path as number[][] | undefined) ?? undefined;
-    // The five doubles' stored paths do not lie on the arc their params name (measured: every
-    // candidate interval misses by 4.5–25% of the figure). The path is the drawing the operator
-    // chose, so the chain follows it, and the file says the formula it was drawn from.
+    const intervals = halfArc(curve, t0, t1, half);
+    const mirrored: Array<[number, number]> = [...intervals].reverse().map(([a, b]) => [b, a]);
     return {
       id: uid,
       formula: curve.formula,
       ref: "short",
       pieces: [
         {
-          name,
+          name: `${name} — the ${half} half`,
           xRows: [],
           yRows: [],
-          polyline: path,
-          formula: `${curve.formula.x}, ${curve.formula.y}, ${middle}; the ${half} half cut at t = ${t0} and t = ${t1} and mirrored in y = x, as the record stores it`,
-          tier: "sampled",
-          derivedFrom: "drawing",
-          formulaKind: "drawing",
+          rational: curve,
+          intervals,
+          formula: `${curve.formula.x}, ${curve.formula.y}, ${middle}; the ${half} half between t = ${t0} and t = ${t1}, through t = ∞`,
+          tier: "fitted",
+          derivedFrom: "formula",
+          formulaKind: "rational",
+        },
+        {
+          name: `${name} — that half mirrored in y = x`,
+          xRows: [],
+          yRows: [],
+          rational: curve,
+          intervals: mirrored,
+          placement: { matrix: [0, 1, 1, 0], shift: [0, 0] },
+          formula: "the same half, mirrored in the line y = x and walked back",
+          tier: "fitted",
+          derivedFrom: "formula",
+          formulaKind: "rational",
         },
       ],
-      note: `${middle}. The chain follows the record's stored path. That path and the formula's own arc at these cuts disagree by several per cent, so this one is named in TODO.md rather than silently refitted.`,
+      note: `${middle}. The double is the ${half} half between t = ${t0} and t = ${t1} and its mirror in y = x. The record's stored path disagrees with this formula (4.5–25% of the figure); the path is the fault, named in TODO.md.`,
     };
   }
 
