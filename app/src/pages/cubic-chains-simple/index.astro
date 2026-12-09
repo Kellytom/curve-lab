@@ -183,7 +183,7 @@ const { groups, choosePages, notes, elsewhere, platesWithoutChain, platesCount, 
               </p>
             </article>
           ) : (
-            <CubicCard e={e} note={notes.get(e.id)} n={n ?? undefined} simplify page="/cubic-chains/" dir={dir} apiBase="/api/cubic-chain-simple" />
+            <CubicCard e={e} note={notes.get(e.id)} n={n ?? undefined} simplify page="/cubic-chains/" dir={dir} apiBase="/api/cubic-chain-simple" cleanBase="/api/cubic-chain-clean" />
           ),
         )}
       </div>

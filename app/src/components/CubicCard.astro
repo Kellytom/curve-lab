@@ -21,6 +21,8 @@ interface Props {
   dir?: string;
   /** the API prefix that serves that folder */
   apiBase?: string;
+  /** when set, a second link serves the curve alone (no blue comparison) */
+  cleanBase?: string;
 }
 const {
   e,
@@ -31,6 +33,7 @@ const {
   simplify = false,
   dir = "out/chebyshev",
   apiBase = "/api/cubic-chain",
+  cleanBase,
 } = Astro.props;
 const files = exportFiles(e.id, dir);
 
@@ -131,6 +134,12 @@ const errorText = (): string => {
   {simplify ? <p class="chain-simplified" data-for={e.id} hidden></p> : null}
   <p class="chain-files">
     <a href={`${apiBase}/${e.id}.svg`}>open the SVG</a>
+    {cleanBase ? (
+      <>
+        <span> · </span>
+        <a href={`${cleanBase}/${e.id}.svg`} title="the black chain alone: no blue comparison, no red">the curve only</a>
+      </>
+    ) : null}
     <span> · </span>
     <code>{files.svg}</code>
     {files.json && <><br /><code>{files.json}</code></>}
