@@ -54,9 +54,12 @@ const pick = (ids: string[]) =>
     });
 const chosen = pick(CHOSEN);
 const asked = pick(ASKED);
+// every chosen catalogue curve: the 49 rebuilt from their formulae and the 68 already exported
+const catalogue = exports.filter((e) => !shown.has(e.id) && e.kind === "chain");
 const groups = [
   { title: "The chosen figures", items: chosen },
   { title: "The figures you asked for", items: asked },
+  { title: "The chosen catalogue curves", items: catalogue },
   { title: "The earlier experiments", items: pick(["t47", "t35"]) },
   { title: "Working drawings", items: pick(["mixed14-splits"]) },
 ];
@@ -85,7 +88,7 @@ const choosePages = [
   {
     href: "/cubic-chains/",
     title: "the cubic chains (this page)",
-    what: `${exports.length} drawings: the chosen exports, the sixteen asked for, the earlier ones and the split points`,
+    what: `${exports.length} drawings: the chosen exports, the sixteen asked for, the chosen catalogue curves, the earlier ones and the split points`,
     why: "the curves already written for Inkscape, with their span count and measured error",
   },
   {
@@ -127,8 +130,9 @@ const choosePages = [
   </p>
   <p class="chain-lede">
     The three the operator chose lead: Figs 14b–14d. Then the sixteen asked for by
-    name: Fig. 13, the three family pairs, the eye, the join, the nine rules and Fig. 57. The earlier
-    experiments follow, and the split-points drawing comes last. The SVG is the artboard Inkscape
+    name: Fig. 13, the three family pairs, the eye, the join, the nine rules and Fig. 57. After them
+    come every chosen catalogue curve — the 117 marked <strong>**</strong> on the plates — then the
+    earlier experiments, and the split-points drawing comes last. The SVG is the artboard Inkscape
     receives, so it carries no axes or ticks; the formula, the span count and the measured error are
     on the card.
   </p>
