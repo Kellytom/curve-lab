@@ -7,6 +7,7 @@
     "box": "the PH curve of T4, T7's own speed pair; t ∈ [−1,1] (the same curve as Fig. 47)"
   },
   "tier": "exact",
+  "derivedFrom": "formula",
   "pipeline": [
     "the exact rows are the record",
     "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",

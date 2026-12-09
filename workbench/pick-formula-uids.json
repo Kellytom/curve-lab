@@ -1,0 +1,289 @@
+{
+ "format": "curve-lab.pick-formula-uids/1",
+ "note": "each record whose curve is one of the 40 printed formulae, linked by exact name or by shape (normalised two-way Hausdorff under 0.5%; the real matches measure 0.000%, the nearest other 19%). A chain is built from the printed x(t), y(t), never from the speed rows. Written by scripts/link_formula_uids.ts.",
+ "count": 47,
+ "links": [
+  {
+   "uid": "c-0001",
+   "name": "amper",
+   "pick": "amper",
+   "distance": 0
+  },
+  {
+   "uid": "c-0006",
+   "name": "curlicue",
+   "pick": "curlicue",
+   "distance": 0
+  },
+  {
+   "uid": "c-0010",
+   "name": "m-arch",
+   "pick": "m-arch",
+   "distance": 0
+  },
+  {
+   "uid": "c-0012",
+   "name": "m-coarse",
+   "pick": "m-coarse",
+   "distance": 0
+  },
+  {
+   "uid": "c-0015",
+   "name": "involute-fit",
+   "pick": "involute-fit",
+   "distance": 0
+  },
+  {
+   "uid": "c-0017",
+   "name": "euler-fit",
+   "pick": "euler-fit",
+   "distance": 0
+  },
+  {
+   "uid": "c-0018",
+   "name": "logspiral-fit",
+   "pick": "logspiral-fit",
+   "distance": 0
+  },
+  {
+   "uid": "c-0019",
+   "name": "knot-6",
+   "pick": "knot-6",
+   "distance": 0
+  },
+  {
+   "uid": "c-0022",
+   "name": "wave3",
+   "pick": "wave3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0026",
+   "name": "w-arch",
+   "pick": "w-arch",
+   "distance": 0
+  },
+  {
+   "uid": "c-0028",
+   "name": "lace-2-eight-3",
+   "pick": "lace-2-eight-3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0029",
+   "name": "lace-balloon-3",
+   "pick": "lace-balloon-3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0030",
+   "name": "lace-1of10-3",
+   "pick": "lace-1of10-3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0043",
+   "name": "lace-1of9-3",
+   "pick": "lace-1of9-3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0046",
+   "name": "wave-1of14-3",
+   "pick": "wave-1of14-3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0055",
+   "name": "lace-1of10-4",
+   "pick": "lace-1of10-4",
+   "distance": 0
+  },
+  {
+   "uid": "c-0057",
+   "name": "lace-1of12-1of3-1",
+   "pick": "lace-1of12-1of3-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0058",
+   "name": "lace-1of10-1of4-1",
+   "pick": "lace-1of10-1of4-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0059",
+   "name": "lace-1of10-3-2",
+   "pick": "lace-1of10-3-2",
+   "distance": 0
+  },
+  {
+   "uid": "c-0060",
+   "name": "lace-arch-x-1",
+   "pick": "lace-arch-x-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0061",
+   "name": "lace-1of6-1of5-1",
+   "pick": "lace-1of6-1of5-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0062",
+   "name": "lace-1of10-1of3-1",
+   "pick": "lace-1of10-1of3-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0063",
+   "name": "lace-1of12-1of4-1",
+   "pick": "lace-1of12-1of4-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0064",
+   "name": "wave-1of10-1of5-1",
+   "pick": "wave-1of10-1of5-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0065",
+   "name": "lace-1of8-1of3-1",
+   "pick": "lace-1of8-1of3-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0066",
+   "name": "lace-1of8-1of5-1",
+   "pick": "lace-1of8-1of5-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0067",
+   "name": "lace-1of8-1of4-1",
+   "pick": "lace-1of8-1of4-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0068",
+   "name": "wave-1of8-1of6-1",
+   "pick": "wave-1of8-1of6-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0069",
+   "name": "lace-1of8-2of5-1",
+   "pick": "lace-1of8-2of5-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0071",
+   "name": "wave-1of10-1of4-3",
+   "pick": "wave-1of10-1of4-3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0072",
+   "name": "lace-1of12-2x1of3-1",
+   "pick": "lace-1of12-2x1of3-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0073",
+   "name": "wave-1of10-1of3-3",
+   "pick": "wave-1of10-1of3-3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0074",
+   "name": "lace-1of12-1of3-3",
+   "pick": "lace-1of12-1of3-3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0075",
+   "name": "wave-1of12-1of4-3",
+   "pick": "wave-1of12-1of4-3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0077",
+   "name": "wave-1of10-2x1of3-1",
+   "pick": "wave-1of10-2x1of3-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0078",
+   "name": "wave-1of12-1of5-3",
+   "pick": "wave-1of12-1of5-3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0084",
+   "name": "lace-1of10-1of5-3",
+   "pick": "lace-1of10-1of5-3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0085",
+   "name": "lace-1of8-1of6-3",
+   "pick": "lace-1of8-1of6-3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0086",
+   "name": "lace-1of8-1of3-3",
+   "pick": "lace-1of8-1of3-3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0087",
+   "name": "wide-knot-x20",
+   "pick": "wide-knot-x20",
+   "distance": 0
+  },
+  {
+   "uid": "c-0001a",
+   "name": "amper-thin",
+   "pick": "amper",
+   "distance": 0
+  },
+  {
+   "uid": "c-0022a",
+   "name": "wave3-balance-trimmed",
+   "pick": "wave3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0028a",
+   "name": "lace-2-eight-3-trim-25",
+   "pick": "lace-2-eight-3",
+   "distance": 0
+  },
+  {
+   "uid": "c-0057a",
+   "name": "lace-heart-drop-1-trim-10k",
+   "pick": "lace-1of12-1of3-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0057b",
+   "name": "lace-heart-drop-1-full",
+   "pick": "lace-1of12-1of3-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0057c",
+   "name": "lace-heart-drop-1-full-trim-10k",
+   "pick": "lace-1of12-1of3-1",
+   "distance": 0
+  },
+  {
+   "uid": "c-0058a",
+   "name": "lace-flourish2-1-trim-25",
+   "pick": "lace-1of10-1of4-1",
+   "distance": 0
+  }
+ ]
+}

@@ -8,7 +8,7 @@
 // is on the store grid.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { repoRoot } from "../../app/src/lib/gallery.js";
 
@@ -137,5 +137,65 @@ test("the projective chart is the same curve as the formula it came from", async
       Math.hypot(positive[i][0] - direct[0], positive[i][1] - direct[1]) < 1e-9,
       `u = ${u}: the chart gives ${positive[i]}, the formula gives ${direct}`,
     );
+  }
+});
+
+test("every chain names the object of the record it came from, and the list is checked", () => {
+  const allowed = new Set(["formula", "control", "rows", "drawing"]);
+  const found: string[] = [];
+  const exported = readdirSync(path.join(root, "out", "chebyshev")).filter((f) => f.endsWith(".json"));
+  for (const file of exported) {
+    const json = JSON.parse(readFileSync(path.join(root, "out", "chebyshev", file), "utf8"));
+    assert.ok(allowed.has(json.derivedFrom), `${file}: derivedFrom is ${json.derivedFrom}`);
+    found.push(`${file.replace(/\.json$/, "")}\t${json.derivedFrom}`);
+  }
+  // the list in state/CHAIN-SOURCES-int.md is the checked copy: a chain built from a different
+  // object cannot appear without regenerating it deliberately (`node scripts/chain_sources.ts --write`)
+  const list = readFileSync(path.join(root, "state", "CHAIN-SOURCES-int.md"), "utf8");
+  const listed = [...list.matchAll(/^\| `([^`]+)` \| `([^`]+)` \|/gm)].map((m) => `${m[1]}\t${m[2]}`).sort();
+  assert.deepEqual(found.sort(), listed, "state/CHAIN-SOURCES-int.md is stale: run scripts/chain_sources.ts --write");
+});
+
+test("a record that holds the curve's own position formula is not built from its rows", () => {
+  for (const uid of chosen) {
+    const record = byUid.get(uid) as { definition?: { family?: string } } | undefined;
+    const family = record?.definition?.family;
+    if (family !== "septic" && family !== "solved-crossings") continue;
+    const json = JSON.parse(readFileSync(path.join(root, "out", "chebyshev", `${uid}.json`), "utf8"));
+    assert.equal(json.derivedFrom, "formula", `${uid}: a position formula exists but the chain came from ${json.derivedFrom}`);
+  }
+});
+
+test("every stored speed pair carries the do-not-use warning", () => {
+  // the operator, 2026-12-08: "put right next to the speed data 'DO NOT USE FOR BEZIERS' ...
+  // we keep the data with a warning". A rows record is the curve's derivative, not the curve.
+  const registry = JSON.parse(readFileSync(path.join(root, "workbench", "curve-registry.json"), "utf8")).curves as Array<{
+    uid: string;
+    speedX?: number[];
+    speedY?: number[];
+    speedNote?: string;
+  }>;
+  const withRows = registry.filter((r) => (r.speedX?.length ?? 0) > 0 || (r.speedY?.length ?? 0) > 0);
+  assert.ok(withRows.length > 200, `only ${withRows.length} records with speed rows`);
+  for (const r of withRows) {
+    assert.ok(
+      r.speedNote?.startsWith("DO NOT USE FOR BEZIERS"),
+      `${r.uid}: speed rows with no warning (run scripts/warn_speed_rows.ts --write)`,
+    );
+  }
+});
+
+test("every linked record is built from its printed formula, not its rows", () => {
+  const links = JSON.parse(readFileSync(path.join(root, "workbench", "pick-formula-uids.json"), "utf8")).links as Array<{
+    uid: string;
+    pick: string;
+  }>;
+  assert.ok(links.length >= 47, `only ${links.length} linked records`);
+  for (const link of links) {
+    const file = path.join(root, "out", "chebyshev", `${link.uid}.json`);
+    if (!existsSync(file)) continue; // a linked record that is not exported yet
+    const json = JSON.parse(readFileSync(file, "utf8"));
+    assert.equal(json.derivedFrom, "formula", `${link.uid}: linked to ${link.pick} but built from ${json.derivedFrom}`);
+    assert.ok(String(json.formula.x).startsWith("x(t) = "), `${link.uid}: the formula is not the printed x(t)`);
   }
 });

@@ -2,11 +2,12 @@
   "format": "curve-lab.cubic-chain/1",
   "name": "c-0006",
   "formula": {
-    "x": "x = ∫(u² − v²)dt, u = 10, 20, -660, 1930, -2090, 785",
-    "y": "y = ∫2uv dt, v = -5, 200, -875, 1445, -1030, 275",
-    "box": "the record's speed rows; t ∈ [0,1]"
+    "x": "x(t) = 75t + 1200t² − 61550/3t³ + 188325/2t⁴ − 176585t⁵ + 164000/3t⁶ + 359225t⁷ − 2822825/4t⁸ + 5542550/9t⁹ − 271480t¹⁰ + 540600/11t¹¹",
+    "y": "y(t) = −100t + 1900t² − 2900/3t³ − 72350t⁴ + 397020t⁵ − 3082225/3t⁶ + 10919800/7t⁷ − 5876325/4t⁸ + 7635550/9t⁹ − 276660t¹⁰ + 39250t¹¹",
+    "box": "x(t) = 75t + 1200t² − 61550/3t³ + 188325/2t⁴ − 176585t⁵ + 164000/3t⁶ + 359225t⁷ − 2822825/4t⁸ + 5542550/9t⁹ − 271480t¹⁰ + 540600/11t¹¹; y(t) = −100t + 1900t² − 2900/3t³ − 72350t⁴ + 397020t⁵ − 3082225/3t⁶ + 10919800/7t⁷ − 5876325/4t⁸ + 7635550/9t⁹ − 276660t¹⁰ + 39250t¹¹; origin (0, 0); t ∈ [0,1] — the printed position formula (redo.md, workbench/picks-formulae.json)"
   },
   "tier": "exact",
+  "derivedFrom": "formula",
   "pipeline": [
     "the exact rows are the record",
     "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",

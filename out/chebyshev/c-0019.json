@@ -2,11 +2,12 @@
   "format": "curve-lab.cubic-chain/1",
   "name": "c-0019",
   "formula": {
-    "x": "x = ∫(u² − v²)dt, u = -2, -2, 3, 4",
-    "y": "y = ∫2uv dt, v = 3, -6, -4, 2",
-    "box": "the record's speed rows; t ∈ [0,1]"
+    "x": "x(t) = −5t + 22t² − 20/3t³ − 22t⁴ + 1/5t⁵ + 20/3t⁶ + 12/7t⁷",
+    "y": "y(t) = −12t + 6t² + 58/3t³ − 1t⁴ − 16t⁵ − 10/3t⁶ + 16/7t⁷",
+    "box": "x(t) = −5t + 22t² − 20/3t³ − 22t⁴ + 1/5t⁵ + 20/3t⁶ + 12/7t⁷; y(t) = −12t + 6t² + 58/3t³ − 1t⁴ − 16t⁵ − 10/3t⁶ + 16/7t⁷; origin (0, 0); t ∈ [0,1] — the printed position formula (redo.md, workbench/picks-formulae.json)"
   },
   "tier": "exact",
+  "derivedFrom": "formula",
   "pipeline": [
     "the exact rows are the record",
     "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",

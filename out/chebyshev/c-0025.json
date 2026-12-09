@@ -7,6 +7,7 @@
     "box": "the record's speed rows; t ∈ [0,1]"
   },
   "tier": "exact",
+  "derivedFrom": "rows",
   "pipeline": [
     "the exact rows are the record",
     "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",

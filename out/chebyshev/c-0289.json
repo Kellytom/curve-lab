@@ -7,6 +7,7 @@
     "box": "C = (1 − t²)/(1 + t²), S = 2t/(1 + t²), P = x² + y² + 3x^2y^1 + 3x^1y^2 + 5x^4y^1 + 10x^3y^2 + 10x^2y^3 + 5x^1y^4; t over the whole circle"
   },
   "tier": "sampled",
+  "derivedFrom": "drawing",
   "pipeline": [
     "the formula is evaluated directly; the stored path is not used",
     "the formula contains cos and sin and the lap's endpoint is irrational, so the curve is sampled, never claimed exact",

@@ -7,6 +7,7 @@
     "box": "one base lap t ∈ [0, 2π]; the endpoint is irrational, so the curve is sampled"
   },
   "tier": "sampled",
+  "derivedFrom": "formula",
   "pipeline": [
     "the formula is evaluated directly; the stored path is not used",
     "the formula contains cos and sin and the lap's endpoint is irrational, so the curve is sampled, never claimed exact",

@@ -7,6 +7,7 @@
     "box": "R(t) = ((1 − t²) + 2it)/(1 + t²); every vane is a rational rotation, no cos or sin"
   },
   "tier": "fitted",
+  "derivedFrom": "formula",
   "pipeline": [
     "the formula is a ratio of polynomials in t, written exactly in app/src/lib/catalogue-family.ts",
     "each interval is an exact rational Bezier: the projective map u = t/(1+t) brings t = infinity to a control point",

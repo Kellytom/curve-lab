@@ -136,6 +136,8 @@ interface PieceSpec {
   /** a trim: keep only this part of the unit parameter, exact in Bernstein space */
   subRange?: [number, number];
   tier?: "exact" | "fitted" | "sampled";
+  /** which object of the record the chain was built from: the curve's own formula is "formula" */
+  derivedFrom?: "formula" | "control" | "rows" | "drawing";
 }
 
 interface FigureSpec {
@@ -206,6 +208,40 @@ interface RegistryRow {
   formula?: Record<string, string> | null;
   [key: string]: unknown;
 }
+/** the printed position formulae of the 40 picks: x(t), y(t) as written, t ∈ [0,1] */
+interface PrintedFormula {
+  name: string;
+  x: string[];
+  y: string[];
+  origin: [string, string];
+  x_text: string;
+  y_text: string;
+}
+const PRINTS: PrintedFormula[] = (() => {
+  try {
+    return JSON.parse(readFileSync(path.join(root, "workbench/picks-formulae.json"), "utf8")).curves ?? [];
+  } catch {
+    return [];
+  }
+})();
+
+/** uid → the printed formula that is that record's curve; made once, by exact shape */
+const FORMULA_LINKS: Array<{ uid: string; name: string; pick: string }> = (() => {
+  try {
+    return JSON.parse(readFileSync(path.join(root, "workbench/pick-formula-uids.json"), "utf8")).links ?? [];
+  } catch {
+    return [];
+  }
+})();
+
+/** the record's printed formula, by the checked link; null when it has none */
+function printedFor(row: RegistryRow): PrintedFormula | null {
+  const link = FORMULA_LINKS.find((l) => l.uid === row.uid);
+  if (!link) return null;
+  const hits = PRINTS.filter((p) => p.name === link.pick);
+  return hits.length === 1 ? hits[0] : null;
+}
+
 const REGISTRY: RegistryRow[] = (() => {
   try {
     return JSON.parse(readFileSync(path.join(root, "workbench/curve-registry.json"), "utf8")).curves ?? [];
@@ -278,7 +314,13 @@ function controlPointSpec(
         box: "the stored Bernstein control points; t ∈ [0,1]",
       },
       pieces: [
-        { name: row.name ?? uid, xRows, yRows, formula: "the stored control points, subdivided to cubics" },
+        {
+          name: row.name ?? uid,
+          xRows,
+          yRows,
+          formula: "the stored control points, subdivided to cubics",
+          derivedFrom: "control",
+        },
       ],
       ref: "short",
       domain: "unit",
@@ -294,6 +336,49 @@ function registrySpec(uid: string): FigureSpec | null {
   if (!Array.isArray(row.speedX) || !Array.isArray(row.speedY) || row.speedX.every((v) => !v)) {
     return controlPointSpec(uid, row as unknown as { name?: string } & Record<string, unknown>);
   }
+  // The original formula first. A record whose curve is printed (workbench/picks-formulae.json:
+  // x(t), y(t), origin, t ∈ [0,1]) is built from that, never from its derivative. The operator,
+  // 2026-12-08: "keep to the original formulae, not integrals or speed curves unless there is no
+  // other way". Only a record with no printed formula is integrated, and the warning says so.
+  const printed = printedFor(row);
+  if (printed) {
+    const px = printed.x.map((c) => parseQ(c));
+    const py = printed.y.map((c) => parseQ(c));
+    const cutParams = (row.params && typeof row.params === "object" ? (row.params as Record<string, any>).cut : null) as
+      | { mode?: string; from?: string; to?: string }
+      | null;
+    let formulaText = printed.x_text + "; " + printed.y_text + `; origin (${printed.origin.join(", ")}); t ∈ [0,1]`;
+    let subRangeP: [number, number] | undefined;
+    if (cutParams && cutParams.mode === "trim" && cutParams.from && cutParams.to) {
+      subRangeP = [num(parseQ(cutParams.from)), num(parseQ(cutParams.to))];
+      formulaText = printed.x_text + "; " + printed.y_text + `; the printed formula trimmed to t ∈ [${cutParams.from}, ${cutParams.to}]`;
+    }
+    return {
+      id: uid,
+      copyOf: undefined,
+      zoom: Boolean(subRangeP),
+      cuts: [],
+      formula: {
+        x: printed.x_text,
+        y: printed.y_text,
+        box: `${formulaText} — the printed position formula (redo.md, workbench/picks-formulae.json)`,
+      },
+      pieces: [
+        {
+          name: row.name ?? uid,
+          xRows: px,
+          yRows: py,
+          formula: "x(t) and y(t) as printed, converted to Bernstein exactly",
+          subRange: subRangeP,
+          derivedFrom: "formula",
+        },
+      ],
+      ref: "short",
+      domain: "unit",
+      note: "built from the curve's own printed formula, not from its stored speed rows",
+    };
+  }
+
   const u = row.speedX.map(exact);
   const v = row.speedY.map(exact);
   const c = speedCurve(u, v);
@@ -365,6 +450,8 @@ function registrySpec(uid: string): FigureSpec | null {
         yRows: c.yRows,
         formula: subRange ? `x′ and y′ as the record stores them, trimmed to t ∈ [${cut!.from}, ${cut!.to}]` : "x′ and y′ as the record stores them",
         subRange,
+        // the record stores a derivative; the curve is its integral. Named so a reader can tell.
+        derivedFrom: "rows",
       },
     ],
     ref: "short",
@@ -485,6 +572,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
           polyline: row.path as number[][],
           formula: "the record's gothic drawing, station by station",
           tier: "sampled",
+          derivedFrom: "drawing",
         },
       ],
       note: "the arch is the parent's arm mirrored at the cut, so it is not the parent's formula; the chain passes through every stored station (centripetal Catmull-Rom between them).",
@@ -512,6 +600,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
             rational: curve,
             formula: `${curve.formula.x}, ${curve.formula.y}, ${middle}; t over the whole circle`,
             tier: "fitted",
+            derivedFrom: "formula",
           },
         ],
         note: `${middle || "the hybrid of the rational circle"}. The curve is a rational function of t; the cubic chain is a fit with a measured error.`,
@@ -536,6 +625,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
           polyline: path,
           formula: `${curve.formula.x}, ${curve.formula.y}, ${middle}; the ${half} half cut at t = ${t0} and t = ${t1} and mirrored in y = x, as the record stores it`,
           tier: "sampled",
+          derivedFrom: "drawing",
         },
       ],
       note: `${middle}. The chain follows the record's stored path. That path and the formula's own arc at these cuts disagree by several per cent, so this one is named in TODO.md rather than silently refitted.`,
@@ -551,7 +641,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
       id: uid,
       formula: { x: polynomialText("x", xRows), y: polynomialText("y", yRows), box: "the septic family; t ∈ [−1,1]" },
       ref: "short",
-      pieces: [{ name, xRows, yRows, formula: "x = Q − P, y = Q + P with P and Q the family's own polynomials", tier: "exact" }],
+      pieces: [{ name, xRows, yRows, formula: "x = Q − P, y = Q + P with P and Q the family's own polynomials", tier: "exact", derivedFrom: "formula" }],
     };
   }
   if (definition && definition.family === "solved-crossings") {
@@ -560,7 +650,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
       id: uid,
       formula: { x: polynomialText("x", xRows), y: polynomialText("y", yRows), box: "the solved-crossing family; t ∈ [−1,1]" },
       ref: "short",
-      pieces: [{ name, xRows, yRows, formula: "x = Q − P, y = Q + P with the crossing's own coefficients", tier: "exact" }],
+      pieces: [{ name, xRows, yRows, formula: "x = Q − P, y = Q + P with the crossing's own coefficients", tier: "exact", derivedFrom: "formula" }],
     };
   }
 
@@ -585,6 +675,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
           intervals: [[-1, 1]],
           formula: `${curve.formula.x}, ${curve.formula.y}; t ∈ [−1,1], the interval the generator sampled`,
           tier: "fitted",
+          derivedFrom: "formula",
         },
       ],
       note: "each vane is a rational rotation of the rational circle; the curve is a ratio of polynomials and the cubic chain is a fit.",
@@ -602,7 +693,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
         box: "one base lap t ∈ [0, 2π]; the endpoint is irrational, so the curve is sampled",
       },
       ref: "short",
-      pieces: [{ name, xRows: [], yRows: [], sampled: { at, t0: 0, t1: 2 * Math.PI }, formula: "P(t) = (cos t, sin t) + (cos 8t/3, sin 8t/3)", tier: "sampled" }],
+      pieces: [{ name, xRows: [], yRows: [], sampled: { at, t0: 0, t1: 2 * Math.PI }, formula: "P(t) = (cos t, sin t) + (cos 8t/3, sin 8t/3)", tier: "sampled", derivedFrom: "formula" }],
       note: "sampled: the formula contains cos and sin, and the lap's endpoint is irrational (−√3/2). The chain is a fit to the formula, not to the stored points.",
     };
   }
@@ -614,7 +705,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
       id: uid,
       formula: curve.formula,
       ref: "short",
-      pieces: [{ name, xRows: [], yRows: [], rational: curve, formula: `${curve.formula.x}, ${curve.formula.y}; t over the whole circle`, tier: "fitted" }],
+      pieces: [{ name, xRows: [], yRows: [], rational: curve, formula: `${curve.formula.x}, ${curve.formula.y}; t over the whole circle`, tier: "fitted", derivedFrom: "formula" }],
       note: "the image of the rational circle under a whole-number map; the cubic chain is a fit.",
     };
   }
@@ -945,6 +1036,7 @@ FIGURES.push({
       xRows: [],
       yRows: [],
       polyline: zetaWalk,
+      derivedFrom: "drawing",
       formula: "centripetal Catmull-Rom through the 25 stations the page draws, one cubic per step",
       tier: "sampled",
     },
@@ -1091,6 +1183,7 @@ interface PieceExport {
   /** the exact rational formula behind a catalogue piece: x = xh/w, y = yh/w */
   exact?: { xh: Qa[]; yh: Qa[]; w: Qa[] };
   tier: "exact" | "fitted" | "sampled";
+  derivedFrom: "formula" | "control" | "rows" | "drawing";
   spans: Span[];
   worst: number;
   placement?: Placement;
@@ -1140,6 +1233,7 @@ function prepareRational(spec: PieceSpec, ref: "long" | "short", tol: number): P
     bezier: { x: [], y: [] },
     exact: { xh: curve.xh, yh: curve.yh, w: curve.w },
     tier: spec.tier ?? "fitted",
+    derivedFrom: spec.derivedFrom ?? "formula",
     spans,
     worst: Math.max(...spans.map((s) => s.error)),
     placement: spec.placement,
@@ -1170,6 +1264,7 @@ function prepareSampled(spec: PieceSpec, ref: "long" | "short", tol: number): Pi
     referenceKind: ref === "short" ? "short side" : "long side",
     bezier: { x: [], y: [] },
     tier: "sampled",
+    derivedFrom: spec.derivedFrom ?? "drawing",
     spans,
     worst: Math.max(...spans.map((s) => s.error)),
     placement: spec.placement,
@@ -1244,6 +1339,7 @@ function preparePolyline(spec: PieceSpec, ref: "long" | "short", tol: number): P
     referenceKind: ref === "short" ? "short side" : "long side",
     bezier: { x: [], y: [] },
     tier: "sampled",
+    derivedFrom: spec.derivedFrom ?? "drawing",
     spans,
     worst: Math.max(...spans.map((s) => s.error)),
     placement: spec.placement,
@@ -1422,6 +1518,7 @@ function prepare(spec: PieceSpec, ref: "long" | "short", tol: number, domain?: "
     referenceKind: ref === "short" ? "short side" : "long side",
     bezier: { x: bx, y: by },
     tier: "exact",
+    derivedFrom: spec.derivedFrom ?? "formula",
     spans,
     worst: Math.max(...spans.map((s) => s.error)),
     placement: spec.placement,
@@ -1686,6 +1783,7 @@ ${paths}
           name: f.spec.id,
           formula: f.spec.formula,
           tier: f.pieces[0].tier,
+          derivedFrom: f.pieces[0].derivedFrom,
           ...(f.spec.copyOf ? { copyOf: f.spec.copyOf, zoom: Boolean(f.spec.zoom) } : {}),
           pipeline: pipelineFor(f.pieces[0]),
           tolerance: f.tol,
@@ -1708,6 +1806,7 @@ ${paths}
           name: f.spec.id,
           formula: f.spec.formula,
           tier: f.pieces[0].tier,
+          derivedFrom: f.pieces[0].derivedFrom,
           ...(f.spec.copyOf ? { copyOf: f.spec.copyOf, zoom: Boolean(f.spec.zoom) } : {}),
           note: f.spec.note,
           pipeline: [

@@ -7,6 +7,7 @@
     "box": "24 rational turns nearest to the Riemann–Siegel theta's increments; every station an exact rational point"
   },
   "tier": "sampled",
+  "derivedFrom": "drawing",
   "pipeline": [
     "the formula is evaluated directly; the stored path is not used",
     "the formula contains cos and sin and the lap's endpoint is irrational, so the curve is sampled, never claimed exact",
