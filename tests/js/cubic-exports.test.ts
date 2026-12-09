@@ -48,3 +48,12 @@ test("every export names its formula, and the numbers are read, not typed", () =
     assert.ok(e.chains.length > 0, `${e.id}: no chain`);
   }
 });
+
+test("the artboard is written in millimetres, not store-grid units", () => {
+  // the record's coordinates are on the store grid (10^7 units); a renderer draws those into a
+  // viewBox that large shifted some curves out of their own frame. The file's frame starts at 0 0.
+  for (const e of list.filter((x) => x.kind !== "working drawing")) {
+    assert.ok(e.svg.includes('viewBox="0 0 '), `${e.id}: viewBox does not start at 0 0`);
+    assert.equal(e.svg.match(/scale\(1 -1\)/g)?.length, 1, `${e.id}: the flip is not exactly once`);
+  }
+});

@@ -6,6 +6,7 @@
     "y": "y = ∫2uv, v = 7·U6(t)",
     "box": "t ∈ [0,1]"
   },
+  "tier": "exact",
   "pipeline": [
     "the exact rows are the record",
     "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",

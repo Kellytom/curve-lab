@@ -7,6 +7,8 @@
     "box": "the record's speed rows, trimmed to t ∈ [1/25, 24/25]"
   },
   "tier": "exact",
+  "copyOf": "c-0058",
+  "zoom": true,
   "pipeline": [
     "the exact rows are the record",
     "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",

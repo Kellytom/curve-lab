@@ -6,6 +6,7 @@
     "y": "y = T3(t) = 4t³ − 3t",
     "box": "t ∈ [−1,1]"
   },
+  "tier": "exact",
   "pipeline": [
     "the exact rows are the record",
     "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",

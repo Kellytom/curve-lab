@@ -33,6 +33,9 @@ export interface CubicExport {
   maxSpans?: number;
   /** what the chain is against the record: exact rows, a rational fit, or a sampled drawing */
   tier?: "exact" | "fitted" | "sampled";
+  /** the id this card copies or zooms; it sits beside that one and carries [CZ] */
+  copyOf?: string;
+  zoom?: boolean;
   /** the SVG markup alone: no XML prolog, so it can sit inline in the page */
   svg: string;
   widthMm?: number;
@@ -99,6 +102,8 @@ interface ChainJson {
   tolerance?: number;
   maxSpans?: number;
   tier?: "exact" | "fitted" | "sampled";
+  copyOf?: string;
+  zoom?: boolean;
   errorReference?: string;
   spansTotal?: number;
   chain?: { spans?: number; worstPercentOfReference?: number };
@@ -211,6 +216,8 @@ export function cubicExports(): CubicExport[] {
       tolerance: j.tolerance,
       maxSpans: j.maxSpans,
       tier: j.tier,
+      copyOf: j.copyOf,
+      zoom: j.zoom,
       svg,
       widthMm: j.svg?.widthMm,
       heightMm: j.svg?.heightMm,

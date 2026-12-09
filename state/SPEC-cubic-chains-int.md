@@ -127,6 +127,22 @@ Every curve marked `**` on `/plates/` (117 today) now has one SVG and one JSON i
   `TODO.md` carries the repair. Check: the test's path comparison would fail if the chain followed
   a different half; the JSON note says which.
 
+## One card per curve, and a copy says so — 2026-12-08
+
+The operator: "make sure to dedup everything", then "put a nice [CZ] in all the ones that are
+copies and zoomed ... and put all the copy zooms next to the originals."
+
+- [x] **No curve is drawn twice.** The "Chosen on the plates" grid used to render every chosen
+  curve again, on top of its group; it now lists only the plates that have no chain. Check: no id
+  appears twice in the page's card markup (259 cards before, 144 after).
+- [x] **A copy or a zoom is marked and beside its original.** The export writes `copyOf` (and
+  `zoom` for a shortened interval) into the JSON; the card carries a bold `[CZ]` on the rating row,
+  so it adds no height, at 17 px. Check: `c-0001a`, `c-0057b`, `c-0057c`, `fig57`, `fig50c` carry
+  it, and each sits immediately after its original in the page order.
+- [x] **The artboard is millimetres.** The SVG's viewBox is `0 0 <w> <h>` in mm, so the path
+  coordinates are 0–100; the record's store-grid numbers stay in the JSON's `exact` block. Check:
+  the `viewBox` starts `0 0` and the flip (`scale(1 -1)`) appears once.
+
 ## Inherited invariants
 
 From `state/SPEC-chebyshev-int.md` and the figure rules in `state/READING-int.md`:

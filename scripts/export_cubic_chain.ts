@@ -140,6 +140,9 @@ interface PieceSpec {
 
 interface FigureSpec {
   id: string;
+  /** the id this one copies or zooms; the card sits beside that one and carries [CZ] */
+  copyOf?: string;
+  zoom?: boolean;
   /** the span cap for this figure; 40 unless the curve needs a few more for 0.1% */
   maxSpans?: number;
   /** draw a square window of the curve, in model units, instead of the whole box */
@@ -335,12 +338,18 @@ function registrySpec(uid: string): FigureSpec | null {
     | null;
   let subRange: [number, number] | undefined;
   let cutText = "the record's speed rows; t ∈ [0,1]";
+  let copyOf: string | undefined;
+  let zoom = false;
   if (cut && cut.mode === "trim" && cut.from && cut.to) {
     subRange = [num(parseQ(cut.from)), num(parseQ(cut.to))];
     cutText = `the record's speed rows, trimmed to t ∈ [${cut.from}, ${cut.to}]`;
+    copyOf = String(cut.of ?? "");
+    zoom = !(num(parseQ(String(cut.from))) === 0 && num(parseQ(String(cut.to))) === 1);
   }
   return {
     id: uid,
+    copyOf,
+    zoom,
     cuts,
     formula: {
       x: `x = ∫(u² − v²)dt, u = ${row.speedX.map((n) => String(n)).join(", ")}`,
@@ -878,6 +887,8 @@ const EXTRA: FigureSpec[] = [
   },
   {
     ...ruleFigure("fig50c", "fourthPage", "x = u⁴ − 6u²v² + v⁴; y = 4u³v − 4uv²"),
+    copyOf: "fig50b",
+    zoom: true,
     maxSpans: 48,
     // the knot is the small loop at the bottom tip, crossing at (−438, −288)
     view: { x: -400, y: -700, side: 1600 },
@@ -896,6 +907,7 @@ const EXTRA: FigureSpec[] = [
   ruleFigure("fig55", "difference", "x = u² − v²; y = uv"),
   {
     id: "fig57",
+    copyOf: "fig47",
     formula: {
       x: "x = ∫(u² − v²)dt, u = 4·U3(t)",
       y: "y = ∫2uv dt, v = 7·U6(t)",
@@ -1526,6 +1538,21 @@ let built: FigureExport[] = wanted
     return false;
   });
 
+// the same chain twice: the shorter uid is the original, and the other says [CZ] so the two
+// cards can be read side by side instead of a reader wondering why they look identical
+const geometry = (f: FigureExport) => JSON.stringify(f.pieces.map((p) => p.spans.map((s) => s.cubic)));
+const originals = new Map<string, string>();
+for (const f of [...built].sort((a, b) => a.spec.id.length - b.spec.id.length || a.spec.id.localeCompare(b.spec.id))) {
+  const key = geometry(f);
+  const original = originals.get(key);
+  if (original) {
+    f.spec.copyOf = f.spec.copyOf && f.spec.copyOf !== f.spec.id ? f.spec.copyOf : original;
+    f.spec.zoom = f.spec.zoom ?? false;
+  } else {
+    originals.set(key, f.spec.id);
+  }
+}
+
 const bad = built.flatMap((f) => {
   const cap = f.spec.maxSpans ?? maxSpans;
   return f.pieces
@@ -1597,26 +1624,31 @@ for (const f of built) {
   const MM = 100;
   const kMM = MM / Math.max(vb[2], vb[3]);
 
-  // every path in one group: +y up in the model, the flip happens once
+  // Every path in one group, written in millimetres on a 100 mm artboard: the record's own
+  // coordinates are on the store grid (10^7 units), and a renderer drawing numbers that large
+  // shifts the curve inside its own viewBox. The drawing is unchanged; only the frame is mm.
+  const toMM = (p: Pt): Pt => [(p[0] - vb[0]) * kMM, (p[1] - vb[1]) * kMM];
+  const wMM = vb[2] * kMM;
+  const hMM = vb[3] * kMM;
   const paths = f.pieces
     .map((piece) => {
-      const placed = piece.spans.map((s) => s.cubic.map((p) => placePoint(p, piece.placement)));
+      const placed = piece.spans.map((s) => s.cubic.map((p) => toMM(placePoint(p, piece.placement))));
       let d = `M ${f6(placed[0][0][0])} ${f6(placed[0][0][1])}`;
       for (const c of placed) d += ` C ${f6(c[1][0])} ${f6(c[1][1])}, ${f6(c[2][0])} ${f6(c[2][1])}, ${f6(c[3][0])} ${f6(c[3][1])}`;
-      return `    <path d="${d}" fill="none" stroke="#000000" stroke-width="${f6(Math.max(vb[2], vb[3]) * 0.0025)}"\n          stroke-linecap="round" stroke-linejoin="round"/>`;
+      return `    <path d="${d}" fill="none" stroke="#000000" stroke-width="${f6(MM * 0.0025)}"\n          stroke-linecap="round" stroke-linejoin="round"/>`;
     })
     .join("\n");
 
   const note = f.spec.note ? `\n     ${f.spec.note}.` : "";
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1"
-     width="${f6(vb[2] * kMM)}mm" height="${f6(vb[3] * kMM)}mm"
-     viewBox="${f6(vb[0])} ${f6(vb[1])} ${f6(vb[2])} ${f6(vb[3])}">
+     width="${f6(wMM)}mm" height="${f6(hMM)}mm"
+     viewBox="0 0 ${f6(wMM)} ${f6(hMM)}">
   <!-- ${f.spec.id}: ${f.spec.formula.x}; ${f.spec.formula.y} (${f.spec.formula.box}).${note}
        ${f.pieces.length === 1 ? `${f.pieces[0].spans.length} cubic spans` : `${f.pieces.map((p) => `${p.name}: ${p.spans.length} spans`).join("; ")}`},
        worst error ${(100 * f.worst).toFixed(4)}% of the ${f.pieces[0].referenceKind}; long side 100 mm.
        +y is up in the model; the flip happens once, in the group below. -->
-  <g transform="translate(0 ${f6(2 * vb[1] + vb[3])}) scale(1 -1)">
+  <g transform="translate(0 ${f6(hMM)}) scale(1 -1)">
 ${paths}
   </g>
 </svg>
@@ -1668,6 +1700,7 @@ ${paths}
           name: f.spec.id,
           formula: f.spec.formula,
           tier: f.pieces[0].tier,
+          ...(f.spec.copyOf ? { copyOf: f.spec.copyOf, zoom: Boolean(f.spec.zoom) } : {}),
           pipeline: pipelineFor(f.pieces[0]),
           tolerance: f.tol,
           maxSpans: f.spec.maxSpans ?? maxSpans,
@@ -1689,6 +1722,7 @@ ${paths}
           name: f.spec.id,
           formula: f.spec.formula,
           tier: f.pieces[0].tier,
+          ...(f.spec.copyOf ? { copyOf: f.spec.copyOf, zoom: Boolean(f.spec.zoom) } : {}),
           note: f.spec.note,
           pipeline: [
             "each piece's own formula is the record",

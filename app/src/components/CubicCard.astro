@@ -34,14 +34,19 @@ const errorText = (): string => {
 <article class="chain-card" id={e.id} style={figHeight ? `--chain-fig-height: ${figHeight}px` : undefined}>
   <h3>{n ? ledgerLabel(e.title, n) : e.title}</h3>
   {e.kind !== "working drawing" && (
-    <FigureChoice
-      id={e.id}
-      page={page}
-      title={e.title}
-      source={files.json ?? undefined}
-      stars={note?.stars ?? 0}
-      chosen={note?.chosen ?? false}
-    />
+    <div class="chain-choice">
+      <FigureChoice
+        id={e.id}
+        page={page}
+        title={e.title}
+        source={files.json ?? undefined}
+        stars={note?.stars ?? 0}
+        chosen={note?.chosen ?? false}
+      />
+      {e.copyOf && (
+        <span class="cz-badge" title={`${e.zoom ? "a zoom of" : "a copy of"} ${e.copyOf}`}>[CZ]</span>
+      )}
+    </div>
   )}
   <div class="chain-svg" set:html={e.svg} />
   {e.formula.x && (

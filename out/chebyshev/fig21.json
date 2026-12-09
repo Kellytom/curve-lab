@@ -6,12 +6,13 @@
     "y": "y = T3(t) and y = T5(t)",
     "box": "two curves sharing the corner (1, 1); t ∈ [−1,1] for each"
   },
+  "tier": "exact",
   "pipeline": [
-    "each piece's exact rows are the record",
-    "each converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",
-    "each placed by a rigid rotation and translation at its join station, as the page draws it",
+    "each piece's own formula is the record",
+    "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",
     "split by de Casteljau; each span matched by the cubic through its ends and end tangents",
-    "spans halved until the proven control-net bound is at most the tolerance"
+    "spans halved until the proven control-net bound is at most the tolerance",
+    "each piece placed by a rigid map (rotation or reflection), never a scale"
   ],
   "tolerance": 0.001,
   "maxSpans": 40,
@@ -20,6 +21,7 @@
   "chains": [
     {
       "name": "T2, T3",
+      "tier": "exact",
       "box": {
         "x0": -1,
         "y0": -1,
@@ -210,6 +212,7 @@
     },
     {
       "name": "T4, T5",
+      "tier": "exact",
       "box": {
         "x0": -0.9999975246874997,
         "y0": -1,

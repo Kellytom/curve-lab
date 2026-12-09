@@ -76,3 +76,29 @@ not hold.
 **The guard.** `tests/js/catalogue-curves.test.ts` compares every chain with its record's stored
 path after one uniform scale; a wrong half or a wrong mirror misses by ten per cent or more, and the
 test fails at 1.5%. The record repair is in `TODO.md`.
+
+## 6 · Every chosen curve was drawn twice — 2026-12-08
+
+**What was wrong.** The "Chosen on the plates" grid rendered a card for every chosen plate, and
+the tier groups below rendered the same curves again: 259 cards for 144 curves, the same HTML `id`
+four times on one page.
+
+**The fix.** The plates grid now lists only the plates that have no chain (none today), and each
+curve appears once, in the group that says what its chain is.
+
+**The guard.** The page's card ids are unique (checked by counting `article.chain-card id=` in the
+rendered page); a returning duplicate shows up as a count above the export count.
+
+## 7 · Four cards drew a curve shifted out of its own frame — 2026-12-08
+
+**What was wrong.** `c-0012a`, `c-0012b`, `c-0012c` and `c-0010b` ("squiggle", "squiggle2",
+"squiggle3", "pringle") drew a small curve in a corner of the card. Their coordinates are on the
+store grid (10^7 units) and the SVG's viewBox used those numbers; the renderer placed the path about
+45% above its own viewBox, so the picture was a clipped fragment.
+
+**The fix.** The SVG is written in millimetres: `viewBox="0 0 <w> <h>"`, path coordinates
+subtracted from the box origin and scaled to the 100 mm long side, the flip in the same small
+units. The record's exact store-grid controls stay in the JSON.
+
+**The guard.** `tests/js/cubic-exports.test.ts` ("the artboard is written in millimetres") requires
+`viewBox="0 0 ` and one flip in every chain file.

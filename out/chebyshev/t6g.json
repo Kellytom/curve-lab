@@ -6,6 +6,7 @@
     "y": "y = T7(t)",
     "box": "t ∈ [−1,1]; the exp notes' seventeen-crossing curve, degree 18"
   },
+  "tier": "exact",
   "pipeline": [
     "the exact rows are the record",
     "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",

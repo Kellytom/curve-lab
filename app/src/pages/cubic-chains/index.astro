@@ -24,6 +24,8 @@ const notes = new Map(figureNotes.map((f) => [f.id, f]));
 const elsewhere = figureNotes.filter((f) => f.chosen && !exports.some((e) => e.id === f.id));
 const plates = await chosenCurves();
 const exportById = new Map(exports.map((e) => [e.id, e]));
+// a chosen plate with its own card below is not drawn again here
+const platesWithoutChain = plates.filter((c) => !exportById.has(c.uid));
 const tens = plates.filter((c) => c.importance === 10).length;
 // the mixed-pair family together: Fig. 14 and its three siblings, then the asked set
 const CHOSEN = ["14b", "14c", "14d", "mixed14", "zeta-spiral"];
@@ -64,29 +66,53 @@ const byTier = (tier: string) => catalogueAll.filter((e) => (e.tier ?? "exact") 
 const catalogueExact = byTier("exact");
 const catalogueFitted = byTier("fitted");
 const catalogueSampled = byTier("sampled");
+// a copy or a zoom sits immediately after the curve it comes from, so the pair is read together
+const withCopies = (items: typeof exports): typeof exports => {
+  const byId = new Map(items.map((e) => [e.id, e]));
+  const children = new Map<string, typeof exports>();
+  for (const e of items) {
+    if (e.copyOf && byId.has(e.copyOf)) {
+      const list = children.get(e.copyOf) ?? [];
+      list.push(e);
+      children.set(e.copyOf, list);
+    }
+  }
+  const out: typeof exports = [];
+  const placed = new Set<string>();
+  const add = (e: (typeof exports)[number]) => {
+    if (placed.has(e.id)) return;
+    placed.add(e.id);
+    out.push(e);
+    for (const child of children.get(e.id) ?? []) add(child);
+  };
+  for (const e of items) if (!e.copyOf || !byId.has(e.copyOf)) add(e);
+  for (const e of items) add(e);
+  return out;
+};
+
 const groups = [
-  { id: "chosen", title: "The chosen figures", lede: "", items: chosen },
-  { id: "asked", title: "The figures you asked for", lede: "", items: asked },
+  { id: "chosen", title: "The chosen figures", lede: "", items: withCopies(chosen) },
+  { id: "asked", title: "The figures you asked for", lede: "", items: withCopies(asked) },
   {
     id: "exact",
     title: `The chosen catalogue curves — exact rows and control points (${catalogueExact.length})`,
     lede:
       "The record holds the formula as speed rows or as Bézier control points, and the chain is written from those numbers alone. The error is the proven control-net bound; a curve of degree three or less is reproduced exactly.",
-    items: catalogueExact,
+    items: withCopies(catalogueExact),
   },
   {
     id: "fitted",
     title: `The chosen catalogue curves — a rational formula, fitted (${catalogueFitted.length})`,
     lede:
       "These are images of the rational circle: x and y are ratios of polynomials, so no chain of cubics can reproduce a span. Each chain is fitted and the error is measured at 65 points per span.",
-    items: catalogueFitted,
+    items: withCopies(catalogueFitted),
   },
   {
     id: "sampled",
     title: `The chosen catalogue curves — sampled or stored drawings (${catalogueSampled.length})`,
     lede:
       "The formula holds cos or sin, or the record is a stored drawing whose formula was cut by a desk. The chain follows that drawing and says so; the number is the largest distance from a stored station to its chain.",
-    items: catalogueSampled,
+    items: withCopies(catalogueSampled),
   },
   { id: "earlier", title: "The earlier experiments", lede: "", items: earlier },
   { id: "drawings", title: "Working drawings", lede: "", items: pick(["mixed14-splits"]) },
@@ -201,12 +227,15 @@ const choosePages = [
   <h2>Chosen on the plates</h2>
   <p class="chain-lede">
     The ** marks stored by <a href="/plates/">/plates/</a> — {plates.length} curves, {tens} of them at
-    10/10. Your words: "i chose c-0298 double-20-se-1, c-0338 hybrid-1of2-butterfly, … c-0396
-    2-petals-6 etc." Each uid links back to its plate. The list is read from the database on every
-    request, so a new mark appears here without a rebuild.
+    10/10. Each one has its own card below, in the group that says what its chain is; this list is
+    only the ones still without a chain, so no curve is drawn twice.
   </p>
+  {platesWithoutChain.length === 0 ? (
+    <p class="chain-lede"><strong>none</strong> — every chosen curve has a cubic chain.</p>
+  ) : null}
+  {platesWithoutChain.length > 0 && (
   <div class="chain-cards">
-    {plates.map((c) =>
+    {platesWithoutChain.map((c) =>
       exportById.has(c.uid) ? (
         <CubicCard
           e={exportById.get(c.uid)!}
@@ -234,6 +263,7 @@ const choosePages = [
       ),
     )}
   </div>
+  )}
 
   {elsewhere.length > 0 && (
     <>
@@ -325,6 +355,10 @@ const choosePages = [
   .chain-lede { max-width: 92ch; line-height: 1.6; margin: 0 0 14px; }
   .chain-jump { max-width: 92ch; margin: 0 0 20px; font-size: 15px; line-height: 1.8; color: #4c4132; }
   .chain-jump a { color: #7a2f1f; }
+  /* the copy/zoom badge rides on the rating row: no extra height, and at 17px it is not small */
+  .chain-choice { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cz-badge { font: 700 17px/1 Georgia, serif; letter-spacing: 0.04em; color: #7a2f1f; border: 1px solid #7a2f1f; padding: 2px 5px; border-radius: 3px; }
+  .cz-badge::selection { background: #7a2f1f; color: #fff; }
   /* four across at a wide window: every drawing here is shown full size on its own
      page, so the ledger can be a contact sheet rather than a gallery */
   .chain-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 10px 0 26px; }
