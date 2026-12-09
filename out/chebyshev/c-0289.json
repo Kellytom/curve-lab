@@ -21,6 +21,7 @@
   "maxSpans": 200,
   "errorReference": "short side of each piece's own box",
   "spansTotal": 50,
+  "underlayShown": false,
   "chains": [
     {
       "name": "double-17-nw-1 — the NW-1 half",

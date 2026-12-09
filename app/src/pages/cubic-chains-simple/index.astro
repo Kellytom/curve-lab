@@ -35,6 +35,12 @@ const { groups, choosePages, notes, elsewhere, platesWithoutChain, platesCount, 
     matter: four control points reproduce a degree-7 curve only as a fit, so the card prints each
     chain's measured error, and only the curves of degree three or less show 0.0000%.
   </p>
+
+  <p class="chain-lede">
+    Every chain obeys the span rule: at most the highest position power plus one cubic — x⁷ takes
+    eight. Where that costs more than 0.1% of the curve's short side, the previous 0.1% chain is
+    drawn behind in 50% blue, and <strong>[simple]</strong> accepts the black chain.
+  </p>
   <p class="chain-lede">
     The chosen figures lead: Figs 14b–14d, the mixed pair, and the zeta spiral's walk. Then the sixteen asked for by
     name: Fig. 13, the three family pairs, the eye, the join, the nine rules of Figs 47–55 and Fig. 57. After them
@@ -250,6 +256,8 @@ const { groups, choosePages, notes, elsewhere, platesWithoutChain, platesCount, 
 
 <script>import "../../scripts/figure-choice.ts";</script>
 
+<script>import "../../scripts/chain-accept.ts";</script>
+
 <script>import "../../scripts/cubic-simple.ts";</script>
 
 <style is:global>
@@ -262,8 +270,8 @@ const { groups, choosePages, notes, elsewhere, platesWithoutChain, platesCount, 
   .cz-badge::selection { background: #7a2f1f; color: #fff; }
   /* four across at a wide window: every drawing here is shown full size on its own
      page, so the ledger can be a contact sheet rather than a gallery */
-  .chain-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 10px 0 26px; }
-  @media (max-width: 1180px) { .chain-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .chain-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 10px 0 26px; }
+  @media (max-width: 900px) { .chain-cards { grid-template-columns: 1fr; } }
   @media (max-width: 720px) { .chain-cards { grid-template-columns: 1fr; } }
   .chain-card { border: 1px solid #e6dccb; background: #fffdf7; padding: 12px 14px 10px; }
   .chain-card h3 { font: 600 16px Georgia, serif; color: #2a2118; margin: 0 0 8px; }

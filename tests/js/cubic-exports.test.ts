@@ -28,7 +28,7 @@ test("the chosen figures lead the page, and each has its SVG and JSON", () => {
   }
 });
 
-test("every per-figure chain is inside the 40-span cap and under its tolerance", () => {
+test("every per-figure chain is inside its cap, and under its tolerance unless the degree rule binds", () => {
   for (const e of list.filter((x) => x.kind === "chain")) {
     assert.ok(e.tolerance !== undefined && e.tolerance > 0, `${e.id}: no tolerance recorded`);
     assert.equal(Math.max(e.widthMm ?? 0, e.heightMm ?? 0), 100, `${e.id}: the long side is not 100 mm`);
@@ -36,7 +36,9 @@ test("every per-figure chain is inside the 40-span cap and under its tolerance",
     for (const c of e.chains) {
       const cap = e.maxSpans ?? 40;
       assert.ok(c.spans > 0 && c.spans <= cap, `${e.id} · ${c.name}: ${c.spans} spans, cap ${cap}`);
-      assert.ok(c.percent / 100 < e.tolerance, `${e.id} · ${c.name}: ${c.percent}% against ${e.tolerance * 100}%`);
+      // the operator's span rule may trade the 0.1% tolerance for fewer spans; the card then
+      // shows the previous chain in blue, and the degree-rule test checks that pairing
+      if (!e.ruleApplied) assert.ok(c.percent / 100 < e.tolerance, `${e.id} · ${c.name}: ${c.percent}% against ${e.tolerance * 100}%`);
     }
   }
 });
@@ -105,8 +107,26 @@ test("the two /exp/ details are windows, and the parent that exists sits beside 
   }
 });
 
-test("a trim keeps its parent and its zoom badge", () => {
-  // re-exporting the five trims once dropped copyOf from their JSONs, and five [CZ] badges
+test("the degree rule: at most power + 1 spans, and a big error shows the blue chain", () => {
+  // the operator, 2026-12-09: "no more than the highest power+1 for the number of beziers...
+  // if the error is big, you can show the old curve as 50% gray behind the new curve black"
+  const ruled = list.filter((e) => e.kind === "chain" && e.spanRule);
+  assert.ok(ruled.length > 0, "no export records the span rule");
+  for (const e of ruled) {
+    const r = e.spanRule!;
+    assert.equal(r.target, r.degree + 1, `${e.id}: the target is not degree + 1`);
+    assert.ok(e.spans <= r.target, `${e.id}: ${e.spans} spans over its rule of ${r.target}`);
+    if (r.errorPercent >= 0.1) {
+      assert.equal(e.underlay?.shown, true, `${e.id}: ${r.errorPercent}% without the blue previous chain`);
+      assert.ok(e.svg.includes("chain-underlay"), `${e.id}: the blue path is missing`);
+      assert.ok(e.svg.includes("#0000ff"), `${e.id}: the previous path is not 50% blue`);
+    } else {
+      assert.ok(!e.underlay?.shown, `${e.id}: a blue chain under an error below 0.1%`);
+    }
+  }
+});
+
+test("a trim keeps its parent and its zoom badge", () => {  // re-exporting the five trims once dropped copyOf from their JSONs, and five [CZ] badges
   // disappeared while the cards stayed; this names the six pairs so it cannot happen silently
   const pairs: Array<[string, string]> = [
     ["c-0022a", "c-0022"],

@@ -4,7 +4,7 @@
   "formula": {
     "x": "x(t) = 225t² − 975t³ + 2525/2t⁴ − 605t⁵ + 500/3t⁶ − 900/7t⁷ + 275/4t⁸ − 100/9t⁹",
     "y": "y(t) = 50t − 275t² + 350t³ − 250t⁴ + 30t⁵ − 100/3t⁶ + 150t⁷ − 275/4t⁸ + 50/9t⁹ − 10t¹⁰ + 50/11t¹¹",
-    "box": "x(t) = 225t² − 975t³ + 2525/2t⁴ − 605t⁵ + 500/3t⁶ − 900/7t⁷ + 275/4t⁸ − 100/9t⁹;  y(t) = 50t − 275t² + 350t³ − 250t⁴ + 30t⁵ − 100/3t⁶ + 150t⁷ − 275/4t⁸ + 50/9t⁹ − 10t¹⁰ + 50/11t¹¹ — the record's printed formula; t ∈ [0,1]"
+    "box": "t ∈ [0,1]; the record's printed formula"
   },
   "tier": "exact",
   "derivedFrom": "formula",

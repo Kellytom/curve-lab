@@ -4,7 +4,7 @@
   "formula": {
     "x": "x(t) = 9t² − 39t³ + 101/2t⁴ − 121/5t⁵ + 20/3t⁶ − 7/4t⁸ + 4/9t⁹",
     "y": "y(t) = 2t − 11t² + 14t³ − 10t⁴ + 6/5t⁵ − 2/7t⁷ + 11/4t⁸ + 2/9t⁹ + 2/5t¹⁰ + 2/11t¹¹",
-    "box": "x(t) = 9t² − 39t³ + 101/2t⁴ − 121/5t⁵ + 20/3t⁶ − 7/4t⁸ + 4/9t⁹;  y(t) = 2t − 11t² + 14t³ − 10t⁴ + 6/5t⁵ − 2/7t⁷ + 11/4t⁸ + 2/9t⁹ + 2/5t¹⁰ + 2/11t¹¹ — the record's printed formula; t ∈ [0,1]"
+    "box": "t ∈ [0,1]; the record's printed formula"
   },
   "tier": "exact",
   "derivedFrom": "formula",

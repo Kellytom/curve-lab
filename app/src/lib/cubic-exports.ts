@@ -37,6 +37,18 @@ export interface CubicExport {
   tier?: "exact" | "fitted" | "sampled";
   /** what the formula IS: polynomial, rational function, a decimal fit, sampled, or a drawing */
   formulaKind?: "polynomial" | "rational" | "fit" | "sampled" | "drawing";
+  /** the operator's span rule, when the export applied it */
+  spanRule?: {
+    degree: number;
+    target: number;
+    previousSpans: number;
+    previousWorstPercent: number;
+    errorPercent: number;
+  };
+  /** the previous 0.1% chain, drawn behind in grey because the rule's error is big */
+  underlay?: { shown: boolean; spans?: number; worstPercent?: number };
+  /** true when the degree rule was applied, including a multi-piece figure whose rule is per piece */
+  ruleApplied?: boolean;
   /** the id this card copies or zooms; it sits beside that one and carries [CZ] */
   copyOf?: string;
   zoom?: boolean;
@@ -116,11 +128,20 @@ interface ChainJson {
   copyOf?: string;
   zoom?: boolean;
   formulaKind?: "polynomial" | "rational" | "fit" | "sampled" | "drawing";
+  spanRule?: {
+    degree: number;
+    target: number;
+    previousSpans: number;
+    previousWorstPercent: number;
+    errorPercent: number;
+  };
+  underlay?: { shown: boolean; spans?: number; worstPercent?: number };
+  underlayShown?: boolean;
   errorReference?: string;
   spansTotal?: number;
   box?: { x0: number; y0: number; x1: number; y1: number; width: number; height: number };
   chain?: { spans?: number; worstPercentOfReference?: number };
-  chains?: Array<{ name?: string; referenceSize?: number; chain?: { spans?: number; worstPercentOfReference?: number } }>;
+  chains?: Array<{ name?: string; referenceSize?: number; spanRule?: unknown; chain?: { spans?: number; worstPercentOfReference?: number } }>;
   deviation?: { maxRelativeToSize?: number; note?: string };
   svg?: { widthMm?: number; heightMm?: number };
   figure?: string;
@@ -251,6 +272,9 @@ function exportFor(id: string): CubicExport {
       zoom: j.zoom,
       formulaKind: j.formulaKind,
       collection,
+      spanRule: j.spanRule,
+      underlay: j.underlay ?? (j.underlayShown ? { shown: true } : undefined),
+      ruleApplied: Boolean(j.spanRule) || Boolean(j.chains?.some((c) => c.spanRule)) || Boolean(j.underlayShown),
       svg,
       widthMm: j.svg?.widthMm,
       heightMm: j.svg?.heightMm,

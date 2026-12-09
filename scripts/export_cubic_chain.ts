@@ -42,7 +42,7 @@
  * The SVG's long side is 100 mm; +y is up in the model and the flip happens once,
  * in the one group that holds every path.
  */
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { bezierToPower, elevate, powerToBezier, qText } from "../app/src/lib/bezier-form.ts";
@@ -453,10 +453,10 @@ function registrySpec(uid: string): FigureSpec | null {
       | { mode?: string; from?: string; to?: string }
       | null;
     let subRange0: [number, number] | undefined;
-    let box = `${printedText.text.trim()} — the record's printed formula; t ∈ [0,1]`;
+    let box = "t ∈ [0,1]; the record's printed formula";
     if (cutParams0 && cutParams0.mode === "trim" && cutParams0.from && cutParams0.to) {
       subRange0 = [num(parseQ(cutParams0.from)), num(parseQ(cutParams0.to))];
-      box = `${printedText.text.trim()} — trimmed to t ∈ [${cutParams0.from}, ${cutParams0.to}]`;
+      box = `t ∈ [${cutParams0.from}, ${cutParams0.to}]; the printed formula, trimmed`;
     }
     // a trim is a zoom of its parent, and a full 0..1 trim is the same curve re-saved, not a
     // copy (operator, 2026-12-08: "c-0057b is full not CZ"). A re-export must keep both fields.
@@ -500,11 +500,11 @@ function registrySpec(uid: string): FigureSpec | null {
     const cutParams = (row.params && typeof row.params === "object" ? (row.params as Record<string, any>).cut : null) as
       | { mode?: string; from?: string; to?: string }
       | null;
-    let formulaText = printed.x_text + "; " + printed.y_text + `; origin (${printed.origin.join(", ")}); t ∈ [0,1]`;
+    let boxText = "t ∈ [0,1]; the printed position formula";
     let subRangeP: [number, number] | undefined;
     if (cutParams && cutParams.mode === "trim" && cutParams.from && cutParams.to) {
       subRangeP = [num(parseQ(cutParams.from)), num(parseQ(cutParams.to))];
-      formulaText = printed.x_text + "; " + printed.y_text + `; the printed formula trimmed to t ∈ [${cutParams.from}, ${cutParams.to}]`;
+      boxText = `t ∈ [${cutParams.from}, ${cutParams.to}]; the printed formula, trimmed`;
     }
     const shortenedP = Boolean(subRangeP && !(subRangeP[0] === 0 && subRangeP[1] === 1));
     const copyOfP = shortenedP && cutParams && "of" in cutParams ? String((cutParams as { of?: string }).of ?? "") : undefined;
@@ -516,7 +516,7 @@ function registrySpec(uid: string): FigureSpec | null {
       formula: {
         x: printed.x_text,
         y: printed.y_text,
-        box: `${formulaText} — the printed position formula (redo.md, workbench/picks-formulae.json)`,
+        box: `${boxText} (redo.md, workbench/picks-formulae.json)`,
       },
       pieces: [
         {
@@ -1278,11 +1278,11 @@ function cubicOf(controls: Pt[]): Pt[] {
 }
 
 /** the measured error of the cubic against the exact span, as a share of the reference */
-function cubicError(controls: Pt[], cubic: Pt[], reference: number): { error: number; at: number } {
+function cubicError(controls: Pt[], cubic: Pt[], reference: number, samples = 16): { error: number; at: number } {
   let worst = 0;
   let at = 0.5;
-  for (let i = 1; i < 16; i++) {
-    const u = i / 16;
+  for (let i = 1; i < samples; i++) {
+    const u = i / samples;
     const a = evalBezier(controls, u);
     const b = evalBezier(cubic, u);
     const e = Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -1367,6 +1367,10 @@ interface PieceExport {
   formulaKind: "polynomial" | "rational" | "fit" | "sampled" | "drawing";
   spans: Span[];
   worst: number;
+  /** the operator's span rule, when it was applied: spans <= highest power + 1 */
+  rule?: { degree: number; target: number; oldSpans: number; oldWorst: number; error: number };
+  /** the previous 0.1% chain, drawn behind in 50% grey when the rule's error is big */
+  underlay?: Pt[][];
   placement?: Placement;
 }
 
@@ -1697,6 +1701,37 @@ function prepare(spec: PieceSpec, ref: "long" | "short", tol: number, domain?: "
   }
   for (const span of spans) span.cubic = span.cubic.map(([x, y]) => [x * scale, y * scale] as Pt);
 
+  // The operator's rule, 2026-12-09: "no more than the highest power+1 for the number of
+  // beziers. if there are x^7, then 8 beziers." A chain longer than that is re-fit at
+  // exactly degree+1 spans. When the rule's error breaks the old 0.1% promise, the 0.1%
+  // chain is kept as a 50% grey underlay behind the new black one, so the choice is seen.
+  const degree = Math.max(xRows.length, yRows.length) - 1;
+  const ruleTarget = Math.max(1, degree + 1);
+  let rule: PieceExport["rule"];
+  let underlay: Pt[][] | undefined;
+  if (spans.length > ruleTarget) {
+    const oldSpans = spans.length;
+    const oldWorst = Math.max(...spans.map((s) => s.error));
+    const usRule = Array.from({ length: ruleTarget - 1 }, (_, k) => (1 - Math.cos((Math.PI * (k + 1)) / ruleTarget)) / 2);
+    const seedsRule = partition(scaled, usRule);
+    const boundsRule = [...usRule, 1];
+    const fresh: Span[] = [];
+    let prevRule = 0;
+    for (let i = 0; i < seedsRule.length; i++) {
+      const a = prevRule;
+      const b = boundsRule[i];
+      const cubic = cubicOf(seedsRule[i]);
+      const error = cubicError(seedsRule[i], cubic, reference / scale, 64).error;
+      fresh.push({ controls: seedsRule[i], cubic, error, u0: a, u1: b });
+      prevRule = b;
+    }
+    for (const span of fresh) span.cubic = span.cubic.map(([x, y]) => [x * scale, y * scale] as Pt);
+    const error = Math.max(...fresh.map((s) => s.error));
+    rule = { degree, target: ruleTarget, oldSpans, oldWorst, error };
+    if (error >= 0.001) underlay = spans.map((s) => s.cubic.map((p) => [...p] as Pt));
+    spans.splice(0, spans.length, ...fresh);
+  }
+
   return {
     name: spec.name,
     box: { x0, y0, x1, y1, width, height },
@@ -1708,6 +1743,8 @@ function prepare(spec: PieceSpec, ref: "long" | "short", tol: number, domain?: "
     formulaKind: spec.formulaKind ?? "polynomial",
     spans,
     worst: Math.max(...spans.map((s) => s.error)),
+    ...(rule ? { rule } : {}),
+    ...(underlay ? { underlay } : {}),
     placement: spec.placement,
   };
 }
@@ -1917,10 +1954,12 @@ let globalTol = 0.001;
 let maxSpans = 40;
 let all = false;
 let exp = false;
+let every = false;
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === "--all") all = true;
   else if (a === "--exp") exp = true;
+  else if (a === "--every") every = true;
   else if (a === "--chosen") ids.push("--chosen");
   else if (a === "--tol") {
     const v = argv[++i];
@@ -1940,6 +1979,12 @@ for (let i = 0; i < argv.length; i++) {
 }
 let wanted = all ? FIGURES.map((f) => f.id) : ids.length ? ids : CHOSEN;
 if (exp) wanted = EXP_SPECS.map((s) => s.id);
+if (every) {
+  // every export already on disk, by its own id: the rule reaches the whole ledger
+  wanted = readdirSync(out)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => f.replace(/\.json$/, ""));
+}
 if (wanted.includes("--chosen")) {
   // every curve marked ** on /plates/, in the mirror's order; rows records only for now
   const mirror = JSON.parse(readFileSync(path.join(root, "workbench/curve-notes.json"), "utf8")) as {
@@ -1970,6 +2015,11 @@ const resolveSpec = (id: string): FigureSpec | null => {
 for (const id of wanted) {
   if (!resolveSpec(id)) console.log(`skip ${id}: no exact rows`);
 }
+wanted = wanted.filter((id) => {
+  const known = Boolean(resolveSpec(id));
+  if (!known) console.log(`skip ${id}: no figure or exact rows`);
+  return known;
+});
 
 // ---------------------------------------------------------------- build, check, write
 
@@ -2025,7 +2075,7 @@ let built: FigureExport[] = wanted
 const bad = built.flatMap((f) => {
   const cap = f.spec.maxSpans ?? maxSpans;
   return f.pieces
-    .filter((p) => p.spans.length > cap || p.worst >= f.tol)
+    .filter((p) => p.spans.length > cap || (p.worst >= f.tol && !p.rule))
     .map(
       (p) =>
         `${f.spec.id} · ${p.name}: ${p.spans.length} spans (cap ${cap}), error ${(100 * p.worst).toFixed(4)}% of the ${p.referenceKind} (tolerance ${(100 * f.tol).toFixed(3)}%)`,
@@ -2099,12 +2149,18 @@ for (const f of built) {
   const toMM = (p: Pt): Pt => [(p[0] - vb[0]) * kMM, (p[1] - vb[1]) * kMM];
   const wMM = vb[2] * kMM;
   const hMM = vb[3] * kMM;
+  const pathFor = (cubics: Pt[][], placement?: Placement, cls?: string, stroke = "#000000", opacity?: string): string => {
+    const placed = cubics.map((c) => c.map((p) => toMM(placePoint(p, placement))));
+    let d = `M ${f6(placed[0][0][0])} ${f6(placed[0][0][1])}`;
+    for (const c of placed) d += ` C ${f6(c[1][0])} ${f6(c[1][1])}, ${f6(c[2][0])} ${f6(c[2][1])}, ${f6(c[3][0])} ${f6(c[3][1])}`;
+    return `    <path${cls ? ` class="${cls}"` : ""} d="${d}" fill="none" stroke="${stroke}"${opacity ? ` stroke-opacity="${opacity}"` : ""} stroke-width="0.705556"\n          stroke-linecap="round" stroke-linejoin="round"/>`;
+  };
+  // the grey underlay is the previous 0.1% chain; the black path is the degree+1 rule
   const paths = f.pieces
     .map((piece) => {
-      const placed = piece.spans.map((s) => s.cubic.map((p) => toMM(placePoint(p, piece.placement))));
-      let d = `M ${f6(placed[0][0][0])} ${f6(placed[0][0][1])}`;
-      for (const c of placed) d += ` C ${f6(c[1][0])} ${f6(c[1][1])}, ${f6(c[2][0])} ${f6(c[2][1])}, ${f6(c[3][0])} ${f6(c[3][1])}`;
-      return `    <path d="${d}" fill="none" stroke="#000000" stroke-width="${f6(MM * 0.0025)}"\n          stroke-linecap="round" stroke-linejoin="round"/>`;
+      const under = piece.underlay ? pathFor(piece.underlay, piece.placement, "chain-underlay", "#0000ff", "0.5") : "";
+      const main = pathFor(piece.spans.map((s) => s.cubic), piece.placement);
+      return [under, main].filter(Boolean).join("\n");
     })
     .join("\n");
 
@@ -2160,6 +2216,30 @@ ${paths}
         ? { parameters: p.spans.map((s) => [tText(s.tStart as number), tText(s.tEnd as number)]) }
         : {}),
     },
+    ...(p.rule
+      ? {
+          spanRule: {
+            rule: "spans <= highest position power + 1",
+            degree: p.rule.degree,
+            target: p.rule.target,
+            previousSpans: p.rule.oldSpans,
+            previousWorstPercent: Number((100 * p.rule.oldWorst).toFixed(5)),
+            errorPercent: Number((100 * p.rule.error).toFixed(5)),
+          },
+        }
+      : {}),
+    ...(p.underlay
+      ? {
+          underlay: {
+            shown: true,
+            spans: p.rule?.oldSpans ?? 0,
+            worstPercent: Number((100 * (p.rule?.oldWorst ?? 0)).toFixed(5)),
+            colour: "#0000ff",
+            opacity: 0.5,
+            note: "the previous 0.1% chain, drawn behind in 50% blue",
+          },
+        }
+      : {}),
   }));
 
   const json =
@@ -2185,6 +2265,8 @@ ${paths}
           ...(pieceJson[0].bezierControls ? { bezierControls: pieceJson[0].bezierControls } : {}),
           ...(pieceJson[0].exact ? { exact: pieceJson[0].exact } : {}),
           chain: pieceJson[0].chain,
+          ...(pieceJson[0].spanRule ? { spanRule: pieceJson[0].spanRule } : {}),
+          ...(pieceJson[0].underlay ? { underlay: pieceJson[0].underlay } : {}),
           svg: {
             longSideMm: 100,
             widthMm: Number((vb[2] * kMM).toFixed(3)),
@@ -2213,6 +2295,7 @@ ${paths}
           maxSpans: f.spec.maxSpans ?? maxSpans,
           errorReference: "short side of each piece's own box",
           spansTotal: f.spansTotal,
+          underlayShown: f.pieces.some((p) => p.underlay),
           chains: pieceJson,
           svg: {
             longSideMm: 100,

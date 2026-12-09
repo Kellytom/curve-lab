@@ -198,3 +198,28 @@ prints it. At 0.1% or more `[simplify f]` says "a coarser curve, not the same on
 
 **The guard.** The browser run reads both sentences on c-0002 (0.00% for `c`, 40.94% and the warning
 for `f`); the unit test pins the term share and the kept terms.
+
+## 14 · The rule's first report measured the untrimmed curve — 2026-12-09
+
+**What was wrong.** The first measurement of the operator's span rule fitted each curve from the
+JSON's `bezierControls` and reported `c-0058a` at 7.62%. The exporter's own number is **2.000%**.
+The JSON's controls are the untrimmed formula; a trim is cut at its own `t` range before the spans
+are fitted, so the report measured a different curve from the one the card draws.
+
+**The fix.** `scripts/degree_rule.ts` now reads the `spanRule` the exporter records in each JSON and
+fits nothing itself, so a trimmed or placed piece reports the exporter's own measure.
+
+**The guard.** The report's numbers and the page's numbers come from one field; the test checks
+`target = degree + 1`, `spans <= target`, and the grey path exactly when the error is 0.1% or more.
+
+## 15 · `--every` threw on the oldest station export — 2026-12-09
+
+**What was wrong.** `node scripts/export_cubic_chain.ts --every` listed every JSON on disk, logged
+`skip fig14: no exact rows`, and then threw on the same id, because the skip only printed and did not
+remove it from the list.
+
+**The fix.** The id list is filtered against `resolveSpec` before the build, with one line naming
+each skip.
+
+**The guard.** The run completes over every resolvable file; the 114 rule rows in
+`workbench/degree-rule.json` are the evidence.

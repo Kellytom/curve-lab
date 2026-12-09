@@ -48,6 +48,17 @@ const errorText = (): string => {
       {e.copyOf || e.zoom ? (
         <span class="cz-badge" title={e.copyOf ? `${e.zoom ? "a zoom of" : "a copy of"} ${e.copyOf}` : "a window on the curve, zoomed out"}>[CZ]</span>
       ) : null}
+      {e.underlay?.shown ? (
+        <button
+          type="button"
+          class="chain-accept"
+          data-id={e.id}
+          aria-pressed="false"
+          title="accept the black degree+1 chain; hide the grey previous chain"
+        >
+          [simple]
+        </button>
+      ) : null}
       {simplify ? (
         <span class="chain-simplify-group">
           <button
@@ -83,6 +94,15 @@ const errorText = (): string => {
     </p>
   )}
   {e.note && <p class="chain-note">{e.note}</p>}
+  {e.underlay?.shown ? (
+    <p class="chain-note chain-underlay-note">
+      the previous 0.1% chain is behind in 50% blue.{" "}
+      {e.spanRule
+        ? `The black chain obeys the rule — ${e.spanRule.target} spans for degree ${e.spanRule.degree} — and moves ${e.spanRule.errorPercent.toFixed(3)}% of the short side.`
+        : "The black chains obey the rule, piece by piece."}{" "}
+      <strong>[simple]</strong> accepts it.
+    </p>
+  ) : null}
   <p class="chain-numbers">
     {spansText()}
     {errorText() && <> · {errorText()}</>}
@@ -112,5 +132,17 @@ const errorText = (): string => {
   .chain-simplify:hover { background: #f6eee0; }
   .chain-simplify[aria-pressed="true"] { background: #7a2f1f; color: #fffdf7; }
   .chain-simplify:disabled { opacity: 0.45; cursor: default; }
+  .chain-accept {
+    font: 700 13px/1 Georgia, serif;
+    color: #7a2f1f;
+    background: #fffdf7;
+    border: 1px solid #7a2f1f;
+    border-radius: 3px;
+    padding: 4px 7px;
+    cursor: pointer;
+  }
+  .chain-accept:hover { background: #f6eee0; }
+  .chain-accept[aria-pressed="true"] { background: #7a2f1f; color: #fffdf7; }
+  .chain-underlay-note { border-left: 3px solid #0000ff; padding-left: 8px; }
   .chain-simplified { margin: 4px 0 0; font: 600 13px/1.45 Georgia, serif; color: #7a2f1f; }
 </style>

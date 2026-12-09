@@ -235,6 +235,29 @@ two buttons on every card. The two pages share one definition: `app/src/lib/cubi
   under 0.05% on **none** — the cheapest is 2.19%, c-0002 moves 40.94%. Check:
   `simplify-formula.test.ts` pins the term share; the browser run reads both sentences on c-0002.
 
+## The degree rule and the blue previous chain — 2026-12-09
+
+The operator: "no more than the highest power+1 for the number of beziers. if there are x^7, then
+8 beziers. try that", then "if the error is big, you can show the old curve as 50% gray behind the
+new curve black", then "add a button to accept the simplification [simple]".
+
+- [x] **The rule is a cap on the export.** A chain longer than `highest power + 1` is re-fit at
+  exactly that count; a shorter one is left alone. The exporter records `spanRule` in the JSON, and
+  the 0.1% gate applies only where the rule does not bind. Check: `tests/js/cubic-exports.test.ts`
+  ("the degree rule") asserts `target = degree + 1` and `spans <= target` on every ruled chain.
+- [x] **A big error shows the previous chain.** When the rule's error is 0.1% or more, the old 0.1%
+  chain is written first in the SVG at `#0000ff`, opacity 0.5, class `chain-underlay`, under the
+  black chain; the card states both. Check: the same test requires the blue path exactly when the
+  error is 0.1% or more; the Playwright run counts two paths on `c-0058a`.
+- [x] **`[simple]` accepts the black chain.** It hides the blue path for that card, remembers the
+  choice in the browser, and restores it on a second press; both chains stay in the files, so the
+  choice is a view, not a deletion. Check: the Playwright run clicks `c-0058a`'s `[simple]`, reloads
+  and finds the blue still hidden, then restores it.
+- **The numbers:** 114 polynomial chains carry the rule; 7 stay under 0.1%, 29 under 0.5%, 53 under
+  1%, 98 under 2%, 16 over 2% (worst `half-p-rot` 4.375%). The report is `state/DEGREE-RULE-int.md`
+  and `workbench/degree-rule.json`, built by `scripts/degree_rule.ts` from the exports' own
+  `spanRule` fields.
+
 ## The /exp/ panels — the chain is built from `x(t)`, `y(t)` — 2026-12-09
 
 The operator, after the first export: "make sure you are not using derivatives or speed curves,
