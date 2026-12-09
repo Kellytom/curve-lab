@@ -13,6 +13,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ExpPanel from "../components/ExpPanel.astro";
 import { CURVES, measure, figure, phFactor, formulaText, speedFigure, arcFigure, angleFigure, qAxis, speedCurve, loopRuns, crossings, numericCurve, polyAtD, zoomFigure, curveFromRoots } from "../lib/exp-family.ts";
 import { repoRoot } from "../lib/gallery.js";
+import { readFigureNotes } from "../lib/figure-notes.ts";
 import "../styles/figure-choice.css";
 
 const mainGroup = (c) => (c.group ?? "main") === "main";
@@ -40,13 +41,20 @@ const expand = panels.filter((p) => p.c.group === "expand");
 const table = panels.filter((p) => p.c.group === "table");
 const live = { domain: [-7, 7], xRoots: [2, 4, 6], yRoots: [1, 3, 5, 7] };
 
-// curves starred on /exp-survey/, read from the file that page writes
-let starredSpecs = [];
-try {
-  starredSpecs = JSON.parse(readFileSync(path.join(repoRoot(), "exp", "starred.json"), "utf8"));
-} catch {
-  starredSpecs = [];
-}
+// curves chosen on /exp-survey/: each row's `source` is the candidate's own roots spec,
+// so a choice is one database row and this page rebuilds it from that record
+const surveyRows = (await readFigureNotes()).figures.filter(
+  (f: { page?: string; chosen?: boolean; source?: string }) => f.page === "/exp-survey/" && f.chosen && f.source,
+);
+const starredSpecs = surveyRows
+  .map((f: { source?: string }) => {
+    try {
+      return JSON.parse(String(f.source));
+    } catch {
+      return null;
+    }
+  })
+  .filter((spec): spec is Record<string, unknown> => Boolean(spec));
 
 // curves saved on /exp-drive/
 let drivenSpecs = [];
@@ -782,7 +790,7 @@ stretch  g(t) = (t + c·t³)/(1+c) + A·t³   runs past the ends, which become l
 
   <p class="exp-lede">
     Curves starred on <a href="/exp-survey/">the survey page</a>. The survey adds a factor pair
-    to either coordinate and writes the choice to <code>exp/starred.json</code>; this section is
+    to either coordinate and stores the choice as one figure-note row; this section is
     that file, rendered. Nothing arrives here that was not built from its roots.
   </p>
 

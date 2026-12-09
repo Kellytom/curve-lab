@@ -1,9 +1,9 @@
 /**
  * exp-survey.ts — the working page behind /exp/.
  *
- * Renders the candidate curves as small figures, keeps the stars in
- * exp/starred.json through /api/exp-star, and lets a factor pair be added to
- * either coordinate so you can see what one more turn does. Nothing here is a
+ * Renders the candidate curves as small figures, rates them through the shared
+ * figure-notes row (one record per figure, in the database), and lets a factor pair be
+ * added to either coordinate so you can see what one more turn does. Nothing here is a
  * separate drawing: every figure is built from the roots in the card's own spec.
  */
 import { curveFromRoots, figure } from "../lib/exp-family.ts";
@@ -25,20 +25,8 @@ const configEl = document.getElementById("sv-candidates");
 
 if (grid && configEl) {
   const base = JSON.parse(configEl.textContent || "[]") as Spec[];
-  const items: Spec[] = [...base];
-  const starred = new Set<string>();
+  const items: (Spec & { stars?: number; chosen?: boolean })[] = [...base];
   let counter = 0;
-
-  const loadStars = async () => {
-    try {
-      const res = await fetch("/api/exp-star", { cache: "no-store" });
-      if (!res.ok) return;
-      const list = (await res.json()) as Spec[];
-      for (const row of list) starred.add(row.uid);
-    } catch {
-      /* the page still works without the store; stars then live only in memory */
-    }
-  };
 
   const card = (spec: Spec): HTMLElement => {
     const curve = curveFromRoots(spec as never);
@@ -94,9 +82,10 @@ if (grid && configEl) {
     choice.dataset.id = spec.uid;
     choice.dataset.page = "/exp-survey/";
     choice.dataset.title = spec.name;
-    choice.dataset.source = "exp/survey-candidates.json";
-    choice.dataset.stars = "0";
-    choice.dataset.chosen = "0";
+    // the spec itself is the figure's record: a pick on /exp/ is rebuilt from these roots
+    choice.dataset.source = JSON.stringify(spec);
+    choice.dataset.stars = String(spec.stars ?? 0);
+    choice.dataset.chosen = spec.chosen ? "1" : "0";
     cap.append(name, meta);
     fig.append(cap, choice);
     mountFigureChoice(choice);
@@ -161,6 +150,5 @@ if (grid && configEl) {
 
   if (counterEl) counterEl.textContent = String(items.length);
   if (selectedLabel) selectedLabel.textContent = selected.name;
-  await loadStars();
   draw();
 }

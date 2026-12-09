@@ -24,8 +24,8 @@ const Figure = z.object({
   // 0 is none, 1..10 is the rating
   stars: z.number().int().min(0).max(10).optional(),
   chosen: z.boolean().optional(),
-  // the figure's own record, when it has one
-  source: z.string().max(200).optional(),
+  // the figure's own record: a path, or a survey candidate's roots spec (a few hundred bytes)
+  source: z.string().max(1000).optional(),
   note: z.string().max(500).optional(),
 });
 

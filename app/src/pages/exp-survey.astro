@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { CURVES } from "../lib/exp-family.ts";
+import { readFigureNotes } from "../lib/figure-notes.ts";
 import { repoRoot } from "../lib/gallery.js";
 import "../styles/figure-choice.css";
 
@@ -42,7 +43,14 @@ try {
 } catch {
   measured = [];
 }
-const candidates = measured.length ? [...measured, ...existing] : [...extras, ...existing];
+const notes = (await readFigureNotes()).figures.filter((f: { page?: string }) => f.page === "/exp-survey/");
+const noteById = new Map(notes.map((f: { id: string }) => [f.id, f]));
+const candidates = (measured.length ? [...measured, ...existing] : [...extras, ...existing]).map(
+  (c: { uid: string }) => {
+    const note = noteById.get(c.uid) as { stars?: number; chosen?: boolean; source?: string } | undefined;
+    return { ...c, stars: note?.stars ?? 0, chosen: Boolean(note?.chosen) };
+  },
+);
 ---
 
 <BaseLayout title="the curve survey">

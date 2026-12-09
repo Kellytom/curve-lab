@@ -28,7 +28,7 @@ const exportById = new Map(exports.map((e) => [e.id, e]));
 const platesWithoutChain = plates.filter((c) => !exportById.has(c.uid));
 const tens = plates.filter((c) => c.importance === 10).length;
 // the mixed-pair family together: Fig. 14 and its three siblings, then the asked set
-const CHOSEN = ["14b", "14c", "14d", "mixed14", "zeta-spiral"];
+const CHOSEN = ["14b", "14c", "14d", "mixed14", "fig14", "zeta-spiral"];
 
 /** the sixteen the operator named on 2026-12-08, from /chebyshev/ and /chebyshev-search/ */
 const ASKED = [

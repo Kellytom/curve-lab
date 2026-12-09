@@ -141,10 +141,11 @@ export function cubicExports(): CubicExport[] {
   const ids = readdirSync(dir)
     .filter((f) => f.endsWith(".svg"))
     .map((f) => f.replace(/\.svg$/, ""))
-    // The G3 pair was taken off at the operator's word, and fig14 is the earlier 48-span
-    // export of mixed14 (the same curve twice). Fig. 57 is Fig. 47's geometry, but the
-    // operator asked for it by name, so it is listed.
-    .filter((id) => !["g3pair", "fig14"].includes(id));
+    // The G3 pair was taken off at the operator's word. Every other export is listed, including
+    // fig14, the earlier 48-span export of mixed14: it is chosen, so hiding it made a chosen
+    // curve invisible (the operator, 2026-12-08: "do i have to look anywhere else for curves
+    // that have been chosen but are not on this page?").
+    .filter((id) => id !== "g3pair");
   const rank = (id: string) => {
     const at = ORDER.indexOf(id);
     return at === -1 ? ORDER.length : at;
