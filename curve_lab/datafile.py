@@ -61,6 +61,7 @@ FORMATS = {
     "picks-analysis.json": "picks-analysis/1",
     "triangle-list.json": "curve-lab.triangle-list/1",
     "picks-formulae.json": "curve-lab.picks-formulae/1",
+    "pick-formula-uids.json": "curve-lab.pick-formula-uids/1",
     "ph-11th-fitted-curves.json": "curve-lab.ph-fitted/1",
     "ph-fitted-curves.json": "curve-lab.ph-fitted/1",
     "ph-quintic-presets.json": "curve-lab.ph-quintic-presets/1",
