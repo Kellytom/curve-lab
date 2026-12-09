@@ -55,6 +55,13 @@ test("the card's own label is dropped before parsing", () => {
   assert.equal(terms[0].coef, -363 / 25);
 });
 
+test("[simplify f] reports what the dropped terms were worth", () => {
+  const out = simplifyTerms(EULER_HOOK_X, 0.1);
+  assert.ok(out);
+  // the largest dropped term is 14.52 against the largest term 233.53
+  assert.ok(Math.abs((out.largestDroppedShare ?? 0) - 14.52 / (23353 / 100)) < 1e-9, String(out.largestDroppedShare));
+});
+
 test("a formula that is not a monomial is refused, never guessed", () => {
   assert.equal(parseMonomial("∫(u² − v²)dt"), null);
   assert.equal(parseMonomial("w·( 1/2 − 8/3u )"), null);

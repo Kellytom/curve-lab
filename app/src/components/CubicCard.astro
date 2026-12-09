@@ -33,7 +33,7 @@ const errorText = (): string => {
 };
 ---
 
-<article class="chain-card" id={e.id} style={figHeight ? `--chain-fig-height: ${figHeight}px` : undefined}>
+<article class="chain-card" id={e.id} style={figHeight ? `--chain-fig-height: ${figHeight}px` : undefined} data-model-size={e.box ? Math.min(e.box.width, e.box.height) : undefined}>
   <h3>{n ? ledgerLabel(e.title, n) : e.title}</h3>
   {e.kind !== "working drawing" && (
     <div class="chain-choice">

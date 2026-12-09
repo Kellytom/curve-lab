@@ -219,6 +219,21 @@ two buttons on every card. The two pages share one definition: `app/src/lib/cubi
   restores the exact text on the second press.
 - [x] **A page carries no rules.** The maths is `app/src/lib/simplify-formula.ts`, the wiring is
   `app/src/scripts/cubic-simple.ts`, the test is `tests/js/simplify-formula.test.ts`.
+- [x] **A page carries no rules.** The maths is `app/src/lib/simplify-formula.ts`, the wiring is
+  `app/src/scripts/cubic-simple.ts`, the test is `tests/js/simplify-formula.test.ts`.
+- [x] **No dead buttons.** A formula that is an integral, a ratio or the even-odd form hides the
+  two buttons; the page says how many cards can be simplified ("76 of 168" today). Check: the
+  browser run counts the hidden groups and reads that line.
+- [x] **The whole page at once, and remembered.** One row above the ledger sets every readable card
+  to `simplify c`, `simplify f` or `exact`; the choice is stored in `localStorage` under
+  `cubic-simple-mode` and restored on load. Check: the browser run applies `c`, reloads and finds
+  the same text, then restores `exact`.
+- [x] **`[simplify f]` states its cost, not only its count.** The readout names the largest dropped
+  term as a share of the largest **and** measures how far the drawn curve moves, as a share of its
+  own short side; at 0.1% or more it adds "a coarser curve, not the same one". Measured across the
+  exports: rounding the coefficients is under 0.05% on 136 of 152 axes, while dropping terms is
+  under 0.05% on **none** — the cheapest is 2.19%, c-0002 moves 40.94%. Check:
+  `simplify-formula.test.ts` pins the term share; the browser run reads both sentences on c-0002.
 
 ## The /exp/ panels — the chain is built from `x(t)`, `y(t)` — 2026-12-09
 

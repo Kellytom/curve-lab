@@ -25,6 +25,8 @@ export interface CubicExport {
   id: string;
   title: string;
   formula: { x: string; y: string; box: string };
+  /** the drawn curve's box in model units, for measuring what a formula change costs */
+  box?: { x0: number; y0: number; x1: number; y1: number; width: number; height: number };
   note?: string;
   spans: number;
   chains: ExportChain[];
@@ -116,6 +118,7 @@ interface ChainJson {
   formulaKind?: "polynomial" | "rational" | "fit" | "sampled" | "drawing";
   errorReference?: string;
   spansTotal?: number;
+  box?: { x0: number; y0: number; x1: number; y1: number; width: number; height: number };
   chain?: { spans?: number; worstPercentOfReference?: number };
   chains?: Array<{ name?: string; referenceSize?: number; chain?: { spans?: number; worstPercentOfReference?: number } }>;
   deviation?: { maxRelativeToSize?: number; note?: string };
@@ -237,6 +240,7 @@ function exportFor(id: string): CubicExport {
         y: j.formula?.y ?? "",
         box: j.formula?.box ?? "",
       },
+      box: j.box,
       note: j.note,
       spans: j.spansTotal ?? chains.reduce((s, c) => s + c.spans, 0),
       chains,

@@ -52,6 +52,14 @@ const { groups, choosePages, notes, elsewhere, platesWithoutChain, platesCount, 
     JSON. The plain ledger is at <a href="/cubic-chains/">the cubic chains</a>.
   </p>
 
+  <div class="simple-all" id="simple-all">
+    <span class="simple-all-label">Every card at once:</span>
+    <button type="button" class="simple-all-btn" data-all="c" aria-pressed="false">simplify c</button>
+    <button type="button" class="simple-all-btn" data-all="f" aria-pressed="false">simplify f</button>
+    <button type="button" class="simple-all-btn" data-all="none" aria-pressed="true">exact</button>
+    <span class="simple-all-read" id="simple-all-read"></span>
+  </div>
+
   <p class="chain-jump">
     On this page: {groups.map((g, i) => (
       <>
@@ -274,4 +282,18 @@ const { groups, choosePages, notes, elsewhere, platesWithoutChain, platesCount, 
   .chain-table th, .chain-table td { border: 1px solid #e6dccb; padding: 4px 10px; text-align: left; }
   .chain-table th { background: #fffdf7; font-weight: 600; color: #4c4132; }
   .chain-links { margin: 22px 0 0; font: 12px/1.7 ui-monospace, Menlo, monospace; color: #6b5d49; }
+  .simple-all { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 18px; }
+  .simple-all-label { font: italic 15px Georgia, serif; color: #4c4132; }
+  .simple-all-btn {
+    font: 600 13px/1 Georgia, serif;
+    color: #7a2f1f;
+    background: #fffdf7;
+    border: 1px solid #7a2f1f;
+    border-radius: 3px;
+    padding: 5px 8px;
+    cursor: pointer;
+  }
+  .simple-all-btn:hover { background: #f6eee0; }
+  .simple-all-btn[aria-pressed="true"] { background: #7a2f1f; color: #fffdf7; }
+  .simple-all-read { font: 600 13px/1.4 Georgia, serif; color: #7a2f1f; }
 </style>

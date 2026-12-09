@@ -182,3 +182,19 @@ the label back, so a simplified formula still says which axis it is.
 
 **The guard.** `tests/js/simplify-formula.test.ts` parses the operator's own c-0002 example with its
 label, and the Playwright click on `#c-0002` reads the simplified text and the kept count.
+
+## 13 · `[simplify f]` implied a cheap tidy; it is a different curve — 2026-12-09
+
+**What was wrong.** The first readout said how many terms were kept and the largest dropped term as
+a share of the largest ("largest dropped 0.3% of the largest"). That reads as a harmless tidy. The
+measured movement of the drawn curve says otherwise: on c-0002 `[simplify f]` moves the curve by
+**40.94% of its short side**; across the exports the cheapest term-drop is **2.19%**, and on the
+giant-coefficient family (c-0071 and its neighbours) the movement is thousands of percent, because
+the coefficients cancel. Rounding alone (`[simplify c]`) is under 0.05% on 136 of 152 axes.
+
+**The fix.** The card carries its model short side (`data-model-size`, from the export's `box`), and
+the readout now measures the movement over the parameter interval at 240 points, both axes, and
+prints it. At 0.1% or more `[simplify f]` says "a coarser curve, not the same one."
+
+**The guard.** The browser run reads both sentences on c-0002 (0.00% for `c`, 40.94% and the warning
+for `f`); the unit test pins the term share and the kept terms.

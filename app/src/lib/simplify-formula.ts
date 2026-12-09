@@ -22,6 +22,10 @@ export interface Simplified {
   text: string;
   kept: number;
   total: number;
+  /** the terms the simplified text is made of, for measuring what the change costs */
+  terms: Term[];
+  /** for [simplify f]: the largest dropped term as a share of the largest term kept or dropped */
+  largestDroppedShare?: number;
 }
 
 const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
@@ -87,7 +91,7 @@ export function renderMonomial(terms: Term[], digits = 3): string {
 export function simplifyCoefficients(text: string, digits = 3): Simplified | null {
   const terms = parseMonomial(text)?.filter((t) => t.coef !== 0);
   if (!terms || !terms.length) return null;
-  return { text: renderMonomial(terms, digits), kept: terms.length, total: terms.length };
+  return { text: renderMonomial(terms, digits), kept: terms.length, total: terms.length, terms };
 }
 
 /**
@@ -100,6 +104,13 @@ export function simplifyTerms(text: string, share = 0.01, digits = 3): Simplifie
   const max = Math.max(...parsed.map((t) => Math.abs(t.coef)));
   if (!(max > 0)) return null;
   const kept = parsed.filter((t) => Math.abs(t.coef) >= share * max);
+  const dropped = parsed.filter((t) => Math.abs(t.coef) < share * max);
   if (!kept.length) kept.push(parsed.reduce((a, b) => (Math.abs(a.coef) >= Math.abs(b.coef) ? a : b)));
-  return { text: renderMonomial(kept, digits), kept: kept.length, total: parsed.length };
+  return {
+    text: renderMonomial(kept, digits),
+    kept: kept.length,
+    total: parsed.length,
+    terms: kept,
+    largestDroppedShare: dropped.length ? Math.max(...dropped.map((t) => Math.abs(t.coef))) / max : 0,
+  };
 }
