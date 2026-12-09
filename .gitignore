@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 out/*.png
+out/chebyshev-clean/
 .timer.json
 build/
 reference/inbox/*
