@@ -12,7 +12,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import CubicCard from "../../components/CubicCard.astro";
 import FigureChoice from "../../components/FigureChoice.astro";
 import "../../styles/figure-choice.css";
-import { cubicExports, ledgerLabel } from "../../lib/cubic-exports.ts";
+import { CARRIED_ELSEWHERE, cubicExports, ledgerLabel } from "../../lib/cubic-exports.ts";
 import { readFigureNotes } from "../../lib/figure-notes.ts";
 import { chosenCurves } from "../../lib/curve-notes.ts";
 
@@ -25,7 +25,9 @@ const elsewhere = figureNotes.filter((f) => f.chosen && !exports.some((e) => e.i
 const plates = await chosenCurves();
 const exportById = new Map(exports.map((e) => [e.id, e]));
 // a chosen plate with its own card below is not drawn again here
-const platesWithoutChain = plates.filter((c) => !exportById.has(c.uid));
+const platesWithoutChain = plates.filter(
+  (c) => !exportById.has(c.uid) && !(CARRIED_ELSEWHERE as readonly string[]).includes(c.uid),
+);
 const tens = plates.filter((c) => c.importance === 10).length;
 // the mixed-pair family together: Fig. 14 and its three siblings, then the asked set
 const CHOSEN = ["14b", "14c", "14d", "mixed14", "fig14", "zeta-spiral"];
@@ -233,6 +235,11 @@ const choosePages = [
   {platesWithoutChain.length === 0 ? (
     <p class="chain-lede"><strong>none</strong> — every chosen curve has a cubic chain.</p>
   ) : null}
+  <p class="chain-lede">
+    Three chosen curves are kept on their own page until their construction is recovered: the
+    involute of a circle, the Euler spiral and the log spiral — see
+    <a href="/euler-log-chains/">the euler and log chains</a>.
+  </p>
   {platesWithoutChain.length > 0 && (
   <div class="chain-cards">
     {platesWithoutChain.map((c) =>

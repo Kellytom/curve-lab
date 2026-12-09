@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPEED ROWS ARE THE DERIVATIVE, NOT THE CURVE (operator, 2026-12-08; AGENTS.md THE SECOND RULE).
+# A curve is x(t), y(t) and an origin; speedX/speedY are its derivative. This file reads
+# them only as derivative data. This is the one place they are turned into the curve: integrating a polynomial is exact, so the printed coefficients are the formula, not a sample.
 """A memory file may not mention the speed rows without saying what they are not.
 
 The operator, 2026-12-08: "why do you ignore such basic math principles ... root out the problem!!!
@@ -63,8 +66,13 @@ def main(argv: list[str]) -> int:
     if "--write" in argv:
         for path in bad:
             text = path.read_text(encoding="utf-8")
-            lines = text.splitlines(keepends=True)
-            # keep a leading H1 and its blockquote where they are; the warning goes first
+            # a Starlight page carries YAML front matter; the warning goes after it, never before
+            if text.startswith("---"):
+                end = text.find("\n---", 3)
+                if end != -1:
+                    close = text.find("\n", end + 1)
+                    path.write_text(text[: close + 1] + "\n" + WARNING + "\n" + text[close + 1 :], encoding="utf-8")
+                    continue
             path.write_text(WARNING + "\n" + text, encoding="utf-8")
         print(f"formula first: warning added to {len(bad)} file(s)")
         return 0

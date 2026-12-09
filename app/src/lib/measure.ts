@@ -1,3 +1,6 @@
+// SPEED ROWS ARE THE DERIVATIVE, NOT THE CURVE (operator, 2026-12-08; AGENTS.md THE SECOND RULE).
+// A curve is x(t), y(t) and an origin; speedX/speedY are its derivative. This file reads
+// them only as derivative data. A measurement is taken on the curve, which is the integral; the rows are read only to compute it.
 // The exact numbers for a curve: grid, bend, arc, inflections, closest.
 //
 // This is the TypeScript port of `curve_lab/measure.py` — the one reference

@@ -29,6 +29,19 @@ class FormulaFirstTest(unittest.TestCase):
             "a memory file mentions the speed rows without the warning:\n" + result.stdout,
         )
 
+    def test_every_code_file_that_reads_the_rows_says_what_they_are(self):
+        result = subprocess.run(
+            [str(PYTHON), "scripts/comment_derivative.py"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(
+            result.returncode,
+            0,
+            "a code file reads speedX/speedY without the derivative comment:\n" + result.stdout,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -844,3 +844,339 @@
 ## Parked — 2026-12-03 22:58
 
 - the operator turned to a lookup
+
+---
+
+# PONDER-int — one question, reasoned to a clear solution
+
+**Id:** P-20261203-best-way-find-interesting-curves-14
+**Question:** the best way to find interesting curves
+**Asked:** 2026-12-03 23:24
+**Round:** 1
+**Status:** parked
+**Solution:** —
+
+## Rounds
+
+
+### Round 1 — 2026-12-03 23:24
+
+- memory: the ranking measures cusps and discards them
+
+## Evidence
+
+## Parked — 2026-12-03 23:24
+
+- the operator turned to a lookup
+
+---
+
+# PONDER-int — one question, reasoned to a clear solution
+
+**Id:** P-20261207-best-way-find-interesting-curves
+**Question:** the best way to find interesting curves
+**Asked:** 2026-12-07 11:24
+**Round:** 1
+**Status:** parked
+**Solution:** —
+
+## Rounds
+
+
+### Round 1 — 2026-12-07 11:24
+
+- memory: the ranking measures cusps and discards them
+
+## Evidence
+
+## Parked — 2026-12-07 11:24
+
+- the operator turned to a lookup
+
+---
+
+# PONDER-int — one question, reasoned to a clear solution
+
+**Id:** P-20261207-best-way-find-interesting-curves-2
+**Question:** the best way to find interesting curves
+**Asked:** 2026-12-07 11:25
+**Round:** 1
+**Status:** parked
+**Solution:** —
+
+## Rounds
+
+
+### Round 1 — 2026-12-07 11:25
+
+- memory: the ranking measures cusps and discards them
+
+## Evidence
+
+## Parked — 2026-12-07 11:25
+
+- the operator turned to a lookup
+
+---
+
+# PONDER-int — one question, reasoned to a clear solution
+
+**Id:** P-20261207-best-way-find-interesting-curves-3
+**Question:** the best way to find interesting curves
+**Asked:** 2026-12-07 11:26
+**Round:** 1
+**Status:** parked
+**Solution:** —
+
+## Rounds
+
+
+### Round 1 — 2026-12-07 11:26
+
+- memory: the ranking measures cusps and discards them
+
+## Evidence
+
+## Parked — 2026-12-07 11:26
+
+- the operator turned to a lookup
+
+---
+
+# PONDER-int — one question, reasoned to a clear solution
+
+**Id:** P-20261207-best-way-find-interesting-curves-4
+**Question:** the best way to find interesting curves
+**Asked:** 2026-12-07 11:26
+**Round:** 1
+**Status:** parked
+**Solution:** —
+
+## Rounds
+
+
+### Round 1 — 2026-12-07 11:26
+
+- memory: the ranking measures cusps and discards them
+
+## Evidence
+
+## Parked — 2026-12-07 11:26
+
+- the operator turned to a lookup
+
+---
+
+# PONDER-int — one question, reasoned to a clear solution
+
+**Id:** P-20261207-best-way-find-interesting-curves-5
+**Question:** the best way to find interesting curves
+**Asked:** 2026-12-07 11:26
+**Round:** 1
+**Status:** parked
+**Solution:** —
+
+## Rounds
+
+
+### Round 1 — 2026-12-07 11:26
+
+- memory: the ranking measures cusps and discards them
+
+## Evidence
+
+## Parked — 2026-12-07 11:26
+
+- the operator turned to a lookup
+
+---
+
+# PONDER-int — one question, reasoned to a clear solution
+
+**Id:** P-20261208-best-way-find-interesting-curves
+**Question:** the best way to find interesting curves
+**Asked:** 2026-12-08 10:11
+**Round:** 1
+**Status:** parked
+**Solution:** —
+
+## Rounds
+
+
+### Round 1 — 2026-12-08 10:11
+
+- memory: the ranking measures cusps and discards them
+
+## Evidence
+
+## Parked — 2026-12-08 10:11
+
+- the operator turned to a lookup
+
+---
+
+# PONDER-int — one question, reasoned to a clear solution
+
+**Id:** P-20261208-best-way-find-interesting-curves-2
+**Question:** the best way to find interesting curves
+**Asked:** 2026-12-08 10:11
+**Round:** 1
+**Status:** parked
+**Solution:** —
+
+## Rounds
+
+
+### Round 1 — 2026-12-08 10:11
+
+- memory: the ranking measures cusps and discards them
+
+## Evidence
+
+## Parked — 2026-12-08 10:11
+
+- the operator turned to a lookup
+
+---
+
+# PONDER-int — one question, reasoned to a clear solution
+
+**Id:** P-20261208-best-way-find-interesting-curves-3
+**Question:** the best way to find interesting curves
+**Asked:** 2026-12-08 11:52
+**Round:** 1
+**Status:** parked
+**Solution:** —
+
+## Rounds
+
+
+### Round 1 — 2026-12-08 11:52
+
+- memory: the ranking measures cusps and discards them
+
+## Evidence
+
+## Parked — 2026-12-08 11:52
+
+- the operator turned to a lookup
+
+---
+
+# PONDER-int — one question, reasoned to a clear solution
+
+**Id:** P-20261208-best-way-find-interesting-curves-4
+**Question:** the best way to find interesting curves
+**Asked:** 2026-12-08 11:55
+**Round:** 1
+**Status:** parked
+**Solution:** —
+
+## Rounds
+
+
+### Round 1 — 2026-12-08 11:55
+
+- memory: the ranking measures cusps and discards them
+
+## Evidence
+
+## Parked — 2026-12-08 11:55
+
+- the operator turned to a lookup
+
+---
+
+# PONDER-int — one question, reasoned to a clear solution
+
+**Id:** P-20261208-best-way-find-interesting-curves-5
+**Question:** the best way to find interesting curves
+**Asked:** 2026-12-08 11:55
+**Round:** 1
+**Status:** parked
+**Solution:** —
+
+## Rounds
+
+
+### Round 1 — 2026-12-08 11:55
+
+- memory: the ranking measures cusps and discards them
+
+## Evidence
+
+## Parked — 2026-12-08 11:55
+
+- the operator turned to a lookup
+
+---
+
+# PONDER-int — one question, reasoned to a clear solution
+
+**Id:** P-20261208-best-way-find-interesting-curves-6
+**Question:** the best way to find interesting curves
+**Asked:** 2026-12-08 18:31
+**Round:** 1
+**Status:** parked
+**Solution:** —
+
+## Rounds
+
+
+### Round 1 — 2026-12-08 18:31
+
+- memory: the ranking measures cusps and discards them
+
+## Evidence
+
+## Parked — 2026-12-08 18:31
+
+- the operator turned to a lookup
+
+---
+
+# PONDER-int — one question, reasoned to a clear solution
+
+**Id:** P-20261208-best-way-find-interesting-curves-7
+**Question:** the best way to find interesting curves
+**Asked:** 2026-12-08 18:33
+**Round:** 1
+**Status:** parked
+**Solution:** —
+
+## Rounds
+
+
+### Round 1 — 2026-12-08 18:33
+
+- memory: the ranking measures cusps and discards them
+
+## Evidence
+
+## Parked — 2026-12-08 18:33
+
+- the operator turned to a lookup
+
+---
+
+# PONDER-int — one question, reasoned to a clear solution
+
+**Id:** P-20261208-best-way-find-interesting-curves-8
+**Question:** the best way to find interesting curves
+**Asked:** 2026-12-08 18:33
+**Round:** 1
+**Status:** parked
+**Solution:** —
+
+## Rounds
+
+
+### Round 1 — 2026-12-08 18:33
+
+- memory: the ranking measures cusps and discards them
+
+## Evidence
+
+## Parked — 2026-12-08 18:33
+
+- the operator turned to a lookup

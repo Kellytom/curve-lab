@@ -1,3 +1,6 @@
+// SPEED ROWS ARE THE DERIVATIVE, NOT THE CURVE (operator, 2026-12-08; AGENTS.md THE SECOND RULE).
+// A curve is x(t), y(t) and an origin; speedX/speedY are its derivative. This file reads
+// them only as derivative data. On a sandbox page the rows are the INPUT the operator types; a description, an export or a figure must present the formula, never the pair.
 // The eleventh power and up: a PH curve whose position degree starts at 11.
 //
 // r' = w^2 with w of degree k, so 2(k+1) speed numbers (k+1 real, k+1

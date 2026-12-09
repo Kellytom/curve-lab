@@ -1,0 +1,99 @@
+---
+// /euler-log-chains/ — the three fitted curves, kept apart from the ledger.
+//
+// The operator, 2026-12-08: "those horrible fits??? we spent days on those using pythagorean
+// triangles chained to each other to approximate those ... take them out of this page, make a
+// separate page just for those, and add to todo as a priority to recover all the calculations".
+//
+// So this page holds them and says what they are: a polynomial fit stands in the place of an exact
+// chained Pythagorean construction. The construction exists in the repository — see the sources
+// listed here — and the recovery is a priority in TODO.md.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CubicCard from "../components/CubicCard.astro";
+import FigureChoice from "../components/FigureChoice.astro";
+import "../styles/figure-choice.css";
+import { cubicExport } from "../lib/cubic-exports.ts";
+import { loadRegistry } from "../lib/registry.ts";
+
+const FITTED = ["c-0015", "c-0017", "c-0018"];
+const exports = FITTED.map((uid) => cubicExport(uid));
+const registry = await loadRegistry();
+const recordOf = new Map(registry.curves.map((c) => [c.uid, c]));
+
+const cards = FITTED.map((uid) => ({
+  uid,
+  e: exports.find((x) => x?.id === uid) ?? null,
+  record: recordOf.get(uid),
+  title:
+    uid === "c-0015"
+      ? "the involute of a circle"
+      : uid === "c-0017"
+        ? "the Euler spiral (the clothoid)"
+        : "the logarithmic spiral",
+  why:
+    uid === "c-0015"
+      ? "x = r(cos t + t sin t), y = r(sin t − t cos t) — the t outside the sine and cosine is what makes it transcendental"
+      : uid === "c-0017"
+        ? "x = ∫cos(s²)ds, y = ∫sin(s²)ds — the Fresnel pair, the curve whose turn grows with the arc"
+        : "x = e^{kt}cos t, y = e^{kt}sin t — the curve whose radius and turn grow together",
+}));
+---
+
+<BaseLayout title="the euler and log chains" pageTitle="The involute, the Euler spiral and the log spiral: the fitted records">
+  <h1>The involute, the Euler spiral and the log spiral</h1>
+
+  <p class="el-lede">
+    These three curves are <strong>not exact constructions in their current records</strong>. Each is
+    transcendental — no rational <code>x(t), y(t)</code> is the curve — so the record holds a
+    polynomial fit through sampled points, and its speed rows are decimals. The fit is what the cubic
+    chain on this page follows. It is not the work.
+  </p>
+  <p class="el-lede">
+    The work was the <strong>chained Pythagorean construction</strong>: rational turns from p-triples,
+    walked one after another, with rational miters and cubic seams — the exact spine layer in
+    <code>pythagorean-spiral/</code>, <code>curve_lab/euler_polygon.py</code>,
+    <code>curve_lab/pyth_chain.py</code>, <code>curve_lab/spine.py</code> and
+    <code>scripts/discrete_clothoid.py</code>, shown on <code>workbench/euler-sections.html</code>,
+    <code>workbench/log-spiral.html</code> and <code>workbench/lac-parallel.html</code>. The recovery of
+    those calculations is a priority in <code>TODO.md</code>; when it lands, these records are replaced
+    by the exact ones and their spans are drawn from the construction, not from a fit.
+  </p>
+
+  <h2>The three, with the chain that stands in for them</h2>
+  <div class="el-cards">
+    {cards.map((card) => (
+      <section class="el-card" id={card.uid}>
+        <h3>{card.title} <span class="el-uid">{card.uid}</span></h3>
+        <p class="el-why">{card.why}</p>
+        <p class="el-state">
+          current record: <strong>fitted</strong> · {card.e ? `${card.e.spans} cubic spans, worst ${Math.max(...card.e.chains.map((c) => c.percent)).toFixed(4)}% of the ${card.e.chains[0]?.reference ?? "curve's short side"}` : "no chain file"}
+        </p>
+        {card.e ? (
+          <CubicCard e={card.e} note={card.record ? { stars: card.record.importance ?? 0, chosen: Boolean(card.record.chosen) } : undefined} page="/euler-log-chains/" />
+        ) : (
+          <FigureChoice id={card.uid} page="/euler-log-chains/" title={card.title} />
+        )}
+      </section>
+    ))}
+  </div>
+
+  <p class="el-links">
+    The exact sources: <code>pythagorean-spiral/pythagorean_spiral/</code> ·
+    <code>curve_lab/euler_polygon.py</code> · <code>curve_lab/pyth_chain.py</code> ·
+    <code>curve_lab/spine.py</code> · <code>scripts/discrete_clothoid.py</code> ·
+    <code>scripts/euler_sections.py</code> · the pages <code>workbench/euler-sections.html</code>,
+    <code>workbench/log-spiral.html</code>, <code>workbench/lac-parallel.html</code>.
+  </p>
+</BaseLayout>
+
+<style is:global>
+  .el-lede { max-width: 92ch; line-height: 1.6; margin: 0 0 14px; }
+  .el-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 16px 0 22px; }
+  @media (max-width: 1100px) { .el-cards { grid-template-columns: 1fr; } }
+  .el-card { border: 1px solid #e6dccb; background: #fffdf7; padding: 14px; }
+  .el-card h3 { font: 600 17px Georgia, serif; color: #2a2118; margin: 0 0 6px; }
+  .el-uid { font: 400 13px ui-monospace, Menlo, monospace; color: #7b6c4e; }
+  .el-why { font: 13px/1.55 ui-monospace, Menlo, monospace; color: #4c4132; margin: 0 0 8px; }
+  .el-state { font: 13px/1.5 inherit; color: #7a2f1f; margin: 0 0 10px; }
+  .el-links { max-width: 92ch; line-height: 1.7; color: #4c4132; }
+</style>

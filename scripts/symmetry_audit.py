@@ -1,3 +1,6 @@
+# SPEED ROWS ARE THE DERIVATIVE, NOT THE CURVE (operator, 2026-12-08; AGENTS.md THE SECOND RULE).
+# A curve is x(t), y(t) and an origin; speedX/speedY are its derivative. This file reads
+# them only as derivative data. A measurement is taken on the curve, which is the integral; the rows are read only to compute it.
 """Every stored curve against every rational mirror axis, with numpy speed.
 
     .venv/bin/python scripts/symmetry_audit.py --all          # stored + finder

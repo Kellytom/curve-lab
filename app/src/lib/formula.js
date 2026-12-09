@@ -1,3 +1,6 @@
+// SPEED ROWS ARE THE DERIVATIVE, NOT THE CURVE (operator, 2026-12-08; AGENTS.md THE SECOND RULE).
+// A curve is x(t), y(t) and an origin; speedX/speedY are its derivative. This file reads
+// them only as derivative data. This is the one place they are turned into the curve: integrating a polynomial is exact, so the printed coefficients are the formula, not a sample.
 // The formula object that travels with every curve: a plain reading, an exact
 // rational reading, the parameter, what the curve is good for, and one
 // searchable line. Built from the stored rows, never typed by hand.

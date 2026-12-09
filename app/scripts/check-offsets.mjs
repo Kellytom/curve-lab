@@ -1,3 +1,6 @@
+// SPEED ROWS ARE THE DERIVATIVE, NOT THE CURVE (operator, 2026-12-08; AGENTS.md THE SECOND RULE).
+// A curve is x(t), y(t) and an origin; speedX/speedY are its derivative. This file reads
+// them only as derivative data. A measurement is taken on the curve, which is the integral; the rows are read only to compute it.
 // One curve, A and B: print the ink coverage of each so the difference is a
 // number, not an opinion. A is the stored offsets; B forces them on, filled.
 //

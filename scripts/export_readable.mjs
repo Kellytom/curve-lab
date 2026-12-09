@@ -1,3 +1,6 @@
+// SPEED ROWS ARE THE DERIVATIVE, NOT THE CURVE (operator, 2026-12-08; AGENTS.md THE SECOND RULE).
+// A curve is x(t), y(t) and an origin; speedX/speedY are its derivative. This file reads
+// them only as derivative data. Read them to derive the formula (integrating is exact) and never as the curve itself.
 // One readable JSON of every curve: the equation in words, the measurements, the turn, the
 // stars and a description. The registry holds the geometry; this file repeats it in a shape a
 // person can read. Nothing here is a new source of truth — it is generated.

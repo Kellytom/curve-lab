@@ -1,3 +1,6 @@
+// SPEED ROWS ARE THE DERIVATIVE, NOT THE CURVE (operator, 2026-12-08; AGENTS.md THE SECOND RULE).
+// A curve is x(t), y(t) and an origin; speedX/speedY are its derivative. This file reads
+// them only as derivative data. Read them to derive the formula (integrating is exact) and never as the curve itself.
 /**
  * scripts/export_cubic_chain.ts — chosen figures as chains of cubics, for Inkscape.
  *
@@ -410,6 +413,10 @@ function registrySpec(uid: string): FigureSpec | null {
       box = `${printedText.text.trim()} — trimmed to t ∈ [${cutParams0.from}, ${cutParams0.to}]`;
     }
     const halves = printedText.text.split(";");
+    // A fitted record's printed formula is a fit: its rows are decimals, and the curve is a
+    // measured approximation, never "exact" (the tier says so, the note says why).
+    const fitted = /-fit$/.test(String(row.name ?? "")) || (row.speedX ?? []).some((v) => !Number.isInteger(v)) ||
+      (row.speedY ?? []).some((v) => !Number.isInteger(v));
     return {
       id: uid,
       zoom: Boolean(subRange0),
@@ -423,11 +430,14 @@ function registrySpec(uid: string): FigureSpec | null {
           formula: "x(t) and y(t) as printed, converted to Bernstein exactly",
           subRange: subRange0,
           derivedFrom: "formula",
+          tier: fitted ? "fitted" : "exact",
         },
       ],
       ref: "short",
       domain: "unit",
-      note: "built from the record's printed formula, not from its stored speed rows",
+      note: fitted
+        ? "a fitted curve: its formula is a measured fit, not an exact construction; the chain follows the printed formula"
+        : "built from the record's printed formula, not from its stored speed rows",
     };
   }
 
@@ -1608,7 +1618,7 @@ function prepare(spec: PieceSpec, ref: "long" | "short", tol: number, domain?: "
     reference,
     referenceKind: ref === "short" ? "short side" : "long side",
     bezier: { x: bx, y: by },
-    tier: "exact",
+    tier: spec.tier ?? "exact",
     derivedFrom: spec.derivedFrom ?? "formula",
     spans,
     worst: Math.max(...spans.map((s) => s.error)),
@@ -1875,6 +1885,7 @@ ${paths}
           formula: f.spec.formula,
           tier: f.pieces[0].tier,
           derivedFrom: f.pieces[0].derivedFrom,
+          ...(f.spec.note ? { note: f.spec.note } : {}),
           ...(f.spec.copyOf ? { copyOf: f.spec.copyOf, zoom: Boolean(f.spec.zoom) } : {}),
           pipeline: pipelineFor(f.pieces[0]),
           tolerance: f.tol,

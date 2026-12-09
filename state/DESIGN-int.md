@@ -2017,3 +2017,24 @@ files, so a chain built from the wrong object cannot appear quietly.
   and Fig. 57 (same geometry, own speed pair) are not copies.
 - `/exp-survey/` stores a choice as one `FigureNote` row whose `source` is the candidate's roots
   spec; `/exp/` rebuilds from it. A second store (`exp/starred.json`) is a fault, not a fallback.
+
+## 2026-12-08 — the fitted three are quarantined, and their construction is a priority
+
+The operator, on learning that the involute, the Euler spiral and the log spiral are polynomial fits:
+"we spent days on those using pythagorean triangles chained to each other to approximate those.
+those numbers cant be right... take them out of this page, make a separate page just for those
+(euler-log-chains.html), and add to todo as a priority to recover all the calculations we made".
+
+**Settled.**
+- The three (`c-0015`, `c-0017`, `c-0018`) are **off `/cubic-chains/`** and have their own page,
+  `/euler-log-chains/`, which says what they are: a fit stands in the place of an exact chained
+  Pythagorean construction, and the chain follows the fit.
+- Their chains say `tier: "fitted"` and carry the note; `/cubic-chains/` links to the page where
+  they are carried (`CARRIED_ELSEWHERE` in `app/src/lib/cubic-exports.ts`).
+- **The recovery is a priority** in `TODO.md`: the construction — rational turns from p-triples
+  walked in sequence, rational miters, cubic seams (`pythagorean-spiral/`, `curve_lab/pyth_chain.py`,
+  `curve_lab/euler_polygon.py`, `curve_lab/spine.py`, `scripts/discrete_clothoid.py`) — becomes the
+  record's formula and the fit is kept only as a comparison, labelled a fit.
+- The reason the exposed evidence matters: these are the only three of 40 row curves whose rows do
+  not integrate to their printed formula, and that was the clue that the formula, not the rows, is
+  the object.

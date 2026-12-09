@@ -1,3 +1,6 @@
+# SPEED ROWS ARE THE DERIVATIVE, NOT THE CURVE (operator, 2026-12-08; AGENTS.md THE SECOND RULE).
+# A curve is x(t), y(t) and an origin; speedX/speedY are its derivative. This file reads
+# them only as derivative data. Read them to derive the formula (integrating is exact) and never as the curve itself.
 """Import named curves from the found file into `curves/`, with a factored figure.
 
     .venv/bin/python scripts/import_found.py wide-knot-x20 lace-1of8-1of3-3 ...

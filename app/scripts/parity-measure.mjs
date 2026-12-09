@@ -1,3 +1,6 @@
+// SPEED ROWS ARE THE DERIVATIVE, NOT THE CURVE (operator, 2026-12-08; AGENTS.md THE SECOND RULE).
+// A curve is x(t), y(t) and an origin; speedX/speedY are its derivative. This file reads
+// them only as derivative data. A measurement is taken on the curve, which is the integral; the rows are read only to compute it.
 // The parity check: the TypeScript port vs the Python reference, curve by curve.
 //   PATH="$HOME/node24/bin:$PATH" node app/scripts/parity-measure.mjs
 // Zero mismatches is the only passing state; a single differing grid is a fault.

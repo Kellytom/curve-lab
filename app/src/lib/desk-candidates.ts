@@ -1,3 +1,6 @@
+// SPEED ROWS ARE THE DERIVATIVE, NOT THE CURVE (operator, 2026-12-08; AGENTS.md THE SECOND RULE).
+// A curve is x(t), y(t) and an origin; speedX/speedY are its derivative. This file reads
+// them only as derivative data. Read them to derive the formula (integrating is exact) and never as the curve itself.
 // Candidates posted from Inkscape's round trip.
 //
 // A posted variant is a desk row whose record names the curve it came from in `base_uid`.

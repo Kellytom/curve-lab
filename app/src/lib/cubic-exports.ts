@@ -56,6 +56,9 @@ const catalogueNames = (() => {
   }
 })();
 
+/** the three fitted curves: their chains live on /euler-log-chains/ until the construction is recovered */
+export const CARRIED_ELSEWHERE = ["c-0015", "c-0017", "c-0018"] as const;
+
 /** the operator's chosen figures lead; the earlier experiments follow */
 const ORDER = [
   "14b", "14c", "14d",
@@ -141,18 +144,31 @@ export function cubicExports(): CubicExport[] {
   const ids = readdirSync(dir)
     .filter((f) => f.endsWith(".svg"))
     .map((f) => f.replace(/\.svg$/, ""))
-    // The G3 pair was taken off at the operator's word. Every other export is listed, including
-    // fig14, the earlier 48-span export of mixed14: it is chosen, so hiding it made a chosen
-    // curve invisible (the operator, 2026-12-08: "do i have to look anywhere else for curves
-    // that have been chosen but are not on this page?").
-    .filter((id) => id !== "g3pair");
+    // The G3 pair was taken off at the operator's word; fig14 is listed beside mixed14 because it
+    // is chosen. The three fitted curves — the involute, the Euler spiral and the log spiral — have
+    // their own page (/euler-log-chains/) until the chained Pythagorean construction is recovered:
+    // the operator, 2026-12-08: "those horrible fits ... those numbers cant be right ... take them
+    // out of this page, make a separate page just for those".
+    .filter((id) => id !== "g3pair" && !(CARRIED_ELSEWHERE as readonly string[]).includes(id));
   const rank = (id: string) => {
     const at = ORDER.indexOf(id);
     return at === -1 ? ORDER.length : at;
   };
   ids.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 
-  return ids.map((id) => {
+  return ids.map(exportFor);
+}
+
+/** one export by id, whether or not the ledger lists it (the fitted three are carried elsewhere) */
+export function cubicExport(id: string): CubicExport | null {
+  const dir = path.join(repoRoot(), "out", "chebyshev");
+  if (!existsSync(path.join(dir, `${id}.svg`))) return null;
+  return exportFor(id);
+}
+
+function exportFor(id: string): CubicExport {
+  {
+    const dir = path.join(repoRoot(), "out", "chebyshev");
     const raw = readFileSync(path.join(dir, `${id}.svg`), "utf8");
     const start = raw.indexOf("<svg");
     const end = raw.lastIndexOf("</svg>");
@@ -224,7 +240,7 @@ export function cubicExports(): CubicExport[] {
       heightMm: j.svg?.heightMm,
       kind: "chain",
     } as CubicExport;
-  });
+  }
 }
 
 /** the export's own files, for the links under a card */

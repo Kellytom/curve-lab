@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPEED ROWS ARE THE DERIVATIVE, NOT THE CURVE (operator, 2026-12-08; AGENTS.md THE SECOND RULE).
+# A curve is x(t), y(t) and an origin; speedX/speedY are its derivative. This file reads
+# them only as derivative data. Read them to derive the formula (integrating is exact) and never as the curve itself.
 """Emblem stations from the registry's own speed rows — exact, no conics.
 
 The operator's direction (2026-11-23): "closely read llm.txt and ltmemory and

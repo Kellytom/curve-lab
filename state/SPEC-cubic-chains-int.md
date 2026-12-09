@@ -127,6 +127,10 @@ Every curve marked `**` on `/plates/` (117 today) now has one SVG and one JSON i
 - [x] **A trim is the parent on a shorter interval, not the parent.** A record with
   `params.cut.mode = "trim"` is split in Bernstein space at its own `from`/`to`, so five trimmed
   variants export their cut curve.
+- [x] **The three fitted curves are carried elsewhere.** `c-0015`, `c-0017` and `c-0018` are the
+  only row curves whose rows do not integrate to their printed formula (the fits); their chains
+  live on `/euler-log-chains/` with `tier: "fitted"`, and the ledger links to that page. Check:
+  `CARRIED_ELSEWHERE` in `app/src/lib/cubic-exports.ts`, and the ledger has no card for them.
 - [ ] **The five doubles are an exception, named.** Their stored path and their named formula
   disagree by 4.5–25%, so their chain follows the record's drawing (`tier: sampled`) and
   `TODO.md` carries the repair. Check: the test's path comparison would fail if the chain followed

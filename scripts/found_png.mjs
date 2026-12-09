@@ -1,3 +1,6 @@
+// SPEED ROWS ARE THE DERIVATIVE, NOT THE CURVE (operator, 2026-12-08; AGENTS.md THE SECOND RULE).
+// A curve is x(t), y(t) and an origin; speedX/speedY are its derivative. This file reads
+// them only as derivative data. A drawing of the curve is the integral, evaluated; the pair is never the drawing's source of truth and a caption never calls it the curve.
 // Capture figure 1 for every found curve: load it in the page, screenshot the primary plot.
 //
 //   node scripts/found_png.mjs            # all of found-curves.json

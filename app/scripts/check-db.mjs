@@ -29,11 +29,25 @@ console.log("expected", expected);
 
 const orphans = await prisma.note.count({ where: { curve: null } });
 const nameless = await prisma.curve.count({ where: { name: "" } });
+// The curve is its formula: every note carries it in the `formula` slot (x(t), y(t), origin).
+// The speed rows are the derivative and are not a substitute (AGENTS.md THE SECOND RULE).
+const notes = await prisma.note.findMany({ select: { uid: true, formula: true } });
+const withoutFormula = notes.filter((note) => {
+  try {
+    return !JSON.parse(String(note.formula || "")).plain;
+  } catch {
+    return true;
+  }
+});
 const core = { curves: counts.curves, notes: counts.notes, sets: counts.sets };
-if (JSON.stringify(core) !== JSON.stringify(expected) || orphans || nameless) {
-  console.error("mismatch", { orphans, nameless });
+if (JSON.stringify(core) !== JSON.stringify(expected) || orphans || nameless || withoutFormula.length) {
+  console.error("mismatch", {
+    orphans,
+    nameless,
+    withoutFormula: withoutFormula.map((note) => note.uid).slice(0, 12),
+  });
   process.exitCode = 1;
 } else {
-  console.log("database matches the registry");
+  console.log(`database matches the registry; all ${counts.notes} notes carry their formula`);
 }
 await prisma.$disconnect();
