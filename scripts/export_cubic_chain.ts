@@ -918,6 +918,18 @@ const FIGURES: FigureSpec[] = [
     ref: "long",
   },
   {
+    id: "fig14",
+    title: "Fig. 14 — the station-based export, re-cut to the 15 spans of Fig. 4",
+    formula: {
+      x: "x = ∫(u² − v²), u = 7(t−1/6)(t−1/2)(t−5/6)",
+      y: "y = ∫2uv, v = 7·U6(t)",
+      box: "t ∈ [0,1]",
+    },
+    pieces: [{ name: "Fig. 14", ...speedCurve(stationCubic, times(U6, 7)), formula: "the station-based Fig. 14" }],
+    ref: "long",
+    maxSpans: 40,
+  },
+  {
     id: "14b",
     formula: {
       x: "x = ∫(u² − v²)dt, u = 5(t−1/8)(t−3/8)(t−5/8)(t−7/8)",

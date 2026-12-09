@@ -109,10 +109,9 @@ const errorText = (): string => {
   {e.note && <p class="chain-note">{e.note}</p>}
   {simplify && e.underlay?.shown ? (
     <p class="chain-note chain-underlay-note">
-      the previous 0.1% chain is behind in 50% blue.{" "}
       {e.spanRule
-        ? `The black chain obeys the rule — ${e.spanRule.target} spans for degree ${e.spanRule.degree} — and moves ${e.spanRule.errorPercent.toFixed(3)}% of the short side.`
-        : "The black chains obey the rule, piece by piece."}{" "}
+        ? `the previous chain (${e.spanRule.previousWorstPercent.toFixed(4)}% of the ${e.chains[0]?.reference ?? "reference"}) is behind in 50% blue. The black chain obeys the rule — ${e.spanRule.target} spans for degree ${e.spanRule.degree} — and moves ${e.spanRule.errorPercent.toFixed(3)}% of the ${e.chains[0]?.reference ?? "reference"}.`
+        : "the previous chains are behind in 50% blue; the black chains obey the rule, piece by piece."}{" "}
       <strong>[simple]</strong> accepts it.
     </p>
   ) : null}

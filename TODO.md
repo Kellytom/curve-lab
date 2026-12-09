@@ -75,6 +75,19 @@ calculations we made".
   cannot be), write its stations and turns into the record, and show its chain beside the fitted one
   on `/euler-log-chains/` with the measured difference. Then the Euler spiral, then the log spiral.
 
+## Deferred — Fig. 19b: the cut of Fig. 50c that fits in about 7 spans — 2026-12-09
+
+The operator: "make 'Fig. 19b — (page Fig. 50c)' and cut off the top of the curve since i dont want
+it. that should bring it down to about 7 beziers."
+
+Tried and measured: cutting the curve at `y ≤ 0` (t ∈ [0.319, 0.941] and its exact mirror) gives two
+arms, **20 spans each, 40 total at 0.0755%** — not seven. The window itself
+(x −1200…400, y −1500…100) contains almost the whole curve, so restricting to the window does not
+shrink it. The top spike (y up to 17,015) is not what costs the spans; the lower arms carry the
+wiggles. To reach about seven the kept region must be much smaller — the knot at (−438, −288) and
+its loop — and which part stays is the operator's call. The `fig50c-b` experiment was removed from
+the exporter until that is decided.
+
 ## Deferred — the plate and figure draw from the rows, not from the formula — 2026-12-08
 
 `scripts/print_plates.mjs` draws a record with no stored path by integrating `speedX`/`speedY` at
