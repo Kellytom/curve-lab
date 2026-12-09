@@ -10,6 +10,14 @@
 
 # LTMemory-int — long term memory
 
+> **We work from the formulae, not from the speed curves.** A curve is `x(t)`, `y(t)` and an
+> origin. The stored `speedX`/`speedY` rows are the curve's derivative — the rate the point moves,
+> not the point — and on 40 polynomial curves they do not even integrate to the printed formula
+> (`redo.md` R7). Every record that holds them is stamped `speedNote: "DO NOT USE FOR BEZIERS…"`,
+> and the chain, figure and measurement all come from the formula. A speed pair is integrated only
+> when the record holds no formula at all, and then the file says so. Operator, 2026-12-08: "keep
+> to the original formulae, not integrals or speed curves unless there is no other way!"
+
 Read this first, every session. It exists so a new session can be useful in two
 minutes, and so the same ground is not dug twice.
 
@@ -565,3 +573,24 @@ regular, proper, PH, closed, rotation index 1, degree 7, exact".
 - **Plant-form arc.** `goals.md`: stalk → two-sided offsets → flower / seagrass
   / cone terminal (R = 2 × offset) → integer-lattice growth marks → branches
   (lower bigger than upper) → ornament-forms. No bare tip.
+
+## The formula, not the speed curve — the last word
+
+The first rule of this file, said again at the end because it is the one that has been broken:
+
+- **The curve is `x(t)`, `y(t)` and an origin.** A speed pair `(u, v)` is its derivative; drawing a
+  chain, a rail or a measurement from `(u, v)` draws the wrong object whenever a formula exists.
+- **The formulae are written down:** `workbench/picks-formulae.json` holds 40 curves as printed
+  (`x(t)`, `y(t)`, origin, `t ∈ [0,1]`); `workbench/pick-formula-uids.json` links 47 records to
+  theirs by exact name or by shape. Those chains are built from the printed formula.
+- **The rows stay, warned.** 220 records carry `speedNote: "DO NOT USE FOR BEZIERS…"`.
+  `scripts/warn_speed_rows.ts --check` fails when one loses it.
+- **Nine records have no printed formula** — `c-0002`, `c-0003`, `c-0004`, `c-0005`, `c-0013`,
+  `c-0020`, `c-0025`, `c-0048`, `c-0261`. Integrating their own pair is the "no other way" case,
+  and their chains say `derivedFrom: "rows"`.
+- **The checks that keep it:** `state/CHAIN-SOURCES-int.md` lists what every chain was built from
+  (`node scripts/chain_sources.ts --write`), and `tests/js/catalogue-curves.test.ts` fails when the
+  list is stale, when a linked record is built from its rows, or when a rows record loses the
+  warning.
+
+Same rule, one sentence: **the formula is the curve; the speed curve is not.**

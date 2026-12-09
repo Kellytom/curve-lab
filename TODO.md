@@ -1461,13 +1461,14 @@ not keep it. First step: save `t` and `q` in `params.cut` (`planVariant` already
 trims), then the arch is one arm of the parent mirrored at an exact parameter and the chain drops
 to a few dozen spans.
 
-## Open — R7: the 56 rows-based chains against their printed formulae — 2026-12-08
+## Open — R7: the records' rows against their printed formulae — 2026-12-08
 
-`redo.md` R7 is the open reconciliation: for all 40 polynomial curves the stored `speedX`/`speedY`
-rows disagree with the printed position formula, and §8 names "calling the stored rows the curve"
-as dropped. The operator, 2026-12-08: "keep to the original formulae, not integrals or speed curves
-unless there is no other way". Measured: 62 of the 145 cubic-chain exports are built from a speed
-pair, 56 of them catalogue curves, so those 56 chains are of the rows until R7 decides each uid.
-First step: list the 40 with their printed formula, rebuild one chain from the formula and compare
-it with the rows-based chain (the same measurement `tests/test_split.py` already makes on the
-coefficients), then decide per uid which object the chain follows.
+The chains half of this is done: `workbench/pick-formula-uids.json` links 47 records to their
+printed formula (`workbench/picks-formulae.json`), and those chains are built from the printed
+`x(t), y(t)` — 118 formula chains, 9 rows-only (`c-0002`, `c-0003`, `c-0004`, `c-0005`, `c-0013`,
+`c-0020`, `c-0025`, `c-0048`, `c-0261` have no printed formula anywhere). What R7 still owns is the
+**record**: for all 40 the stored rows disagree with the printed coefficients, and every rows
+record now carries `speedNote: "DO NOT USE FOR BEZIERS…"`. First step: regenerate each linked
+record's `speedX`/`speedY` by differentiating its printed formula (or drop the rows), so one uid
+holds one object; the printed formulae are the source and `tests/test_split.py` already measures
+the coefficient gap.

@@ -4987,6 +4987,15 @@ four pre-existing warnings); a survey click measured posting to `/api/figure-not
 **Commits.** `82e5d860` the zeta walk and Figs 47–57; `e280e4c6` dedup, [CZ], mm artboard;
 `230cd056` [CZ] on zooms only; `f4e1cc88` the survey row and fig14.
 
+**The mistake is fixed, not just banned.** `workbench/picks-formulae.json` held the 40 printed
+curves all along; `workbench/pick-formula-uids.json` now links 47 records to theirs (exact name, or
+the shape at 0.000% against a 19% nearest non-match), and those chains are built from the printed
+`x(t), y(t)`. Counts: **118 formula, 11 control, 7 drawing, 9 rows**. The 9 rows-only records are
+named in `DESIGN-int.md` and `TODO.md`; they have no printed formula in the repository, so their own
+speed pair is the only route and the warning says what that means. Every record with rows (220)
+carries `speedNote: "DO NOT USE FOR BEZIERS…"`, checked by `scripts/warn_speed_rows.ts --check`;
+`state/CHAIN-SOURCES-int.md` is the checked list of what every chain was built from.
+
 **The formula rule, written down.** The operator: "keep to the original formulae, not integrals or
 speed curves unless there is no other way". Recorded as a settled decision in `DESIGN-int.md`
 (2026-12-08) with the technical lessons of the chain work: the projective chart, the weight-ratio

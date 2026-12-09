@@ -1960,11 +1960,28 @@ print their formula *as* a speed pair (`u = 4·U3, v = 7·U6`), so their integra
 the chain is faithful. The rule is about which object the record calls the formula, not about the
 letter `∫`.
 
-**Measured 2026-12-08:** 62 of the 145 exports are built from a speed pair, 56 of them catalogue
-curves. Where a printed position formula exists for one of those 56, the chain is of the rows, not
-of the formula, until R7 closes. Do not quietly re-integrate: read the record's formula first, and
-where the formula and the rows disagree, record the conflict (as `TODO.md` does) instead of
-choosing the easier object.
+**Measured 2026-12-08, before the fix:** 62 of the 145 exports were built from a speed pair, 56 of
+them catalogue curves.
+
+**How it was fixed the same evening.** `workbench/picks-formulae.json` already held the 40 printed
+curves as `x(t)`, `y(t)`, origin, `t ∈ [0,1]`. `workbench/pick-formula-uids.json` links **47**
+records to their printed formula — exact name first, then the shape compared in exact proportions
+(each curve normalised to its own box, two-way Hausdorff; the real matches measure **0.000%**, the
+nearest non-match **19%**, so the 0.5% cut is not delicate). A chain whose record is linked is built
+from the printed formula and says `derivedFrom: "formula"`; the printed text is in its JSON. The
+counts are now **118 formula, 11 control, 7 drawing, 9 rows**.
+
+**The nine that remain rows-only** — `c-0002` euler-hook, `c-0003` swan, `c-0004` gosling,
+`c-0005` double-tap, `c-0013` bowl-coarse, `c-0020` knot-7, `c-0025` twin-cusp, `c-0048`
+lace-1of10-2, `c-0261` loop-7-mid-2 — have no printed position formula anywhere in the repository.
+Integrating their own speed pair is the "no other way" case; their chains say `derivedFrom: "rows"`
+and the warning on the rows explains what that means.
+
+**The warning is data, not prose.** Every record with a speed pair (220 of them) carries
+`speedNote`: "DO NOT USE FOR BEZIERS — these rows are the curve's derivative, not the curve…".
+`scripts/warn_speed_rows.ts` sets it and `--check` fails when a rows record loses it; the chain
+tests require every commercial chain's source and compare `state/CHAIN-SOURCES-int.md` with the
+files, so a chain built from the wrong object cannot appear quietly.
 
 **The rest of the chain work, recorded so it is not learned twice.**
 - A rational curve (the hybrid, its double, the walkers, the mobiles) is exported on the projective
