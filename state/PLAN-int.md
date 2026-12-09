@@ -1,4 +1,19 @@
-## 2026-12-08 — the per-figure export (next; the previous run did not complete it)
+## 2026-12-08 (late) — the chosen /exp/ figures as cubic chains (next)
+
+The operator, 21:42: "at the bottom add some more from exp. first of all all the newly chosen ones,
+and also 'Fig. 5 centre — c-0057-thirteenth' and Fig. 36 detail — T4(t + t³), T7 rotated · lower
+crossing, zoomed out slightly. obviously grab the formulas from the original..."
+
+Twenty-six `/exp/` figure notes are chosen; thirteen are `CURVES` entries, thirteen are panel models
+(blend, composed, pasted, roots). Build each chain from its panel formula (rows or model), export the
+two details (a centre window on `c-0057-thirteenth`; the rotated `T4(t + t³), T7` at its lower
+crossing, zoomed out), and list the group at the foot of `/cubic-chains/`.
+
+Proves: 26 chosen exp uids write one SVG and one JSON each from their panel formula, plus the two
+detail files; a "From /exp/" group lists them; `node --test tests/js/cubic-exports.test.ts` and
+`node app/scripts/check-pages.mjs /cubic-chains/` pass.
+
+## 2026-12-08 — the per-figure export (landed: the chosen figures and the 49, then the ledger)
 
 The export pipeline exists and is proven on three curves. Run it over the operator's chosen figures
 — 14b–14d and the G3-joined pair first — with the tolerance as a per-figure argument, so each figure

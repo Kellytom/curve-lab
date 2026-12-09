@@ -5009,3 +5009,45 @@ catalogue curves — the R7 problem, now in `TODO.md` with its first step.
 `TODO.md`); the gothic arch's cut parameter is not stored (`TODO.md`); the rational chains' 0.1% is
 measured at 65 points per span, not proved; `/api/exp-star` and `exp/starred.json` are unused and
 named for retirement; figure numbers are to be redone at the end.
+
+## 2026-12-08 (late) — the memory review, the data contract, and the last of the derivative in git
+
+**Landed.**
+- **`/api/exp-star` and `exp/starred.json` retired** (`19297bce`): the survey's choice is one
+  `FigureNote` with the roots spec in `source`, `/exp/` rebuilds from it.
+- **`app/public/curves` and `app/public/hybrid-figures` untracked** (`f5bc82fa`, `c24bf2b8`) at the
+  operator's word: 855 files, 8.6 MB; the files stay on disk, the generators are the record. Tracked
+  images are now 60.7 MB, none over 1 MB.
+- **The seed carries every formula and a rebuild keeps it** (`138a0c9e`): `scripts/seed_formulae.ts`
+  wrote 441 of 441; `app/scripts/migrate.mjs` copies the slot. That write first replaced each
+  record's formula object and dropped the family words (`internal`, `middle`, `use`); restored from
+  the pre-write registry and the script now merges (`0886a395`).
+- **The doubles and the gothic arch are built from the formula** (`83864eb4`): the five doubles'
+  paths were re-drawn from the formula (222 points) and their plates re-rendered; the gothic arch is
+  one arm of its parent on `t ∈ [0, 0.45]`, reflected at the apex. `app/src/lib/double-curve.ts` is
+  the one definition of a double — the exporter, the re-draw script and the test all use it, after
+  two copies disagreed on `c-0312` (`46611533`).
+- **The test splice** that merged four chain tests into one was caught and restored (`f7a1ed8b`);
+  14 chain tests pass.
+- **The memory review**: the formula rule is pinned in `AGENTS.md` and at both ends of
+  `LTMemory-int.md` by `tests/test_formula_first.py`, the code carries the derivative comment
+  (99 files), and the chain builder throws rather than integrate when a printed polynomial formula
+  failed to parse. The **fix list** is in `TODO.md` under "Fix list from the memory review and the
+  chain work" (HANDOFF rotation, one next-action check, one canonical rule, Tier 0 size, the two
+  said registers, generated-file marks, the loader table).
+
+**Checks.** `scripts/test.py --fast` green after the data-contract fix — `pick-formula-uids.json`
+registered, the two one-off pre-write notes copies deleted; 14 chain tests pass; the register is 43
+pass with **two carried reds** — the said checklist's 30 new rows are `/reflect`'s backlog, and
+`said-deep2.json` is 4 days behind (carried by the operator's instruction of 2026-12-07);
+`check-db.mjs` green, 441 of 441 notes carry their formula.
+
+**Next move.** The operator asked at 21:42: "at the bottom add some more from exp. first of all all
+the newly chosen ones, and also Fig. 5 centre — c-0057-thirteenth and Fig. 36 detail — T4(t + t³), T7
+rotated · lower crossing, zoomed out slightly. obviously grab the formulas from the original..."
+Twelve of the 26 chosen exp figures are panel models, not `CURVES` entries; the route must read the
+panel definitions (`app/src/lib/exp-family.ts`, `exp/rows.json`) and build from them.
+
+Tried and rejected: filling the 30 new said rows with one blanket commit — it would be a false
+proof, and the rows are `/reflect`'s work, not the handoff's minute. Tried and rejected: reading the
+exp figures through the registry row route — only 13 of the 26 chosen uids are `CURVES` entries.
