@@ -9,7 +9,7 @@
   "tier": "fitted",
   "derivedFrom": "formula",
   "formulaKind": "rational",
-  "note": ". The double is the NW-1 half between t = -1.892936 and t = 0.52828 and its mirror in y = x. The stored path is re-drawn from this formula (2026-12-08), so the plate, the figure and this chain are the same curve.",
+  "note": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2. The double is the NW-1 half between t = -1.892936 and t = 0.52828 and its mirror in y = x. The stored path is re-drawn from this formula (2026-12-08), so the plate, the figure and this chain are the same curve.",
   "pipeline": [
     "each piece's own formula is the record",
     "each interval is an exact rational Bezier: the projective map u = t/(1+t) brings t = infinity to a control point",

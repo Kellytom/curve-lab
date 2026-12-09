@@ -3,7 +3,7 @@
      width="100mm" height="100mm"
      viewBox="0 0 100 100">
   <!-- c-0298: x = C(t)^3 · P; y = S(t)^1 · P (C = (1 − t²)/(1 + t²), S = 2t/(1 + t²), P = x² + y² + 3x^2y^1 + 3x^1y^2 + 5x^4y^1 + 10x^3y^2 + 10x^2y^3 + 5x^1y^4; t over the whole circle).
-     . The double is the SE-1 half between t = -3.239803 and t = 0.308661 and its mirror in y = x. The stored path is re-drawn from this formula (2026-12-08), so the plate, the figure and this chain are the same curve..
+     P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2. The double is the SE-1 half between t = -3.239803 and t = 0.308661 and its mirror in y = x. The stored path is re-drawn from this formula (2026-12-08), so the plate, the figure and this chain are the same curve..
        double-20-se-1 — the SE-1 half: 26 spans; double-20-se-1 — that half mirrored in y = x: 26 spans,
        worst error 0.0452% of the short side; long side 100 mm.
        +y is up in the model; the flip happens once, in the group below. -->

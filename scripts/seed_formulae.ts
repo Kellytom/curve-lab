@@ -38,7 +38,10 @@ const todo = seed.curves.filter((record) => {
 if (process.argv.includes("--write")) {
   for (const record of seed.curves) {
     const formula = formulaOf.get(String(record.uid));
-    if (formula) record.formula = formula;
+    if (!formula) continue;
+    // merge, never replace: a family record carries `internal`, `middle` and `use` as well, and
+    // those are the words the page and the chain print for it (fault found 2026-12-08)
+    record.formula = { ...(typeof record.formula === "object" && record.formula ? record.formula : {}), ...formula };
   }
   writeFileSync(seedPath, `${JSON.stringify(seed, null, 1)}\n`);
   console.log(`wrote ${path.relative(root, seedPath)}: ${seed.curves.length - missing.length} records carry their formula, ${missing.length} have none`);

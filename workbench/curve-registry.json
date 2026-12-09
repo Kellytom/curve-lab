@@ -127809,7 +127809,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 189 stations from (0.963589, 0.963589) to (0.963589, 0.963589); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -128663,7 +128665,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 187 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -129509,7 +129513,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 191 stations from (0.537283, 0.537283) to (0.537283, 0.537283); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^5, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 10x^3y^2 + 10x^2y^3 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -130371,7 +130377,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 197 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^5, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 10x^3y^2 + 10x^2y^3 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -131257,7 +131265,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 183 stations from (1.319838, 1.319838) to (1.319838, 1.319838); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -132087,7 +132097,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 181 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -132909,7 +132921,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 193 stations from (0.684564, 0.684564) to (0.684564, 0.684564); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^5   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -133779,7 +133793,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 185 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^5   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -134617,7 +134633,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 197 stations from (0.436198, 0.436198) to (0.436198, 0.436198); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^7   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -135503,7 +135521,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 189 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^7   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -136357,7 +136377,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 171 stations from (1.319838, 1.319838) to (1.319838, 1.319838); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^3, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -137139,7 +137161,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 183 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^3, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -137969,7 +137993,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 177 stations from (0.684564, 0.684564) to (0.684564, 0.684564); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^5, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -138775,7 +138801,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 191 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^5, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -139637,7 +139665,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 181 stations from (0.436198, 0.436198) to (0.436198, 0.436198); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^7, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -140459,7 +140489,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 197 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^7, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -141341,11 +141373,13 @@
     "crossings": 0
    },
    "formula": {
-    "plain": "polyline through 43 stations, (1.925332, 1.925332) to (1.925332, 1.925332)",
+    "plain": "polyline through 222 stations, (1.925332, 1.925332) to (1.925332, 1.925332)",
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
-    "search": "polyline 43 stations from (1.925332, 1.925332) to (1.925332, 1.925332); no metric yet",
-    "use": "no metric yet"
+    "search": "polyline 222 stations from (1.925332, 1.925332) to (1.925332, 1.925332); no metric yet",
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -142332,7 +142366,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 177 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -143138,7 +143174,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 185 stations from (1.045074, 1.045074) to (1.045074, 1.045074); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^5   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -143976,7 +144014,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 181 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^5   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -144798,7 +144838,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 189 stations from (0.684563, 0.684563) to (0.684563, 0.684563); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^7   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -145652,7 +145694,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 185 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^7   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -146490,7 +146534,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 195 stations from (0.603229, 0.603229) to (0.603229, 0.603229); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^5   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -147368,7 +147414,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 191 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^5   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -148230,7 +148278,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 167 stations from (1.925332, 1.925332) to (1.925332, 1.925332); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^3, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -148992,11 +149042,13 @@
     "crossings": 0
    },
    "formula": {
-    "plain": "polyline through 39 stations, (0, 0) to (0, 0)",
+    "plain": "polyline through 222 stations, (1.209141, 1.209141) to (1.209141, 1.209141)",
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
-    "search": "polyline 39 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "search": "polyline 222 stations from (1.209141, 1.209141) to (1.209141, 1.209141); no metric yet",
+    "use": "no metric yet",
+    "internal": "x = C(t)^3, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -149983,7 +150035,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 173 stations from (1.045074, 1.045074) to (1.045074, 1.045074); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^5, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -150773,7 +150827,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 183 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^5, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -151603,7 +151659,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 175 stations from (0.684563, 0.684563) to (0.684563, 0.684563); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^7, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -152401,7 +152459,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 189 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^7, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -153251,11 +153311,13 @@
     "crossings": 0
    },
    "formula": {
-    "plain": "polyline through 41 stations, (2.283427, 2.283427) to (2.283427, 2.283427)",
+    "plain": "polyline through 222 stations, (2.283427, 2.283427) to (2.283427, 2.283427)",
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
-    "search": "polyline 41 stations from (2.283427, 2.283427) to (2.283427, 2.283427); no metric yet",
-    "use": "no metric yet"
+    "search": "polyline 222 stations from (2.283427, 2.283427) to (2.283427, 2.283427); no metric yet",
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -154242,7 +154304,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 41 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -154504,7 +154568,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 137 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^5   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -155150,7 +155216,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 133 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^5   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -155780,7 +155848,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 149 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^7   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -156474,7 +156544,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 143 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^7   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -157144,7 +157216,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 85 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^3, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -157578,11 +157652,13 @@
     "crossings": 0
    },
    "formula": {
-    "plain": "polyline through 61 stations, (0, 0) to (0, 0)",
+    "plain": "polyline through 222 stations, (0.851045, 0.851045) to (0.851045, 0.851045)",
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
-    "search": "polyline 61 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "search": "polyline 222 stations from (0.851045, 0.851045) to (0.851045, 0.851045); no metric yet",
+    "use": "no metric yet",
+    "internal": "x = C(t)^3, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -158569,7 +158645,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 105 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^5, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -159083,11 +159161,13 @@
     "crossings": 0
    },
    "formula": {
-    "plain": "polyline through 55 stations, (0, 0) to (0, 0)",
+    "plain": "polyline through 222 stations, (0.316916, 0.316916) to (0.316916, 0.316916)",
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
-    "search": "polyline 55 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "search": "polyline 222 stations from (0.316916, 0.316916) to (0.316916, 0.316916); no metric yet",
+    "use": "no metric yet",
+    "internal": "x = C(t)^5, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -160074,7 +160154,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 111 stations from (0.868105, 0.868105) to (0.868105, 0.868105); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^7, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -160616,7 +160698,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 117 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^7, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -161182,7 +161266,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 195 stations from (0.431907, 0.431907) to (0.431907, 0.431907); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^7   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -162060,7 +162146,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 195 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^7   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -162938,7 +163026,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 181 stations from (0.963589, 0.963589) to (0.963589, 0.963589); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^3, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -163760,7 +163850,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 187 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^3, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -164606,7 +164698,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 187 stations from (0.603229, 0.603229) to (0.603229, 0.603229); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^5, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -165452,7 +165546,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 191 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^5, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -166314,7 +166410,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 189 stations from (0.431907, 0.431907) to (0.431907, 0.431907); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^7, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -167168,7 +167266,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 195 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^7, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -168046,7 +168146,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 191 stations from (0.999257, 0.999257) to (0.999257, 0.999257); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 10x^3y^2 + 10x^2y^3 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -168908,7 +169010,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 187 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 10x^3y^2 + 10x^2y^3 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -169754,7 +169858,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 199 stations from (0.537283, 0.537283) to (0.537283, 0.537283); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^5   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 10x^3y^2 + 10x^2y^3 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -170648,7 +170754,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 193 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^5   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 10x^3y^2 + 10x^2y^3 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -171518,7 +171626,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 183 stations from (0.999257, 0.999257) to (0.999257, 0.999257); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^3, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 10x^3y^2 + 10x^2y^3 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -172348,7 +172458,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 191 stations from (0, 0) to (0, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^3, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 10x^3y^2 + 10x^2y^3 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -173199,7 +173311,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.999796, -0.0202) to (-0.999796, 0.0202); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -173686,7 +173800,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.999796, 0.000408) to (-0.999796, 0.000408); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^2   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -174173,7 +174289,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.998573, 0.000408) to (-0.998573, 0.000408); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^7, y = S(t)^2   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -174660,7 +174778,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.998573, -0.000008) to (-0.998573, 0.000008); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^7, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -175147,7 +175267,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.93801, -0.018952) to (-1.059135, 0.021399); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -175634,7 +175756,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.832952, -0.016829) to (-1.156036, 0.023357); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -176121,7 +176245,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.873336, -0.017645) to (-1.115653, 0.022541); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -176608,7 +176734,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.894739, -0.018077) to (-1.096697, 0.022158); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -177095,7 +177223,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.995637, -0.020116) to (-0.995801, 0.020119); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 10x^3y^2 + 10x^2y^3 + y^2"
    },
    "transform": {
     "degrees": -45,
@@ -177582,7 +177712,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-1.000611, 0.000408) to (-1.000611, 0.000408); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^2   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": -90,
@@ -178069,7 +178201,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-1.002647, 0.000409) to (-1.002647, 0.000409); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^2   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -90,
@@ -178556,7 +178690,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-1.001832, 0.000409) to (-1.001832, 0.000409); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^2   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -90,
@@ -179043,7 +179179,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.998572, 0.000408) to (-0.998572, 0.000408); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^2   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + y^2"
    },
    "transform": {
     "degrees": -90,
@@ -179530,7 +179668,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-1.001425, 0.000409) to (-1.001425, 0.000409); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^2   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -90,
@@ -180017,7 +180157,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.999404, -0.000008) to (-0.999372, 0.000008); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + y^2"
    },
    "transform": {
     "degrees": -90,
@@ -180504,7 +180646,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.999389, 0) to (-0.999389, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^4   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": -90,
@@ -180991,7 +181135,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.999389, 0) to (-0.999389, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^4   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -90,
@@ -181478,7 +181624,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.999388, 0) to (-0.999388, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^4   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + y^2"
    },
    "transform": {
     "degrees": -90,
@@ -181965,7 +182113,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.999388, 0) to (-0.999388, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^5   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + y^2"
    },
    "transform": {
     "degrees": -90,
@@ -182452,7 +182602,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.999388, 0) to (-0.999388, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^6   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": -90,
@@ -182939,7 +183091,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.999388, 0) to (-0.999388, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^6   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": -90,
@@ -183426,7 +183580,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.999388, 0) to (-0.999388, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^6   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + y^2"
    },
    "transform": {
     "degrees": -90,
@@ -183913,7 +184069,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.999388, 0) to (-0.999388, 0); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^7   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + y^2"
    },
    "transform": {
     "degrees": -90,
@@ -184400,7 +184558,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (0.939882, -0.018993) to (1.060933, 0.02144); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^2, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -184887,7 +185047,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (0.802713, -0.016221) to (1.206251, 0.024376); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^2, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -185374,7 +185536,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (0.958817, -0.019376) to (1.039551, 0.021007); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^2, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -185861,7 +186025,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (1.003176, -0.020272) to (1.00334, 0.020276); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^2, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 10x^3y^2 + 10x^2y^3 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -186348,7 +186514,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-1.038923, -0.020999) to (-0.958222, 0.019368); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^3, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -186835,7 +187003,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.999387, 0.000408) to (-0.999387, 0.000408); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^3, y = S(t)^2   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -187322,7 +187492,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-1.001419, 0.000409) to (-1.001419, 0.000409); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^3, y = S(t)^2   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -187809,7 +187981,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.99814, -0.000008) to (-0.99819, 0.000008); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^3, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -188296,7 +188470,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-0.998182, -0.000008) to (-0.998149, 0.000008); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^3, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -188783,7 +188959,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (0.801796, -0.016209) to (1.204708, 0.024355); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^4, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -189270,7 +189448,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (0.957628, -0.01936) to (1.038296, 0.020991); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^4, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -189757,7 +189937,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (0.901359, -0.018222) to (1.102701, 0.022293); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^4, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -190244,7 +190426,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (1.001947, -0.020256) to (1.002111, 0.020259); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^4, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 10x^3y^2 + 10x^2y^3 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -190731,7 +190915,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-1.037669, -0.020982) to (-0.957034, 0.019352); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^5, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -191218,7 +191404,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (0.937585, -0.018962) to (1.05834, 0.021405); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^6, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -191705,7 +191893,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (0.800879, -0.016198) to (1.203168, 0.024334); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^6, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -192192,7 +192382,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (0.95644, -0.019344) to (1.037042, 0.020974); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^6, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -192679,7 +192871,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (1.00072, -0.020239) to (1.000884, 0.020243); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^6, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 10x^3y^2 + 10x^2y^3 + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -193166,7 +193360,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 100 stations from (-1.036416, -0.020965) to (-0.955847, 0.019336); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^7, y = S(t)^1   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 2xy + y^2"
    },
    "transform": {
     "degrees": 0,
@@ -333391,7 +333587,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 63 stations from (0.991348, 0.000573) to (0.000573, 0.991348); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": 135,
@@ -333759,7 +333957,9 @@
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
     "search": "polyline 63 stations from (0.991348, 0.000573) to (0.000573, 0.991348); no metric yet",
-    "use": "no metric yet"
+    "use": "no metric yet",
+    "internal": "x = C(t)^1, y = S(t)^3   with   C(t) = (1 - t^2)/(1 + t^2), S(t) = 2t/(1 + t^2)",
+    "middle": "P = x^2 + 3x^2y + 3xy^2 + y^2"
    },
    "transform": {
     "degrees": 135,
