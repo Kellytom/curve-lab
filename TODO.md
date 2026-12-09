@@ -1477,13 +1477,11 @@ cubic export from the second, so the two figures are different curves (their box
 103,744 tall). The algebra says `4uv³` is right; fix the rule, re-run `/chebyshev/` Fig. 50 and
 the export in one commit, and say which figure the record follows.
 
-## Deferred — retire `/api/exp-star` and `exp/starred.json` — 2026-12-08
+## Done — `/api/exp-star` and `exp/starred.json` are retired — 2026-12-08
 
-The survey now saves one `FigureNote` row per figure (`source` carries the candidate's roots spec)
-and `/exp/` rebuilds the "starred in the survey" section from those rows, so the old route and file
-are unused. They are left in place because deleting a route is coordinated (`RESPONSIBILITIES-int`
-§4). First step: grep for `exp-star` and `starred.json` once more, then delete the route and the
-file in one commit and say which record was kept.
+The survey's choice has been one `FigureNote` row since 2026-12-08 (`source` carries the candidate's
+roots spec) and `/exp/` rebuilds from those rows, so the old route and file were unused. Both are
+deleted, and the survey page's words now say the row, not the file.
 
 ## Done — the five doubles' paths are re-drawn from the formula — 2026-12-08
 

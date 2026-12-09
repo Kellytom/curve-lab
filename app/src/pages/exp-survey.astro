@@ -3,7 +3,7 @@
 //
 // Every curve here is built from roots, so a factor pair can be added to either
 // coordinate and the figure rebuilt from the new polynomial. Star a curve and it
-// joins /exp/ on the next build (the star is written to exp/starred.json).
+// joins /exp/ at once: the choice is a figure-note row, the one record of a rating.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -61,7 +61,7 @@ const candidates = (measured.length ? [...measured, ...existing] : [...extras, .
     <a href="/exp-drive/">the desk</a> for building a curve from flat spots and an amplitude. Every card is built from its
     roots, so the two controls below add one more factor pair to either coordinate — the change
     goes into the polynomial, never into the drawing. Star a curve and it is written to
-    <code>exp/starred.json</code>, which is what <code>/exp/</code> reads on the next build.
+    a figure-note row, which <code>/exp/</code> reads on every request.
   </p>
 
   <div class="sv-controls">
