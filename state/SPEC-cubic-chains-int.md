@@ -191,6 +191,47 @@ Every chosen `FigureNote` whose page is `/exp/` (26 today) now has one SVG and o
   the two details; the cap is 200 spans and the reference is the short side. Check: the run's own
   refusal, and the 28 files in `out/chebyshev/`.
 
+## The simple ledger — `[simplify c]` and `[simplify f]` — 2026-12-09
+
+The operator: "make http://127.0.0.1:4321/cubic-chains-simple exactly the same... we need to get
+control of some of these numbers... way too big. add a button [simplify] to every curve in
+cubic-chains-simple", then: "the first button call [simplify c] add a second button [simplify f]
+these are the numbers i am talking about: x(t) = −363/25t + 2178/25t² − … for Fig. 28 — euler-hook
+(c-0002); also fig 29, 32, 49 etc."
+
+`/cubic-chains-simple/` is the same ledger — same groups, order, numbering, tables and cards — with
+two buttons on every card. The two pages share one definition: `app/src/lib/cubic-ledger.ts`.
+
+- [x] **The two pages cannot drift.** Both call `cubicLedger()`; the simple page adds only the
+  buttons. Check: `node app/scripts/check-pages.mjs /cubic-chains/ /cubic-chains-simple/` (both
+  routes are in the list).
+- [x] **`[simplify c]` shows the coefficients as decimals, every term kept.** The axis label
+  (`x(t) =`) is kept; the exact fraction formula stays in the export's JSON. Check:
+  `tests/js/simplify-formula.test.ts` on the operator's own x and y for c-0002.
+- [x] **`[simplify f]` drops the terms under 1% of the largest, shows decimals, and states how
+  many of how many it kept across both axes.** The largest term is always kept. Check: the same
+  test at a 10% share (5 of 9 terms), and the browser click on c-0002.
+- [x] **A formula that is not a monomial keeps its exact text.** An integral, a ratio or the
+  even-odd form disables the buttons and the title says why; it is never guessed. Check: the
+  parser test's refusal cases.
+- [x] **Display only.** No file is written and no record changes; the buttons rewrite the two
+  `<code>` elements in the card, and the exact formula is in the JSON. Check: the browser click
+  restores the exact text on the second press.
+- [x] **A page carries no rules.** The maths is `app/src/lib/simplify-formula.ts`, the wiring is
+  `app/src/scripts/cubic-simple.ts`, the test is `tests/js/simplify-formula.test.ts`.
+
+## The /exp/ panels — the chain is built from `x(t)`, `y(t)` — 2026-12-09
+
+The operator, after the first export: "make sure you are not using derivatives or speed curves,
+right? actual xy formulae not deltas, right?" and "why is everything referenced speedcurves?"
+
+- [x] **The card and the JSON print position formulae.** `formula.x` and `formula.y` are `x(t)`,
+  `y(t)`. The 14 rows panels take the literal position rows; `c-0057-thirteenth` expands its
+  even-odd form exactly; the 12 desk saves integrate `p` and the flats **once**, exactly, and the
+  note says the position came from them. Check: `tests/js/cubic-exports.test.ts` fails on
+  `x′`, `y′` or "speed" in a formula, and the panel test walks all 26 chosen ids.
+- [x] **No stored speed row is drawn**, and `/exp/`'s own speed strip is a diagnostic, not the curve.
+
 ## Inherited invariants
 
 From `state/SPEC-chebyshev-int.md` and the figure rules in `state/READING-int.md`:

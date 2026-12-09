@@ -15,8 +15,10 @@ interface Props {
   figHeight?: number;
   /** its number on this page; the source figure stays in the title as provenance */
   n?: number;
+  /** /cubic-chains-simple/: a button that redraws the chain with fewer spans */
+  simplify?: boolean;
 }
-const { e, note, page = "/cubic-chains/", figHeight, n } = Astro.props;
+const { e, note, page = "/cubic-chains/", figHeight, n, simplify = false } = Astro.props;
 const files = exportFiles(e.id);
 
 const spansText = (): string => {
@@ -46,6 +48,30 @@ const errorText = (): string => {
       {e.copyOf || e.zoom ? (
         <span class="cz-badge" title={e.copyOf ? `${e.zoom ? "a zoom of" : "a copy of"} ${e.copyOf}` : "a window on the curve, zoomed out"}>[CZ]</span>
       ) : null}
+      {simplify ? (
+        <span class="chain-simplify-group">
+          <button
+            type="button"
+            class="chain-simplify"
+            data-id={e.id}
+            data-action="c"
+            aria-pressed="false"
+            title="show the coefficients as decimals, every term kept"
+          >
+            simplify c
+          </button>
+          <button
+            type="button"
+            class="chain-simplify"
+            data-id={e.id}
+            data-action="f"
+            aria-pressed="false"
+            title="drop the terms under 1% of the largest and show decimals"
+          >
+            simplify f
+          </button>
+        </span>
+      ) : null}
     </div>
   )}
   <div class="chain-svg" set:html={e.svg} />
@@ -63,6 +89,7 @@ const errorText = (): string => {
     {e.tolerance !== undefined && <> · tolerance {(100 * e.tolerance).toFixed(3)}%</>}
     {e.widthMm !== undefined && <> · {e.widthMm} × {e.heightMm} mm</>}
   </p>
+  {simplify ? <p class="chain-simplified" data-for={e.id} hidden></p> : null}
   <p class="chain-files">
     <a href={`/api/cubic-chain/${e.id}.svg`}>open the SVG</a>
     <span> · </span>
@@ -70,3 +97,20 @@ const errorText = (): string => {
     {files.json && <><br /><code>{files.json}</code></>}
   </p>
 </article>
+
+<style>
+  .chain-simplify-group { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+  .chain-simplify {
+    font: 600 13px/1 Georgia, serif;
+    color: #7a2f1f;
+    background: #fffdf7;
+    border: 1px solid #7a2f1f;
+    border-radius: 3px;
+    padding: 4px 7px;
+    cursor: pointer;
+  }
+  .chain-simplify:hover { background: #f6eee0; }
+  .chain-simplify[aria-pressed="true"] { background: #7a2f1f; color: #fffdf7; }
+  .chain-simplify:disabled { opacity: 0.45; cursor: default; }
+  .chain-simplified { margin: 4px 0 0; font: 600 13px/1.45 Georgia, serif; color: #7a2f1f; }
+</style>

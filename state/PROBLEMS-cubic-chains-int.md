@@ -154,3 +154,31 @@ formula does not make a fitted chain exact.
 **The guard.** The chain column is computed from the measured percentage, never from a label, so
 it cannot disagree with the error printed beside it. The formula column is computed from each
 file's own `formulaKind` (and `kind` for the earlier export), so it cannot drift from the record.
+
+## 11 · Both pages threw `ReferenceError: ledgerLabel` after the ledger was shared — 2026-12-09
+
+**What was wrong.** To give `/cubic-chains-simple/` the same groups, the group logic moved into
+`app/src/lib/cubic-ledger.ts`. The page's 211-line head was replaced in one step with a short head
+that named the imports by hand, and `ledgerLabel` — used by the numbers table below — was left out.
+The page answered `ReferenceError` at request time. `astro check` passed, because a bare identifier
+inside an Astro template is not a type error until the page runs.
+
+**The fix.** Both pages import `ledgerLabel` again. The body never changed; the name is in scope.
+
+**The guard.** `/cubic-chains-simple/` is now in `check-pages.mjs` with `/cubic-chains/`, so a page
+that throws fails the gate. The click check also records `pageerror`, and reports `errors: []`.
+
+**The lesson.** A structural move needs a name-scope pass: keep the old head, delete only what
+moved, then grep the body for every name it uses.
+
+## 12 · Every `[simplify]` button was disabled on its first render — 2026-12-09
+
+**What was wrong.** The buttons read the formula from the card, which prints `x(t) = −363/25t + …`.
+The parser accepted the bare expression and refused `x(t) = …`, so every card was told "this
+formula is a ratio or an integral", and the buttons were disabled.
+
+**The fix.** `parseMonomial` drops a leading `x(t) =` / `y =` label before parsing; the display puts
+the label back, so a simplified formula still says which axis it is.
+
+**The guard.** `tests/js/simplify-formula.test.ts` parses the operator's own c-0002 example with its
+label, and the Playwright click on `#c-0002` reads the simplified text and the kept count.
