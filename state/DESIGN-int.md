@@ -2068,8 +2068,10 @@ The operator: "the formulae are right there. just use the formulae."
 
 - **A double** is the named half of its hybrid, cut between the record's two `t` values, then that
   half mirrored in `y = x`: `c-0289`, `c-0298`, `c-0303`, `c-0310`, `c-0312` are built that way again
-  (21–31 spans a side, 0.042–0.047% of the short side). Their **stored paths** lie 4.5–25% away from
-  their own formula, so the path is the fault; `TODO.md` carries the repair.
+  (21–31 spans a side, 0.042–0.047% of the short side). Their stored paths were 1.8–9.7% of the
+  figure away from their own formula (up to 25% the other way), so the path was the fault; it is now
+  **re-drawn from the formula** by `scripts/redraw_double_paths.ts` (222 points each) and their
+  plates are re-rendered from the new paths. The plate, the figure and the chain show one curve.
 - **The gothic arch** `c-0008a` is one arm of its parent's printed formula on
   `t ∈ [0, 0.5 − share/2]`, reflected in the vertical line through the apex (8 + 8 spans, 0.0000%):
   the desk's drawing is no longer the chain's source.

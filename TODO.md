@@ -31,6 +31,22 @@ calculations we made".
   cannot be), write its stations and turns into the record, and show its chain beside the fitted one
   on `/euler-log-chains/` with the measured difference. Then the Euler spiral, then the log spiral.
 
+## Deferred — the plate and figure draw from the rows, not from the formula — 2026-12-08
+
+`scripts/print_plates.mjs` draws a record with no stored path by integrating `speedX`/`speedY` at
+render time (`PLATE.spine(row.speedX, row.speedY, 400)`), and `scripts/curve_svg.py` does the same for
+the figures. The integral is the curve, so the picture is right for every record except the three
+fits (`c-0015`, `c-0017`, `c-0018`, which are quarantined on `/euler-log-chains/` anyway) — but the
+drawing's source is the derivative, which is the framing `AGENTS.md` THE SECOND RULE removes. This is
+the last place it survives.
+
+First step: add `PLATE.polyline(xCoeffs, yCoeffs, n)` beside `spine` (evaluate the position
+polynomial, no integration), parse the record's `formula.plain` from `data/curves.json` once, and
+call it from `print_plates.mjs`; do the same in `curve_svg.py`. The pictures should not move — check
+one row curve against its current plate — and the three fits should draw from their fitted formula
+with the fit labled. Then the words in both scripts' headers change from "integrate the rows" to
+"evaluate the formula".
+
 ## A human figure at the centre — the Blessed Virgin, Christ, the Sacred Heart, the Immaculate Heart (operator, 2026-11-23)
 
 The operator: "the biggest problem i have right now is that all the curves are good so far, but i
@@ -1469,15 +1485,14 @@ are unused. They are left in place because deleting a route is coordinated (`RES
 §4). First step: grep for `exp-star` and `starred.json` once more, then delete the route and the
 file in one commit and say which record was kept.
 
-## Deferred — the five doubles' stored path and their formula disagree — 2026-12-08
+## Done — the five doubles' paths are re-drawn from the formula — 2026-12-08
 
 The five chosen doubles (`c-0289`, `c-0298`, `c-0303`, `c-0310`, `c-0312`) name a parent wonky and
-a p/q cut in `params`, and the formula is the record: their chains are now built from it (the half
-between the stored cuts, mirrored in y = x), 21–31 spans a side at 0.042–0.047% of the short side.
-**The stored paths are the fault**: they lie 4.5–25% of the figure away from their own formula
-(measured 2026-12-08), so the plate and figure drawn from those paths show a different object. First
-step: re-draw the five paths from the formula (or delete them), and re-render their plates; the
-chain's `note` already says the path is the fault.
+a p/q cut in `params`. Their chains are built from that formula (the half between the stored cuts,
+mirrored in y = x; 21–31 spans a side at 0.042–0.047% of the short side) and their **stored paths
+were re-drawn from the same formula** by `scripts/redraw_double_paths.ts` (222 points each; the old
+paths were 1.8–9.7% of the figure away one-way, up to 25% two-way). Their plates were re-rendered
+from the new paths. The plate, the figure and the chain now show one curve.
 
 ## Deferred — the gothic arch's cut parameter is not in the record — 2026-12-08
 

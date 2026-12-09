@@ -819,7 +819,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
           formulaKind: "rational",
         },
       ],
-      note: `${middle}. The double is the ${half} half between t = ${t0} and t = ${t1} and its mirror in y = x. The record's stored path disagrees with this formula (4.5–25% of the figure); the path is the fault, named in TODO.md.`,
+      note: `${middle}. The double is the ${half} half between t = ${t0} and t = ${t1} and its mirror in y = x. The stored path is re-drawn from this formula (2026-12-08), so the plate, the figure and this chain are the same curve.`,
     };
   }
 

@@ -3,7 +3,7 @@
      width="100mm" height="100mm"
      viewBox="0 0 100 100">
   <!-- c-0289: x = C(t)^1 · P; y = S(t)^3 · P (C = (1 − t²)/(1 + t²), S = 2t/(1 + t²), P = x² + y² + 3x^2y^1 + 3x^1y^2 + 5x^4y^1 + 10x^3y^2 + 10x^2y^3 + 5x^1y^4; t over the whole circle).
-     P = x^2 + 3x^2y + 3xy^2 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^2. The double is the NW-1 half between t = -1.892936 and t = 0.52828 and its mirror in y = x. The record's stored path disagrees with this formula (4.5–25% of the figure); the path is the fault, named in TODO.md..
+     . The double is the NW-1 half between t = -1.892936 and t = 0.52828 and its mirror in y = x. The stored path is re-drawn from this formula (2026-12-08), so the plate, the figure and this chain are the same curve..
        double-17-nw-1 — the NW-1 half: 25 spans; double-17-nw-1 — that half mirrored in y = x: 25 spans,
        worst error 0.0460% of the short side; long side 100 mm.
        +y is up in the model; the flip happens once, in the group below. -->
