@@ -1461,14 +1461,13 @@ not keep it. First step: save `t` and `q` in `params.cut` (`planVariant` already
 trims), then the arch is one arm of the parent mirrored at an exact parameter and the chain drops
 to a few dozen spans.
 
-## Open — R7: the records' rows against their printed formulae — 2026-12-08
+## Closed — R7 was a claim, not a measurement — 2026-12-08
 
-The chains half of this is done: `workbench/pick-formula-uids.json` links 47 records to their
-printed formula (`workbench/picks-formulae.json`), and those chains are built from the printed
-`x(t), y(t)` — 118 formula chains, 9 rows-only (`c-0002`, `c-0003`, `c-0004`, `c-0005`, `c-0013`,
-`c-0020`, `c-0025`, `c-0048`, `c-0261` have no printed formula anywhere). What R7 still owns is the
-**record**: for all 40 the stored rows disagree with the printed coefficients, and every rows
-record now carries `speedNote: "DO NOT USE FOR BEZIERS…"`. First step: regenerate each linked
-record's `speedX`/`speedY` by differentiating its printed formula (or drop the rows), so one uid
-holds one object; the printed formulae are the source and `tests/test_split.py` already measures
-the coefficient gap.
+R7 said "for all 40 curves the rows do not integrate to the printed formula". Recomputed in exact
+fractions: **37 of 40 agree coefficient for coefficient**; only `involute-fit`, `euler-fit` and
+`logspiral-fit` differ, and they are imported decimal fits. The claim was written as fact without
+being computed, and it sent two sessions rebuilding correct work. `redo.md` R7 is corrected in
+place; `AGENTS.md` THE SECOND RULE makes the computation mandatory; `scripts/check_formula_first.py`
+keeps the framing honest in memory. What remains is only the three fits: their rows are an
+approximation of their formula, so a chain of one of them states that it came from the formula and
+the fit's own measured error.

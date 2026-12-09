@@ -22,6 +22,8 @@ const cuts = existsSync(cutsFile)
 const rowOf = new Map((exported.rows || []).map((row) => [row.uid, row]));
 const degreeOf = (poly) => (Array.isArray(poly) ? poly.length - 1 : 0);
 
+const oneLine = (text) => String(text || "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+
 const fraction = (value, places = 3) =>
   Number.isFinite(Number(value)) ? Number(Number(value).toFixed(places)) : null;
 
@@ -30,16 +32,29 @@ const fraction = (value, places = 3) =>
 // notes stay theirs.
 function describe(record, row, metric, turn) {
   const bits = [];
-  const kind = record.path ? "a stored outline" : "an exact parametric curve";
+  const printed = row.formula && row.formula.plain ? oneLine(row.formula.plain) : "";
+  const kind = record.path
+    ? "a stored outline"
+    : printed
+      ? "an exact parametric curve"
+      : "a curve whose formula is not written down yet";
   bits.push(`${record.name} (${record.uid}) is ${kind}` +
     (record.family ? ` from the ${record.family} family` : "") + ".");
-  if (!record.path) {
-    bits.push(`Its speed is u = ${JSON.stringify(record.speedX)} and v = ${JSON.stringify(record.speedY)}; ` +
-      `the position is the integral of (u²−v², 2uv).`);
-  } else {
+  // The formula leads: a curve is x(t), y(t) and an origin. The stored speed rows are its
+  // derivative and are never the description of the curve (operator, 2026-12-08: "keep to the
+  // original formulae, not integrals or speed curves unless there is no other way").
+  if (record.path) {
     bits.push(`It is stored as ${record.path.length} points` +
       (record.definition ? `, made by the ${record.definition.family || record.definition.kind || "recorded"} construction` : "") +
       "; the exact points are in the registry.");
+  } else if (printed) {
+    bits.push(`${printed}.`);
+    if (Array.isArray(record.speedX)) {
+      bits.push("The stored speed rows are its derivative, kept as evidence — DO NOT USE FOR BEZIERS.");
+    }
+  } else {
+    bits.push("The formula is not written down anywhere yet. The stored speed rows are its derivative, " +
+      "not the curve — DO NOT USE FOR BEZIERS (redo.md R7).");
   }
   if (metric && metric.grid) {
     bits.push(`Measured exactly: grid 1/${metric.grid}, bend ${Number(metric.bend).toFixed(3)} ` +
@@ -49,7 +64,10 @@ function describe(record, row, metric, turn) {
   }
   if (turn) bits.push(`The plate turns it ${turn.degrees}°${turn.exact ? " exactly" : " (the 45° diagonal carries √2, so the turn is not exact)"}.`);
   if (cuts.get(record.uid)) bits.push(`The outside rail crosses itself ${cuts.get(record.uid)} time(s); each crossing is a future cut point.`);
-  if (row && row.note && row.note.note) bits.push(`Note: ${row.note.note}`);
+  const noteText = row && row.note && row.note.note ? String(row.note.note) : "";
+  if (noteText && !/Its speed is|the position is the integral/.test(noteText) && !bits.join(" ").includes(noteText.slice(0, 40))) {
+    bits.push(`Note: ${noteText}`);
+  }
   return bits.join(" ");
 }
 
@@ -64,7 +82,9 @@ const curves = registry.curves.map((record) => {
   const geometry = record.path
     ? { kind: "stored-path", points: record.path.length, start: record.path[0], end: record.path[record.path.length - 1],
         definition: record.definition || null }
-    : { kind: "speed-rows", speedX: record.speedX, speedY: record.speedY,
+    : { kind: row.formula && row.formula.plain ? "position-formula" : "derivative-rows",
+        speedX: record.speedX, speedY: record.speedY,
+        speedNote: record.speedNote || null,
         degree: Math.max(degreeOf(record.speedX), degreeOf(record.speedY)), step: record.step ?? 1 };
   return {
     uid: record.uid,
@@ -111,8 +131,9 @@ const curves = registry.curves.map((record) => {
 const out = {
   format: "curve-lab.curves-readable/1",
   note: "One object per curve: the equation in words, the exact measurements, the plate turn, " +
-    "the stars and a generated description. The geometry of a speed-row curve is its speed " +
-    "pair; a stored path is summarised and its points stay in the registry. The database note " +
+    "the stars and a generated description. A curve is described by its formula; the stored " +
+    "speed rows are its derivative and carry DO NOT USE FOR BEZIERS. A stored path is summarised " +
+    "and its points stay in the registry. The database note " +
     "is the operator's; the description here is generated and never written back.",
   source: {
     registry: "workbench/curve-registry.json",

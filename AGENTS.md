@@ -12,6 +12,19 @@
 > `node app/scripts/check-pages.mjs` fails when the rendered margin (`padding-left × zoom`) is not
 > 3.125vw of the viewport or a page lacks the three buttons.
 
+> **THE SECOND RULE — the curve is its formula, never its speed rows.**
+> Operator, 2026-12-08: "keep to the original formulae, not integrals or speed curves unless there
+> is no other way!" — then, when a generated page still described the rows as the curve, "how can we
+> document something if it is not understood!" A curve is `x(t)`, `y(t)` and an origin. The stored
+> `speedX`/`speedY` are its **derivative**; a page, a figure, a caption, a chain or a report presents
+> the formula and never the pair as the curve. The rows are kept as evidence and warn at the data
+> site (`speedNote: "DO NOT USE FOR BEZIERS…"` on 220 records). This was the same fault twice:
+> `redo.md` R7 said "for all 40 curves the rows do not integrate to the printed formula", and exact
+> arithmetic shows **37 of 40 agree exactly** and only the three decimal fits differ — a claim written
+> as fact without being computed, then used to justify rebuilding what was right. `redo.md` R7 is
+> corrected; `scripts/check_formula_first.py` fails when a memory file mentions the rows without the
+> warning; the chain tests require every chain to name the object it was built from.
+
 # curve-lab — agent notes
 
 > **Words that are not allowed.** `ladder`, `descent` and `fold` are banned as

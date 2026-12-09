@@ -1,3 +1,8 @@
+> **The speed rows are the curve's derivative, not the curve — DO NOT USE FOR BEZIERS.**
+> The curve is its formula: `x(t)`, `y(t)` and an origin. The rows are kept as evidence and
+> warn at the data site. See `LTMemory-int.md` (head and foot) and `state/DESIGN-int.md`
+> §2026-12-08.
+
 ---
 title: "Concepts"
 ---

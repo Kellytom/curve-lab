@@ -115,9 +115,14 @@ is its own mirror image about the vertical line **`x = −79/105`**; its degree 
 **content is 3**. Put in `t = 1/2`, which is `w = 0`: `x = −79/105` and `y = −1/4`, and
 both agree with the formula evaluated directly.
 
-**A fault found while doing this, and recorded rather than hidden.** The stored rows
-`speedX`, `speedY` do not integrate to this formula, and the same is true for **all 40** of
-the curves on the page: the integrated rows and the printed formula differ everywhere. Two
+**A claim corrected 2026-12-08 — it was written without being computed.** This paragraph used to
+say the stored rows do not integrate to the printed formula "for all 40 of the curves on the page".
+Recomputed in exact fractions on 2026-12-08: **37 of the 40 agree coefficient for coefficient**,
+including `wave3` above; only `involute-fit`, `euler-fit` and `logspiral-fit` differ, and those three
+are imported decimal fits whose rows are an approximation of the formula. The claim was the fault
+the operator named — "how can we document something if it is not understood" — and it sent two
+sessions rebuilding what was already right. The lesson is in `AGENTS.md` THE SECOND RULE: no
+mathematical claim enters memory unless a command computes it. Two
 objects are wearing one uid. The printed formula is taken as the curve here, because the
 operator's rule is that the formula is the curve; reconciling the rows with it, or dropping
 the rows, is work row R7. Nothing is averaged and no middle value is invented.
@@ -186,7 +191,7 @@ numbers are coefficients and the exact values they produce.
 | R3  | re-read every chosen curve through the algorithm: formula, origin, split degrees, mirror axis, and which step conditions hold       | a table of curves by **content degree**, with the condition that makes each step exact  | a script prints the four degrees per curve, and every claimed step shows its vanishing coefficient; no sampled error is used as a proof |
 | R4  | the picks page: every figure drawn from the formula, every point set labelled "example points from the formula", the origin marked | no figure shows a point the formula does not produce, and no figure lacks the origin    | the page check reads each figure for the origin mark and the label                                                                      |
 | R5  | memory: the formulae and the split theorem in `LTMemory-int.md` and `state/DESIGN-int.md`, not only on a page                       | a session that reads the memory knows the object and the split without opening this file | the memory checker, and a grep that finds `w = 2t − 1` and the wave3 formulae in `LTMemory-int.md`                                      |
-| R7  | reconcile the stored rows with the printed formula: for all 40 curves they disagree                     | one object per uid: the rows are regenerated from the formula, or removed so the formula is the only record | a check that integrates each curve's rows and compares them with its printed formula; today it reports 40 of 40 differing |
+| R7  | **corrected 2026-12-08:** the claim "for all 40 curves the rows disagree" was never computed; exact fractions give **37 of 40 equal**, and only `involute-fit`, `euler-fit`, `logspiral-fit` (decimal fits) differ | one object per uid: a row curve's formula is the exact integral of its rows (`app/src/lib/formula.js`), and a fit's formula says it is a fit | `scripts/check_formula_first.py` (memory framing) and the chain tests (every chain names its source); an exact-coefficient comparison of each row curve's integral with its printed formula |
 | R8  | the nonic lab, built like the quintic lab: one 10-point span on the same pad, mirrors, autodraw, ratings, save and load, and the export as quintic then cubic spans | a nonic is authored and reduced by the same rules as a quintic, with no new theory | a page check drives the nonic pad and saves a curve; the export is accepted by the contract at --strict |
 | R6  | the hold list: curves that are not mirrored or not symmetric stay listed as such, with the failing condition                       | no asymmetric curve is described as reproducible exactly                                | the hold list names each curve and its failed condition                                                                                 |
 

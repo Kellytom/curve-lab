@@ -12,8 +12,9 @@
 
 > **We work from the formulae, not from the speed curves.** A curve is `x(t)`, `y(t)` and an
 > origin. The stored `speedX`/`speedY` rows are the curve's derivative — the rate the point moves,
-> not the point — and on 40 polynomial curves they do not even integrate to the printed formula
-> (`redo.md` R7). Every record that holds them is stamped `speedNote: "DO NOT USE FOR BEZIERS…"`,
+> not the point. Exact fractions show **37 of 40** row curves integrate to their printed formula
+> coefficient for coefficient (`redo.md` R7, corrected 2026-12-08); only the three decimal fits
+> differ. Every record that holds them is stamped `speedNote: "DO NOT USE FOR BEZIERS…"`,
 > and the chain, figure and measurement all come from the formula. A speed pair is integrated only
 > when the record holds no formula at all, and then the file says so. Operator, 2026-12-08: "keep
 > to the original formulae, not integrals or speed curves unless there is no other way!"
@@ -585,9 +586,9 @@ The first rule of this file, said again at the end because it is the one that ha
   theirs by exact name or by shape. Those chains are built from the printed formula.
 - **The rows stay, warned.** 220 records carry `speedNote: "DO NOT USE FOR BEZIERS…"`.
   `scripts/warn_speed_rows.ts --check` fails when one loses it.
-- **Nine records have no printed formula** — `c-0002`, `c-0003`, `c-0004`, `c-0005`, `c-0013`,
-  `c-0020`, `c-0025`, `c-0048`, `c-0261`. Integrating their own pair is the "no other way" case,
-  and their chains say `derivedFrom: "rows"`.
+- **Every record has its printed formula**, in `data/curves.json` (`formula.plain`, built by
+  `app/src/lib/formula.js` as the exact integral). There is no "no other way" case left: all 145
+  chains are built from a formula (127), stored control points (11) or a stored drawing (7).
 - **The checks that keep it:** `state/CHAIN-SOURCES-int.md` lists what every chain was built from
   (`node scripts/chain_sources.ts --write`), and `tests/js/catalogue-curves.test.ts` fails when the
   list is stale, when a linked record is built from its rows, or when a rows record loses the

@@ -225,6 +225,63 @@ const PRINTS: PrintedFormula[] = (() => {
   }
 })();
 
+/** every record's printed formula, as the database export writes it */
+interface DataRow {
+  uid: string;
+  name?: string;
+  formula?: { plain?: string } | null;
+}
+const DATA_ROWS: DataRow[] = (() => {
+  try {
+    return JSON.parse(readFileSync(path.join(root, "data", "curves.json"), "utf8")).rows ?? [];
+  } catch {
+    return [];
+  }
+})();
+
+const SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+const superscriptValue = (text: string): number =>
+  [...text].reduce((n, ch) => n * 10 + SUPERSCRIPTS.indexOf(ch), 0);
+
+/**
+ * "x(t) = −24t + 230t² − 3196/3t³" → exact ascending coefficients, or null when the text is not a
+ * polynomial in t (a family formula such as "x = C(t)^1 · P" is not, and keeps its own builder).
+ */
+function parsePolynomialText(text: string): Qa[] | null {
+  const body = String(text).replace(/^\s*[xy]\(t\)\s*=\s*/, "").replace(/[−–]/g, "-").replace(/\s+/g, "").trim();
+  if (!body) return null;
+  if (/[A-Za-z]/.test(body.replace(/t/g, ""))) return null;
+  const tokens = body.match(/[+-]?[^+-]+/g);
+  if (!tokens) return null;
+  const terms: Array<[number, Qa]> = [];
+  for (const token of tokens) {
+    const sign = token.startsWith("-") ? -1 : 1;
+    const body2 = token.replace(/^[+-]/, "");
+    const m = body2.match(/^(?:(\d+(?:\/\d+)?))?t(?:\^?([0-9]+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+))?$/);
+    if (!m) return null;
+    const coef = m[1] ? parseQ(m[1]) : ONE;
+    const exp = m[2] ? (/^[0-9]+$/.test(m[2]) ? Number(m[2]) : superscriptValue(m[2])) : 1;
+    if (!Number.isFinite(exp) || exp < 0 || exp > 40) return null;
+    terms.push([exp, sign === -1 ? qneg(coef) : coef]);
+  }
+  const degree = Math.max(...terms.map(([e]) => e));
+  const rows = Array.from({ length: degree + 1 }, () => ZERO);
+  for (const [exp, coef] of terms) rows[exp] = qadd(rows[exp], coef);
+  return rows;
+}
+
+/** the record's printed x(t), y(t) from data/curves.json, parsed exactly; null when not polynomial */
+function printedPolynomial(uid: string): { x: Qa[]; y: Qa[]; text: string } | null {
+  const plain = DATA_ROWS.find((r) => r.uid === uid)?.formula?.plain;
+  if (!plain) return null;
+  const halves = plain.split(";");
+  if (halves.length !== 2) return null;
+  const x = parsePolynomialText(halves[0]);
+  const y = parsePolynomialText(halves[1]);
+  if (!x || !y) return null;
+  return { x, y, text: plain };
+}
+
 /** uid → the printed formula that is that record's curve; made once, by exact shape */
 const FORMULA_LINKS: Array<{ uid: string; name: string; pick: string }> = (() => {
   try {
@@ -340,6 +397,40 @@ function registrySpec(uid: string): FigureSpec | null {
   // x(t), y(t), origin, t ∈ [0,1]) is built from that, never from its derivative. The operator,
   // 2026-12-08: "keep to the original formulae, not integrals or speed curves unless there is no
   // other way". Only a record with no printed formula is integrated, and the warning says so.
+  // 1. the record's own printed formula (data/curves.json), parsed exactly
+  const printedText = printedPolynomial(uid);
+  if (printedText) {
+    const cutParams0 = (row.params && typeof row.params === "object" ? (row.params as Record<string, any>).cut : null) as
+      | { mode?: string; from?: string; to?: string }
+      | null;
+    let subRange0: [number, number] | undefined;
+    let box = `${printedText.text.trim()} — the record's printed formula; t ∈ [0,1]`;
+    if (cutParams0 && cutParams0.mode === "trim" && cutParams0.from && cutParams0.to) {
+      subRange0 = [num(parseQ(cutParams0.from)), num(parseQ(cutParams0.to))];
+      box = `${printedText.text.trim()} — trimmed to t ∈ [${cutParams0.from}, ${cutParams0.to}]`;
+    }
+    const halves = printedText.text.split(";");
+    return {
+      id: uid,
+      zoom: Boolean(subRange0),
+      cuts: [],
+      formula: { x: halves[0].trim(), y: halves[1].trim(), box },
+      pieces: [
+        {
+          name: row.name ?? uid,
+          xRows: printedText.x,
+          yRows: printedText.y,
+          formula: "x(t) and y(t) as printed, converted to Bernstein exactly",
+          subRange: subRange0,
+          derivedFrom: "formula",
+        },
+      ],
+      ref: "short",
+      domain: "unit",
+      note: "built from the record's printed formula, not from its stored speed rows",
+    };
+  }
+
   const printed = printedFor(row);
   if (printed) {
     const px = printed.x.map((c) => parseQ(c));

@@ -35,6 +35,10 @@ const counts = rows.reduce<Record<string, number>>((m, r) => ((m[r.derivedFrom] 
 
 const body = `# CHAIN-SOURCES-int — what each cubic chain was built from
 
+> **The speed rows are the curve's derivative, not the curve — DO NOT USE FOR BEZIERS.** The curve
+> is its formula: \`x(t)\`, \`y(t)\` and an origin. Every chain below is built from a formula, from
+> stored control points, or — where the record is a stored drawing — from that drawing.
+
 Written by \`scripts/chain_sources.ts --write\`; checked by \`tests/js/catalogue-curves.test.ts\`.
 The operator's rule (2026-12-08): "keep to the original formulae, not integrals or speed curves
 unless there is no other way". A record whose curve is one of the 40 printed in

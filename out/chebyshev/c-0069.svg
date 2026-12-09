@@ -2,8 +2,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1"
      width="100mm" height="29.849521mm"
      viewBox="0 0 100 29.849521">
-  <!-- c-0069: x(t) = −1715t + 26831t² − 687742/3t³ + 1211121t⁴ − 21078252/5t⁵ + 29914886/3t⁶ − 113067524/7t⁷ + 17657600t⁸ − 112115200/9t⁹ + 5120000t¹⁰ − 10240000/11t¹¹; y(t) = −588t + 5551t² − 80128/3t³ + 75313t⁴ − 130350t⁵ + 410350/3t⁶ − 80000t⁷ + 20000t⁸ (x(t) = −1715t + 26831t² − 687742/3t³ + 1211121t⁴ − 21078252/5t⁵ + 29914886/3t⁶ − 113067524/7t⁷ + 17657600t⁸ − 112115200/9t⁹ + 5120000t¹⁰ − 10240000/11t¹¹; y(t) = −588t + 5551t² − 80128/3t³ + 75313t⁴ − 130350t⁵ + 410350/3t⁶ − 80000t⁷ + 20000t⁸; origin (0, 0); t ∈ [0,1] — the printed position formula (redo.md, workbench/picks-formulae.json)).
-     built from the curve's own printed formula, not from its stored speed rows.
+  <!-- c-0069: x(t) = −1715t + 26831t² − 687742/3t³ + 1211121t⁴ − 21078252/5t⁵ + 29914886/3t⁶ − 113067524/7t⁷ + 17657600t⁸ − 112115200/9t⁹ + 5120000t¹⁰ − 10240000/11t¹¹; y(t) = −588t + 5551t² − 80128/3t³ + 75313t⁴ − 130350t⁵ + 410350/3t⁶ − 80000t⁷ + 20000t⁸ (x(t) = −1715t + 26831t² − 687742/3t³ + 1211121t⁴ − 21078252/5t⁵ + 29914886/3t⁶ − 113067524/7t⁷ + 17657600t⁸ − 112115200/9t⁹ + 5120000t¹⁰ − 10240000/11t¹¹;  y(t) = −588t + 5551t² − 80128/3t³ + 75313t⁴ − 130350t⁵ + 410350/3t⁶ − 80000t⁷ + 20000t⁸ — the record's printed formula; t ∈ [0,1]).
+     built from the record's printed formula, not from its stored speed rows.
        22 cubic spans,
        worst error 0.0640% of the short side; long side 100 mm.
        +y is up in the model; the flip happens once, in the group below. -->

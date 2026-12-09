@@ -4990,9 +4990,11 @@ four pre-existing warnings); a survey click measured posting to `/api/figure-not
 **The mistake is fixed, not just banned.** `workbench/picks-formulae.json` held the 40 printed
 curves all along; `workbench/pick-formula-uids.json` now links 47 records to theirs (exact name, or
 the shape at 0.000% against a 19% nearest non-match), and those chains are built from the printed
-`x(t), y(t)`. Counts: **118 formula, 11 control, 7 drawing, 9 rows**. The 9 rows-only records are
-named in `DESIGN-int.md` and `TODO.md`; they have no printed formula in the repository, so their own
-speed pair is the only route and the warning says what that means. Every record with rows (220)
+`x(t), y(t)`. Counts now: **127 formula, 11 control, 7 drawing, 0 rows**. The record's own printed
+formula lives in `data/curves.json` for all 441 (`formula.plain`, the exact integral built by
+`app/src/lib/formula.js`), which is where the builder reads it. R7's "40 of 40 differ" was wrong —
+exact fractions give **37 of 40 equal**, only the three decimal fits differ — and `redo.md` R7 is
+corrected in place. Every record with rows (220)
 carries `speedNote: "DO NOT USE FOR BEZIERS…"`, checked by `scripts/warn_speed_rows.ts --check`;
 `state/CHAIN-SOURCES-int.md` is the checked list of what every chain was built from.
 

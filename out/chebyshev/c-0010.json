@@ -4,7 +4,7 @@
   "formula": {
     "x": "x(t) = −8t + 48t² − 352/3t³ + 128t⁴ − 256/5t⁵",
     "y": "y(t) = 6t − 16t² + 32/3t³",
-    "box": "x(t) = −8t + 48t² − 352/3t³ + 128t⁴ − 256/5t⁵; y(t) = 6t − 16t² + 32/3t³; origin (0, 0); t ∈ [0,1] — the printed position formula (redo.md, workbench/picks-formulae.json)"
+    "box": "x(t) = −8t + 48t² − 352/3t³ + 128t⁴ − 256/5t⁵;  y(t) = 6t − 16t² + 32/3t³ — the record's printed formula; t ∈ [0,1]"
   },
   "tier": "exact",
   "derivedFrom": "formula",

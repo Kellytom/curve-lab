@@ -1971,11 +1971,14 @@ nearest non-match **19%**, so the 0.5% cut is not delicate). A chain whose recor
 from the printed formula and says `derivedFrom: "formula"`; the printed text is in its JSON. The
 counts are now **118 formula, 11 control, 7 drawing, 9 rows**.
 
-**The nine that remain rows-only** — `c-0002` euler-hook, `c-0003` swan, `c-0004` gosling,
-`c-0005` double-tap, `c-0013` bowl-coarse, `c-0020` knot-7, `c-0025` twin-cusp, `c-0048`
-lace-1of10-2, `c-0261` loop-7-mid-2 — have no printed position formula anywhere in the repository.
-Integrating their own speed pair is the "no other way" case; their chains say `derivedFrom: "rows"`
-and the warning on the rows explains what that means.
+**The nine that seemed to have no formula were the second fault.** Every record's printed formula is
+in `data/curves.json` (`formula.plain`, built by `app/src/lib/formula.js` as the exact integral of
+its rows); the chain builder had only been reading `workbench/picks-formulae.json`. Reading the
+record's own formula gave **127 formula chains and 0 rows chains**. And the claim that justified the
+whole alarm — "for all 40 the rows do not integrate to the printed formula" — is false: exact
+fractions give **37 of 40 equal**, with only `involute-fit`, `euler-fit` and `logspiral-fit` (decimal
+fits) differing. `redo.md` R7 is corrected in place, and the lesson is `AGENTS.md` THE SECOND RULE:
+a mathematical claim is computed before it is written down.
 
 **The warning is data, not prose.** Every record with a speed pair (220 of them) carries
 `speedNote`: "DO NOT USE FOR BEZIERS — these rows are the curve's derivative, not the curve…".

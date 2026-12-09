@@ -2,7 +2,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1"
      width="92.642097mm" height="100mm"
      viewBox="0 0 92.642097 100">
-  <!-- c-0048: x = ∫(u² − v²)dt, u = 1, 4, -4, 0, 0; y = ∫2uv dt, v = 9, -136, 536, -800, 400 (the record's speed rows; t ∈ [0,1]).
+  <!-- c-0048: x(t) = −80t + 1228t² − 28136/3t³ + 40040t⁴ − 102416t⁵ + 483200/3t⁶ − 1068800/7t⁷ + 80000t⁸ − 160000/9t⁹; y(t) = 18t − 100t² − 88/3t³ + 944t⁴ − 9888/5t⁵ + 1600t⁶ − 3200/7t⁷ (x(t) = −80t + 1228t² − 28136/3t³ + 40040t⁴ − 102416t⁵ + 483200/3t⁶ − 1068800/7t⁷ + 80000t⁸ − 160000/9t⁹;  y(t) = 18t − 100t² − 88/3t³ + 944t⁴ − 9888/5t⁵ + 1600t⁶ − 3200/7t⁷ — the record's printed formula; t ∈ [0,1]).
+     built from the record's printed formula, not from its stored speed rows.
        20 cubic spans,
        worst error 0.0602% of the short side; long side 100 mm.
        +y is up in the model; the flip happens once, in the group below. -->

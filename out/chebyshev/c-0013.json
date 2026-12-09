@@ -2,12 +2,12 @@
   "format": "curve-lab.cubic-chain/1",
   "name": "c-0013",
   "formula": {
-    "x": "x = ∫(u² − v²)dt, u = 1, 1",
-    "y": "y = ∫2uv dt, v = -3, 5",
-    "box": "the record's speed rows; t ∈ [0,1]"
+    "x": "x(t) = −8t + 16t² − 8t³",
+    "y": "y(t) = −6t + 2t² + 10/3t³",
+    "box": "x(t) = −8t + 16t² − 8t³;  y(t) = −6t + 2t² + 10/3t³ — the record's printed formula; t ∈ [0,1]"
   },
   "tier": "exact",
-  "derivedFrom": "rows",
+  "derivedFrom": "formula",
   "pipeline": [
     "the exact rows are the record",
     "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",

@@ -1,5 +1,9 @@
 # CHAIN-SOURCES-int — what each cubic chain was built from
 
+> **The speed rows are the curve's derivative, not the curve — DO NOT USE FOR BEZIERS.** The curve
+> is its formula: `x(t)`, `y(t)` and an origin. Every chain below is built from a formula, from
+> stored control points, or — where the record is a stored drawing — from that drawing.
+
 Written by `scripts/chain_sources.ts --write`; checked by `tests/js/catalogue-curves.test.ts`.
 The operator's rule (2026-12-08): "keep to the original formulae, not integrals or speed curves
 unless there is no other way". A record whose curve is one of the 40 printed in
@@ -8,7 +12,7 @@ chain is built from that printed `x(t), y(t)`. A chain built from a record's `ro
 integral of its speed pair — the only route left for a record with no printed formula, and the
 warning on those rows says so.
 
-**Measured 2026-12-09:** 145 chains — 11 `control`, 7 `drawing`, 118 `formula`, 9 `rows`.
+**Measured 2026-12-09:** 145 chains — 11 `control`, 7 `drawing`, 127 `formula`.
 
 | chain | built from | tier |
 |---|---|---|
@@ -35,15 +39,22 @@ warning on those rows says so.
 | `14d` | `formula` | exact |
 | `c-0001` | `formula` | exact |
 | `c-0001a` | `formula` | exact |
+| `c-0002` | `formula` | exact |
+| `c-0003` | `formula` | exact |
+| `c-0004` | `formula` | exact |
+| `c-0005` | `formula` | exact |
 | `c-0006` | `formula` | exact |
 | `c-0010` | `formula` | exact |
 | `c-0012` | `formula` | exact |
+| `c-0013` | `formula` | exact |
 | `c-0015` | `formula` | exact |
 | `c-0017` | `formula` | exact |
 | `c-0018` | `formula` | exact |
 | `c-0019` | `formula` | exact |
+| `c-0020` | `formula` | exact |
 | `c-0022` | `formula` | exact |
 | `c-0022a` | `formula` | exact |
+| `c-0025` | `formula` | exact |
 | `c-0026` | `formula` | exact |
 | `c-0028` | `formula` | exact |
 | `c-0028a` | `formula` | exact |
@@ -51,6 +62,7 @@ warning on those rows says so.
 | `c-0030` | `formula` | exact |
 | `c-0043` | `formula` | exact |
 | `c-0046` | `formula` | exact |
+| `c-0048` | `formula` | exact |
 | `c-0055` | `formula` | exact |
 | `c-0057` | `formula` | exact |
 | `c-0057a` | `formula` | exact |
@@ -85,6 +97,7 @@ warning on those rows says so.
 | `c-0093` | `formula` | exact |
 | `c-0101` | `formula` | exact |
 | `c-0134` | `formula` | fitted |
+| `c-0261` | `formula` | exact |
 | `c-0269` | `formula` | sampled |
 | `c-0270` | `formula` | fitted |
 | `c-0271` | `formula` | fitted |
@@ -148,12 +161,3 @@ warning on those rows says so.
 | `t35` | `formula` | exact |
 | `t47` | `formula` | exact |
 | `t6g` | `formula` | exact |
-| `c-0002` | `rows` | exact |
-| `c-0003` | `rows` | exact |
-| `c-0004` | `rows` | exact |
-| `c-0005` | `rows` | exact |
-| `c-0013` | `rows` | exact |
-| `c-0020` | `rows` | exact |
-| `c-0025` | `rows` | exact |
-| `c-0048` | `rows` | exact |
-| `c-0261` | `rows` | exact |
