@@ -40,7 +40,9 @@ const { groups, choosePages, notes, elsewhere, platesWithoutChain, platesCount, 
   <p class="chain-lede">
     Every chain obeys the span rule: at most the highest position power plus one cubic — x⁷ takes
     eight. Where that costs more than 0.1% of the curve's short side, the previous 0.1% chain is
-    drawn behind in 50% blue, and <strong>[simple]</strong> accepts the black chain.
+    drawn behind in 50% blue, and <strong>[simple]</strong> accepts the black chain. The porting
+    notes — every change, its cost, the traps and the steps to put them on the original page — are
+    at <a href="#notes">the foot</a>.
   </p>
   <p class="chain-lede">
     The chosen figures lead: Figs 14b–14d, the mixed pair, and the zeta spiral's walk. Then the sixteen asked for by
@@ -188,6 +190,149 @@ const { groups, choosePages, notes, elsewhere, platesWithoutChain, platesCount, 
     </>
   ))}
 
+
+  <h2 id="notes">What is fixed here, and how to fix /cubic-chains/</h2>
+  <div class="port-notes">
+    <p>
+      This page is the reference. Every change made for the operator's asks is here, with the reason
+      and the measured cost, so the same changes can be put on <a href="/cubic-chains/">the original
+      page</a> deliberately. It is long because it is the record; the cards above are the result.
+    </p>
+
+    <h3>1. The two pages have separate data, and that is the first rule</h3>
+    <p>
+      The original reads <code>out/chebyshev/</code> and keeps the 0.1% chains. This page reads
+      <code>out/chebyshev-simple/</code> and holds the span rule's set. The APIs follow:
+      <code>/api/cubic-chain/</code> and <code>/api/cubic-chain-simple/</code>. The exporter, the
+      ledger, the card and <code>exportFiles()</code> all take the folder, so a re-export must name
+      its set. This exists because the rule once overwrote the original's files; a test now fails if
+      the rule, the blue path or the 2 pt line appears in <code>out/chebyshev/</code>.
+    </p>
+
+    <h3>2. The span rule: at most the highest power plus one</h3>
+    <p>
+      The operator: "no more than the highest power+1 for the number of beziers. if there are x^7,
+      then 8 beziers." A chain longer than <code>degree + 1</code> is re-fit at exactly that count;
+      a shorter one is left alone. The error is measured at 64 points per span against the exact
+      Bézier, as a share of the piece's short side.
+    </p>
+    <p>
+      Of 114 polynomial chains, <strong>7 stay under 0.1%</strong>, 29 under 0.5%, 53 under 1%, 98
+      under 2%, and <strong>16 are over 2%</strong>. The worst are <code>half-p-rot</code> 4.375%,
+      <code>blend-odd-y-1</code> 4.322%, <code>blend-even-x-1</code> 4.269%, the Fig. 36 window
+      4.150%, <code>t47</code> 3.533%, <code>pasted-x5</code> 3.414%, <code>fig50</code> 3.107%.
+      The catalogue curves are mostly close already: <code>c-0002</code> goes 13 → 12 spans at
+      0.062%. The full per-curve table is <code>workbench/degree-rule.json</code>.
+    </p>
+    <p>
+      Where the rule's error is 0.1% or more, the previous 0.1% chain is written first in the SVG in
+      <strong>50% blue</strong> (<code>#0000ff</code>, opacity 0.5, class <code>chain-underlay</code>)
+      under the black chain. The cards are two across and both lines are <strong>2 pt</strong>
+      (0.705556 mm on the 100 mm artboard); the original page is four across and 0.25 mm.
+      <strong>[simple]</strong> hides the blue chain for that card and remembers the choice in the
+      browser. Both chains stay in the files, so the choice is a view, never a deletion.
+    </p>
+
+    <h3>3. The formula is the position, never the derivative</h3>
+    <p>
+      The operator: "the derivative is by definition derivative, meaning coming from something
+      else." A curve is <code>x(t), y(t)</code> and an origin. The PH figures here
+      (<code>14b</code>–<code>14d</code>, <code>fig13</code>, <code>mixed14</code>,
+      <code>figs 47–55</code>, <code>fig57</code>) were stored as a speed pair; the page now prints
+      their exact position polynomial instead, e.g. <code>14b</code> reads
+      <code>x(t) = -821807959/16777216·t − …</code>. PH is a property of the derivative — its speed
+      is a perfect square — not a definition with no position. The Chebyshev pairs
+      (<code>T2,T3</code>; <code>T3,T4</code>; <code>T4,T5</code>; <code>T4,T7</code>;
+      <code>T3,T5</code>) are positions and generally not PH.
+    </p>
+    <p>
+      Two cards are the honest exceptions. <code>fig14</code> is the earlier station export: its
+      JSON holds only the speed pair and no position controls, so it keeps the rule text. The
+      <code>zeta-spiral</code> is a drawing: 25 exact rational stations joined by a chain, so it
+      prints the walk, not a formula in <code>t</code>. Every other chain card prints a position.
+    </p>
+
+    <h3>4. The two formula buttons, and what they really cost</h3>
+    <p>
+      <strong>[simplify c]</strong> keeps every nonzero term and writes the coefficients as decimals
+      to three places; <strong>[simplify f]</strong> also drops the terms under 1% of the largest.
+      The readout measures the movement of the drawn curve over the parameter interval, both axes,
+      as a share of its short side. The measured facts: rounding is under 0.05% on <strong>136 of
+      152</strong> axes, so <code>c</code> is safe almost everywhere; dropping terms is under 0.05%
+      on <strong>none</strong> — cheapest 2.19% (<code>comp-t6g-y5</code>,
+      <code>composed-t6-g-t7-c-1-2</code>), and <code>c-0002</code> moves <strong>40.94%</strong>.
+      So <code>f</code> is a sketch tool, and the readout says "a coarser curve, not the same one"
+      when it costs 0.1% or more. The row above the ledger applies <code>c</code>, <code>f</code>
+      or <code>exact</code> to every readable card and remembers the choice.
+    </p>
+    <p>
+      A formula that is not a monomial (an integral, a ratio, the even-odd form) hides the two
+      buttons instead of showing them dead; the page states how many cards can be simplified. The
+      rational cards are still in that group: the parser reads monomials only.
+    </p>
+
+    <h3>5. The card text and the drawing</h3>
+    <p>
+      The formula is printed once; the line under it is only the parameter interval (for a trim,
+      <code>t ∈ [1/25, 24/25]; the printed formula, trimmed</code>) and no longer repeats
+      <code>x(t)</code> and <code>y(t)</code>. The <code>[CZ]</code> badge is on the six trims and
+      the two <code>/exp/</code> windows; an identical chain is not a copy. The numbers table
+      separates <em>the formula</em> (exact polynomial, exact rational, a fit, sampled, a drawing)
+      from <em>the chain</em> (exact only at degree three or less or a measured 0.0000%; otherwise a
+      fit), so an exact formula is never printed as an exact chain.
+    </p>
+
+    <h3>6. Five traps that cost time here</h3>
+    <ol>
+      <li><strong>A structural move drops names.</strong> Sharing the ledger between the two pages
+        left <code>ledgerLabel</code> out of the new head and both pages threw. A bare name in an
+        Astro template is not a type error until the page runs; the page check caught it. Keep the
+        old head, delete only what moved, then grep the body for every name.</li>
+      <li><strong>Measure the object the record holds.</strong> The first rule report fitted the
+        JSON's <code>bezierControls</code>, which are the untrimmed curve, and reported
+        <code>c-0058a</code> at 7.62%; the exporter says 2.000%. A trim is cut before it is fitted.
+        The report now reads the exporter's own <code>spanRule</code>.</li>
+      <li><strong>The derivative is not the formula.</strong> Saying the PH figures were "defined by
+        a speed pair" inverted the order; a derivative comes from the curve. Printed positions are
+        the fix.</li>
+      <li><strong>A sign printed twice.</strong> The position text once said
+        <code>+ -28875…</code>, which disabled the buttons; the exporter now writes one sign, and the
+        parser reads the old form if it appears.</li>
+      <li><strong>An id that starts with a digit.</strong> Cards are <code>id="14b"</code>; a CSS
+        selector <code>#14b</code> is invalid, so a browser check must use
+        <code>[id="14b"]</code>.</li>
+    </ol>
+
+    <h3>7. Porting to /cubic-chains/, when that is decided</h3>
+    <ol>
+      <li><strong>Back up the set:</strong> <code>cp -R out/chebyshev out/chebyshev-backup</code>.
+        The original's files are the only copy of the 0.1% chains.</li>
+      <li><strong>Re-export with the rule:</strong>
+        <code>node scripts/export_cubic_chain.ts --every</code> (no <code>--out-dir</code>). This
+        writes the rule, the 2 pt line, the blue underlay and the position formulae into
+        <code>out/chebyshev/</code>.</li>
+      <li><strong>The page:</strong> two cards across; pass <code>simplify</code> to
+        <code>CubicCard</code> so the formula buttons and <code>[simple]</code> appear; import
+        <code>cubic-simple.ts</code> and <code>chain-accept.ts</code>; add the rule paragraph to the
+        lede.</li>
+      <li><strong>The test law changes:</strong> "the plain ledger is the 0.1% set" must be replaced
+        by the rule's assertions; the 0.1% tolerance check applies only where the rule does not
+        bind.</li>
+      <li><strong>The guard follows the decision:</strong> once one page carries both, delete the
+        second folder and the second API, or keep both pages on one set deliberately. Do not leave a
+        rule set and a 0.1% set with the same name.</li>
+      <li><strong>Run:</strong> <code>node --test tests/js/cubic-exports.test.ts</code>,
+        <code>node app/scripts/check-pages.mjs /cubic-chains/</code>,
+        <code>npm --prefix app run check</code>, and read the page in a browser: two columns, two
+        paths on <code>c-0058a</code>, blue at 0.5, <code>[simple]</code> present.</li>
+    </ol>
+    <p>
+      Until that is done, the original is untouched: 0.1% chains, four across, 0.25 mm, no blue,
+      no <code>[simple]</code>. The code path is shared, so a re-export of it would print positions
+      as well; the files on disk are what keep it as it was.
+    </p>
+  </div>
+
   <h2>The numbers</h2>
   <p class="chain-lede">
     The same curves as a table, so the set can be checked at a glance. Two different facts sit in
@@ -305,4 +450,9 @@ const { groups, choosePages, notes, elsewhere, platesWithoutChain, platesCount, 
   .simple-all-btn:hover { background: #f6eee0; }
   .simple-all-btn[aria-pressed="true"] { background: #7a2f1f; color: #fffdf7; }
   .simple-all-read { font: 600 13px/1.4 Georgia, serif; color: #7a2f1f; }
+  .port-notes { max-width: 92ch; line-height: 1.65; margin: 8px 0 28px; }
+  .port-notes h3 { font: 600 17px Georgia, serif; color: #2a2118; margin: 22px 0 8px; }
+  .port-notes p, .port-notes li { margin: 0 0 10px; }
+  .port-notes ol, .port-notes ul { padding-left: 22px; }
+  .port-notes code { font-size: 13px; background: #f6eee0; padding: 1px 3px; }
 </style>

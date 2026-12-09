@@ -222,8 +222,16 @@ rule's set. The API follows: `/api/cubic-chain/` and `/api/cubic-chain-simple/`.
   restores the exact text on the second press.
 - [x] **A page carries no rules.** The maths is `app/src/lib/simplify-formula.ts`, the wiring is
   `app/src/scripts/cubic-simple.ts`, the test is `tests/js/simplify-formula.test.ts`.
+- [x] **The page carries the porting notes.** A section at the foot, "What is fixed here, and how
+  to fix /cubic-chains/", lists every change and its measured cost, the five traps, and the steps
+  to put the same changes on the original page — so the original can be fixed deliberately, not by
+  memory. Check: the section is in the page and linked from the lede.
 - [x] **A page carries no rules.** The maths is `app/src/lib/simplify-formula.ts`, the wiring is
   `app/src/scripts/cubic-simple.ts`, the test is `tests/js/simplify-formula.test.ts`.
+- [x] **The page carries the porting notes.** A section at the foot, "What is fixed here, and how
+  to fix /cubic-chains/", lists every change and its measured cost, the five traps, and the steps
+  to put the same changes on the original page — so the original can be fixed deliberately, not by
+  memory. Check: the section is in the page and linked from the lede.
 - [x] **No dead buttons.** A formula that is an integral, a ratio or the even-odd form hides the
   two buttons; the page says how many cards can be simplified ("76 of 168" today). Check: the
   browser run counts the hidden groups and reads that line.
