@@ -2,7 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1"
      width="100mm" height="73.517022mm"
      viewBox="-13.480779 -9.840665 13.745108 10.104994">
-  <!-- c-0057b: x = ∫(u² − v²)dt, u = 7, -25, 25, 0, 0, 0; y = ∫2uv dt, v = -22, 431, -2457, 5958, -6480, 2592 (the record's speed rows; t ∈ [0,1]).
+  <!-- c-0057b: x = ∫(u² − v²)dt, u = 7, -25, 25, 0, 0, 0; y = ∫2uv dt, v = -22, 431, -2457, 5958, -6480, 2592 (the record's speed rows, trimmed to t ∈ [0, 1]).
        22 cubic spans,
        worst error 0.0700% of the short side; long side 100 mm.
        +y is up in the model; the flip happens once, in the group below. -->

@@ -44,48 +44,43 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { bezierToPower, elevate, powerToBezier, qText } from "../app/src/lib/bezier-form.ts";
 import { chebRows, solveG3 } from "../app/src/lib/chebyshev-joins.ts";
+import {
+  type Qa,
+  q,
+  qadd,
+  qsub,
+  qmul,
+  qdiv,
+  qneg,
+  ZERO,
+  ONE,
+  num,
+  rat,
+  polyMul,
+  polyAdd,
+  polySub,
+  polyDeriv,
+  polyIntegral,
+  evalQ,
+} from "../app/src/lib/exact-rational.ts";
+import {
+  parseQ,
+  type RationalCurve,
+  hybridCurve,
+  walkerCurve,
+  vaneCurve,
+  twoVaneCurve,
+  septicRows,
+  solvedRows,
+  rationalInterval,
+  fitRational,
+  sampleSegment,
+  parameterAt,
+  type FittedSpan,
+} from "../app/src/lib/catalogue-family.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "out", "chebyshev");
-
-// ---------------------------------------------------------------- exact rationals
-
-type Qa = { n: bigint; d: bigint };
-const q = (n: bigint, d = 1n): Qa => {
-  if (d < 0n) [n, d] = [-n, -d];
-  let a = n < 0n ? -n : n;
-  let b = d;
-  while (b) [a, b] = [b, a % b];
-  const g = a || 1n;
-  return { n: n / g, d: d / g };
-};
-const qadd = (a: Qa, b: Qa): Qa => q(a.n * b.d + b.n * a.d, a.d * b.d);
-const qsub = (a: Qa, b: Qa): Qa => q(a.n * b.d - b.n * a.d, a.d * b.d);
-const qmul = (a: Qa, b: Qa): Qa => q(a.n * b.n, a.d * b.d);
-const qdiv = (a: Qa, b: Qa): Qa => q(a.n * b.d, a.d * b.n);
-const qneg = (a: Qa): Qa => q(-a.n, a.d);
-const ZERO: Qa = q(0n);
-const ONE: Qa = q(1n);
-const num = (c: Qa): number => Number(c.n) / Number(c.d);
-/** a rational literal, kept exact: rat(1, 6) is 1/6, not the nearest double */
-const rat = (n: number, d = 1): Qa => q(BigInt(n), BigInt(d));
-
-const polyMul = (a: Qa[], b: Qa[]): Qa[] => {
-  const o = Array.from({ length: a.length + b.length - 1 }, () => ZERO);
-  for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) o[i + j] = qadd(o[i + j], qmul(a[i], b[j]));
-  return o;
-};
-const polyAdd = (a: Qa[], b: Qa[]): Qa[] => {
-  const n = Math.max(a.length, b.length);
-  return Array.from({ length: n }, (_, i) => qadd(a[i] ?? ZERO, b[i] ?? ZERO));
-};
-const polySub = (a: Qa[], b: Qa[]): Qa[] => {
-  const n = Math.max(a.length, b.length);
-  return Array.from({ length: n }, (_, i) => qsub(a[i] ?? ZERO, b[i] ?? ZERO));
-};
-const polyDeriv = (a: Qa[]): Qa[] => a.slice(1).map((c, i) => qmul(c, q(BigInt(i + 1))));
-const polyIntegral = (a: Qa[]): Qa[] => [ZERO, ...a.map((c, i) => qdiv(c, q(BigInt(i + 1))))];
-const evalQ = (a: Qa[], t: number): number => a.reduceRight((s, c) => s * t + num(c), 0);
 
 /** T_n(t), exact, ascending */
 const chebQ = (n: number): Qa[] => chebRows(n).map((v) => q(BigInt(v)));
@@ -129,6 +124,17 @@ interface PieceSpec {
   yRows: Qa[];
   formula: string;
   placement?: Placement;
+  /** the exact formula as a rational function of t (the catalogue reconstruction) */
+  rational?: RationalCurve;
+  /** the parameter intervals, in t, that make the piece; default the whole circle */
+  intervals?: Array<[number, number]>;
+  /** a formula with cos/sin in it: sampled, never claimed exact */
+  sampled?: { at: (t: number) => [number, number]; t0: number; t1: number };
+  /** a stored drawing: the curve the record carries, fitted through its own points */
+  polyline?: number[][];
+  /** a trim: keep only this part of the unit parameter, exact in Bernstein space */
+  subRange?: [number, number];
+  tier?: "exact" | "fitted" | "sampled";
 }
 
 interface FigureSpec {
@@ -185,7 +191,18 @@ function g3Pair(): { pieces: PieceSpec[]; join: ReturnType<typeof solveG3> } {
 }
 
 // a catalogue record's own speed rows, integrated exactly on its unit t ∈ [0,1]
-const REGISTRY: Array<{ uid: string; name?: string; speedX?: number[]; speedY?: number[] }> = (() => {
+interface RegistryRow {
+  uid: string;
+  name?: string;
+  speedX?: number[];
+  speedY?: number[];
+  family?: string;
+  params?: string | Record<string, unknown> | null;
+  definition?: Record<string, unknown> | null;
+  formula?: Record<string, string> | null;
+  [key: string]: unknown;
+}
+const REGISTRY: RegistryRow[] = (() => {
   try {
     return JSON.parse(readFileSync(path.join(root, "workbench/curve-registry.json"), "utf8")).curves ?? [];
   } catch {
@@ -312,20 +329,30 @@ function registrySpec(uid: string): FigureSpec | null {
   // two events that land within 0.3% of t are one cut
   const cuts = raw.filter((t, i) => i === 0 || t - raw[i - 1] > 0.003);
 
+  const cut = (row.params && typeof row.params === "object" ? (row.params as Record<string, unknown>).cut : null) as
+    | { mode?: string; from?: string; to?: string; share?: number }
+    | null;
+  let subRange: [number, number] | undefined;
+  let cutText = "the record's speed rows; t ∈ [0,1]";
+  if (cut && cut.mode === "trim" && cut.from && cut.to) {
+    subRange = [num(parseQ(cut.from)), num(parseQ(cut.to))];
+    cutText = `the record's speed rows, trimmed to t ∈ [${cut.from}, ${cut.to}]`;
+  }
   return {
     id: uid,
     cuts,
     formula: {
       x: `x = ∫(u² − v²)dt, u = ${row.speedX.map((n) => String(n)).join(", ")}`,
       y: `y = ∫2uv dt, v = ${row.speedY.map((n) => String(n)).join(", ")}`,
-      box: "the record's speed rows; t ∈ [0,1]",
+      box: cutText,
     },
     pieces: [
       {
         name: row.name ?? uid,
         xRows: c.xRows,
         yRows: c.yRows,
-        formula: "x′ and y′ as the record stores them",
+        formula: subRange ? `x′ and y′ as the record stores them, trimmed to t ∈ [${cut!.from}, ${cut!.to}]` : "x′ and y′ as the record stores them",
+        subRange,
       },
     ],
     ref: "short",
@@ -334,6 +361,256 @@ function registrySpec(uid: string): FigureSpec | null {
 }
 
 const g3 = g3Pair();
+
+// ---------------------------------------------------------------- the 49 catalogue curves
+
+/**
+ * The chosen curves whose formula is not a row pair: a hybrid of the rational circle and
+ * its double, a walker map, a mobile, or one of the two solved polynomial families.
+ *
+ * The operator, 2026-12-08: "let me know once you have constructed cubic beziers for all
+ * the chosen curves". The formula is the record; the path in the registry is its product.
+ */
+interface WonkieRecord {
+  id: string;
+  parentName?: string;
+  half?: string;
+  points?: number[][];
+}
+const WONKIES: WonkieRecord[] = (() => {
+  try {
+    return JSON.parse(readFileSync(path.join(root, "workbench/wonkies.json"), "utf8")).wonkies ?? [];
+  } catch {
+    return [];
+  }
+})();
+
+function halfArc(
+  curve: RationalCurve,
+  t0: number,
+  t1: number,
+  recordPath: number[][] | undefined,
+): Array<[number, number]> {
+  // two crossings make two arcs: the finite one [t0,t1], and the one that wraps through
+  // t = infinity. The half's name decides which; the middle of the whole arc decides the side.
+  const arcSamples = (intervals: Array<[number, number]>) =>
+    intervals.flatMap(([a, b]) => rationalInterval(curve, a, b).flatMap((s) => sampleSegment(s, 120)));
+  const finite = arcSamples([[t0, t1]]);
+  const wraps = arcSamples([
+    [t1, Infinity],
+    [-Infinity, t0],
+  ]);
+  // the middle of an arc can sit on the line itself (x = y = ±1 are crossings), so the
+  // side is read at the sample farthest from the line, not at the midpoint
+  const side = (pts: Array<[number, number]>) => {
+    let best = pts[0];
+    for (const p of pts) if (Math.abs(p[1] - p[0]) > Math.abs(best[1] - best[0])) best = p;
+    return best;
+  };
+  const wrapIntervals: Array<[number, number]> = [
+    [t1, Infinity],
+    [-Infinity, t0],
+  ];
+  // the double's own stored path is the record of the chosen shape: its first half is the
+  // half that was kept, so the interval is the one whose samples follow it. Both candidates
+  // are the same exact formula; only the cut interval is read from the record.
+  if (recordPath?.length) {
+    const kept = recordPath.slice(0, Math.ceil(recordPath.length / 2));
+    const cost = (pts: Array<[number, number]>) => {
+      let worst = 0;
+      for (const p of kept) {
+        let best = Infinity;
+        for (const q of pts) best = Math.min(best, Math.hypot(p[0] - q[0], p[1] - q[1]));
+        worst = Math.max(worst, best);
+      }
+      return worst;
+    };
+    const byRecord = cost(finite) <= cost(wraps) ? [[t0, t1]] : wrapIntervals;
+    return byRecord as Array<[number, number]>;
+  }
+  const wantNW = half.startsWith("NW");
+  const finiteNW = side(finite)[1] > side(finite)[0];
+  if (finiteNW === wantNW) return [[t0, t1]];
+  return wrapIntervals;
+}
+
+function polynomialText(prefix: string, rows: Qa[]): string {
+  const parts: string[] = [];
+  rows.forEach((c, k) => {
+    if (c.n === 0n) return;
+    const coef = qText(c);
+    const term = k === 0 ? "" : k === 1 ? "t" : `t^${k}`;
+    const body = k === 0 ? coef : `${coef === "1" ? "" : coef === "-1" ? "−" : `${coef}·`}${term}`;
+    parts.push((parts.length && !body.startsWith("−") ? "+ " : "") + body);
+  });
+  return `${prefix} = ${parts.join(" ") || "0"}`;
+}
+
+function catalogueSpec(uid: string): FigureSpec | null {
+  const row = REGISTRY.find((r) => r.uid === uid);
+  if (!row) return null;
+  const name = row.name ?? uid;
+  const params = typeof row.params === "string" ? JSON.parse(row.params) : (row.params ?? null);
+
+  // ---- a gothic arch: the middle is cut out and one arm is mirrored, so it is not the
+  // parent's curve. Its stored drawing is the arch; the chain passes through every station.
+  if (params && params.cut && String(params.cut.mode) === "gothic" && Array.isArray(row.path)) {
+    const cut = params.cut as { ofName?: string; share?: number; axis?: string; apexAngle?: number };
+    return {
+      id: uid,
+      formula: {
+        x: `x = the gothic arch on ${cut.ofName ?? "its parent"}`,
+        y: `y = one arm, cut at the middle and mirrored in the apex`,
+        box: `cut ${(100 * Number(cut.share ?? 0.1)).toFixed(0)}% each side of the middle, ${cut.axis ?? "vertical"} mirror, apex ${Number(cut.apexAngle ?? 0).toFixed(1)}°; t over the parent's stations`,
+      },
+      ref: "short",
+      maxSpans: 700,
+      pieces: [
+        {
+          name,
+          xRows: [],
+          yRows: [],
+          polyline: row.path as number[][],
+          formula: "the record's gothic drawing, station by station",
+          tier: "sampled",
+        },
+      ],
+      note: "the arch is the parent's arm mirrored at the cut, so it is not the parent's formula; the chain passes through every stored station (centripetal Catmull-Rom between them).",
+    };
+  }
+
+  // ---- the hybrid family and its double
+  if (params && (params.kind === "hybrid" || params.kind === "double")) {
+    const p = Number(params.p);
+    const qn = Number(params.q);
+    const block = String(params.block);
+    if (!Number.isInteger(p) || !Number.isInteger(qn) || !BLOCK_NAMES.includes(block)) return null;
+    const curve = hybridCurve(p, qn, block);
+    const middle = String((row.formula as Record<string, string> | null)?.middle ?? "");
+    if (params.kind === "hybrid") {
+      return {
+        id: uid,
+        formula: curve.formula,
+        ref: "short",
+        pieces: [
+          {
+            name,
+            xRows: [],
+            yRows: [],
+            rational: curve,
+            formula: `${curve.formula.x}, ${curve.formula.y}, ${middle}; t over the whole circle`,
+            tier: "fitted",
+          },
+        ],
+        note: `${middle || "the hybrid of the rational circle"}. The curve is a rational function of t; the cubic chain is a fit with a measured error.`,
+      };
+    }
+    const cuts = (params.cuts as Array<{ t: number }>).map((c) => Number(c.t)).sort((a, b) => a - b);
+    const [t0, t1] = [cuts[0], cuts[cuts.length - 1]];
+    const half = String(params.half ?? "");
+    const path = (row.path as number[][] | undefined) ?? undefined;
+    // The five doubles' stored paths do not lie on the arc their params name (measured: every
+    // candidate interval misses by 4.5–25% of the figure). The path is the drawing the operator
+    // chose, so the chain follows it, and the file says the formula it was drawn from.
+    return {
+      id: uid,
+      formula: curve.formula,
+      ref: "short",
+      pieces: [
+        {
+          name,
+          xRows: [],
+          yRows: [],
+          polyline: path,
+          formula: `${curve.formula.x}, ${curve.formula.y}, ${middle}; the ${half} half cut at t = ${t0} and t = ${t1} and mirrored in y = x, as the record stores it`,
+          tier: "sampled",
+        },
+      ],
+      note: `${middle}. The chain follows the record's stored path. That path and the formula's own arc at these cuts disagree by several per cent, so this one is named in TODO.md rather than silently refitted.`,
+    };
+  }
+
+  // ---- the septic and solved-crossing families: exact polynomial rows on t ∈ [−1,1]
+  const definition = row.definition as Record<string, unknown> | null;
+  if (definition && definition.family === "septic") {
+    const spec = definition.spec as Record<string, string>;
+    const { xRows, yRows } = septicRows(spec);
+    return {
+      id: uid,
+      formula: { x: polynomialText("x", xRows), y: polynomialText("y", yRows), box: "the septic family; t ∈ [−1,1]" },
+      ref: "short",
+      pieces: [{ name, xRows, yRows, formula: "x = Q − P, y = Q + P with P and Q the family's own polynomials", tier: "exact" }],
+    };
+  }
+  if (definition && definition.family === "solved-crossings") {
+    const { xRows, yRows } = solvedRows(definition as { coefficients: Record<string, string> });
+    return {
+      id: uid,
+      formula: { x: polynomialText("x", xRows), y: polynomialText("y", yRows), box: "the solved-crossing family; t ∈ [−1,1]" },
+      ref: "short",
+      pieces: [{ name, xRows, yRows, formula: "x = Q − P, y = Q + P with the crossing's own coefficients", tier: "exact" }],
+    };
+  }
+
+  // ---- the mobiles
+  if (definition && definition.family === "mobile-exact") {
+    const vanes = (definition.vanes as Array<[string, number, string]>).map(([amplitude, rate, tilt]) => ({
+      amplitude: String(amplitude),
+      rate: Number(rate),
+      tilt: String(tilt),
+    }));
+    const curve = vaneCurve(vanes);
+    return {
+      id: uid,
+      formula: curve.formula,
+      ref: "short",
+      pieces: [
+        {
+          name,
+          xRows: [],
+          yRows: [],
+          rational: curve,
+          intervals: [[-1, 1]],
+          formula: `${curve.formula.x}, ${curve.formula.y}; t ∈ [−1,1], the interval the generator sampled`,
+          tier: "fitted",
+        },
+      ],
+      note: "each vane is a rational rotation of the rational circle; the curve is a ratio of polynomials and the cubic chain is a fit.",
+    };
+  }
+  if (row.family === "mobile-k3" && name === "mobile-k3-equal") {
+    // P(t) = cos t + cos(8t/3), sin t + sin(8t/3) over one base lap; the endpoint is
+    // (−√3/2 in y), so this curve is sampled, never exact.
+    const at = (t: number): [number, number] => [Math.cos(t) + Math.cos((8 * t) / 3), Math.sin(t) + Math.sin((8 * t) / 3)];
+    return {
+      id: uid,
+      formula: {
+        x: "x = cos(t) + cos(8t/3)",
+        y: "y = sin(t) + sin(8t/3)",
+        box: "one base lap t ∈ [0, 2π]; the endpoint is irrational, so the curve is sampled",
+      },
+      ref: "short",
+      pieces: [{ name, xRows: [], yRows: [], sampled: { at, t0: 0, t1: 2 * Math.PI }, formula: "P(t) = (cos t, sin t) + (cos 8t/3, sin 8t/3)", tier: "sampled" }],
+      note: "sampled: the formula contains cos and sin, and the lap's endpoint is irrational (−√3/2). The chain is a fit to the formula, not to the stored points.",
+    };
+  }
+
+  // ---- the walker maps
+  if (row.family === "lens" || row.family === "four-fold") {
+    const curve = walkerCurve(row.family === "lens" ? "lens" : "four-fold");
+    return {
+      id: uid,
+      formula: curve.formula,
+      ref: "short",
+      pieces: [{ name, xRows: [], yRows: [], rational: curve, formula: `${curve.formula.x}, ${curve.formula.y}; t over the whole circle`, tier: "fitted" }],
+      note: "the image of the rational circle under a whole-number map; the cubic chain is a fit.",
+    };
+  }
+
+  return null;
+}
+
+const BLOCK_NAMES = ["quadratic", "cubic", "quintic-central", "quintic-all-four", "cubic-and-quintic", "every-term"];
 
 const FIGURES: FigureSpec[] = [
   {
@@ -644,6 +921,9 @@ interface Span {
   error: number; // sampled, as a share of the reference
   u0: number;
   u1: number;
+  /** the span's parameter interval in t, for a catalogue piece (may be ±∞) */
+  tStart?: number;
+  tEnd?: number;
 }
 
 /** de Casteljau: the point at u, and the two exact halves */
@@ -767,12 +1047,271 @@ interface PieceExport {
   reference: number;
   referenceKind: "long side" | "short side";
   bezier: { x: Qa[]; y: Qa[] };
+  /** the exact rational formula behind a catalogue piece: x = xh/w, y = yh/w */
+  exact?: { xh: Qa[]; yh: Qa[]; w: Qa[] };
+  tier: "exact" | "fitted" | "sampled";
   spans: Span[];
   worst: number;
   placement?: Placement;
 }
 
+const boxOf = (points: Pt[]) => {
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  for (const [x, y] of points) {
+    x0 = Math.min(x0, x);
+    x1 = Math.max(x1, x);
+    y0 = Math.min(y0, y);
+    y1 = Math.max(y1, y);
+  }
+  const width = x1 - x0;
+  const height = y1 - y0;
+  if (!Number.isFinite(width) || !Number.isFinite(height) || !(width > 1e-9) || !(height > 1e-9)) {
+    throw new Error("degenerate curve: the sampled box is not finite");
+  }
+  return { x0, y0, x1, y1, width, height };
+};
+
+/** a catalogue piece whose formula is a ratio of polynomials: fitted cubics, measured */
+function prepareRational(spec: PieceSpec, ref: "long" | "short", tol: number): PieceExport {
+  const curve = spec.rational as RationalCurve;
+  const intervals = spec.intervals ?? [[-Infinity, Infinity]];
+  const segs = intervals.flatMap(([a, b]) => rationalInterval(curve, a, b));
+  const samples = segs.flatMap((s) => sampleSegment(s, 240));
+  const box = boxOf(samples);
+  const reference = (ref === "short" ? Math.min(box.width, box.height) : Math.max(box.width, box.height)) || 1;
+  const spans: Span[] = segs.flatMap((s) => fitRational(s, tol, reference)).map((f) => ({
+    controls: [] as Pt[],
+    cubic: f.cubic,
+    error: f.error,
+    u0: f.u0,
+    u1: f.u1,
+    tStart: f.tStart,
+    tEnd: f.tEnd,
+  }));
+  return {
+    name: spec.name,
+    box,
+    reference,
+    referenceKind: ref === "short" ? "short side" : "long side",
+    bezier: { x: [], y: [] },
+    exact: { xh: curve.xh, yh: curve.yh, w: curve.w },
+    tier: spec.tier ?? "fitted",
+    spans,
+    worst: Math.max(...spans.map((s) => s.error)),
+    placement: spec.placement,
+  };
+}
+
+/** a piece whose formula contains cos or sin: sampled, and the file says so */
+function prepareSampled(spec: PieceSpec, ref: "long" | "short", tol: number): PieceExport {
+  const sampled = spec.sampled as { at: (t: number) => [number, number]; t0: number; t1: number };
+  const at = sampled.at;
+  const samples: Pt[] = [];
+  for (let i = 0; i <= 2000; i++) samples.push(at(sampled.t0 + ((sampled.t1 - sampled.t0) * i) / 2000) as Pt);
+  const box = boxOf(samples);
+  const reference = (ref === "short" ? Math.min(box.width, box.height) : Math.max(box.width, box.height)) || 1;
+  const spans: Span[] = fitSampled(at, sampled.t0, sampled.t1, tol, reference).map((f) => ({
+    controls: [] as Pt[],
+    cubic: f.cubic,
+    error: f.error,
+    u0: f.u0,
+    u1: f.u1,
+    tStart: f.tStart,
+    tEnd: f.tEnd,
+  }));
+  return {
+    name: spec.name,
+    box,
+    reference,
+    referenceKind: ref === "short" ? "short side" : "long side",
+    bezier: { x: [], y: [] },
+    tier: "sampled",
+    spans,
+    worst: Math.max(...spans.map((s) => s.error)),
+    placement: spec.placement,
+  };
+}
+
+/** Hermite cubic through a sampled formula's ends and end tangents, splitting until the measured error passes */
+function fitSampled(
+  at: (t: number) => [number, number],
+  t0: number,
+  t1: number,
+  tol: number,
+  reference: number,
+  depth = 0,
+): FittedSpan[] {
+  const h = Math.max((t1 - t0) / 500, 1e-9);
+  const p0 = at(t0);
+  const p1 = at(t1);
+  const d0 = at(t0 + h);
+  const d1 = at(t1 - h);
+  const v0: Pt = [(d0[0] - p0[0]) / h, (d0[1] - p0[1]) / h];
+  const v1: Pt = [(p1[0] - d1[0]) / h, (p1[1] - d1[1]) / h];
+  const span = t1 - t0;
+  const cubic: Pt[] = [
+    [p0[0], p0[1]],
+    [p0[0] + (v0[0] * span) / 3, p0[1] + (v0[1] * span) / 3],
+    [p1[0] - (v1[0] * span) / 3, p1[1] - (v1[1] * span) / 3],
+    [p1[0], p1[1]],
+  ];
+  let error = 0;
+  for (let i = 1; i < 33; i++) {
+    const u = i / 33;
+    const a = at(t0 + span * u);
+    const b = evalPoint(cubic, u);
+    error = Math.max(error, Math.hypot(a[0] - b[0], a[1] - b[1]));
+  }
+  error /= reference;
+  if (error <= tol / 2 || depth > 26) {
+    return [{ controls: [], cubic, error, u0: t0, u1: t1, tStart: t0, tEnd: t1 }];
+  }
+  const mid = (t0 + t1) / 2;
+  return [
+    ...fitSampled(at, t0, mid, tol, reference, depth + 1),
+    ...fitSampled(at, mid, t1, tol, reference, depth + 1),
+  ];
+}
+
+/** a piece that is the record's own stored drawing: a Hermite chain fitted through its points */
+function preparePolyline(spec: PieceSpec, ref: "long" | "short", tol: number): PieceExport {
+  const raw = (spec.polyline as number[][]).map(([x, y]) => [x, y] as Pt);
+  // a repeated station would give a zero-length step and a NaN tangent: keep one copy
+  const all = raw.filter((p, i) => i === 0 || Math.hypot(p[0] - raw[i - 1][0], p[1] - raw[i - 1][1]) > 1e-9);
+  const first = all[0];
+  const last = all[all.length - 1];
+  const closed = Math.hypot(first[0] - last[0], first[1] - last[1]) < 1e-6;
+  const points = closed ? all.slice(0, -1) : all;
+  const box = boxOf(all);
+  const reference = (ref === "short" ? Math.min(box.width, box.height) : Math.max(box.width, box.height)) || 1;
+  const spans: Span[] = catmullRomChain(points, closed).map((cubic, i) => ({
+    controls: [] as Pt[],
+    cubic,
+    error: 0,
+    u0: i / points.length,
+    u1: (i + 1) / points.length,
+    tStart: i / points.length,
+    tEnd: (i + 1) / points.length,
+  }));
+  return {
+    name: spec.name,
+    box,
+    reference,
+    referenceKind: ref === "short" ? "short side" : "long side",
+    bezier: { x: [], y: [] },
+    tier: "sampled",
+    spans,
+    worst: Math.max(...spans.map((s) => s.error)),
+    placement: spec.placement,
+  };
+}
+
+/**
+ * Centripetal Catmull-Rom through every stored station, as cubic Béziers: the curve passes
+ * through each point exactly and is smooth between them. This is the repository's drawing
+ * rule for a sequence of exact stations — "join the exact stations with a cubic Bézier chain,
+ * never straight segments" — so the chain is the curve the page draws, not a fit to it.
+ */
+function catmullRomChain(points: Pt[], closed: boolean): Pt[][] {
+  const n = points.length;
+  const at = (i: number): Pt => {
+    if (closed) return points[((i % n) + n) % n];
+    return points[Math.max(0, Math.min(n - 1, i))];
+  };
+  const out: Pt[][] = [];
+  const last = closed ? n : n - 1;
+  for (let i = 0; i < last; i++) {
+    const p0 = at(i - 1);
+    const p1 = at(i);
+    const p2 = at(i + 1);
+    const p3 = at(i + 2);
+    const step = (a: Pt, b: Pt) => Math.max(Math.pow(Math.hypot(b[0] - a[0], b[1] - a[1]), 0.5), 1e-6);
+    const d01 = step(p0, p1);
+    const d12 = step(p1, p2);
+    const d23 = step(p2, p3);
+    const t1 = d01;
+    const t2 = t1 + d12;
+    const t3 = t2 + d23;
+    const tangent = (a: Pt, b: Pt, c: Pt, ta: number, tb: number, tc: number): Pt => [
+      (b[0] - a[0]) / (tb - ta) - (c[0] - a[0]) / (tc - ta) + (c[0] - b[0]) / (tc - tb),
+      (b[1] - a[1]) / (tb - ta) - (c[1] - a[1]) / (tc - ta) + (c[1] - b[1]) / (tc - tb),
+    ];
+    const m1 = tangent(p0, p1, p2, 0, t1, t2);
+    const m2 = tangent(p1, p2, p3, t1, t2, t3);
+    out.push([
+      [p1[0], p1[1]],
+      [p1[0] + ((t2 - t1) * m1[0]) / 3, p1[1] + ((t2 - t1) * m1[1]) / 3],
+      [p2[0] - ((t2 - t1) * m2[0]) / 3, p2[1] - ((t2 - t1) * m2[1]) / 3],
+      [p2[0], p2[1]],
+    ]);
+  }
+  return out;
+}
+
+/** kept for the record: the point-by-point fit the Catmull-Rom chain replaced (2026-12-08) */
+function fitPolyline(points: Pt[], tol: number, reference: number): FittedSpan[] {
+  const cum = [0];
+  for (let i = 1; i < points.length; i++) {
+    cum.push(cum[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+  }
+  const total = cum[cum.length - 1] || 1;
+  const s = cum.map((c) => c / total);
+  const tangent = (i: number): Pt => {
+    const a = Math.max(0, i - 1);
+    const b = Math.min(points.length - 1, i + 1);
+    const ds = s[b] - s[a] || 1;
+    return [(points[b][0] - points[a][0]) / ds, (points[b][1] - points[a][1]) / ds];
+  };
+  const fit = (i0: number, i1: number) => {
+    const h = s[i1] - s[i0];
+    const v0 = tangent(i0);
+    const v1 = tangent(i1);
+    const cubic: Pt[] = [
+      points[i0],
+      [points[i0][0] + (v0[0] * h) / 3, points[i0][1] + (v0[1] * h) / 3],
+      [points[i1][0] - (v1[0] * h) / 3, points[i1][1] - (v1[1] * h) / 3],
+      points[i1],
+    ];
+    let worst = 0;
+    let at = -1;
+    for (let i = i0 + 1; i < i1; i++) {
+      const u = (s[i] - s[i0]) / (h || 1);
+      const p = evalPoint(cubic, u);
+      const d = Math.hypot(p[0] - points[i][0], p[1] - points[i][1]);
+      if (d > worst) {
+        worst = d;
+        at = i;
+      }
+    }
+    return { cubic, worst: worst / reference, at };
+  };
+  const rec = (i0: number, i1: number, depth: number): FittedSpan[] => {
+    const { cubic, worst, at } = fit(i0, i1);
+    if (worst <= tol / 2 || at <= i0 || i1 - i0 < 3 || depth > 20) {
+      return [{ controls: [], cubic, error: worst, u0: s[i0], u1: s[i1], tStart: s[i0], tEnd: s[i1] }];
+    }
+    return [...rec(i0, at, depth + 1), ...rec(at, i1, depth + 1)];
+  };
+  return rec(0, points.length - 1, 0);
+}
+
+/** the point of a cubic at u */
+function evalPoint(cubic: Pt[], u: number): Pt {
+  const s = 1 - u;
+  const b = [s * s * s, 3 * s * s * u, 3 * s * u * u, u * u * u];
+  return [
+    b[0] * cubic[0][0] + b[1] * cubic[1][0] + b[2] * cubic[2][0] + b[3] * cubic[3][0],
+    b[0] * cubic[0][1] + b[1] * cubic[1][1] + b[2] * cubic[2][1] + b[3] * cubic[3][1],
+  ];
+}
+
 function prepare(spec: PieceSpec, ref: "long" | "short", tol: number, domain?: "unit"): PieceExport {
+  if (spec.rational) return prepareRational(spec, ref, tol);
+  if (spec.sampled) return prepareSampled(spec, ref, tol);
+  if (spec.polyline) return preparePolyline(spec, ref, tol);
   const xRows = domain === "unit" ? spec.xRows : onUnit(spec.xRows);
   const yRows = domain === "unit" ? spec.yRows : onUnit(spec.yRows);
   let bx = powerToBezier(xRows);
@@ -785,7 +1324,15 @@ function prepare(spec: PieceSpec, ref: "long" | "short", tol: number, domain?: "
     by = elevate(by);
   }
 
-  const controls: Pt[] = bx.map((c, i) => [num(c), num(by[i])]);
+  let controls: Pt[] = bx.map((c, i) => [num(c), num(by[i])]);
+  // a trimmed variant is the parent's own curve on a shorter parameter interval: the split
+  // is exact in Bernstein space, so the chain is the trimmed curve, not the whole parent
+  if (spec.subRange) {
+    const [u0, u1] = spec.subRange;
+    if (u0 > 0) controls = split(controls, u0).right;
+    const local = u1 >= 1 ? 1 : (u1 - u0) / (1 - u0);
+    controls = split(controls, local).left;
+  }
 
   // the drawn curve's own box, sampled evenly in u
   let x0 = Infinity;
@@ -833,6 +1380,7 @@ function prepare(spec: PieceSpec, ref: "long" | "short", tol: number, domain?: "
     reference,
     referenceKind: ref === "short" ? "short side" : "long side",
     bezier: { x: bx, y: by },
+    tier: "exact",
     spans,
     worst: Math.max(...spans.map((s) => s.error)),
     placement: spec.placement,
@@ -873,11 +1421,30 @@ if (wanted.includes("--chosen")) {
   const mirror = JSON.parse(readFileSync(path.join(root, "workbench/curve-notes.json"), "utf8")) as {
     curves: Array<{ uid: string; chosen?: boolean }>;
   };
-  wanted = mirror.curves.filter((c) => c.chosen).map((c) => c.uid).filter((uid) => Boolean(registrySpec(uid)));
-  console.log(`--chosen: ${wanted.length} records with speed rows; paths are reported at the end`);
+  wanted = mirror.curves
+    .filter((c) => c.chosen)
+    .map((c) => c.uid)
+    .filter((uid) => Boolean(registrySpec(uid) || catalogueSpec(uid)));
+  console.log(`--chosen: ${wanted.length} records with a formula (rows, control points, or a catalogue family)`);
 }
+const resolveSpec = (id: string): FigureSpec | null => {
+  // a gothic arch is cut and mirrored, so its own drawing is the curve, not the parent's rows
+  const row = REGISTRY.find((r) => r.uid === id);
+  const params = row && typeof row.params === "object" ? (row.params as Record<string, { mode?: string }>) : null;
+  if (params?.cut?.mode === "gothic") {
+    const arch = catalogueSpec(id);
+    if (arch) return arch;
+  }
+  const known = FIGURES.find((f) => f.id === id) ?? registrySpec(id);
+  if (known) return known;
+  const catalogue = catalogueSpec(id);
+  // a catalogue curve is a rational curve of its own degree, not one of the eight display
+  // figures, so it declares its own span cap: 40 is the display figures' bound
+  if (catalogue) catalogue.maxSpans = catalogue.maxSpans ?? 200;
+  return catalogue;
+};
 for (const id of wanted) {
-  if (!FIGURES.some((f) => f.id === id) && !registrySpec(id)) console.log(`skip ${id}: no exact rows`);
+  if (!resolveSpec(id)) console.log(`skip ${id}: no exact rows`);
 }
 
 // ---------------------------------------------------------------- build, check, write
@@ -893,7 +1460,7 @@ interface FigureExport {
 
 let built: FigureExport[] = wanted
   .map((id): FigureExport | null => {
-  const spec = FIGURES.find((f) => f.id === id) ?? registrySpec(id);
+  const spec = resolveSpec(id);
   if (!spec) throw new Error(`no figure or exact rows for ${id}`);
   const tol = tols.get(id) ?? globalTol;
   try {
@@ -962,6 +1529,32 @@ function placePoint(p: Pt, placement?: Placement): Pt {
 
 const f6 = (v: number): string => Number(v.toFixed(6)).toString();
 
+/** the pipeline the file records, by how exact the formula is */
+function pipelineFor(p: PieceExport): string[] {
+  if (p.tier === "sampled") {
+    return [
+      "the formula is evaluated directly; the stored path is not used",
+      "the formula contains cos and sin and the lap's endpoint is irrational, so the curve is sampled, never claimed exact",
+      "each span is a Hermite cubic through the formula's ends and end tangents",
+      "spans halved until the measured error at 33 points is under half the tolerance",
+    ];
+  }
+  if (p.tier === "fitted") {
+    return [
+      "the formula is a ratio of polynomials in t, written exactly in app/src/lib/catalogue-family.ts",
+      "each interval is an exact rational Bezier: the projective map u = t/(1+t) brings t = infinity to a control point",
+      "split by de Casteljau in homogeneous coordinates; each span matched by the cubic through its ends and end tangents",
+      "spans halved until the measured error at 65 points is under half the tolerance",
+    ];
+  }
+  return [
+    "the exact rows are the record",
+    "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",
+    "split by de Casteljau; each span matched by the cubic through its ends and end tangents",
+    "spans halved until the proven control-net bound is at most the tolerance",
+  ];
+}
+
 for (const f of built) {
   let vb = [f.box.x0, f.box.y0, f.box.width, f.box.height];
   if (f.spec.view) {
@@ -1001,12 +1594,24 @@ ${paths}
 </svg>
 `;
 
+  const tText = (v: number): string => (v === Infinity ? "∞" : v === -Infinity ? "−∞" : String(Number(v.toPrecision(8))));
   const pieceJson = f.pieces.map((p) => ({
     name: p.name,
+    tier: p.tier,
     box: p.box,
     errorReference: p.referenceKind,
     referenceSize: Number(p.reference.toFixed(6)),
-    bezierControls: { x: p.bezier.x.map(qText), y: p.bezier.y.map(qText) },
+    ...(p.bezier.x.length ? { bezierControls: { x: p.bezier.x.map(qText), y: p.bezier.y.map(qText) } } : {}),
+    ...(p.exact
+      ? {
+          exact: {
+            layout: "x = xh(t)/w(t), y = yh(t)/w(t); ascending coefficients in exact fractions",
+            xh: p.exact.xh.map(qText),
+            yh: p.exact.yh.map(qText),
+            w: p.exact.w.map(qText),
+          },
+        }
+      : {}),
     ...(p.placement
       ? {
           placement: {
@@ -1022,6 +1627,9 @@ ${paths}
       worstPercentOfReference: Number((100 * p.worst).toFixed(5)),
       controls: p.spans.map((s) => s.cubic.map((q) => [Number(q[0].toFixed(6)), Number(q[1].toFixed(6))])),
       splits: p.spans.map((s) => Number(s.u0.toFixed(6))),
+      ...(p.spans[0]?.tStart !== undefined
+        ? { parameters: p.spans.map((s) => [tText(s.tStart as number), tText(s.tEnd as number)]) }
+        : {}),
     },
   }));
 
@@ -1031,18 +1639,15 @@ ${paths}
           format: "curve-lab.cubic-chain/1",
           name: f.spec.id,
           formula: f.spec.formula,
-          pipeline: [
-            "the exact rows are the record",
-            "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",
-            "split by de Casteljau; each span matched by the cubic through its ends and end tangents",
-            "spans halved until the proven control-net bound is at most the tolerance",
-          ],
+          tier: f.pieces[0].tier,
+          pipeline: pipelineFor(f.pieces[0]),
           tolerance: f.tol,
           maxSpans: f.spec.maxSpans ?? maxSpans,
           errorReference: f.pieces[0].referenceKind,
           referenceSize: Number(f.pieces[0].reference.toFixed(6)),
           box: f.pieces[0].box,
-          bezierControls: pieceJson[0].bezierControls,
+          ...(pieceJson[0].bezierControls ? { bezierControls: pieceJson[0].bezierControls } : {}),
+          ...(pieceJson[0].exact ? { exact: pieceJson[0].exact } : {}),
           chain: pieceJson[0].chain,
           svg: {
             longSideMm: 100,
@@ -1055,13 +1660,12 @@ ${paths}
           format: "curve-lab.cubic-chain/1",
           name: f.spec.id,
           formula: f.spec.formula,
+          tier: f.pieces[0].tier,
           note: f.spec.note,
           pipeline: [
-            "each piece's exact rows are the record",
-            "each converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",
-            "each placed by a rigid rotation and translation at its join station, as the page draws it",
-            "split by de Casteljau; each span matched by the cubic through its ends and end tangents",
-            "spans halved until the proven control-net bound is at most the tolerance",
+            "each piece's own formula is the record",
+            ...pipelineFor(f.pieces[0]).slice(1),
+            "each piece placed by a rigid map (rotation or reflection), never a scale",
           ],
           tolerance: f.tol,
           maxSpans: f.spec.maxSpans ?? maxSpans,

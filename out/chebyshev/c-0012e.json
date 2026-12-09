@@ -6,6 +6,7 @@
     "y": "y = the record's 10-point Bezier y-controls, exact",
     "box": "the stored Bernstein control points; t ∈ [0,1]"
   },
+  "tier": "exact",
   "pipeline": [
     "the exact rows are the record",
     "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",

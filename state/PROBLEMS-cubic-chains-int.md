@@ -58,3 +58,21 @@ clicks in one shape.
 
 **The guard.** The check is in `app/scripts/check-all.mjs`, and the failure it would have
 missed was the one it exists for: a button that highlights and writes nothing.
+
+## 5 · Five doubles' chains would have followed the wrong arc — 2026-12-08
+
+**What was wrong.** A double names a parent wonky and two cut parameters, and two arcs lie between
+two cuts: the finite one `[t0,t1]` and the one that wraps through `t = ∞`. The record's half name
+(`NW`/`SE`) does not decide it: the cuts themselves sit on the line `y = x`, so an arc's midpoint
+can be on the line (c-0289's arcs both read `y = 0 = x` at their middles), and on c-0298 the arc
+the drawing was cut from is the one the name says is the other half. Measured against the formula,
+the five records' stored paths miss by 4.5–25% of the figure whichever interval is used.
+
+**The fix.** The five doubles' chains follow the record's stored drawing — centripetal Catmull-Rom
+through its own stations, `tier: sampled` — and the JSON says the formula they were drawn from.
+Fitting the formula to a path that does not lie on it would put a number on a curve the record does
+not hold.
+
+**The guard.** `tests/js/catalogue-curves.test.ts` compares every chain with its record's stored
+path after one uniform scale; a wrong half or a wrong mirror misses by ten per cent or more, and the
+test fails at 1.5%. The record repair is in `TODO.md`.

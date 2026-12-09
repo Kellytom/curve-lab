@@ -40,6 +40,17 @@ export interface CubicExport {
   kind: "chain" | "earlier export" | "working drawing";
 }
 
+/** a catalogue curve's own name, so a card reads "1of2-butterfly-2 (c-0366)" and not a uid */
+const catalogueNames = (() => {
+  try {
+    const raw = readFileSync(path.join(repoRoot(), "workbench", "curve-notes.json"), "utf8");
+    const rows = (JSON.parse(raw) as { curves?: Array<{ uid: string; name?: string }> }).curves ?? [];
+    return new Map(rows.map((r) => [r.uid, r.name ?? r.uid]));
+  } catch {
+    return new Map<string, string>();
+  }
+})();
+
 /** the operator's chosen figures lead; the earlier experiments follow */
 const ORDER = [
   "14b", "14c", "14d",
@@ -139,7 +150,7 @@ export function cubicExports(): CubicExport[] {
     const end = raw.lastIndexOf("</svg>");
     const svg = start === -1 ? "" : raw.slice(start, end + 6);
     const jsonPath = path.join(dir, `${id}.json`);
-    const title = TITLES[id] ?? id;
+    const title = TITLES[id] ?? (catalogueNames.has(id) ? `${catalogueNames.get(id)} (${id})` : id);
 
     if (!existsSync(jsonPath)) {
       return {

@@ -6,6 +6,7 @@
     "y": "y = ∫2uv dt, v = -42, 643, -3277, 7518, -8000, 3200",
     "box": "the record's speed rows; t ∈ [0,1]"
   },
+  "tier": "exact",
   "pipeline": [
     "the exact rows are the record",
     "converted to the Bernstein basis exactly (app/src/lib/bezier-form.ts)",

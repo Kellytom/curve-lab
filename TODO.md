@@ -1441,3 +1441,22 @@ uid is a catalogue curve), so the page no longer posts to `/api/exp-star`. The o
 `exp/starred.json` remain, and `/exp/`'s "starred on /exp-survey/" section still reads that file;
 it is now stale. Retire the file and point `/exp/` at the chosen rows, or keep both and say which
 is the record.
+
+## Deferred — the five doubles' stored path and their formula disagree — 2026-12-08
+
+The five chosen doubles (`c-0289`, `c-0298`, `c-0303`, `c-0310`, `c-0312`) name a parent wonky and
+a p/q cut in `params`, but their stored paths do not lie on that formula's arc between the cuts:
+every candidate interval misses by 4.5–25% of the figure (measured 2026-12-08, before the
+`export_cubic_chain.ts` fallback). Their chains therefore follow the stored drawing and say
+`tier: sampled`. First step: compare each stored path with the wonky it names
+(`workbench/wonkies.json`) and with the parent's other half, then either repair `params` or re-cut
+the double from the formula the path matches.
+
+## Deferred — the gothic arch's cut parameter is not in the record — 2026-12-08
+
+`c-0008a` stores `share: 0.1` and the apex angle but not the cut parameter the desk used (`t` and
+`q`), so its chain is the stored drawing: 630 spans through 630 stations. `cutArch` in
+`app/src/lib/gothic.ts` computes `t1 = cutIndex/(n−1)` from the drawn polygon, and the record does
+not keep it. First step: save `t` and `q` in `params.cut` (`planVariant` already copies them for
+trims), then the arch is one arm of the parent mirrored at an exact parameter and the chain drops
+to a few dozen spans.

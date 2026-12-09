@@ -95,6 +95,38 @@ drawing (the split points) does not — it is a drawing of cuts, not a curve.
 - **The check leaves the database as it found it.** It rates, reloads, picks, clears, then
   restores or deletes its own row. Check: the tail of `check-figure-choice.mjs`.
 
+## The chosen catalogue curves — 2026-12-08
+
+The operator: "let me know once you have constructed cubic beziers for all the chosen curves."
+Every curve marked `**` on `/plates/` (117 today) now has one SVG and one JSON in `out/chebyshev/`.
+
+- [x] **One pair per chosen uid.** Check: `tests/js/catalogue-curves.test.ts` walks the chosen
+  list from `workbench/curve-notes.json` and asserts the `.svg` and `.json` exist for each.
+- [x] **A record with its own rows or control points is converted exactly.** The speed rows are
+  integrated and the control points are read in the Bernstein basis; the chain is a fit to the
+  span, and the span's parameter interval is in `chain.parameters`.
+- [x] **A family record is rebuilt from its formula, never from its stored path.**
+  `app/src/lib/catalogue-family.ts` writes the hybrid (`x = C^p·P`, `y = S^q·P`), the double, the
+  two walker maps, the mobiles and the septic and solved-crossing rows. Check: the test compares
+  each chain with the record's stored path after one uniform scale.
+- [x] **A rational curve uses its projective chart.** `u = t/(1+t)` puts t = ∞ at a control point,
+  so one exact Bézier covers t ∈ [0,∞] and its mirror covers t ∈ [−∞,0]; the chart's controls are
+  `a_k / C(n,k)`, and the test asserts the chart equals the formula at five parameters to 1e-9.
+- [x] **The tolerance is 0.1% of the short side, measured.** A rational span is measured at 65
+  points and a sampled one at 33; the fit splits while the measured error is over half the
+  tolerance. The JSON says the number is measured, and the tier (`exact`, `fitted`, `sampled`).
+- [x] **The span cap is declared per figure.** 40 for the eight display figures; a catalogue curve
+  declares its own — 200 by default, because its degree is 20–60 and 0.1% needs 40–60 spans.
+  The gothic arch declares 700 (it is the stored drawing, 630 stations). Check: the test reads
+  `maxSpans` from the JSON and fails a chain over it.
+- [x] **A trim is the parent on a shorter interval, not the parent.** A record with
+  `params.cut.mode = "trim"` is split in Bernstein space at its own `from`/`to`, so five trimmed
+  variants export their cut curve.
+- [ ] **The five doubles are an exception, named.** Their stored path and their named formula
+  disagree by 4.5–25%, so their chain follows the record's drawing (`tier: sampled`) and
+  `TODO.md` carries the repair. Check: the test's path comparison would fail if the chain followed
+  a different half; the JSON note says which.
+
 ## Inherited invariants
 
 From `state/SPEC-chebyshev-int.md` and the figure rules in `state/READING-int.md`:
