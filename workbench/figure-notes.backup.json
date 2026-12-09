@@ -185,10 +185,235 @@
    "id": "s-x2-3-5-y1-2-3-10",
    "page": "/exp-survey/",
    "title": "10 crossings, 6 lobes — x t·(t²−4)(t²−9)(t²−25) / y (t²−1)(t²−4)(t²−9)",
-   "stars": 3,
+   "stars": 0,
    "chosen": false,
-   "source": "{\"uid\":\"s-x2-3-5-y1-2-3-10\",\"name\":\"10 crossings, 6 lobes — x t·(t²−4)(t²−9)(t²−25) / y (t²−1)(t²−4)(t²−9)\",\"domain\":[-5,5],\"xRoots\":[2,3,5],\"yRoots\":[1,2,3],\"xT\":true,\"yT\":false,\"lobes\":6,\"crossings\":10,\"axial\":6,\"offAxis\":4,\"aspect\":0.98,\"speedRatio\":741,\"midShare\":4.2,\"stars\":0,\"chosen\":false}",
-   "updated": "2026-12-09T01:01:16.067Z"
+   "source": "{\"uid\":\"s-x2-3-5-y1-2-3-10\",\"name\":\"10 crossings, 6 lobes — x t·(t²−4)(t²−9)(t²−25) / y (t²−1)(t²−4)(t²−9)\",\"domain\":[-5,5],\"xRoots\":[2,3,5],\"yRoots\":[1,2,3],\"xT\":true,\"yT\":false,\"lobes\":6,\"crossings\":10,\"axial\":6,\"offAxis\":4,\"aspect\":0.98,\"speedRatio\":741,\"midShare\":4.2,\"stars\":3,\"chosen\":false}",
+   "updated": "2026-12-09T01:01:28.734Z"
+  },
+  {
+   "id": "4-flat-spots-310-2",
+   "page": "/exp/",
+   "title": "4 flat spots ×310 (4-flat-spots-310-2)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:39:27.553Z"
+  },
+  {
+   "id": "arch-point-9",
+   "page": "/exp/",
+   "title": "arch-point (arch-point-9)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:39:16.453Z"
+  },
+  {
+   "id": "blend-even-x-1",
+   "page": "/exp/",
+   "title": "x = T4 + T6, y = T7 — same parity, denser (blend-even-x-1)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:40:53.913Z"
+  },
+  {
+   "id": "blend-odd-y-1",
+   "page": "/exp/",
+   "title": "x = T4, y = T7 + T5 — uneven loops (blend-odd-y-1)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:40:55.824Z"
+  },
+  {
+   "id": "bowling-pin-10",
+   "page": "/exp/",
+   "title": "bowling-pin (bowling-pin-10)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:39:14.591Z"
+  },
+  {
+   "id": "c-0057-roots-3282-1",
+   "page": "/exp/",
+   "title": "c-0057 roots ×3282 (c-0057-roots-3282-1)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:39:31.652Z"
+  },
+  {
+   "id": "c-0057-thirteenth",
+   "page": "/exp/",
+   "title": "c-0057 plus one turn in x (c-0057-thirteenth)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:36:46.766Z"
+  },
+  {
+   "id": "comp-t6g-t8g",
+   "page": "/exp/",
+   "title": "T6(g) + T8(g), y = T7 — twenty-one crossings (comp-t6g-t8g)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:41:08.029Z"
+  },
+  {
+   "id": "comp-t6g-t8g2",
+   "page": "/exp/",
+   "title": "T6(g) + 2T8(g), y = T7 — twenty-three crossings (comp-t6g-t8g2)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:41:10.564Z"
+  },
+  {
+   "id": "comp-t6g-y5",
+   "page": "/exp/",
+   "title": "T6(g), y = T7 + T5 — uneven loops on the composed base (comp-t6g-y5)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:41:15.353Z"
+  },
+  {
+   "id": "composed-legs-6-7",
+   "page": "/exp/",
+   "title": "legs, low degree — T5, T6, stretch 1/3 (composed-legs-6-7)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:40:08.572Z"
+  },
+  {
+   "id": "composed-legs-lower",
+   "page": "/exp/",
+   "title": "legs, lowest degree — T4, T5, stretch 1/3 (composed-legs-lower)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:40:13.704Z"
+  },
+  {
+   "id": "composed-t6-g-t7-c-1-2",
+   "page": "/exp/",
+   "title": "T6(g), T7 — fifteen crossings with concentrated turning (composed-t6-g-t7-c-1-2)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:40:00.203Z"
+  },
+  {
+   "id": "double-drop-8",
+   "page": "/exp/",
+   "title": "double-drop (double-drop-8)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:39:22.942Z"
+  },
+  {
+   "id": "four-spots-balanced",
+   "page": "/exp/",
+   "title": "four spots, balanced (four-spots-balanced)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:39:38.904Z"
+  },
+  {
+   "id": "half-p-rot",
+   "page": "/exp/",
+   "title": "x = 8t⁴−4t³−8t²−3t+1, y = T8 — rotated, legs up (half-p-rot)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:41:00.841Z"
+  },
+  {
+   "id": "heart-2drops-11",
+   "page": "/exp/",
+   "title": "heart-2drops (heart-2drops-11)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:39:10.313Z"
+  },
+  {
+   "id": "mushroom-16",
+   "page": "/exp/",
+   "title": "mushroom (mushroom-16)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:38:58.151Z"
+  },
+  {
+   "id": "nested-pairs",
+   "page": "/exp/",
+   "title": "nested-pairs (nested-pairs)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:39:05.341Z"
+  },
+  {
+   "id": "pasted-outer10",
+   "page": "/exp/",
+   "title": "pasted base, outer x root moved 6 to 10 (pasted-outer10)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:38:41.339Z"
+  },
+  {
+   "id": "pasted-x3",
+   "page": "/exp/",
+   "title": "pasted base with x three times (pasted-x3)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:38:32.968Z"
+  },
+  {
+   "id": "pasted-x5",
+   "page": "/exp/",
+   "title": "pasted base with x five times (pasted-x5)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:38:39.558Z"
+  },
+  {
+   "id": "three-spots-middle-tripled",
+   "page": "/exp/",
+   "title": "three spots, middle tripled (three-spots-middle-tripled)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:39:36.667Z"
+  },
+  {
+   "id": "triple-drop-15",
+   "page": "/exp/",
+   "title": "triple-drop (triple-drop-15)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:39:00.071Z"
+  },
+  {
+   "id": "twin-loops",
+   "page": "/exp/",
+   "title": "twin-loops (twin-loops)",
+   "stars": 0,
+   "chosen": true,
+   "source": "exp/rows.json",
+   "updated": "2026-12-09T02:39:43.443Z"
   },
   {
    "id": "zeta-spiral",

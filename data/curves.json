@@ -24339,10 +24339,10 @@
    "createdAt": "2026-11-20T17:40:28.376Z",
    "stars": 10,
    "formula": {
-    "plain": "polyline through 43 stations, (1.925332, 1.925332) to (1.925332, 1.925332)",
+    "plain": "polyline through 222 stations, (1.925332, 1.925332) to (1.925332, 1.925332)",
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
-    "search": "polyline 43 stations from (1.925332, 1.925332) to (1.925332, 1.925332); no metric yet",
+    "search": "polyline 222 stations from (1.925332, 1.925332) to (1.925332, 1.925332); no metric yet",
     "use": "no metric yet"
    },
    "note": {
@@ -25032,10 +25032,10 @@
    "createdAt": "2026-11-20T17:40:28.420Z",
    "stars": 10,
    "formula": {
-    "plain": "polyline through 39 stations, (0, 0) to (0, 0)",
+    "plain": "polyline through 222 stations, (1.209141, 1.209141) to (1.209141, 1.209141)",
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
-    "search": "polyline 39 stations from (0, 0) to (0, 0); no metric yet",
+    "search": "polyline 222 stations from (1.209141, 1.209141) to (1.209141, 1.209141); no metric yet",
     "use": "no metric yet"
    },
    "note": {
@@ -25417,10 +25417,10 @@
    "createdAt": "2026-11-20T17:40:28.442Z",
    "stars": 10,
    "formula": {
-    "plain": "polyline through 41 stations, (2.283427, 2.283427) to (2.283427, 2.283427)",
+    "plain": "polyline through 222 stations, (2.283427, 2.283427) to (2.283427, 2.283427)",
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
-    "search": "polyline 41 stations from (2.283427, 2.283427) to (2.283427, 2.283427); no metric yet",
+    "search": "polyline 222 stations from (2.283427, 2.283427) to (2.283427, 2.283427); no metric yet",
     "use": "no metric yet"
    },
    "note": {
@@ -25956,10 +25956,10 @@
    "createdAt": "2026-11-20T17:40:28.469Z",
    "stars": 10,
    "formula": {
-    "plain": "polyline through 61 stations, (0, 0) to (0, 0)",
+    "plain": "polyline through 222 stations, (0.851045, 0.851045) to (0.851045, 0.851045)",
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
-    "search": "polyline 61 stations from (0, 0) to (0, 0); no metric yet",
+    "search": "polyline 222 stations from (0.851045, 0.851045) to (0.851045, 0.851045); no metric yet",
     "use": "no metric yet"
    },
    "note": {
@@ -26110,10 +26110,10 @@
    "createdAt": "2026-11-20T17:40:28.480Z",
    "stars": 10,
    "formula": {
-    "plain": "polyline through 55 stations, (0, 0) to (0, 0)",
+    "plain": "polyline through 222 stations, (0.316916, 0.316916) to (0.316916, 0.316916)",
     "rational": "the stations are stored as written; nothing is resampled or rounded by the export",
     "parameter": "k = 0 … station count − 1",
-    "search": "polyline 55 stations from (0, 0) to (0, 0); no metric yet",
+    "search": "polyline 222 stations from (0.316916, 0.316916) to (0.316916, 0.316916); no metric yet",
     "use": "no metric yet"
    },
    "note": {
