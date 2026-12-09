@@ -4922,3 +4922,72 @@ generator that wrote them. No sampling is needed or wanted.
 every curve is a formula, and the records carry it; splitting only on the Chebyshev clock — the
 cuts were arbitrary and one high-degree curve needed 2,001 spans; the 1e-9 rational bound — its
 rounding floor prevented the bound from ever passing.
+
+## 2026-12-08 (later still) — all 117 chosen curves are cubic chains
+
+**What landed.**
+
+- **The 49 chosen curves with no export now have one**, rebuilt from their formulae, never from
+  a sampled path: 36 hybrids (`x = C^p·P`, `y = S^q·P`) and 2 walkers and 1 mobile on the
+  projective chart `u = t/(1+t)`, so `t = ∞` is a control point and one exact rational Bézier
+  covers the whole circle; 1 mobile on `t ∈ [−1,1]`; 3 polynomial families (septic,
+  solved-crossing) from their own rows; 5 trims as the parent split in Bernstein space at the
+  record's `from`/`to`; 1 two-vane mobile sampled (its lap ends at an irrational `−√3/2`).
+- **New modules:** `app/src/lib/exact-rational.ts` (the one fraction and polynomial layer, now
+  shared with the exporter) and `app/src/lib/catalogue-family.ts` (the family formulae and the
+  projective chart). `scripts/export_cubic_chain.ts` gained the rational, sampled and polyline
+  pieces, the trim restriction and the `--chosen` route through the catalogue.
+- **The five doubles are the exception.** Their stored paths and their named params disagree by
+  4.5–25% of the figure, whichever arc is used, so their chains follow the stored drawing
+  (centripetal Catmull-Rom through its stations, `tier: sampled`) and `TODO.md` carries the
+  repair. `c-0008a`, the gothic arch, is the stored drawing too (630 spans), because the desk's
+  cut parameter was never saved — also in `TODO.md`.
+- **`/cubic-chains/`** now has a group for the chosen catalogue curves after the figures asked
+  for by name; each card shows its name and uid. 142 cards.
+
+**Checks.** `node --test tests/js/cubic-exports.test.ts tests/js/catalogue-curves.test.ts` 7/7;
+`check-pages /cubic-chains/` ok; `npm --prefix app run check` 0 errors (the same four
+pre-existing warnings elsewhere); `scripts/export_cubic_chain.ts --chosen` writes 117 pairs with
+no skip, worst error 0.0765% of the short side against a 0.1% tolerance.
+
+**Commits.** `27c04784` the 49 exports, the two new modules, the test and the docs; `22c47800`
+the page group.
+
+**Still open.** The doubles' records (TODO: repair `params` or re-cut from the matching formula);
+the gothic cut parameter (TODO: save `t` and `q`); the seven chosen variants exported before this
+session (`c-0008a` excepted) were the untrimmed parent until the trim rule landed here, so a
+re-read of any older chain is worth doing before print.
+
+## 2026-12-08 (evening) — the ledger is deduplicated, the copies say [CZ], the four pictures fixed
+
+**What landed.**
+
+- **No curve is drawn twice.** The "Chosen on the plates" grid rendered every chosen curve a second
+  time on top of its group: 259 cards for 144 curves, the same HTML `id` four times. It now lists
+  only plates with no chain, so each curve has one card (145 today, `g3pair` the only file off the
+  page and not chosen).
+- **[CZ] means a zoom, not an equal chain.** Six cards carry it — `c-0022a`, `c-0028a`, `c-0057a`,
+  `c-0057c`, `c-0058a`, `fig50c` — each sitting immediately after its parent. The operator corrected
+  three earlier marks: `c-0001a` is its own curve with offsets, `c-0057b` is the full curve
+  re-saved, Fig. 57 is the same geometry under its own speed pair.
+- **The four wrong pictures were one fault.** `c-0012a/b/c` and `c-0010b` put store-grid
+  coordinates (10⁷) into the SVG viewBox and rendered shifted out of frame; every artboard is
+  written in millimetres now (`viewBox="0 0 w h"`), with the exact store-grid controls kept in the
+  JSON.
+- **The zeta walk is exported** (24 rational turns, 25 stations, one cubic per step) and listed with
+  its 10/10; Figs 48, 51–54 and 57 were added, and Fig. 13 and the family pairs stay.
+- **`/exp-survey/` rates through the database.** The card's row is one `FigureNote`, the candidate's
+  roots spec travels in `source` (cap raised to 1000 bytes), `/exp/` rebuilds the chosen survey
+  curves from those rows, and `exp/starred.json` is no longer read.
+
+**Checks.** `node --test tests/js/cubic-exports.test.ts tests/js/catalogue-curves.test.ts` 8/8;
+`check-pages /cubic-chains/ /exp/ /exp-survey/` ok; `npm --prefix app run check` 0 errors (the same
+four pre-existing warnings); a survey click measured posting to `/api/figure-notes` only.
+
+**Commits.** `82e5d860` the zeta walk and Figs 47–57; `e280e4c6` dedup, [CZ], mm artboard;
+`230cd056` [CZ] on zooms only; `f4e1cc88` the survey row and fig14.
+
+**Still open.** The five doubles' records contradict their params (chains follow the drawing,
+`TODO.md`); the gothic arch's cut parameter is not stored (`TODO.md`); the rational chains' 0.1% is
+measured at 65 points per span, not proved; `/api/exp-star` and `exp/starred.json` are unused and
+named for retirement; figure numbers are to be redone at the end.

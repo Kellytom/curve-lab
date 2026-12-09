@@ -1434,13 +1434,13 @@ cubic export from the second, so the two figures are different curves (their box
 103,744 tall). The algebra says `4uv³` is right; fix the rule, re-run `/chebyshev/` Fig. 50 and
 the export in one commit, and say which figure the record follows.
 
-## Deferred — /exp-survey/'s old star file — 2026-12-08
+## Deferred — retire `/api/exp-star` and `exp/starred.json` — 2026-12-08
 
-The survey page now saves with the shared `FigureChoice` row (`FigureNote`, or a `Note` when the
-uid is a catalogue curve), so the page no longer posts to `/api/exp-star`. The old route and
-`exp/starred.json` remain, and `/exp/`'s "starred on /exp-survey/" section still reads that file;
-it is now stale. Retire the file and point `/exp/` at the chosen rows, or keep both and say which
-is the record.
+The survey now saves one `FigureNote` row per figure (`source` carries the candidate's roots spec)
+and `/exp/` rebuilds the "starred in the survey" section from those rows, so the old route and file
+are unused. They are left in place because deleting a route is coordinated (`RESPONSIBILITIES-int`
+§4). First step: grep for `exp-star` and `starred.json` once more, then delete the route and the
+file in one commit and say which record was kept.
 
 ## Deferred — the five doubles' stored path and their formula disagree — 2026-12-08
 
