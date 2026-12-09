@@ -114,6 +114,14 @@ app/public/plates-rgba/
 app/public/plates-web/*.png
 app/public/figures/*.png
 
+# Derived curve pictures the pages have been using: ignored at the operator's word
+# (2026-12-08: "they can be ignored for now until we finish making them nicer"). The records and the
+# generators are the record; a build step will regenerate these when the pictures are settled.
+#   curves         scripts/curve_png.mjs (one figure per curve, the HUD picture)
+#   hybrid-figures scripts/hybrid_figures.mjs
+app/public/curves/*.png
+app/public/hybrid-figures/*.svg
+
 # the operator's own chat history, for /said/ only
 data/said.json
 data/said-deep2.json
