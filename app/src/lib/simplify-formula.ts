@@ -1,19 +1,19 @@
 /**
- * app/src/lib/simplify-formula.ts — the card's formula in readable numbers.
+ * app/src/lib/simplify-formula.ts — the card's formula, written smaller.
  *
- * The operator, 2026-12-09: "we need to get control of some of these numbers... way too
- * big", pointing at `x(t) = −363/25t + 2178/25t² − 3146/15t³ …` for c-0002 euler-hook
- * (also Figs 29, 32, 49). Two buttons:
+ * Two operations, both display-only; the exact fraction formula stays in the export's JSON:
  *
- *   simplify c — the coefficients as decimals, every term kept;
- *   simplify f — the smallest terms dropped as well, with the count stated.
+ *   [simplify c]  one scalar × integers when the common denominator is modest (exact),
+ *                 decimals otherwise;
+ *   [simplify f]  the formula refactored: terms are dropped only while the drawn curve
+ *                 stays within 5% of its short side, in exact fractions. The caller draws
+ *                 that formula's curve in red behind the black original.
  *
- * This changes the DISPLAY only. The exact fraction formula stays in the export's JSON and
- * in the card's own data; nothing here is written back.
+ * The operator, 2026-12-09: "simplify f should actually simplify the formula, not make it
+ * decimal. the refactored formula can be in red behind the black line. some error is fine."
  */
 
 export interface Term {
-  /** the coefficient, as a number (the exact text is lost here on purpose) */
   coef: number;
   power: number;
 }
@@ -22,42 +22,32 @@ export interface Simplified {
   text: string;
   kept: number;
   total: number;
-  /** the terms the simplified text is made of, for measuring what the change costs */
+  /** the terms the text is made of, for drawing and measuring */
   terms: Term[];
-  /** for [simplify f]: the largest dropped term as a share of the largest term kept or dropped */
-  largestDroppedShare?: number;
-  /** for [simplify c]: the exact form is one scalar times integers; no term changed */
+  /** true for the exact scalar form and the exact refactor */
   exact?: boolean;
-  /** the scalar's denominator, when the exact form was used */
+  /** the scalar's denominator, when [simplify c] used the exact form */
   scalar?: string;
 }
 
 const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-
 const superscript = (n: number): string => (n === 0 ? "" : n === 1 ? "t" : `t${[...String(n)].map((d) => SUP[Number(d)]).join("")}`);
 
-/**
- * Read a monomial sum written the way the cards print it — unicode minus,
- * superscripts, `a/b t^n`, no multiplication sign. Anything else (a ratio, an
- * integral, an even-odd form) returns null: the buttons then say so rather than
- * printing a wrong simplification.
- */
+/** split `x(t) = …` into a monomial sum; null when the formula is a ratio, an integral, etc. */
 export function parseMonomial(text: string): Term[] | null {
   if (!text) return null;
-  // the card prints `x(t) = …` or `x = …`; the label is not part of the formula
   const raw = text.trim().replace(/^[xy]\s*(?:\(\s*t\s*\))?\s*=\s*/, "");
   if (/[()=∫Σ]|cos|sin|\bw\b|\bu\b|[ₖ]/.test(raw)) return null;
-  // the cards have printed "+ -12t" in the past; the two signs are one minus
+  // the cards once printed "+ -12t"; the two signs are one minus
   const s = raw.replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/\+-/g, "-");
   if (!s) return null;
-  const chunks = s.split(/(?=[+-])/).filter(Boolean);
   const terms: Term[] = [];
-  for (const chunk of chunks) {
+  for (const chunk of s.split(/(?=[+-])/).filter(Boolean)) {
     const sign = chunk.startsWith("-") ? -1 : 1;
     const body = chunk.replace(/^[+-]/, "");
-    const match = /^(\d+(?:\/\d+)?|\d*\.\d+)?(?:·|\*)?(t(?:\^(\d+)|([⁰¹²³⁴⁵⁶⁷⁸⁹]+))?)?$/.exec(body);
-    if (!match || body === "") return null;
-    const [, coefText, tText, caret, sup] = match;
+    const m = /^(\d+(?:\/\d+)?|\d*\.\d+)?(?:·|\*)?(t(?:\^(\d+)|([⁰¹²³⁴⁵⁶⁷⁸⁹]+))?)?$/.exec(body);
+    if (!m || body === "") return null;
+    const [, coefText, tText, caret, sup] = m;
     if (coefText === undefined && tText === undefined) return null;
     let coef = 1;
     if (coefText) {
@@ -76,12 +66,9 @@ export function parseMonomial(text: string): Term[] | null {
   return terms.length ? terms : null;
 }
 
-const numberText = (v: number, digits: number): string => {
-  const rounded = Number(Math.abs(v).toFixed(digits));
-  return String(rounded);
-};
+const numberText = (v: number, digits: number): string => String(Number(Math.abs(v).toFixed(digits)));
 
-/** render terms in the card's own style: unicode minus, " + ", superscripts */
+/** render numeric terms in the card's style: unicode minus, " + ", superscript powers */
 export function renderMonomial(terms: Term[], digits = 3): string {
   let out = "";
   terms.forEach((term, i) => {
@@ -92,56 +79,35 @@ export function renderMonomial(terms: Term[], digits = 3): string {
   return out || "0";
 }
 
-/** every term kept, coefficients as decimals */
+/** [simplify c] fallback: every term kept, coefficients as decimals */
 export function simplifyCoefficients(text: string, digits = 3): Simplified | null {
   const terms = parseMonomial(text)?.filter((t) => t.coef !== 0);
   if (!terms || !terms.length) return null;
   return { text: renderMonomial(terms, digits), kept: terms.length, total: terms.length, terms };
 }
 
-/**
- * Drop the terms smaller than `share` of the largest, then show decimals.
- * The largest term is always kept, so a formula never simplifies to nothing.
- */
-export function simplifyTerms(text: string, share = 0.01, digits = 3): Simplified | null {
-  const parsed = parseMonomial(text)?.filter((t) => t.coef !== 0);
-  if (!parsed || !parsed.length) return null;
-  const max = Math.max(...parsed.map((t) => Math.abs(t.coef)));
-  if (!(max > 0)) return null;
-  const kept = parsed.filter((t) => Math.abs(t.coef) >= share * max);
-  const dropped = parsed.filter((t) => Math.abs(t.coef) < share * max);
-  if (!kept.length) kept.push(parsed.reduce((a, b) => (Math.abs(a.coef) >= Math.abs(b.coef) ? a : b)));
-  return {
-    text: renderMonomial(kept, digits),
-    kept: kept.length,
-    total: parsed.length,
-    terms: kept,
-    largestDroppedShare: dropped.length ? Math.max(...dropped.map((t) => Math.abs(t.coef))) / max : 0,
-  };
-}
+// ---------------------------------------------------------------- exact fractions
 
-
-// ---------------------------------------------------------------- the exact scalar form
-
-interface ExactTerm {
+export interface ExactTerm {
   n: bigint;
   d: bigint;
   power: number;
 }
 
-const int = (v: string): bigint => BigInt(v);
 const bigGcd = (a: bigint, b: bigint): bigint => (b ? bigGcd(b, a % b) : a < 0n ? -a : a);
 const bigLcm = (a: bigint, b: bigint): bigint => (a / bigGcd(a, b)) * b;
+const reduce = (n: bigint, d: bigint): [bigint, bigint] => {
+  const g = bigGcd(n, d);
+  return [n / g, d / g];
+};
 
-/**
- * Read a monomial with exact rational coefficients. A decimal coefficient returns null:
- * a decimal is a sample of a fraction, and this form is about being exact.
- */
+/** exact rational monomial; a decimal coefficient returns null, because a decimal is a sample */
 export function parseMonomialExact(text: string): ExactTerm[] | null {
   if (!text) return null;
   const raw = text.trim().replace(/^[xy]\s*(?:\(\s*t\s*\))?\s*=\s*/, "");
   if (/[()=∫Σ.]|cos|sin|\bw\b|\bu\b|[ₖ]/.test(raw)) return null;
   const s = raw.replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/\+-/g, "-");
+  if (!s) return null;
   const out: ExactTerm[] = [];
   for (const chunk of s.split(/(?=[+-])/).filter(Boolean)) {
     const sign = chunk.startsWith("-") ? -1n : 1n;
@@ -149,12 +115,13 @@ export function parseMonomialExact(text: string): ExactTerm[] | null {
     const m = /^(\d+(?:\/\d+)?)?(?:·|\*)?(t(?:\^(\d+)|([⁰¹²³⁴⁵⁶⁷⁸⁹]+))?)?$/.exec(body);
     if (!m || body === "") return null;
     const [, coefText, tText, caret, sup] = m;
+    if (coefText === undefined && tText === undefined) return null;
     let n = 1n;
     let d = 1n;
     if (coefText) {
       const [a, b] = coefText.split("/");
-      n = int(a);
-      d = b ? int(b) : 1n;
+      n = BigInt(a);
+      d = b ? BigInt(b) : 1n;
     }
     let power = 0;
     if (tText) {
@@ -167,17 +134,23 @@ export function parseMonomialExact(text: string): ExactTerm[] | null {
   return out.length ? out : null;
 }
 
+export function renderExactTerms(terms: ExactTerm[]): string {
+  let out = "";
+  terms.forEach((term, i) => {
+    const [n, d] = reduce(term.n < 0n ? -term.n : term.n, term.d);
+    const pow = superscript(term.power);
+    const body = `${d === 1n && n === 1n && term.power > 0 ? "" : d === 1n ? n.toString() : `${n}/${d}`}${pow}`;
+    if (i === 0) out += (term.n < 0n ? "−" : "") + body;
+    else out += (term.n < 0n ? " − " : " + ") + body;
+  });
+  return out || "0";
+}
+
 /**
- * Write the same curve as one scalar times integer coefficients — exact, no approximation.
- * Used only when the common denominator is modest: a scalar of 1/126,000 with terms in the
- * millions is not simpler, and the decimals are then the readable form.
+ * [simplify c]: one scalar times integer coefficients — exact. Used only when the scalar
+ * is modest; 1/126,000 with terms in the millions is not simpler than the fractions.
  */
-export function simplifyScalar(
-  text: string,
-  maxDenominator = 1000n,
-  maxInteger = 5000n,
-  digits = 3,
-): Simplified | null {
+export function simplifyScalar(text: string, maxDenominator = 1000n, maxInteger = 5000n, digits = 3): Simplified | null {
   const exact = parseMonomialExact(text);
   if (!exact) return null;
   const terms = exact.filter((t) => t.n !== 0n);
@@ -185,16 +158,81 @@ export function simplifyScalar(
   const L = terms.reduce((acc, t) => bigLcm(acc, t.d), 1n);
   if (L <= 1n || L > maxDenominator) return null;
   const integers = terms.map((t) => ({ n: t.n * (L / t.d), d: 1n, power: t.power }));
-  const maxInt = integers.reduce((m, t) => (t.n < 0n ? -t.n : t.n) > m ? (t.n < 0n ? -t.n : t.n) : m, 0n);
+  const maxInt = integers.reduce((m, t) => {
+    const a = t.n < 0n ? -t.n : t.n;
+    return a > m ? a : m;
+  }, 0n);
   if (maxInt > maxInteger) return null;
   const numeric: Term[] = integers.map((t) => ({ coef: Number(t.n), power: t.power }));
-  const body = renderMonomial(numeric, digits);
   return {
-    text: `1/${L} · (${body})`,
+    text: `1/${L} · (${renderMonomial(numeric, digits)})`,
     kept: terms.length,
     total: terms.length,
     terms: numeric,
     exact: true,
     scalar: L.toString(),
   };
+}
+
+/**
+ * [simplify f]: drop terms only while the curve stays inside an allowance, in exact fractions.
+ * Coefficient size is not a safe guide: on the fourth-power family a term at 1% of the largest
+ * moves the curve by hundreds of thousands of percent through cancellation. The default
+ * allowance is 5% of the short side ("some error is fine").
+ */
+export interface Refactor {
+  x: ExactTerm[];
+  y: ExactTerm[];
+  /** the largest movement at the end, in model units */
+  cost: number;
+  dropped: number;
+  total: number;
+}
+
+export function refactorByError(
+  xTerms: ExactTerm[],
+  yTerms: ExactTerm[],
+  domain: [number, number],
+  size: number,
+  tolerance = 0.05,
+  samples = 300,
+): Refactor | null {
+  if (!(size > 0)) return null;
+  const val = (t: ExactTerm): number => Number(t.n) / Number(t.d);
+  const x0 = xTerms.filter((t) => t.n !== 0n);
+  const y0 = yTerms.filter((t) => t.n !== 0n);
+  if (!x0.length || !y0.length) return null;
+  const at = (terms: ExactTerm[], t: number): number => terms.reduce((s, k) => s + val(k) * Math.pow(t, k.power), 0);
+  const ts = Array.from({ length: samples + 1 }, (_, i) => domain[0] + ((domain[1] - domain[0]) * i) / samples);
+  const costOf = (kx: ExactTerm[], ky: ExactTerm[]): number => {
+    let worst = 0;
+    for (const t of ts) {
+      const dx = at(x0, t) - at(kx, t);
+      const dy = at(y0, t) - at(ky, t);
+      worst = Math.max(worst, Math.hypot(dx, dy));
+    }
+    return worst;
+  };
+  let keepX = [...x0];
+  let keepY = [...y0];
+  let current = 0;
+  while (keepX.length + keepY.length > 2) {
+    let best: { axis: "x" | "y"; index: number; cost: number } | null = null;
+    for (const axis of ["x", "y"] as const) {
+      const list = axis === "x" ? keepX : keepY;
+      for (let i = 0; i < list.length; i++) {
+        const next = list.filter((_, k) => k !== i);
+        const cost = axis === "x" ? costOf(next, keepY) : costOf(keepX, next);
+        if (!best || cost < best.cost) best = { axis, index: i, cost };
+      }
+    }
+    if (!best || best.cost > tolerance * size) break;
+    if (best.axis === "x") keepX = keepX.filter((_, k) => k !== best!.index);
+    else keepY = keepY.filter((_, k) => k !== best!.index);
+    current = best.cost;
+  }
+  const total = x0.length + y0.length;
+  const kept = keepX.length + keepY.length;
+  if (kept === total) return null; // nothing could be dropped inside the allowance
+  return { x: keepX, y: keepY, cost: current, dropped: total - kept, total };
 }

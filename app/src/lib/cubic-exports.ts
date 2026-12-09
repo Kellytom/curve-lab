@@ -27,6 +27,8 @@ export interface CubicExport {
   formula: { x: string; y: string; box: string };
   /** the drawn curve's box in model units, for measuring what a formula change costs */
   box?: { x0: number; y0: number; x1: number; y1: number; width: number; height: number };
+  /** a square window on the model, when the export is a [CZ] zoom */
+  view?: { x: number; y: number; side: number };
   note?: string;
   spans: number;
   chains: ExportChain[];
@@ -146,7 +148,7 @@ interface ChainJson {
   chain?: { spans?: number; worstPercentOfReference?: number };
   chains?: Array<{ name?: string; referenceSize?: number; spanRule?: unknown; chain?: { spans?: number; worstPercentOfReference?: number } }>;
   deviation?: { maxRelativeToSize?: number; note?: string };
-  svg?: { widthMm?: number; heightMm?: number };
+  svg?: { widthMm?: number; heightMm?: number; view?: { x?: number; y?: number; side?: number } };
   figure?: string;
 }
 
@@ -265,6 +267,9 @@ function exportFor(id: string, exportDir = "out/chebyshev"): CubicExport {
         box: j.formula?.box ?? "",
       },
       box: j.box,
+      view: j.svg?.view && Number.isFinite(j.svg.view.x) && Number.isFinite(j.svg.view.y) && Number.isFinite(j.svg.view.side)
+        ? { x: Number(j.svg.view.x), y: Number(j.svg.view.y), side: Number(j.svg.view.side) }
+        : undefined,
       note: j.note,
       spans: j.spansTotal ?? chains.reduce((s, c) => s + c.spans, 0),
       chains,

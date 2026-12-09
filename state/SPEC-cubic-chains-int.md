@@ -243,12 +243,15 @@ rule's set. The API follows: `/api/cubic-chain/` and `/api/cubic-chain-simple/`.
   to `simplify c`, `simplify f` or `exact`; the choice is stored in `localStorage` under
   `cubic-simple-mode` and restored on load. Check: the browser run applies `c`, reloads and finds
   the same text, then restores `exact`.
-- [x] **`[simplify f]` states its cost, not only its count.** The readout names the largest dropped
-  term as a share of the largest **and** measures how far the drawn curve moves, as a share of its
-  own short side; at 0.1% or more it adds "a coarser curve, not the same one". Measured across the
-  exports: rounding the coefficients is under 0.05% on 136 of 152 axes, while dropping terms is
-  under 0.05% on **none** — the cheapest is 2.19%, c-0002 moves 40.94%. Check:
-  `simplify-formula.test.ts` pins the term share; the browser run reads both sentences on c-0002.
+- [x] **`[simplify f]` refactors the formula, and the refactored curve is red behind the black.**
+  It drops terms only while the drawn curve stays within **5%** of its short side, keeps exact
+  fractions, and the card draws that formula's curve in red (`#d62728`) behind the black original;
+  the readout states the movement. Measured: only 13 of 102 formulas can lose a term even at 5%
+  (14b 0.25%, 14c 0.86%, comp-t6g-t8g 0.98%); the median first drop costs over 1,000%, so most
+  formulas, c-0002 included, are refused with that sentence. Check:
+  `tests/js/simplify-formula.test.ts` (a term dropped inside the allowance, nothing dropped when it
+  cannot be afforded, exact fractions kept); the browser run reads 14b (2 of 22 terms, 2.08%, one
+  red path), c-0019 (1 of 14, 4.88%) and c-0002 (refused, no red path).
 
 ## The derivative is not the formula — 2026-12-09
 

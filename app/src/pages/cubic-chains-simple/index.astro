@@ -268,15 +268,19 @@ const { groups, choosePages, notes, elsewhere, platesWithoutChain, platesCount, 
       <code>1/15 · (−120t + 720t² − …)</code> — and otherwise writes the coefficients as decimals.
       The limits are lcm ≤ 1,000 and largest integer ≤ 5,000: 16 axes on 10 cards take the exact
       form today, and the readout says "exact: the same curve" there.
-      <strong>[simplify f]</strong> drops the terms under 1% of the largest.
+      <strong>[simplify f]</strong> refactors the formula: it drops terms only while the drawn
+      curve stays within <strong>5%</strong> of its short side, keeps the exact fractions, and draws
+      that formula's curve in <strong>red behind the black</strong>. The measured fact: only
+      <strong>13 of 102</strong> formulas can lose a term even at 5% — the cheapest are
+      <code>14b</code> at 0.25%, <code>14c</code> at 0.86%, <code>comp-t6g-t8g</code> at 0.98% —
+      and the median first drop costs over 1,000%, because the coefficients cancel. So most
+      formulas, <code>c-0002</code> among them, are refused and the card says so; the red curve
+      appears only where there is something it can afford to lose.
       The readout measures the movement of the drawn curve over the parameter interval, both axes,
-      as a share of its short side. The measured facts: rounding is under 0.05% on <strong>136 of
-      152</strong> axes, so <code>c</code> is safe almost everywhere; dropping terms is under 0.05%
-      on <strong>none</strong> — cheapest 2.19% (<code>comp-t6g-y5</code>,
-      <code>composed-t6-g-t7-c-1-2</code>), and <code>c-0002</code> moves <strong>40.94%</strong>.
-      So <code>f</code> is a sketch tool, and the readout says "a coarser curve, not the same one"
-      when it costs 0.1% or more. The row above the ledger applies <code>c</code>, <code>f</code>
-      or <code>exact</code> to every readable card and remembers the choice.
+      as a share of its short side. Rounding (the decimal form of <code>c</code>) is under 0.05% on
+      <strong>136 of 152</strong> axes, so <code>c</code> is safe almost everywhere.
+      The row above the ledger applies <code>c</code>, <code>f</code> or <code>exact</code> to every
+      readable card and remembers the choice.
     </p>
     <p>
       A formula that is not a monomial (an integral, a ratio, the even-odd form) hides the two

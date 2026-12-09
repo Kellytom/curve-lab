@@ -1,16 +1,19 @@
 // /cubic-chains-simple/: the two formula buttons on every card, and the row that applies
 // one of them to the whole page.
 //
-//   [simplify c]  the coefficients as decimals, every term kept;
-//   [simplify f]  the smallest terms dropped as well, with its measured cost.
+//   [simplify c]  one scalar × integers when the denominator is modest (exact), else decimals;
+//   [simplify f]  the formula refactored — terms are dropped only while the curve stays
+//                 inside 0.5% of its short side, in exact fractions — and that formula's
+//                 curve is drawn in red behind the black original.
 //
 // The card's formula is display only; the exact fractions stay in the export's JSON.
-// The maths is app/src/lib/simplify-formula.ts, and this file wires the buttons.
 import {
   parseMonomial,
+  parseMonomialExact,
+  refactorByError,
+  renderExactTerms,
   simplifyCoefficients,
   simplifyScalar,
-  simplifyTerms,
   type Simplified,
   type Term,
 } from "../lib/simplify-formula.ts";
@@ -23,7 +26,6 @@ interface Axis {
   exact: string;
   orig: Term[] | null;
   out: Simplified | null;
-  /** [simplify c] produced the exact scalar form, not decimals */
   scalarForm: boolean;
   scalar?: string;
 }
@@ -37,6 +39,8 @@ interface State {
 }
 
 const MODE_KEY = "cubic-simple-mode";
+const NS = "http://www.w3.org/2000/svg";
+const TOLERANCE = 0.05; // 5% of the short side: "some error is fine"
 const states = new WeakMap<HTMLElement, State>();
 
 function cardState(card: HTMLElement): State | null {
@@ -73,6 +77,72 @@ function domainOf(card: HTMLElement): [number, number] {
   return hi > lo ? [lo, hi] : [0, 1];
 }
 
+/** the same model-units-to-millimetres map the exporter used on this artboard */
+function artboard(card: HTMLElement): { toMM: (x: number, y: number) => [number, number] } | null {
+  const box = (card.dataset.box ?? "").split(",").map(Number);
+  const view = (card.dataset.view ?? "").split(",").map(Number);
+  let x0: number;
+  let y0: number;
+  let w: number;
+  let h: number;
+  if (view.length === 3 && view.every((v) => Number.isFinite(v)) && view[2] > 0) {
+    x0 = view[0] - view[2] / 2;
+    y0 = view[1] - view[2] / 2;
+    w = view[2];
+    h = view[2];
+  } else if (box.length === 4 && box.every((v) => Number.isFinite(v))) {
+    x0 = box[0];
+    y0 = box[1];
+    w = box[2];
+    h = box[3];
+  } else {
+    return null;
+  }
+  const pad = Math.max(w, h) * 0.02;
+  const vb = [x0 - pad, y0 - pad, w + 2 * pad, h + 2 * pad];
+  const k = 100 / Math.max(vb[2], vb[3]);
+  return { toMM: (x: number, y: number) => [(x - vb[0]) * k, (y - vb[1]) * k] };
+}
+
+const f2 = (v: number): string => Number(v.toFixed(3)).toString();
+
+/** the refactored formula's curve, in the artboard's millimetre units */
+function redPath(xTerms: Term[], yTerms: Term[], domain: [number, number], toMM: (x: number, y: number) => [number, number]): string {
+  const N = 400;
+  let d = "";
+  for (let i = 0; i <= N; i++) {
+    const t = domain[0] + ((domain[1] - domain[0]) * i) / N;
+    const [mx, my] = toMM(evalTerms(xTerms, t), evalTerms(yTerms, t));
+    d += `${i ? "L" : "M"} ${f2(mx)} ${f2(my)} `;
+  }
+  return d.trim();
+}
+
+function removeRed(card: HTMLElement): void {
+  for (const p of Array.from(card.querySelectorAll(".chain-refactor"))) p.remove();
+}
+
+/** draw the refactored formula behind the black chain; remove it when the mode is off */
+function drawRed(card: HTMLElement, xTerms: Term[], yTerms: Term[], domain: [number, number]): void {
+  removeRed(card);
+  const map = artboard(card);
+  const svg = card.querySelector<SVGSVGElement>(".chain-svg svg");
+  const group = svg?.querySelector("g");
+  if (!map || !svg || !group) return;
+  const d = redPath(xTerms, yTerms, domain, map.toMM);
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("class", "chain-refactor");
+  path.setAttribute("d", d);
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", "#d62728");
+  path.setAttribute("stroke-width", "0.705556");
+  path.setAttribute("stroke-linecap", "round");
+  path.setAttribute("stroke-linejoin", "round");
+  // behind the black chain, in front of the blue previous chain
+  const black = group.querySelector("path:not(.chain-underlay):not(.chain-refactor)");
+  group.insertBefore(path, black);
+}
+
 /** how far the drawn curve moves, in model units, across both axes */
 function curveCost(axes: Axis[], domain: [number, number]): number {
   let cost = 0;
@@ -85,6 +155,59 @@ function curveCost(axes: Axis[], domain: [number, number]): number {
   return cost;
 }
 
+/** split a card's two formulae into their labels and bodies */
+function parts(state: State): Array<{ prefix: string; body: string }> {
+  return state.codes.slice(0, 2).map((_, i) => {
+    const label = /^(\s*[xy]\s*(?:\(\s*t\s*\))?\s*=)\s*/i.exec(state.exact[i]);
+    return { prefix: label ? `${label[1]} ` : "", body: label ? state.exact[i].slice(label[0].length) : state.exact[i] };
+  });
+}
+
+/** [simplify f]: refactor by measured curve error, draw the result in red */
+function applyRefactor(card: HTMLElement, state: State, readout: HTMLElement | null): void {
+  const p = parts(state);
+  const exact = p.map((a) => parseMonomialExact(a.body));
+  const size = Number(card.dataset.modelSize) || 0;
+  const domain = domainOf(card);
+  const restore = () => {
+    state.codes.slice(0, 2).forEach((code, i) => (code.textContent = state.exact[i]));
+  };
+  if (!exact[0] || !exact[1]) {
+    restore();
+    removeRed(card);
+    if (readout) {
+      readout.hidden = false;
+      readout.textContent = "this formula is not an exact monomial; the red curve is not drawn, and the formula is unchanged";
+    }
+    return;
+  }
+  const ref = size > 0 ? refactorByError(exact[0], exact[1], domain, size, TOLERANCE) : null;
+  if (!ref) {
+    restore();
+    removeRed(card);
+    if (readout) {
+      readout.hidden = false;
+      readout.textContent =
+        size > 0
+          ? "no term can be dropped within 5% of the short side; the formula is unchanged and no red curve is drawn"
+          : "the curve's size is not in the file, so the refactor cannot be measured";
+    }
+    return;
+  }
+  state.codes[0].textContent = p[0].prefix + renderExactTerms(ref.x);
+  state.codes[1].textContent = p[1].prefix + renderExactTerms(ref.y);
+  const numeric = (ts: typeof ref.x): Term[] => ts.map((t) => ({ coef: Number(t.n) / Number(t.d), power: t.power }));
+  drawRed(card, numeric(ref.x), numeric(ref.y), domain);
+  if (readout) {
+    const percent = (100 * ref.cost) / size;
+    readout.hidden = false;
+    readout.textContent =
+      `both axes: removed ${ref.dropped} of ${ref.total} terms, exact fractions; the red curve is that formula, ` +
+      `behind the black; it moves ${percent.toFixed(2)}% of its short side (the allowance is 5%); ` +
+      `the exact fraction formula is in the JSON`;
+  }
+}
+
 function apply(card: HTMLElement, state: State): void {
   const readout = card.querySelector<HTMLElement>(".chain-simplified");
   const cBtn = state.buttons.find((b) => b.dataset.action === "c");
@@ -94,55 +217,45 @@ function apply(card: HTMLElement, state: State): void {
 
   if (!state.c && !state.f) {
     state.codes.slice(0, 2).forEach((code, i) => (code.textContent = state.exact[i]));
+    removeRed(card);
     if (readout) {
       readout.hidden = true;
       readout.textContent = "";
     }
     return;
   }
+  if (state.f) {
+    applyRefactor(card, state, readout);
+    return;
+  }
 
+  // [simplify c]: exact scalar where the denominator is modest, decimals otherwise
   const axes: Axis[] = [];
   let kept = 0;
   let total = 0;
   let failed = 0;
   const scalars: string[] = [];
   state.codes.slice(0, 2).forEach((code, i) => {
-    const exact = state.exact[i];
-    // the card prints `x(t) = …`; the label is kept, the body is what is simplified
-    const label = /^(\s*[xy]\s*(?:\(\s*t\s*\))?\s*=)\s*/i.exec(exact);
-    const prefix = label ? `${label[1]} ` : "";
-    const body = label ? exact.slice(label[0].length) : exact;
+    const { prefix, body } = parts(state)[i];
     const orig = parseMonomial(body);
-    // [simplify c] first tries the exact scalar form; only a modest scalar is accepted.
-    // [simplify f] always drops terms, so it is a decimal sketch by construction.
-    let out: Simplified | null = state.f ? simplifyTerms(body) : simplifyScalar(body);
+    let out: Simplified | null = simplifyScalar(body) ?? simplifyCoefficients(body);
     const scalarForm = Boolean(out?.exact);
-    if (!out) out = state.f ? simplifyTerms(body) : simplifyCoefficients(body);
     if (!orig || !out) {
-      code.textContent = exact;
+      code.textContent = state.exact[i];
       failed += 1;
-      axes.push({ code, prefix, exact, orig: null, out: null, scalarForm: false });
+      axes.push({ code, prefix, exact: state.exact[i], orig: null, out: null, scalarForm: false });
       return;
     }
     if (scalarForm && out.scalar) scalars.push(out.scalar);
     code.textContent = prefix + out.text;
     kept += out.kept;
     total += out.total;
-    axes.push({ code, prefix, exact, orig, out, scalarForm, scalar: out.scalar });
+    axes.push({ code, prefix, exact: state.exact[i], orig, out, scalarForm, scalar: out.scalar });
   });
 
   if (!readout) return;
-  const size = Number(card.dataset.modelSize) || 0;
-  let costText = "";
-  if (size > 0) {
-    const percent = (100 * curveCost(axes, domainOf(card))) / size;
-    costText = `the curve moves by ${percent.toFixed(2)}% of its short side`;
-    if (state.f && percent >= 0.1) costText += " — a coarser curve, not the same one";
-  } else {
-    costText = "the curve's size is not in the file, so the cost cannot be measured";
-  }
   const exactAxes = axes.filter((a) => a.scalarForm).length;
-  if (!state.f && exactAxes === 2) {
+  if (exactAxes === 2) {
     readout.hidden = false;
     readout.textContent =
       `every term kept, exact: the same curve, written as one scalar × integers` +
@@ -151,10 +264,14 @@ function apply(card: HTMLElement, state: State): void {
       (failed ? ` — ${failed} axis could not be read as a monomial and is unchanged` : "");
     return;
   }
-  const what = state.f ? `both axes: kept ${kept} of ${total} terms` : "every term kept";
+  const size = Number(card.dataset.modelSize) || 0;
+  const costText =
+    size > 0
+      ? `the drawn curve moves by ${((100 * curveCost(axes, domainOf(card))) / size).toFixed(2)}% of its short side`
+      : "the curve's size is not in the file, so the cost cannot be measured";
   readout.hidden = false;
   readout.textContent =
-    `${what}${!state.f && exactAxes ? " (one axis exact as a scalar × integers)" : ""}, coefficients to 3 decimals; ${costText}; the exact fraction formula is in the JSON` +
+    `every term kept${exactAxes ? " (one axis exact as a scalar × integers)" : ""}, coefficients to 3 decimals; ${costText}; the exact fraction formula is in the JSON` +
     (failed ? ` — ${failed} axis could not be read as a monomial and is unchanged` : "");
 }
 
@@ -166,8 +283,7 @@ const cardStates = new Map<HTMLElement, State>();
 for (const card of cards) {
   const state = cardState(card);
   if (!state) continue;
-  if (!state.exact.some((t) => simplifyCoefficients(t) !== null)) {
-    // an integral, a ratio or the even-odd form: no dead buttons on the card
+  if (!state.exact.some((t) => parseMonomial(t) !== null)) {
     const group = state.buttons[0]?.closest<HTMLElement>(".chain-simplify-group");
     if (group) group.hidden = true;
     for (const button of state.buttons) {
@@ -198,8 +314,8 @@ function applyAll(mode: Mode): void {
       mode === "none"
         ? `the exact fractions · ${readable} of ${cards.length} formulas can be simplified`
         : mode === "c"
-          ? `every coefficient as a decimal · ${readable} of ${cards.length} formulas`
-          : `the small terms dropped · ${readable} of ${cards.length} formulas`;
+          ? `every coefficient as a scalar or decimal · ${readable} of ${cards.length} formulas`
+          : `the formula refactored, red behind black · ${readable} of ${cards.length} formulas`;
   }
 }
 
