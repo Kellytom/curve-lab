@@ -516,9 +516,11 @@ crossings and both turn counts live; a saved curve is its three drivers in
   coordinates (degree ≥ 4) are affine or bent Chebyshev, against controls that pass; in the
   Chebyshev basis our positions are dense sums, not single terms. The catalogue is exact **PH**
   curves: all 220 speed pairs satisfy `x′² + y′² = (u² + v²)²`, and 90 of them are station-form
-  (both speeds a scalar times rational linear factors). A Chebyshev curve is the integral of its own
-  speed pair and is never PH, because `a⁴ + b⁴` is never a square. The integration rules are the
-  powers of the complex speed; only the square keeps a polynomial speed. The analysis, its controls
+  (both speeds a scalar times rational linear factors). A Chebyshev curve is a position,
+  `(T_a(t), T_b(t))`; its derivative is `(a·U_{a−1}, b·U_{b−1})`, and it is never PH because
+  `a⁴ + b⁴` is never a square. The derivative comes from the curve; it never defines it. The
+  integration rules are the powers of the complex speed; only the square keeps a polynomial speed.
+  The analysis, its controls
   and its report: `state/CHEBYSHEV-ANALYSIS-int.md`; the rules and their figures: `/chebyshev/` §14.
 
 

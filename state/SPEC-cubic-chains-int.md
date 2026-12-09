@@ -238,6 +238,23 @@ rule's set. The API follows: `/api/cubic-chain/` and `/api/cubic-chain-simple/`.
   under 0.05% on **none** — the cheapest is 2.19%, c-0002 moves 40.94%. Check:
   `simplify-formula.test.ts` pins the term share; the browser run reads both sentences on c-0002.
 
+## The derivative is not the formula — 2026-12-09
+
+The operator: "you keep confusing the derivative and the curve. the derivative is by definition
+derivative, meaning coming from something else."
+
+- [x] **The curve is x(t), y(t) and an origin; the derivative comes from it.** A card prints the
+  position, never `x′`, `y′` or an integral standing in for the curve.
+- [x] **PH is a property of the derivative.** A PH curve's derivative factors as `x′ = u² − v²`,
+  `y′ = 2uv`, so the speed `u² + v²` is a perfect square and arc length and offset are exact. The
+  pair is derived from the curve; choosing it first is a construction method, not a definition.
+- [x] **The PH figures print their position.** 14b–14d, fig13, mixed14 and figs 47–55, 57 have
+  their exact position polynomial on the card (14b: `x(t) = -821807959/16777216·t − …`), and their
+  formula buttons work. Check: the simple-set guard test fails on any `∫` in a chain card's
+  formula, and the browser run reads 14b's position and the enabled button.
+- The plain ledger keeps its older files as they are (the operator's instruction); it is the same
+  code path, so any re-export of it would print positions too.
+
 ## The degree rule and the blue previous chain — 2026-12-09
 
 The operator: "no more than the highest power+1 for the number of beziers. if there are x^7, then

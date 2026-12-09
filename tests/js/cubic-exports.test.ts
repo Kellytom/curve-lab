@@ -154,6 +154,14 @@ test("the simple set is the rule's own: its own folder, 2 pt line, blue comparis
   assert.ok(plain.spans > simple.spans, "the plain c-0058a is not the finer chain");
 });
 
+test("the simple set prints positions, never a derivative standing in for the curve", () => {
+  // the operator, 2026-12-09: "the derivative is by definition derivative, meaning coming from
+  // something else". A PH card may state the pair as a property; it never presents it as the curve.
+  for (const e of simpleList.filter((x) => x.kind === "chain")) {
+    assert.ok(!e.formula.x.includes("∫") && !e.formula.y.includes("∫"), `${e.id}: the card prints an integral as the curve`);
+  }
+});
+
 test("a trim keeps its parent and its zoom badge", () => {  // re-exporting the five trims once dropped copyOf from their JSONs, and five [CZ] badges
   // disappeared while the cards stayed; this names the six pairs so it cannot happen silently
   const pairs: Array<[string, string]> = [

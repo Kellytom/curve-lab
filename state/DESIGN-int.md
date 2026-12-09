@@ -1955,10 +1955,15 @@ says so in its `tier`/`pipeline`. The stored rows are not the curve: `redo.md` �
 the stored rows the curve", and R7 measures the gap — for **40 of 40** polynomial curves the rows
 do not integrate to the printed formula.
 
-**The exception cuts the other way.** The Chebyshev station figures (14b–14d, t47, t35, mixed14)
-print their formula *as* a speed pair (`u = 4·U3, v = 7·U6`), so their integral is the formula and
-the chain is faithful. The rule is about which object the record calls the formula, not about the
-letter `∫`.
+**The derivative is never the formula — corrected 2026-12-09.** The operator: "the derivative is by
+definition derivative, meaning coming from something else." A PH figure (14b–14d, fig13, mixed14,
+figs 47–55, 57) is a curve whose derivative factors as `x′ = u² − v²`, `y′ = 2uv`; the speed is
+`u² + v²`, a perfect square. The pair is **derived from the curve** and is a property of it, not
+the source. Choosing `u, v` first is a construction method, but the curve it produces is the
+position `x(t), y(t)` — the exact integral — and that is what the card prints. An earlier version
+of this paragraph said those figures "print their formula *as* a speed pair", which inverted the
+order: a derivative is always of something. The Chebyshev pairs (`T2,T3`; `T3,T4`; `T4,T5`;
+`T4,T7`; `T3,T5`) are positions too, and generally not PH, because `a⁴ + b⁴` is never a square.
 
 **Measured 2026-12-08, before the fix:** 62 of the 145 exports were built from a speed pair, 56 of
 them catalogue curves.
