@@ -29,6 +29,17 @@ class FormulaFirstTest(unittest.TestCase):
             "a memory file mentions the speed rows without the warning:\n" + result.stdout,
         )
 
+    def test_the_rule_stands_at_the_top_of_both_files_a_session_reads_first(self):
+        # the copies exist because the rule was forgotten twice; a copy without a check drifts, so
+        # the head of AGENTS.md and both ends of LTMemory-int.md are asserted, not hoped for
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("THE SECOND RULE", agents, "AGENTS.md lost THE SECOND RULE")
+        self.assertIn("are its **derivative**", agents, "AGENTS.md lost the derivative sentence")
+        memory = (ROOT / "LTMemory-int.md").read_text(encoding="utf-8")
+        head, _, tail = memory.partition("## Read in this order")
+        self.assertIn("We work from the formulae, not from the speed curves", head, "LTMemory head lost the rule")
+        self.assertIn("the formula is the curve; the speed curve is not", tail, "LTMemory foot lost the rule")
+
     def test_every_code_file_that_reads_the_rows_says_what_they_are(self):
         result = subprocess.run(
             [str(PYTHON), "scripts/comment_derivative.py"],

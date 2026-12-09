@@ -505,6 +505,13 @@ function registrySpec(uid: string): FigureSpec | null {
     };
   }
 
+  // Refuse to integrate when a formula is written down and we failed to read it: that is exactly
+  // the fault that cost this project two rebuilds. A family formula (C(t)^p, a ratio) is expected;
+  // a polynomial formula that did not parse is not.
+  const printedTextAny = DATA_ROWS.find((r) => r.uid === uid)?.formula?.plain ?? "";
+  if (printedTextAny && /^\s*[xy]\(t\)\s*=/.test(printedTextAny)) {
+    throw new Error(`${uid}: a printed polynomial formula exists but did not parse; refusing to integrate the rows`);
+  }
   const u = row.speedX.map(exact);
   const v = row.speedY.map(exact);
   const c = speedCurve(u, v);
