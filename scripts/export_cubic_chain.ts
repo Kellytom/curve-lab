@@ -48,6 +48,7 @@ import { fileURLToPath } from "node:url";
 import { bezierToPower, elevate, powerToBezier, qText } from "../app/src/lib/bezier-form.ts";
 import { chebRows, solveG3 } from "../app/src/lib/chebyshev-joins.ts";
 import { rationalSpiral, ZERO_HEIGHTS } from "../app/src/lib/zeta-spiral.ts";
+import { doubleIntervals } from "../app/src/lib/double-curve.ts";
 import {
   type Qa,
   q,
@@ -618,54 +619,6 @@ const WONKIES: WonkieRecord[] = (() => {
   }
 })();
 
-function halfArc(
-  curve: RationalCurve,
-  t0: number,
-  t1: number,
-  recordPath: number[][] | undefined,
-): Array<[number, number]> {
-  // two crossings make two arcs: the finite one [t0,t1], and the one that wraps through
-  // t = infinity. The half's name decides which; the middle of the whole arc decides the side.
-  const arcSamples = (intervals: Array<[number, number]>) =>
-    intervals.flatMap(([a, b]) => rationalInterval(curve, a, b).flatMap((s) => sampleSegment(s, 120)));
-  const finite = arcSamples([[t0, t1]]);
-  const wraps = arcSamples([
-    [t1, Infinity],
-    [-Infinity, t0],
-  ]);
-  // the middle of an arc can sit on the line itself (x = y = ±1 are crossings), so the
-  // side is read at the sample farthest from the line, not at the midpoint
-  const side = (pts: Array<[number, number]>) => {
-    let best = pts[0];
-    for (const p of pts) if (Math.abs(p[1] - p[0]) > Math.abs(best[1] - best[0])) best = p;
-    return best;
-  };
-  const wrapIntervals: Array<[number, number]> = [
-    [t1, Infinity],
-    [-Infinity, t0],
-  ];
-  // the double's own stored path is the record of the chosen shape: its first half is the
-  // half that was kept, so the interval is the one whose samples follow it. Both candidates
-  // are the same exact formula; only the cut interval is read from the record.
-  if (recordPath?.length) {
-    const kept = recordPath.slice(0, Math.ceil(recordPath.length / 2));
-    const cost = (pts: Array<[number, number]>) => {
-      let worst = 0;
-      for (const p of kept) {
-        let best = Infinity;
-        for (const q of pts) best = Math.min(best, Math.hypot(p[0] - q[0], p[1] - q[1]));
-        worst = Math.max(worst, best);
-      }
-      return worst;
-    };
-    const byRecord = cost(finite) <= cost(wraps) ? [[t0, t1]] : wrapIntervals;
-    return byRecord as Array<[number, number]>;
-  }
-  const wantNW = half.startsWith("NW");
-  const finiteNW = side(finite)[1] > side(finite)[0];
-  if (finiteNW === wantNW) return [[t0, t1]];
-  return wrapIntervals;
-}
 
 function polynomialText(prefix: string, rows: Qa[]): string {
   const parts: string[] = [];
@@ -795,7 +748,7 @@ function catalogueSpec(uid: string): FigureSpec | null {
     // this arc (measured 4.5–25% away), so the path is the fault — the chain follows the formula
     // (operator, 2026-12-08: "the formulae are right there. just use the formulae").
     const half = String(params.half ?? "");
-    const intervals = halfArc(curve, t0, t1, half);
+    const intervals = doubleIntervals(curve, t0, t1, half);
     const mirrored: Array<[number, number]> = [...intervals].reverse().map(([a, b]) => [b, a]);
     return {
       id: uid,

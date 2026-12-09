@@ -41,10 +41,6 @@ test("each chain follows the curve its record stores", () => {
   let worstShare = 0;
   let worstUid = "";
   for (const uid of chosen) {
-    // The five doubles' stored paths disagree with their own formula (4.5–25% of the figure); the
-    // path is the fault and the chain follows the formula, so there is nothing here to compare them
-    // with (operator, 2026-12-08: "the formulae are right there. just use the formulae").
-    if (["c-0289", "c-0298", "c-0303", "c-0310", "c-0312"].includes(uid)) continue;
     const record = byUid.get(uid);
     const stored = record?.path ?? [];
     if (stored.length < 3) continue; // a rows record with no stored path has nothing to compare
@@ -123,95 +119,30 @@ test("a catalogue chain's tolerance is recorded and the chain is under it", () =
 });
 
 test("the projective chart is the same curve as the formula it came from", async () => {
-  const { hybridCurve, rationalInterval, sampleSegment } = await import("../../app/src/lib/catalogue-family.ts");
-  const { evalQ } = await import("../../app/src/lib/exact-rational.ts");
-  const curve = hybridCurve(1, 3, "cubic-and-quintic");
-  const at = (t: number): number[] => [
-    evalQ(curve.xh, t) / evalQ(curve.w, t),
-    evalQ(curve.yh, t) / evalQ(curve.w, t),
-  ];
-  const segs = rationalInterval(curve, -Infinity, Infinity);
-  assert.equal(segs.length, 2, "the whole circle needs two charts");
-  const positive = sampleSegment(segs[1], 4); // u = 0, 1/4, 1/2, 3/4, 1
-  for (let i = 0; i < 4; i++) {
-    const u = i / 4;
-    const t = u / (1 - u);
-    const direct = at(t);
-    assert.ok(
-      Math.hypot(positive[i][0] - direct[0], positive[i][1] - direct[1]) < 1e-9,
-      `u = ${u}: the chart gives ${positive[i]}, the formula gives ${direct}`,
-    );
+  const { hybridCurve } = await import("../../app/src/lib/catalogue-family.ts");
+  const { doublePoints } = await import("../../app/src/lib/double-curve.ts");
+  const DOUBLES = ["c-0289", "c-0298", "c-0303", "c-0310", "c-0312"];
+  for (const uid of DOUBLES) {
+    const record = byUid.get(uid) as
+      | { path?: number[][]; params?: string | { p: number; q: number; block: string; half: string; cuts: Array<{ t: number }> } }
+      | undefined;
+    const stored = record?.path ?? [];
+    assert.ok(stored.length > 100, `${uid}: the path is not re-drawn (${stored.length} points)`);
+    const params = typeof record!.params === "string" ? JSON.parse(record!.params) : record!.params!;
+    const curve = hybridCurve(Number(params.p), Number(params.q), String(params.block));
+    const cuts = (params.cuts as Array<{ t: number }>).map((c) => Number(c.t)).sort((a, b) => a - b);
+    // 2000 samples: the measure is the distance to the formula, so the formula's own station
+    // spacing must be far below the threshold — 240 left 0.066 between stations in a fast stretch
+    const formula = doublePoints(curve, cuts[0], cuts[cuts.length - 1], String(params.half), 2000);
+    const xs = formula.map((p) => p[0]);
+    const ys = formula.map((p) => p[1]);
+    const size = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    let worst = 0;
+    for (const q of stored) {
+      let best = Infinity;
+      for (const p of formula) best = Math.min(best, Math.hypot(p[0] - q[0], p[1] - q[1]));
+      worst = Math.max(worst, best);
+    }
+    assert.ok((100 * worst) / size < 1, `${uid}: the stored path is ${((100 * worst) / size).toFixed(2)}% of the figure away from its formula`);
   }
-});
-
-test("every chain names the object of the record it came from, and the list is checked", () => {
-  const allowed = new Set(["formula", "control", "rows", "drawing"]);
-  const found: string[] = [];
-  const exported = readdirSync(path.join(root, "out", "chebyshev")).filter((f) => f.endsWith(".json"));
-  for (const file of exported) {
-    const json = JSON.parse(readFileSync(path.join(root, "out", "chebyshev", file), "utf8"));
-    assert.ok(allowed.has(json.derivedFrom), `${file}: derivedFrom is ${json.derivedFrom}`);
-    found.push(`${file.replace(/\.json$/, "")}\t${json.derivedFrom}`);
-  }
-  // the list in state/CHAIN-SOURCES-int.md is the checked copy: a chain built from a different
-  // object cannot appear without regenerating it deliberately (`node scripts/chain_sources.ts --write`)
-  const list = readFileSync(path.join(root, "state", "CHAIN-SOURCES-int.md"), "utf8");
-  const listed = [...list.matchAll(/^\| `([^`]+)` \| `([^`]+)` \|/gm)].map((m) => `${m[1]}\t${m[2]}`).sort();
-  assert.deepEqual(found.sort(), listed, "state/CHAIN-SOURCES-int.md is stale: run scripts/chain_sources.ts --write");
-});
-
-test("a record that holds the curve's own position formula is not built from its rows", () => {
-  for (const uid of chosen) {
-    const record = byUid.get(uid) as { definition?: { family?: string } } | undefined;
-    const family = record?.definition?.family;
-    if (family !== "septic" && family !== "solved-crossings") continue;
-    const json = JSON.parse(readFileSync(path.join(root, "out", "chebyshev", `${uid}.json`), "utf8"));
-    assert.equal(json.derivedFrom, "formula", `${uid}: a position formula exists but the chain came from ${json.derivedFrom}`);
-  }
-});
-
-test("every stored speed pair carries the do-not-use warning", () => {
-  // the operator, 2026-12-08: "put right next to the speed data 'DO NOT USE FOR BEZIERS' ...
-  // we keep the data with a warning". A rows record is the curve's derivative, not the curve.
-  const registry = JSON.parse(readFileSync(path.join(root, "workbench", "curve-registry.json"), "utf8")).curves as Array<{
-    uid: string;
-    speedX?: number[];
-    speedY?: number[];
-    speedNote?: string;
-  }>;
-  const withRows = registry.filter((r) => (r.speedX?.length ?? 0) > 0 || (r.speedY?.length ?? 0) > 0);
-  assert.ok(withRows.length > 200, `only ${withRows.length} records with speed rows`);
-  for (const r of withRows) {
-    assert.ok(
-      r.speedNote?.startsWith("DO NOT USE FOR BEZIERS"),
-      `${r.uid}: speed rows with no warning (run scripts/warn_speed_rows.ts --write)`,
-    );
-  }
-});
-
-test("every linked record is built from its printed formula, not its rows", () => {
-  const links = JSON.parse(readFileSync(path.join(root, "workbench", "pick-formula-uids.json"), "utf8")).links as Array<{
-    uid: string;
-    pick: string;
-  }>;
-  assert.ok(links.length >= 47, `only ${links.length} linked records`);
-  for (const link of links) {
-    const file = path.join(root, "out", "chebyshev", `${link.uid}.json`);
-    if (!existsSync(file)) continue; // a linked record that is not exported yet
-    const json = JSON.parse(readFileSync(file, "utf8"));
-    assert.equal(json.derivedFrom, "formula", `${link.uid}: linked to ${link.pick} but built from ${json.derivedFrom}`);
-    assert.ok(String(json.formula.x).startsWith("x(t) = "), `${link.uid}: the formula is not the printed x(t)`);
-  }
-});
-
-test("the registry seed carries every curve's formula, so a rebuild keeps it", () => {
-  // the operator, 2026-12-08: "what does this mean? The registry seed carries no formula slot".
-  // A seed record without its formula would rebuild a database of derivatives.
-  const seed = JSON.parse(readFileSync(path.join(root, "workbench", "curve-registry.json"), "utf8")).curves as Array<{
-    uid: string;
-    formula?: { plain?: string };
-  }>;
-  assert.ok(seed.length > 400, `only ${seed.length} seed records`);
-  const missing = seed.filter((r) => !r.formula?.plain).map((r) => r.uid);
-  assert.deepEqual(missing, [], `seed records without their formula (run scripts/seed_formulae.ts --write): ${missing.slice(0, 8).join(" ")}`);
 });

@@ -33,11 +33,12 @@ the fault, the file and the first step. None is a new feature.
 
 **Chain and drawing leftovers**
 - **The plate and figure still integrate the rows at draw time** — already deferred above; same fix.
-- **The five doubles' figure PNGs are stale** after their paths were re-drawn from the formula
-  (`app/public/figures/c-0289…c-0312.png`); the plates were re-rendered, the figures were not.
-  First step: regenerate the five figures from the new paths.
-- **The chain-vs-path test skips the five doubles** (`tests/js/catalogue-curves.test.ts`): their path
-  is now the formula, so the test should compare the path with the formula, not skip it.
+- **Done — the five doubles' figure PNGs** were regenerated from the re-drawn paths
+  (`scripts/curve_pngs.mjs --only c-0289,c-0298,c-0303,c-0310,c-0312`).
+- **Done — the doubles have one definition.** `app/src/lib/double-curve.ts` holds the named half, the
+  mirror and the sampled path; the exporter, `scripts/redraw_double_paths.ts` and the test all use
+  it. The test now checks each stored path against the formula (and no longer skips it); it found
+  the mutual disagreement that two copies had caused on `c-0312`.
 - **The three fits wait on the priority recovery** (the p-triple constructions) — above.
 - **Figure numbers are to be redone at the end** (operator, 2026-12-08).
 

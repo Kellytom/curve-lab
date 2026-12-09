@@ -13,7 +13,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { hybridCurve, rationalInterval, sampleSegment } from "../app/src/lib/catalogue-family.ts";
+import { hybridCurve } from "../app/src/lib/catalogue-family.ts";
+import { doublePoints } from "../app/src/lib/double-curve.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const seedPath = path.join(root, "workbench", "curve-registry.json");
@@ -33,21 +34,6 @@ const box = (points: number[][]) => {
   };
 };
 
-/** the half the record's name says, read at the sample farthest from the line y = x */
-function halfArc(curve: ReturnType<typeof hybridCurve>, t0: number, t1: number, half: string): Array<[number, number]> {
-  const arc = (intervals: Array<[number, number]>) =>
-    intervals.flatMap(([a, b]) => rationalInterval(curve, a, b).flatMap((s) => sampleSegment(s, SAMPLES)));
-  const finite = arc([[t0, t1]]);
-  const wraps = arc([[t1, Infinity], [-Infinity, t0]]);
-  const side = (pts: Array<[number, number]>) => {
-    let best = pts[0];
-    for (const p of pts) if (Math.abs(p[1] - p[0]) > Math.abs(best[1] - best[0])) best = p;
-    return best;
-  };
-  const wantNW = half.startsWith("NW");
-  return (side(finite)[1] > side(finite)[0]) === wantNW ? [[t0, t1]] : [[t1, Infinity], [-Infinity, t0]];
-}
-
 const round6 = (points: Array<[number, number]>) => points.map(([x, y]) => [Number(x.toFixed(6)), Number(y.toFixed(6))]);
 
 const report: string[] = [];
@@ -58,14 +44,7 @@ for (const uid of UIDS) {
   const cuts = (params.cuts as Array<{ t: number }>).map((c) => Number(c.t)).sort((a, b) => a - b);
   const [t0, t1] = [cuts[0], cuts[cuts.length - 1]];
   const curve = hybridCurve(Number(params.p), Number(params.q), String(params.block));
-  const half = halfArc(curve, t0, t1, String(params.half ?? ""));
-  // the half as drawn, then the same half mirrored in y = x and walked back
-  const arm: Array<[number, number]> = [];
-  for (const [a, b] of half) {
-    for (const s of rationalInterval(curve, a, b)) arm.push(...sampleSegment(s, Math.ceil(SAMPLES / half.length)));
-  }
-  const mirrored = [...arm].reverse().map(([x, y]) => [y, x] as [number, number]);
-  const whole = [...arm, ...mirrored.slice(1)];
+  const whole = doublePoints(curve, t0, t1, String(params.half ?? ""), SAMPLES);
   // a stored path is drawn through, not printed: about 240 stations keep the plate's rail smooth
   // without turning the record into a sample dump
   const step = Math.max(1, Math.ceil(whole.length / 240));
