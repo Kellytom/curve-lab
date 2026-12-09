@@ -4987,6 +4987,13 @@ four pre-existing warnings); a survey click measured posting to `/api/figure-not
 **Commits.** `82e5d860` the zeta walk and Figs 47–57; `e280e4c6` dedup, [CZ], mm artboard;
 `230cd056` [CZ] on zooms only; `f4e1cc88` the survey row and fig14.
 
+**The formula rule, written down.** The operator: "keep to the original formulae, not integrals or
+speed curves unless there is no other way". Recorded as a settled decision in `DESIGN-int.md`
+(2026-12-08) with the technical lessons of the chain work: the projective chart, the weight-ratio
+handle length, the measured-not-proved error for rational spans, the millimetre artboard, and both
+rating registers. Measured the same evening: 62 of 145 chains come from a speed pair, 56 of them
+catalogue curves — the R7 problem, now in `TODO.md` with its first step.
+
 **Still open.** The five doubles' records contradict their params (chains follow the drawing,
 `TODO.md`); the gothic arch's cut parameter is not stored (`TODO.md`); the rational chains' 0.1% is
 measured at 65 points per span, not proved; `/api/exp-star` and `exp/starred.json` are unused and

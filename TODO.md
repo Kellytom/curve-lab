@@ -1460,3 +1460,14 @@ the double from the formula the path matches.
 not keep it. First step: save `t` and `q` in `params.cut` (`planVariant` already copies them for
 trims), then the arch is one arm of the parent mirrored at an exact parameter and the chain drops
 to a few dozen spans.
+
+## Open — R7: the 56 rows-based chains against their printed formulae — 2026-12-08
+
+`redo.md` R7 is the open reconciliation: for all 40 polynomial curves the stored `speedX`/`speedY`
+rows disagree with the printed position formula, and §8 names "calling the stored rows the curve"
+as dropped. The operator, 2026-12-08: "keep to the original formulae, not integrals or speed curves
+unless there is no other way". Measured: 62 of the 145 cubic-chain exports are built from a speed
+pair, 56 of them catalogue curves, so those 56 chains are of the rows until R7 decides each uid.
+First step: list the 40 with their printed formula, rebuild one chain from the formula and compare
+it with the rows-based chain (the same measurement `tests/test_split.py` already makes on the
+coefficients), then decide per uid which object the chain follows.

@@ -1938,3 +1938,53 @@ adds degree and no crossings.
 and `p`'s degree — and the response is not monotone, so the survey measures rather
 than predicts. Full rules and the measured numbers: `LTMemory-int.md` §What drives a
 curve's character.
+
+## 2026-12-08 — the chain comes from the formula as written, not from its integral
+
+The operator, 2026-12-08: "i must insist that we keep to the original formulae, not integrals or
+speed curves unless there is no other way!"
+
+**Settled.** A cubic chain is built from the record's formula **as it is written**:
+
+- a position polynomial (`x = Q − P, y = Q + P` for the septic and solved-crossing families);
+- the stored Bernstein control points (`params.nonic/quintic/points`);
+- the family formula (`x = C^p·P`, `x = X(1 − Y²)`, `Σ A·ρ·R^t`, the gothic drawing's own record).
+
+A **speed pair** `(u, v)` is integrated only when the record stores nothing else, and the JSON then
+says so in its `tier`/`pipeline`. The stored rows are not the curve: `redo.md` §8 dropped "calling
+the stored rows the curve", and R7 measures the gap — for **40 of 40** polynomial curves the rows
+do not integrate to the printed formula.
+
+**The exception cuts the other way.** The Chebyshev station figures (14b–14d, t47, t35, mixed14)
+print their formula *as* a speed pair (`u = 4·U3, v = 7·U6`), so their integral is the formula and
+the chain is faithful. The rule is about which object the record calls the formula, not about the
+letter `∫`.
+
+**Measured 2026-12-08:** 62 of the 145 exports are built from a speed pair, 56 of them catalogue
+curves. Where a printed position formula exists for one of those 56, the chain is of the rows, not
+of the formula, until R7 closes. Do not quietly re-integrate: read the record's formula first, and
+where the formula and the rows disagree, record the conflict (as `TODO.md` does) instead of
+choosing the easier object.
+
+**The rest of the chain work, recorded so it is not learned twice.**
+- A rational curve (the hybrid, its double, the walkers, the mobiles) is exported on the projective
+  chart `u = t/(1+t)`: one chart covers `t ∈ [0,∞]`, its mirror `[−∞,0]`, and the chart's control
+  points are the power coefficients divided by `C(n,k)`. Weights stay positive, so the projected
+  controls bound the drawing.
+- The cubic through a rational span takes its handle lengths from the weight ratio
+  (`n·w₁/w₀`), not `n`; otherwise a fit near a heavy control is slack.
+- There is **no control-net bound** for a rational span; the exported error is measured at 65
+  points per span and the split rule uses half the tolerance. The polynomial chains keep the
+  proven bound.
+- The SVG artboard is written in **millimetres** (`viewBox="0 0 w h"`). Store-grid coordinates
+  (10⁷) in a viewBox pushed the path about 45% above its own frame in the browser — the fault the
+  operator saw as "incorrect pictures" on the squiggles and the pringle. The exact store-grid
+  controls stay in the JSON.
+- The export list must read **both** registers: `Note.chosen` (catalogue curves) and
+  `FigureNote.chosen` (figures on other pages). The zeta walk was missed because only the first was
+  read.
+- On the ledger, no curve is drawn twice, and `[CZ]` means a **zoom** (a shorter interval or a
+  window), not an equal chain: `c-0001a` (own curve with offsets), `c-0057b` (full curve re-saved)
+  and Fig. 57 (same geometry, own speed pair) are not copies.
+- `/exp-survey/` stores a choice as one `FigureNote` row whose `source` is the candidate's roots
+  spec; `/exp/` rebuilds from it. A second store (`exp/starred.json`) is a fault, not a fallback.

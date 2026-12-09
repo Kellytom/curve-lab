@@ -64,6 +64,12 @@ plan and its log: `redo.md`.
 
 ## The rules that cost time
 
+- **The formula as written is the source of a chain.** The operator, 2026-12-08: "keep to the
+  original formulae, not integrals or speed curves unless there is no other way". A position
+  polynomial, stored control points or the family formula comes first; a stored speed pair is
+  integrated only when nothing else exists, and the file says so. For 40 of 40 polynomial curves
+  the rows disagree with the printed formula (`redo.md` R7), so a chain from the rows is a chain
+  of the rows. Full rule and the measured counts: `state/DESIGN-int.md` §2026-12-08.
 - **Language:** new code is TypeScript (AGENTS, 2026-11-24); legacy `.js` is DeepSeek2's
   migration. `astro check` is the only real type check — Vite and Node strip types without
   checking — and `prebuild` now runs it.
