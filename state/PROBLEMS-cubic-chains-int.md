@@ -102,3 +102,19 @@ units. The record's exact store-grid controls stay in the JSON.
 
 **The guard.** `tests/js/cubic-exports.test.ts` ("the artboard is written in millimetres") requires
 `viewBox="0 0 ` and one flip in every chain file.
+
+## 8 · Three cards were marked copies that were not — 2026-12-08
+
+**What was wrong.** `[CZ]` was put on every card whose cubic chain matched another card's exactly:
+`c-0001a`, `c-0057b`, `fig57`. The operator corrected all three — `c-0001a` is "a curve with offset
+curves included", `c-0057b` "is full", and Fig. 57 "is not a CZ, but seems to contain the same
+curve with different information". An identical spine is not a derivation: a trim to the whole
+interval is the same curve re-saved, and Fig. 57 is the same geometry with its own speed pair.
+
+**The fix.** The badge is written only for a shortened parameter interval (a trim with `from > 0`
+or `to < 1`) or an explicit window (Fig. 50c on Fig. 50b), so six cards carry it: `c-0022a`,
+`c-0028a`, `c-0057a`, `c-0057c`, `c-0058a`, `fig50c`. Fig. 57 keeps its own sentence, "the same
+curve as Fig. 47", in the formula box.
+
+**The guard.** The count of `[CZ]` badges on the rendered page is 6, and each is a card whose JSON
+has `zoom: true`.

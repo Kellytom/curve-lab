@@ -135,10 +135,12 @@ copies and zoomed ... and put all the copy zooms next to the originals."
 - [x] **No curve is drawn twice.** The "Chosen on the plates" grid used to render every chosen
   curve again, on top of its group; it now lists only the plates that have no chain. Check: no id
   appears twice in the page's card markup (259 cards before, 144 after).
-- [x] **A copy or a zoom is marked and beside its original.** The export writes `copyOf` (and
-  `zoom` for a shortened interval) into the JSON; the card carries a bold `[CZ]` on the rating row,
-  so it adds no height, at 17 px. Check: `c-0001a`, `c-0057b`, `c-0057c`, `fig57`, `fig50c` carry
-  it, and each sits immediately after its original in the page order.
+- [x] **A zoom is marked and beside its original; an identical chain is not a copy.** Only a card
+  that is the same curve over a shorter parameter interval (a trim) or a square window on it (a
+  view) carries `[CZ]`; a record whose chain happens to coincide is its own curve. The operator,
+  2026-12-08: "c-0001a is a curve with offset curves included, not a CZ", "c-0057b is full not CZ",
+  "Fig. 57 ... is not a CZ". The six are `c-0022a`, `c-0028a`, `c-0057a`, `c-0057c`, `c-0058a`,
+  `fig50c`. Check: each carries `zoom: true` in its JSON and sits immediately after its parent.
 - [x] **The artboard is millimetres.** The SVG's viewBox is `0 0 <w> <h>` in mm, so the path
   coordinates are 0–100; the record's store-grid numbers stay in the JSON's `exact` block. Check:
   the `viewBox` starts `0 0` and the flip (`scale(1 -1)`) appears once.

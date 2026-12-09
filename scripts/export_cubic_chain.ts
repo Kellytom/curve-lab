@@ -343,8 +343,10 @@ function registrySpec(uid: string): FigureSpec | null {
   if (cut && cut.mode === "trim" && cut.from && cut.to) {
     subRange = [num(parseQ(cut.from)), num(parseQ(cut.to))];
     cutText = `the record's speed rows, trimmed to t ∈ [${cut.from}, ${cut.to}]`;
-    copyOf = String(cut.of ?? "");
     zoom = !(num(parseQ(String(cut.from))) === 0 && num(parseQ(String(cut.to))) === 1);
+    // a full 0..1 trim is the same curve re-saved, not a zoom of it (the operator, 2026-12-08:
+    // "lace-heart-drop-1-full (c-0057b) is full not CZ")
+    copyOf = zoom ? String(cut.of ?? "") : undefined;
   }
   return {
     id: uid,
@@ -907,7 +909,6 @@ const EXTRA: FigureSpec[] = [
   ruleFigure("fig55", "difference", "x = u² − v²; y = uv"),
   {
     id: "fig57",
-    copyOf: "fig47",
     formula: {
       x: "x = ∫(u² − v²)dt, u = 4·U3(t)",
       y: "y = ∫2uv dt, v = 7·U6(t)",
@@ -1537,21 +1538,6 @@ let built: FigureExport[] = wanted
     if (f) return true;
     return false;
   });
-
-// the same chain twice: the shorter uid is the original, and the other says [CZ] so the two
-// cards can be read side by side instead of a reader wondering why they look identical
-const geometry = (f: FigureExport) => JSON.stringify(f.pieces.map((p) => p.spans.map((s) => s.cubic)));
-const originals = new Map<string, string>();
-for (const f of [...built].sort((a, b) => a.spec.id.length - b.spec.id.length || a.spec.id.localeCompare(b.spec.id))) {
-  const key = geometry(f);
-  const original = originals.get(key);
-  if (original) {
-    f.spec.copyOf = f.spec.copyOf && f.spec.copyOf !== f.spec.id ? f.spec.copyOf : original;
-    f.spec.zoom = f.spec.zoom ?? false;
-  } else {
-    originals.set(key, f.spec.id);
-  }
-}
 
 const bad = built.flatMap((f) => {
   const cap = f.spec.maxSpans ?? maxSpans;
