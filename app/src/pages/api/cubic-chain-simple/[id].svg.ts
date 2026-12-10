@@ -22,8 +22,9 @@ export const GET = async ({ params }: { params: { id?: string } }) => {
     return new Response("bad export id\n", { status: 400 });
   }
   try {
-    const bytes = await readFile(file);
-    return new Response(bytes, {
+    const source = await readFile(file, "utf8");
+    const withEffect = source.replace(/<path /g, '<path vector-effect="non-scaling-stroke" ');
+    return new Response(withEffect, {
       status: 200,
       headers: {
         "content-type": "image/svg+xml",

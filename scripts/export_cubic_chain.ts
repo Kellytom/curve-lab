@@ -2180,7 +2180,7 @@ for (const f of built) {
     const placed = cubics.map((c) => c.map((p) => toMM(placePoint(p, placement))));
     let d = `M ${f6(placed[0][0][0])} ${f6(placed[0][0][1])}`;
     for (const c of placed) d += ` C ${f6(c[1][0])} ${f6(c[1][1])}, ${f6(c[2][0])} ${f6(c[2][1])}, ${f6(c[3][0])} ${f6(c[3][1])}`;
-    return `    <path${cls ? ` class="${cls}"` : ""} d="${d}" fill="none" stroke="${stroke}"${opacity ? ` stroke-opacity="${opacity}"` : ""} stroke-width="0.705556"\n          stroke-linecap="round" stroke-linejoin="round"/>`;
+    return `    <path${cls ? ` class="${cls}"` : ""} vector-effect="non-scaling-stroke" d="${d}" fill="none" stroke="${stroke}"${opacity ? ` stroke-opacity="${opacity}"` : ""} stroke-width="0.705556"\n          stroke-linecap="round" stroke-linejoin="round"/>`;
   };
   // the grey underlay is the previous 0.1% chain; the black path is the degree+1 rule
   const paths = f.pieces

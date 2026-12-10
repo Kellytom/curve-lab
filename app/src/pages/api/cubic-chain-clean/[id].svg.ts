@@ -24,7 +24,9 @@ export const GET = async ({ params }: { params: { id?: string } }) => {
   }
   try {
     const source = await readFile(file, "utf8");
-    const clean = source.replace(/\s*<path class="chain-underlay"[\s\S]*?\/>/g, "");
+    const clean = source
+      .replace(/\s*<path class="chain-underlay"[\s\S]*?\/>/g, "")
+      .replace(/<path /g, '<path vector-effect="non-scaling-stroke" ');
     return new Response(clean, {
       status: 200,
       headers: {
