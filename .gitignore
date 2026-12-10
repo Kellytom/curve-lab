@@ -153,3 +153,5 @@ VID_*
 *.HEIC
 *.heic
 app/public/photo-public
+private/
+docs/*.odt

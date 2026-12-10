@@ -1,4 +1,12 @@
-## 2026-12-08 (late) — the chosen /exp/ figures as cubic chains (next)
+## 2026-12-10 — the chain ledger and the simple page (landed)
+
+The operator's chain asks, all landed: the degree rule (at most power + 1 spans), the 50% blue
+previous chain, `[simple]`, the formula buttons (`c` exact scalar or decimals, `f` refactored with a
+red curve), positions not derivatives on the simple set, Fig. 5 re-cut to 15 spans, Fig. 17b as a
+[CZ] zoom, the curve-only link for Inkscape and the non-scaling stroke. Across `c85d2c47` …
+`51037a45`. The original page and the database were left as they were.
+
+## 2026-12-08 (late) — the chosen /exp/ figures as cubic chains (landed 2026-12-10)
 
 The operator, 21:42: "at the bottom add some more from exp. first of all all the newly chosen ones,
 and also 'Fig. 5 centre — c-0057-thirteenth' and Fig. 36 detail — T4(t + t³), T7 rotated · lower
@@ -35,8 +43,6 @@ vocabulary in `LTMemory-int.md`.
 Proves: 47 unit tests in `tests/js/chebyshev-*.test.ts`, `tests/js/bezier-form.test.ts`,
 `tests/js/zeta-spiral.test.ts`; `node app/scripts/check-pages.mjs /chebyshev/ /chebyshev-search/
 /zeta-spiral/`; `npx astro check`; `scripts/chebyshev_analysis.ts --check`.
-
-## 2026-12-07 — the zoom frames the crossing cluster (queued; pushed by the Chebyshev redirect)
 
 ## 2026-12-07 — the zoom frames the crossing cluster (next)
 

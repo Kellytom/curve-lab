@@ -107,6 +107,8 @@ Rows are counted by `data_audit.py` (2026-11-17).
 | `pm-reform.json` | `curve-lab.pm-reform/1` | cache | `scripts/pm_reform_probe.py` | the `/prime-mover` page |
 | `root-candidates.json` | `curve-lab.rootcandidates/1` | cache | `scripts/root_search.ts` | the root search report |
 | `operator-list.json` | `curve-lab.operator-list/1` | record | `scripts/operator_list.py` | the lab's seed list, `tests/test_operator_list.py` |
+| `degree-rule.json` | `curve-lab.degree-rule/1` | cache | `scripts/degree_rule.ts` | the span rule report: per chain, its degree, target, previous spans and error, and the rule's error |
+| `pick-formula-uids.json` | `curve-lab.pick-formula-uids/1` | record | `scripts/link_formula_uids.ts` | the 47 records linked to their printed formula, by exact name or by shape |
 | `picks-analysis.json` | `picks-analysis/1` | record | `scripts/picks_analysis.py` | the `/picks` page: the operator's ** marks measured exactly |
 | `triangle-list.json` | `curve-lab.triangle-list/1` | record | `app/scripts/make-triangle-tile.mjs` | the triangular tiles in `(a, b)` on the Eisenstein lattice |
 | `picks-formulae.json` | `curve-lab.picks-formulae/1` | record | `python -m curve_lab.split --write-page` | the `/picks` page and `scripts/record_formulae.py`: every picks curve's printed formula, its centred form and the offset |

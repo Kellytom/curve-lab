@@ -5051,3 +5051,133 @@ panel definitions (`app/src/lib/exp-family.ts`, `exp/rows.json`) and build from 
 Tried and rejected: filling the 30 new said rows with one blanket commit — it would be a false
 proof, and the rows are `/reflect`'s work, not the handoff's minute. Tried and rejected: reading the
 exp figures through the registry row route — only 13 of the 26 chosen uids are `CURVES` entries.
+
+## 2026-12-09 (early) — the chosen /exp/ panels are chains; the table says exact or fit
+
+Landed `c669709a`. The 26 chosen `/exp/` figure notes plus the two details the operator named
+(Fig. 5 centre on `c-0057-thirteenth`, Fig. 36 lower crossing on `T4(t + t³), T7` rotated) each
+write one SVG and one JSON in `out/chebyshev/`, and a **From /exp/** group closes
+`/cubic-chains/`. Every chain is built from `x(t), y(t)`: the literal position rows, the even-odd
+form expanded exactly, and the 12 desk saves integrated **once**, exactly, from `p` and the flat
+spots — the file says so. No stored speed row is drawn, and the card prints no derivative.
+
+Found and fixed on the way: five `[CZ]` trim badges had vanished from a re-export (the
+printed-formula branch set `zoom` but forgot `copyOf`); the numbers table called the formula's
+tier the chain's status (now two columns — the formula, and the chain, `exact` only at degree ≤ 3
+or when the measured error is 0.0000%); the zeta walk now says `drawing`, not `sampled`;
+`exp-survey.ts` gained the two fields its card reads, which had `astro check` at 2 errors.
+
+Checks: `node --test tests/js/cubic-exports.test.ts` 7/7; `check-pages.mjs /cubic-chains/` ok;
+`npm --prefix app run check` 0 errors, 4 pre-existing warnings.
+
+**Next.** The action is done and committed. `/fhandoff` should write the next block; the open
+queue is unchanged (`state/PLAN-int.md`).
+
+## 2026-12-09 (later) — /cubic-chains-simple/ and the formula buttons
+
+Landed (`c50dfe75`): `/cubic-chains-simple/` is the same ledger as `/cubic-chains/` from one shared
+definition, `app/src/lib/cubic-ledger.ts`, with two buttons on every card: `[simplify c]` shows the
+coefficients as decimals with every nonzero term kept, `[simplify f]` also drops terms under 1% of
+the largest and states kept/total across both axes. The exact fraction formula stays in the JSON;
+a non-monomial keeps its exact text and the buttons say why. Parser
+`app/src/lib/simplify-formula.ts`, wiring `app/src/scripts/cubic-simple.ts`, test
+`tests/js/simplify-formula.test.ts`. Both routes are in `check-pages.mjs`.
+
+Two faults on the way, both recorded in `state/PROBLEMS-cubic-chains-int.md`: the shared-ledger move
+dropped the `ledgerLabel` import (both pages 500'd; `astro check` cannot see a bare template name,
+the page gate caught it), and the parser first refused the `x(t) =` label so every button was
+disabled.
+
+Checks: simplify-formula 6/6; astro check 0 errors, 4 pre-existing warnings; check-pages both
+routes ok; Playwright click on c-0002: `−14.52t + 87.12t² − 209.733t³ …`, `f` 8 of 9 terms,
+restored on the second press, no page errors.
+
+**2026-12-09 — what the formula buttons cost (measured).** `[simplify c]` (decimals, every term)
+is under 0.05% of the curve on 136 of 152 axes; the worst on `/cubic-chains-simple/` is 0.229%
+(c-0030 x). `[simplify f]` (drop terms under 1%) has **no** case under 0.05%: cheapest 2.19%
+(`comp-t6g-y5`, `composed-t6-g-t7-c-1-2`), c-0002 moves 40.94%, and the giant-coefficient family
+(c-0071…) moves thousands of percent because the coefficients cancel. It is a sketch tool, and the
+readout now says so. Chains: no easy reduction — halving the exported chain costs 2.3–10.3% on the
+longest chains; the only half under 0.1% is `c-0269` (32→16, 0.09%), which is not a chosen curve.
+Committed `c5b99cba`.
+
+## 2026-12-09 — the degree rule, the 50% blue comparison, and [simple]
+
+Committed `c85d2c47`. The operator: "no more than the highest power+1 for the number of beziers...
+if the error is big, you can show the old curve as 50% gray behind the new curve black... add a
+button to accept the simplification [simple]".
+
+- `scripts/export_cubic_chain.ts` now caps every polynomial chain at `degree + 1` spans and
+  records `spanRule`; the whole set is re-exported (`--every`). 114 chains carry the rule: 7 under
+  0.1%, 29 under 0.5%, 53 under 1%, 98 under 2%, 16 over 2%; worst `half-p-rot` 4.375% at 10 spans
+  for degree 9. The 0.1% gate applies only where the rule does not bind.
+- Where the rule's error is 0.1% or more, the previous 0.1% chain is the first path in the SVG, in
+  50% blue (`#0000ff`, opacity 0.5, class `chain-underlay`), under the black chain. Cards are two
+  across and both lines are 2 pt (0.705556 mm on the artboard).
+- `[simple]` hides the blue chain for that card and remembers the choice in the browser; both
+  chains stay in the files. It is a view choice, not a database record — a `FigureNote` column
+  would be a schema decision.
+- The formula box no longer repeats x(t), y(t) under them.
+
+Report and reproduce: `state/DEGREE-RULE-int.md`, `workbench/degree-rule.json`,
+`scripts/degree_rule.ts`. Checks: `cubic-exports` 8/8, `check-pages` both routes, `astro check`
+0 errors, Playwright on `c-0058a` (two paths, blue 0.5, 2 pt, 2 columns, accept and restore).
+
+**2026-12-09 — correction: the two ledgers are separate, and PH is stated right.** Commits
+`9984366e`, plus a guard test. `/cubic-chains/` reads `out/chebyshev/` and is the 0.1% ledger (four
+across, 0.25 mm, no blue, no `[simple]`); `/cubic-chains-simple/` reads `out/chebyshev-simple/`
+(degree rule, two across, 2 pt black over 50% blue, `[simple]`, formula buttons, PH figures printed
+as positions). The exporter, `cubicExports`/`exportFiles`, the ledger and the card all take the
+folder and the API prefix, and `tests/js/cubic-exports.test.ts` fails if either set leaks into the
+other. PH is a property of the derivative (speed a perfect square), not a definition without a
+position: the PH figures still have x(t), y(t), and the simple set prints them.
+
+## 2026-12-10 — handoff: the chain ledger is two sets, and the formula text is measured
+
+**State.** Local app 4321 → 200; Python 8003 → 200. **Remote: not probed** (private URL; the repo
+rule forbids a remote probe) — carried. Last commit `51037a45`. Working tree: `data/curves.json`,
+`data/manifest.json` and `workbench/curve-notes*.json` changed by the sync/export agent, not this
+session and not staged; `state/PONDER-ARCHIVE-int.md` is another session's. `docs/*.odt` and
+`private/` are now gitignored, files kept.
+
+**Landed 2026-12-09/10, all committed.** The 26 chosen `/exp/` chains and the two details
+(`c669709a`); the numbers table split between the formula and the chain, the five `[CZ]` trims, the
+zeta walk as a drawing; the degree rule (at most power + 1) and the 50% blue previous chain
+(`c85d2c47`); the original ledger restored and the two sets separated by folder, API and a guard
+test (`9984366e`, `c1b2992b`); the PH correction — the derivative comes from the curve, the simple
+set prints positions (`b158f785`); `/cubic-chains-simple/` with one shared ledger and the two formula
+buttons (`c50dfe75`, `c5b99cba`); `[simplify c]` exact as one scalar × integers (`e87bd7fa`);
+`[simplify f]` refactored by measured error, in exact fractions, red behind black (`c0d969f0`);
+Fig. 5 re-cut to 15 spans like Fig. 4 (`028bf31b`); Fig. 17b, a `[CZ]` zoom of the fourth power
+(`4666076e`); the clean SVGs and the curve-only link (`66915051`, `cb4e76e0`); a non-scaling stroke
+on every served path (`51037a45`). The porting notes are at `/cubic-chains-simple/#notes`.
+
+**Checks.** Python `scripts/test.py --fast`: the modules are green; the runner exits red only from
+the two register rows below. `npm --prefix app test` 107/107. `check-db.mjs` 441/441/441.
+`astro check` 0 errors, 4 pre-existing warnings (carried from the 2026-12-09 run on the same code).
+`check-pages` both routes ok. Browser: original c-0058a 32 spans/0.25 mm/no blue; simple 12 spans/
+2 pt/blue; 14b's `f` red at 2.08%; the clean route one path, no blue.
+
+**Register reds — carried by the operator's 2026-12-07 instruction.** `SaidRollTest`: the main said
+roll's 30 open rows have no next step; that is `/reflect`'s backlog, and a blanket tick was rejected
+as a false proof. `MemoryStalenessTest`: `data/said-deep2.json` newest 2026-12-04 against the last
+commit of 2026-12-09; that is the sidechat's roll, and DeepSeek1 does not tick it. Both were named
+as carried in the 2026-12-08 handoff.
+
+**Data contract fixed.** `workbench/degree-rule.json` and the earlier `pick-formula-uids.json` were
+missing from `FORMATS` and `state/DATA-int.md`; both are registered now and `DataContractTest` passes.
+
+**Tried and rejected.** Fig. 19b cut at `y ≤ 0` — two arms, 20 spans each, 40 total at 0.0755%, not
+the expected ~7; the top spike is not what costs the spans; parked in `TODO.md` with the question.
+Calling PH a speed-pair definition — corrected: the derivative comes from the curve. Dropping terms
+by coefficient share — cancellation makes it wildly wrong (222,851% on the fourth power); replaced
+by the measured 5% refactor. Changing the original ledger's data and look — reverted at the
+operator's word; separate sets with a guard test.
+
+**Next move.** The 2026-12-07 PLAN row: frame each rows-curve zoom on `/exp/` on its densest
+crossing cluster — magnification above ×2, every crossing inside the window — and use it to judge
+the composed family at the lowest degree that keeps its crossings.
+
+**Open decisions for the operator.** Where to cut Fig. 19b (the graph is
+`app/public/fig50c-graph.svg`), and whether to port the rule, the blue chain, 2 pt, positions and
+the buttons to `/cubic-chains/` (the six steps are on the simple page's notes).
