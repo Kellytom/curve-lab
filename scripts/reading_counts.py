@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LIST = ROOT / "state" / "READING-int.md"
-ROW = re.compile(r"^\| (?:[0-9]+ \| )?[`]([^`]+)[`] \| ([0-9,]+) \|")
+ROW = re.compile(r"^\|\s*(?:[0-9]+\s*\|\s*)?[`]([^`]+)[`]\s*\|\s*([0-9,]+)\s*\|")
 
 
 def main() -> int:
@@ -40,7 +40,9 @@ def main() -> int:
         if printed == listed:
             continue
         changed.append((relative, listed, printed))
-        lines[index] = line.replace(f"| {listed} |", f"| {printed} |", 1)
+        lines[index] = re.sub(
+            r"(\|\s*)" + re.escape(listed) + r"(\s*\|)", rf"\g<1>{printed}\g<2>", line, count=1
+        )
     if check:
         for relative, was, now in changed:
             print(f"stale: {relative} listed {was}, is {now}")

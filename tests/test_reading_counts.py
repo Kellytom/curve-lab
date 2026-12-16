@@ -31,7 +31,7 @@ class TestReadingCounts(unittest.TestCase):
     def test_the_pairing_has_no_stale_count_left(self):
         """A row whose number is not the file's own line count fails here."""
         text = LIST.read_text()
-        row = re.compile(r"^\| (?:[0-9]+ \| )?[`]([^`]+)[`] \| ([0-9,]+) \|")
+        row = re.compile(r"^\|\s*(?:[0-9]+\s*\|\s*)?[`]([^`]+)[`]\s*\|\s*([0-9,]+)\s*\|")
         checked = 0
         for line in text.splitlines():
             match = row.match(line)
