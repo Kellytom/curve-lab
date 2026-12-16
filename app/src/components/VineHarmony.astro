@@ -1,0 +1,219 @@
+---
+// Harmony and variety: the choice algorithm, the five branch choices, and their exact
+// quantum-style Born weights. Plain English first, then the table and diagram.
+import { branchChoices } from "../lib/vine.ts";
+
+const ink = "#2a2118";
+const warm = "#6f4a2a";
+const gold = "#b0842a";
+const blue = "#2f6fa8";
+const pale = "#f7f2e6";
+const gray = "#9b8a6b";
+
+const rows = branchChoices();
+const f = (x: { n: bigint; d: bigint }): string => (x.d === 1n ? `${x.n}` : `${x.n}/${x.d}`);
+const turnArc = (name: string): string =>
+  name === "a" ? "36.87°" : name === "b" ? "73.74°" : name === "c" ? "53.13°" : name === "quarter" ? "90°" : name;
+
+// the five bars share one horizontal scale
+const barMax = 300;
+const barWidth = (share: { n: bigint; d: bigint }): number =>
+  Math.max(8, (Number(share.n) / Number(share.d)) * barMax);
+---
+
+<section class="vine-harmony" aria-label="Harmony, variety and the choice algorithm">
+  <h2>Harmony and variety — the algorithm of choices</h2>
+
+  <div class="vine-hv-grid">
+    <article class="vine-hv-card">
+      <h3>Harmony: the shared alphabet</h3>
+      <p>
+        Harmony comes from repeating the same small set of exact rules everywhere, so every
+        tendril looks like it belongs to the same plant:
+      </p>
+      <ul>
+        <li>one rational circle seed: <code>t = 1/3</code> gives <code>(4/5, 3/5)</code>, and swaps and sign flips give the twelve directions;</li>
+        <li>one family of rational turns: 36.87° (3-4-5), 53.13° (4-3-5), 73.74° (7-24-25) and 90° (quarter turn);</li>
+        <li>one volute law: tangent quarter-turn arcs, radius shrinking by exactly <code>4/5</code> every quarter;</li>
+        <li>one leaf size everywhere: half length 54, half width 18, circle radius 90;</li>
+        <li>one berry size everywhere: radius 8, one circle at each volute end;</li>
+        <li>one ink rule: black 2 pt lines on white, every join sharing its tangent.</li>
+      </ul>
+    </article>
+
+    <article class="vine-hv-card">
+      <h3>Variety: where the choices happen</h3>
+      <p>
+        Variety comes from choosing within that alphabet — not from changing the rules.
+        Every choice below is recorded as an exact rational number or named direction:
+      </p>
+      <ul>
+        <li>the stem is four fixed arcs (radii 400, 260, 220, 340) whose ends give four branch stations S1–S4;</li>
+        <li>five branches leave those stations; each picks a different rational turn from the stem tangent;</li>
+        <li>each branch takes one arc, then a volute with its own radius, count, shrink ratio and left/right turn;</li>
+        <li>leaves attach at chosen stations with chosen axes; berries sit at the volute ends;</li>
+        <li>the growth warp chooses one of three poles above the tip; the frame chooses tall, wide or square and bottom/left/right entry.</li>
+      </ul>
+      <p>
+        Leaf and berry <strong>sizes are fixed</strong> for now; only their <strong>number</strong>
+        grows when the recipe adds more branches or volutes. A new volute contributes its own
+        berry and a new leaf attachment contributes another leaf at the same size.
+      </p>
+    </article>
+  </div>
+
+  <div class="vine-hv-flow">
+    <svg viewBox="0 0 1040 300" role="img" aria-label="Fig. H1: the ordered algorithm of choices for the vine">
+      <rect x="0" y="0" width="1040" height="300" rx="6" fill="#fff"/>
+      <text x="20" y="25" font-family="Georgia, serif" font-size="18" font-weight="600" fill={ink}>Fig. H1 · The algorithm of choices: one fixed alphabet, chosen branches</text>
+      <text x="20" y="43" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={warm}>steps run left to right; fixed rules make harmony, the gold choices make variety</text>
+      {[
+        { x: 20, tag: "FIXED", title: "SEED", lines: ["t = 1/3", "(4/5, 3/5)", "8 flips"] },
+        { x: 146, tag: "FIXED", title: "DIRECTIONS", lines: ["12 rational", "unit vectors", "from one seed"] },
+        { x: 272, tag: "FIXED", title: "STEM", lines: ["4 arcs", "r = 400, 260,", "220, 340"] },
+        { x: 398, tag: "CHOICE", title: "BRANCH NODE", lines: ["S1 … S4", "5 branches"] },
+        { x: 524, tag: "CHOICE", title: "BRANCH TURN", lines: ["q = cosθ", "+ i sinθ", "five angles", "left / right"] },
+        { x: 650, tag: "CHOICE", title: "ARC + VOLUTE", lines: ["one arc", "quarter arcs", "shrink × 4/5", "size / count"] },
+        { x: 776, tag: "FIXED", title: "LEAF + BERRY", lines: ["one leaf size", "one berry size", "count follows"] },
+        { x: 902, tag: "CHOICE", title: "WARP + FRAME", lines: ["3 growth poles", "tall / wide /", "square; entry"] },
+      ].map((b) => (
+        <g>
+          <rect x={b.x} y="66" width="112" height="146" rx="5" fill="#fff" stroke={b.tag === "FIXED" ? blue : gold} stroke-width="1.6"/>
+          <rect x={b.x} y="66" width="112" height="24" rx="5" fill={b.tag === "FIXED" ? "#e7eef4" : "#f6ecd4"}/>
+          <text x={b.x + 56} y="83" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="600" fill={b.tag === "FIXED" ? blue : "#8a5a00"}>{b.tag}</text>
+          <text x={b.x + 56} y="111" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="600" fill={ink}>{b.title}</text>
+          {b.lines.map((line, i) => (
+            <text x={b.x + 56} y={136 + i * 18} text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill={ink}>{line}</text>
+          ))}
+        </g>
+      ))}
+      {[132, 258, 384, 510, 636, 762, 888].map((x) => (
+        <g>
+          <line x1={x} y1="139" x2={x + 9} y2="139" stroke={ink} stroke-width="1.8"/>
+          <polygon points={`${x + 9},139 ${x + 3},135 ${x + 3},143`} fill={ink}/>
+        </g>
+      ))}
+      <text x="20" y="238" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={blue}>FIXED = shared alphabet → harmony</text>
+      <text x="420" y="238" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#8a5a00">CHOICE = a rational decision → variety</text>
+      <text x="20" y="264" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>Order: seed → stem → pick a node → turn the tangent → take an arc → curl by 4/5 → add leaf and berry → warp and frame.</text>
+      <text x="20" y="284" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={warm}>Every branch is a deterministic recipe; the only arithmetic is exact rational and Gaussian-rational.</text>
+    </svg>
+  </div>
+
+  <h3>The five branch choices and their quantum-style weights</h3>
+  <p class="vine-hv-text">
+    A quantum-inspired way to rank the five branch directions is to give each branch a
+    complex amplitude from its turn <code>q = cos θ + i sin θ</code>: add the incoming stem
+    direction <code>1</code> and the outgoing branch direction <code>q</code> as waves that can
+    reinforce or cancel, giving <code>ψ = 1 + q</code>. The Born-style probability is the
+    squared length <code>|ψ|²</code>, normalised so the five shares add to exactly 1. This is
+    just probabilities — not a claim that the vine is a quantum system — but it gives a
+    concrete, deterministic priority for which branches receive extra curves, leaves or
+    berries when the composition grows. All amplitudes and shares below are exact Gaussian
+    rationals, not decimals.
+  </p>
+
+  <div class="vine-hv-quantum">
+    <svg viewBox="0 0 1040 360" role="img" aria-label="Fig. Q1: Born weights of the five branch amplitudes">
+      <rect x="0" y="0" width="1040" height="360" rx="6" fill="#fff"/>
+      <text x="20" y="25" font-family="Georgia, serif" font-size="18" font-weight="600" fill={ink}>Fig. Q1 · Born weights from the five branch amplitudes</text>
+      <text x="20" y="43" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={warm}>ψ = 1 + q,  q = cos θ + i sin θ,  P = |ψ|² / Σ |ψ|²;  the five P values add to 1</text>
+
+      <!-- example of adding the stem unit vector and the turn vector -->
+      <circle cx="145" cy="205" r="72" fill="none" stroke="#d9d9d9" stroke-width="1.4"/>
+      <line x1="145" y1="205" x2="217" y2="205" stroke={gray} stroke-width="2"/>
+      <line x1="217" y1="205" x2="260.2" y2="147.4" stroke={blue} stroke-width="2.4"/>
+      <line x1="145" y1="205" x2="260.2" y2="147.4" stroke={gold} stroke-width="2.8"/>
+      <polygon points="260.2,147.4 250,149.4 255.9,157.5" fill={gold}/>
+      <text x="180" y="198" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={gray}>1 (stem)</text>
+      <text x="230" y="170" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={blue}>q (turn)</text>
+      <text x="155" y="164" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={gold}>ψ = 1 + q</text>
+      <text x="25" y="312" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>Example: turn +53.13° gives</text>
+      <text x="25" y="330" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>q = (3/5, 4/5), ψ = (8/5, 4/5), |ψ|² = 16/5.</text>
+
+      <!-- bars: share of each branch -->
+      <text x="470" y="82" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>branch</text>
+      <text x="765" y="82" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>|ψ|² exact</text>
+      <text x="850" y="82" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>share P</text>
+      {rows.map((row, i) => {
+        const y = 104 + i * 44;
+        return (
+          <g>
+            <text x="610" y={y + 16} text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>{row.label.replace(" tendril", "")}</text>
+            <rect x="620" y={y} width={barMax + 2} height="22" rx="3" fill="#f3f0e8" stroke="#e0d9ca"/>
+            <rect x="621" y={y + 1} width={barWidth(row.share)} height="20" rx="2" fill={i % 2 === 0 ? gold : blue}/>
+            <text x="936" y={y + 16} font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>{f(row.normSquared)}</text>
+            <text x="1014" y={y + 16} text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>{row.sharePercent}</text>
+            <text x="936" y={y + 33} font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill={warm}>{f(row.share)}</text>
+            <title>{`${row.label}: ${row.turnDegrees}, ${row.sharePercent}`}</title>
+          </g>
+        );
+      })}
+      <line x1="620" y1="88" x2="620" y2="318" stroke="#d9d9d9" stroke-width="1"/>
+      <text x="20" y="346" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={warm}>Equal turns share 8/35 each; the lower-right branch carries the largest share, 9/35.</text>
+    </svg>
+  </div>
+
+  <div class="vine-hv-table-wrap">
+    <table class="vine-hv-table">
+      <caption>The branch recipe table — each row is one deterministic choice of direction and branch</caption>
+      <thead>
+        <tr>
+          <th scope="col">branch</th>
+          <th scope="col">node</th>
+          <th scope="col">turn from stem</th>
+          <th scope="col">q = (cos, sin)</th>
+          <th scope="col">arc</th>
+          <th scope="col">volute</th>
+          <th scope="col">ψ = 1 + q</th>
+          <th scope="col">|ψ|²</th>
+          <th scope="col">Born share</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <td>{row.label}</td>
+            <td>S{row.node}</td>
+            <td>{row.turnDegrees} {row.sin.n >= 0n ? "left" : "right"}</td>
+            <td>({f(row.cos)}, {f(row.sin)})</td>
+            <td>{turnArc(row.arc.turnName)} {row.arc.turn > 0 ? "left" : "right"}, r {row.arc.radius}</td>
+            <td>r {row.curlRadius} × {row.curlCount} arcs, {row.curlTurn > 0 ? "left" : "right"}</td>
+            <td>({f(row.amplitudeRe)}, {f(row.amplitudeIm)})</td>
+            <td>{f(row.normSquared)}</td>
+            <td>{f(row.share)} = {row.sharePercent}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="vine-hv-foot">
+    <strong>How to use the weights.</strong> They are a priority list, not a random generator:
+    if a new branch or a new span is added, the highest Born share takes the first extra
+    curve, leaf or berry, and the counts grow while every leaf keeps its 54×18 shape and every
+    berry keeps radius 8. The exact sum is
+    <code>1</code>; there is no rounding anywhere in the construction.
+  </p>
+</section>
+
+<style>
+  .vine-harmony { margin: 30px 0 8px; }
+  .vine-hv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; margin: 0 0 18px; }
+  @media (max-width: 900px) { .vine-hv-grid { grid-template-columns: 1fr; } }
+  .vine-hv-card { border: 1px solid #d9d9d9; background: #fff; padding: 10px 14px 12px; }
+  .vine-hv-card h3 { margin: 0 0 6px; font-size: 1rem; }
+  .vine-hv-card p, .vine-hv-card li { font-size: 0.9rem; line-height: 1.55; color: #222; }
+  .vine-hv-card p { margin: 0 0 6px; }
+  .vine-hv-card ul { margin: 0; padding-left: 20px; }
+  .vine-hv-card li { margin-bottom: 4px; }
+  .vine-hv-flow, .vine-hv-quantum { background: #fff; border: 1px solid #d9d9d9; padding: 8px 10px; margin: 14px 0; }
+  .vine-hv-flow svg, .vine-hv-quantum svg { display: block; width: 100%; height: auto; }
+  .vine-hv-text { max-width: 92ch; line-height: 1.6; font-size: 0.93rem; color: #222; }
+  .vine-hv-table-wrap { overflow-x: auto; margin: 14px 0 8px; border: 1px solid #d9d9d9; }
+  .vine-hv-table { width: 100%; border-collapse: collapse; font: 12px/1.5 ui-monospace, Menlo, monospace; }
+  .vine-hv-table caption { text-align: left; padding: 8px 10px; font: 0.9rem/1.4 Georgia, serif; color: #222; background: #fff; }
+  .vine-hv-table th, .vine-hv-table td { text-align: left; padding: 5px 9px; border-top: 1px solid #d9d9d9; vertical-align: top; }
+  .vine-hv-table th { font-weight: 600; background: #f7f2e6; white-space: nowrap; }
+  .vine-hv-foot { max-width: 92ch; font-size: 0.92rem; line-height: 1.6; color: #222; }
+</style>

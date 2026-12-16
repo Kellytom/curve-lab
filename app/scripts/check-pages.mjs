@@ -16,8 +16,58 @@ import { gotoStable } from "./lib/navigate.mjs";
 const BASE = process.env.CURVE_LAB_URL || "http://127.0.0.1:4321";
 const EXE = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const ALL_ROUTES = [
-  "/", "/about/", "/everything/", "/lab/", "/finder/", "/finder-candidates/",
-  "/illuminations/", "/figures/", "/names/", "/ph-nth-sandbox/", "/users/", "/blog/", "/sandbox/", "/roots/", "/bezier/", "/prime-mover/", "/reduce/", "/candidates/", "/problems/", "/hybrids/", "/hybrids-wonk/", "/plates/", "/photos/", "/extra-curves/", "/said/", "/deep2-said/", "/glue/", "/jobs/", "/class-v/", "/hearts/", "/chat-display/", "/chat-display/offsets/", "/chat-display/recent-work/", "/cut/", "/gothic/", "/trim/", "/trim/c-0274", "/recent/", "/tune/c-0022", "/quintic-lab/", "/rotator-lab/", "/rotator-mixed/", "/rotator-mixed-exp/", "/matrix-rotate/", "/chebyshev/", "/chebyshev-search/", "/cubic-chains/", "/cubic-chains-simple/", "/cubic-chains-notes/", "/euler-log-chains/", "/zeta-spiral/",
+  "/",
+  "/about/",
+  "/everything/",
+  "/lab/",
+  "/finder/",
+  "/finder-candidates/",
+  "/illuminations/",
+  "/figures/",
+  "/names/",
+  "/ph-nth-sandbox/",
+  "/users/",
+  "/blog/",
+  "/sandbox/",
+  "/roots/",
+  "/bezier/",
+  "/prime-mover/",
+  "/reduce/",
+  "/candidates/",
+  "/problems/",
+  "/hybrids/",
+  "/hybrids-wonk/",
+  "/plates/",
+  "/photos/",
+  "/extra-curves/",
+  "/said/",
+  "/deep2-said/",
+  "/glue/",
+  "/jobs/",
+  "/class-v/",
+  "/hearts/",
+  "/chat-display/",
+  "/chat-display/offsets/",
+  "/chat-display/recent-work/",
+  "/cut/",
+  "/gothic/",
+  "/trim/",
+  "/trim/c-0274",
+  "/recent/",
+  "/tune/c-0022",
+  "/quintic-lab/",
+  "/rotator-lab/",
+  "/rotator-mixed/",
+  "/rotator-mixed-exp/",
+  "/matrix-rotate/",
+  "/chebyshev/",
+  "/chebyshev-search/",
+  "/cubic-chains/",
+  "/cubic-chains-simple/",
+  "/cubic-chains-notes/",
+  "/euler-log-chains/",
+  "/zeta-spiral/",
+  "/vine/",
 ];
 
 // Only the pages you name, or a short list for the loop; with no argument, every page.
@@ -34,7 +84,10 @@ function changedRoutes() {
   const changed = [
     execSync("git diff --name-only HEAD", { cwd: repo, encoding: "utf8" }),
     execSync("git ls-files --others --exclude-standard", { cwd: repo, encoding: "utf8" }),
-  ].join("\n").split("\n").filter(Boolean);
+  ]
+    .join("\n")
+    .split("\n")
+    .filter(Boolean);
   const known = new Map(ALL_ROUTES.map((route) => [route.replace(/\/$/, "") || "/", route]));
   const routes = new Set();
   let shared = false;
@@ -64,9 +117,7 @@ const ROUTES = changed
       : ALL_ROUTES;
 
 if (changed) {
-  console.log(ROUTES.length
-    ? `changed: ${ROUTES.join(" ")}`
-    : "no page source in the diff");
+  console.log(ROUTES.length ? `changed: ${ROUTES.join(" ")}` : "no page source in the diff");
   if (!ROUTES.length) process.exit(0);
 }
 
@@ -161,4 +212,6 @@ if (failures.length) {
   console.error(failures.map((line) => `FAIL ${line}`).join("\n"));
   process.exit(1);
 }
-console.log(`ok — ${ROUTES.length} pages: one header, one main, a half-inch margin, the draft mark, no self-link`);
+console.log(
+  `ok — ${ROUTES.length} pages: one header, one main, a half-inch margin, the draft mark, no self-link`,
+);

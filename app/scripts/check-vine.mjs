@@ -1,0 +1,215 @@
+// The vine desk in a real browser: controls redraw, formats/entry change, desk I/O works.
+//
+//   node app/scripts/check-vine.mjs
+//
+// The Astro server must be up on :4321. A page error or a failed assertion exits 1.
+
+import { chromium } from "playwright-core";
+import { gotoStable } from "./lib/navigate.mjs";
+
+const EXE = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const URL = process.env.VINE_URL || "http://127.0.0.1:4321/vine/";
+
+const browser = await chromium.launch({ executablePath: EXE });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1100 } });
+const page = await context.newPage();
+const errors = [];
+page.on("pageerror", (error) => errors.push(`pageerror: ${error}`));
+page.on("console", (message) => {
+  if (message.type() === "error") errors.push(`console: ${message.text()}`);
+});
+
+const failures = [];
+const check = (ok, what) => {
+  if (!ok) failures.push(what);
+};
+
+const svgBox = () => page.locator("#vine-figure svg").getAttribute("viewBox");
+const svgOuter = () => page.locator("#vine-figure svg").evaluate((el) => el.outerHTML);
+const pathCount = () => page.locator("#vine-figure svg path").count();
+const waitBox = (box) =>
+  page.waitForFunction(
+    (wanted) => document.querySelector("#vine-figure svg")?.getAttribute("viewBox") === wanted,
+    box,
+    { timeout: 10000 },
+  );
+
+await gotoStable(page, URL);
+await page.evaluate(() => localStorage.clear());
+await page.reload({ waitUntil: "domcontentloaded" });
+await page.waitForSelector("#vine-figure svg", { timeout: 20000 });
+
+check((await svgBox()) === "0 0 432 648", "the default is tall 432 × 648 pt");
+const svgText = await svgOuter();
+check(svgText.includes('stroke-width="2"'), "every ink group uses 2 pt lines");
+check(/width="432pt" height="648pt"/.test(svgText), "the SVG states its physical size in points");
+const colours = [...svgText.matchAll(/#[0-9a-f]{3,6}/gi)].map((m) => m[0].toLowerCase());
+check(
+  colours.every((c) => c === "#000" || c === "#ffffff"),
+  "black and white only",
+);
+check((await pathCount()) === 3, "default has stem, branches and leaf outline paths");
+check(
+  /clear: no collisions/.test((await page.locator("#vine-status").textContent()) || ""),
+  "the default is clear",
+);
+check(
+  /2 pt lines/.test((await page.locator("#vine-state").textContent()) || ""),
+  "the state box names 2 pt lines",
+);
+
+// the desk layout: figure left of the controls on a wide window
+const fig = await page.locator(".vine-figure").boundingBox();
+const form = await page.locator("#vine-form").boundingBox();
+check(
+  Boolean(fig && form && fig.x < form.x && fig.width > 300),
+  "the figure holds the left, controls the right",
+);
+
+// the Gaussian-rational Möbius warp changes the figure and stays clear
+check((await page.locator("#vine-warp").inputValue()) === "none", "the default has no warp");
+const plainPath = await page.locator("#vine-figure svg path").first().getAttribute("d");
+await page.selectOption("#vine-warp", "gentle");
+await page.waitForFunction(
+  () => /Möbius p = 0 \+ 5000i/.test(document.querySelector("#vine-figure svg")?.textContent || ""),
+  { timeout: 10000 },
+);
+await page.waitForFunction(
+  () => /clear: no collisions/.test(document.querySelector("#vine-status")?.textContent || ""),
+  { timeout: 10000 },
+);
+check(
+  (await page.locator("#vine-figure svg path").first().getAttribute("d")) !== plainPath,
+  "the warp changes the drawn vine",
+);
+check(
+  /Gaussian rational warp/.test(await page.locator("#vine-figure svg").textContent()),
+  "the warped figure names the complex-rational warp",
+);
+await page.selectOption("#vine-warp", "none");
+await page.waitForFunction(
+  () => !/Möbius/.test(document.querySelector("#vine-figure svg")?.textContent || ""),
+  { timeout: 10000 },
+);
+
+// format and entry
+await page.selectOption("#vine-format", "square");
+await waitBox("0 0 540 540");
+check(/width="540pt" height="540pt"/.test(await svgOuter()), "square is 540 × 540 pt");
+await page.selectOption("#vine-entry", "left");
+await page.waitForFunction(
+  () => /from the left/.test(document.querySelector("#vine-figure svg")?.textContent || ""),
+  { timeout: 10000 },
+);
+check(
+  /from the left/.test(await page.locator("#vine-figure svg").textContent()),
+  "left entry is named in the figure",
+);
+check((await svgBox()) === "0 0 540 540", "entry keeps the chosen rectangle");
+
+// leaves off and construction dots on
+const beforeLeaves = await pathCount();
+await page.uncheck("#vine-leaves");
+await page.waitForFunction(
+  (n) => document.querySelectorAll("#vine-figure svg path").length === n,
+  beforeLeaves - 1,
+  { timeout: 10000 },
+);
+check((await pathCount()) === 2, "turning leaves off removes the outline path");
+const berryCircles = await page.locator("#vine-figure svg circle").count();
+check(berryCircles === 6, `the default has one berry circle per volute (${berryCircles})`);
+await page.uncheck("#vine-berries");
+await page.waitForFunction(() => document.querySelectorAll("#vine-figure svg circle").length === 0, {
+  timeout: 10000,
+});
+check(
+  (await page.locator("#vine-figure svg circle").count()) === 0,
+  "turning berries off removes their circles",
+);
+await page.check("#vine-stations");
+await page.waitForFunction(() => document.querySelectorAll("#vine-figure svg circle").length > 0, {
+  timeout: 10000,
+});
+check((await page.locator("#vine-figure svg circle").count()) > 0, "construction dots appear when asked");
+
+// reload: the desk remembers the settings
+await page.selectOption("#vine-warp", "steady");
+await page.waitForFunction(
+  () => /Möbius p = 0 \+ 3000i/.test(document.querySelector("#vine-figure svg")?.textContent || ""),
+  { timeout: 10000 },
+);
+await page.reload({ waitUntil: "domcontentloaded" });
+await page.waitForSelector("#vine-figure svg", { timeout: 20000 });
+await waitBox("0 0 540 540");
+check((await page.locator("#vine-format").inputValue()) === "square", "format survives a reload");
+check((await page.locator("#vine-entry").inputValue()) === "left", "entry survives a reload");
+check(!(await page.locator("#vine-leaves").isChecked()), "leaves toggle survives a reload");
+check(!(await page.locator("#vine-berries").isChecked()), "berries toggle survives a reload");
+check(await page.locator("#vine-stations").isChecked(), "stations toggle survives a reload");
+check((await page.locator("#vine-warp").inputValue()) === "steady", "warp preset survives a reload");
+check(
+  /Möbius p = 0 \+ 3000i/.test(await page.locator("#vine-figure svg").textContent()),
+  "the restored warp is drawn",
+);
+check(
+  /restored the desk/.test((await page.locator("#vine-load-status").textContent()) || ""),
+  "the reload says it restored the desk",
+);
+
+// JSON text and load
+await page.fill("#vine-name", "loaded-vine");
+const sample = {
+  format: "curve-lab.vine/1",
+  name: "loaded-vine",
+  view: { format: "wide", entry: "right" },
+  options: {
+    curlDetail: 1,
+    curlShrink: [3, 4],
+    curlScale: 95,
+    leaves: true,
+    berries: true,
+    stations: false,
+    warp: "bold",
+  },
+};
+await page.setInputFiles("#vine-load-file", {
+  name: "sample.vine.json",
+  mimeType: "application/json",
+  buffer: Buffer.from(JSON.stringify(sample)),
+});
+await waitBox("0 0 648 432");
+check((await page.locator("#vine-format").inputValue()) === "wide", "loading a file sets the format");
+check((await page.locator("#vine-entry").inputValue()) === "right", "loading a file sets the entry");
+check((await page.locator("#vine-warp").inputValue()) === "bold", "loading a file sets the warp");
+check((await page.locator("#vine-shrink").inputValue()) === "3/4", "loading a file sets the shrink");
+check((await page.locator("#vine-curl").textContent()) === "95%", "loading a file sets the curl scale");
+check(
+  /loaded loaded-vine/.test((await page.locator("#vine-load-status").textContent()) || ""),
+  "the load status names the curve",
+);
+check(
+  /"format": "curve-lab\.vine\/1"/.test(await page.locator("#vine-json").inputValue()),
+  "the JSON box names the file format",
+);
+
+// reset returns to the first vine
+await page.click("#vine-reset");
+await waitBox("0 0 432 648");
+check((await page.locator("#vine-format").inputValue()) === "tall", "reset returns tall");
+check((await page.locator("#vine-entry").inputValue()) === "bottom", "reset returns bottom");
+check((await page.locator("#vine-warp").inputValue()) === "none", "reset turns the warp off");
+check(await page.locator("#vine-berries").isChecked(), "reset turns berries back on");
+check((await page.locator("#vine-name").inputValue()) === "vine-1", "reset returns the default name");
+check(
+  /clear: no collisions/.test((await page.locator("#vine-status").textContent()) || ""),
+  "reset keeps the vine clear",
+);
+
+check(errors.length === 0, `no page error (${errors.join("; ")})`);
+await browser.close();
+if (failures.length) {
+  console.error(`FAIL ${failures.length} check(s):`);
+  for (const failure of failures) console.error(`  - ${failure}`);
+  process.exit(1);
+}
+console.log("ok   vine desk: 2 pt black-and-white, tall/wide/square, bottom/left/right, desk I/O, reset");

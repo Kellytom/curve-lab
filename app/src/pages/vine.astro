@@ -1,0 +1,323 @@
+---
+// /vine/ — the circle vine desk: harmony and variety from circular arcs only.
+//
+// The operator, 2026-12-14: "the task is to show both harmony and variety in a graphic
+// design; the first attempt can be like a vine with various branches and curls", with
+// black-and-white 2 pt lines, rectangular formats (tall, wide, square), and the vine
+// entering from the bottom or from a side.
+//
+// The maths is app/src/lib/vine.ts; the SVG writer is app/src/lib/vine-svg.ts; the
+// clear-space measure is app/src/lib/vine-clearance.ts; the desk wiring is
+// app/src/scripts/vine-desk.ts. This page carries no rules.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import VineHarmony from "../components/VineHarmony.astro";
+import VineTeaching from "../components/VineTeaching.astro";
+import { buildVine } from "../lib/vine.ts";
+import { vineSvg } from "../lib/vine-svg.ts";
+import { clearanceReport } from "../lib/vine-clearance.ts";
+import { WARP_PRESETS } from "../lib/vine-warp.ts";
+
+const design = buildVine();
+const initialSvg = vineSvg(design, { format: "tall", entry: "bottom" });
+const initialReport = clearanceReport(design);
+const initialArcs = design.strokes.reduce((sum, s) => sum + s.arcs.length, 0);
+---
+
+<BaseLayout title="Vine desk" pageTitle="Vine desk — harmony and variety">
+  <h1>Vine desk — harmony and variety</h1>
+
+  <p class="vine-lede">
+    A first attempt at a vine made from <strong>circles only</strong>: every stem, branch
+    and curl is a circular arc with an exact rational centre, radius and stations. One
+    rational circle point is evaluated on the canonical octant,
+    <code>x(t) = (1 − t²)/(1 + t²), y(t) = 2t/(1 + t²)</code> at <code>t = 1/3</code>, and its
+    swaps and sign flips give every other rational direction. The pieces are black 2 pt
+    lines on a white rectangle: tall, wide or square, entering from the bottom or from a side.
+    Harmony is the shared recipe (one volute ratio, rational turns, mirrored leaves); variety
+    is the size, direction and reach of each branch and curl.
+  </p>
+
+  <div class="vine-one">
+    <div class="vine-figure">
+      <p class="vine-status" id="vine-status" role="status" aria-live="polite" data-state={initialReport.collisions.length ? "collision" : "clear"}>
+        {initialReport.collisions.length
+          ? `collision: ${initialReport.collisions.length} pair(s) closer than the floor`
+          : `clear: no collisions — tightest gap ${initialReport.minGap.toFixed(1)} units (floor ${initialReport.floor})`}
+      </p>
+      <div id="vine-figure" set:html={initialSvg}></div>
+    </div>
+
+    <form class="vine-form" id="vine-form" aria-label="Vine desk controls">
+      <div class="vine-fields">
+        <label class="vine-field vine-wide">format
+          <select id="vine-format">
+            <option value="tall" selected>tall — 6 × 9 in</option>
+            <option value="wide">wide — 9 × 6 in</option>
+            <option value="square">square — 7.5 × 7.5 in</option>
+          </select>
+        </label>
+        <label class="vine-field vine-wide">entry
+          <select id="vine-entry">
+            <option value="bottom" selected>from the bottom, spreading up</option>
+            <option value="left">from the left side, branching up and down</option>
+            <option value="right">from the right side, branching up and down</option>
+          </select>
+        </label>
+        <label class="vine-field vine-wide">Gaussian-rational Möbius warp
+          <select id="vine-warp">
+            {WARP_PRESETS.map((preset) => (
+              <option value={preset.id} selected={preset.id === "none"}>{preset.label}</option>
+            ))}
+          </select>
+        </label>
+        <label class="vine-field vine-wide">curl detail (quarter arcs added to every volute)
+          <input id="vine-detail-slider" type="range" min="-2" max="2" step="1" value="0">
+          <output id="vine-detail">standard</output>
+        </label>
+        <label class="vine-field vine-wide">curl shrink (radius kept each quarter turn)
+          <select id="vine-shrink">
+            <option value="4/5" selected>4/5 — the default volute</option>
+            <option value="3/4">3/4 — tighter</option>
+            <option value="5/6">5/6 — longer winding</option>
+            <option value="2/3">2/3 — shortest</option>
+          </select>
+        </label>
+        <label class="vine-field">branch curl size
+          <input id="vine-curl-slider" type="range" min="70" max="120" step="5" value="100">
+          <output id="vine-curl">100%</output>
+        </label>
+        <label class="vine-check vine-wide"><input id="vine-leaves" type="checkbox" checked> show leaves (same fixed size; black outline, two mirrored arcs)</label>
+        <label class="vine-check vine-wide"><input id="vine-berries" type="checkbox" checked> show berries (same fixed size; one circle at each volute end)</label>
+        <label class="vine-check vine-wide"><input id="vine-stations" type="checkbox"> show construction dots at the exact stations</label>
+      </div>
+      <div class="vine-buttons">
+        <button type="button" id="vine-reset">reset to the first vine</button>
+      </div>
+      <div class="vine-state" id="vine-state" role="status" aria-live="polite">
+        format 6 × 9 in · entry bottom · 2 pt lines · arcs {initialArcs} · leaves {design.leaves.length} · berries {design.berries.length}
+      </div>
+    </form>
+  </div>
+
+  <section class="vine-save" aria-label="Save file">
+    <div class="vine-save-head">
+      <label for="vine-name">name</label>
+      <input id="vine-name" type="text" value="vine-1" spellcheck="false">
+    </div>
+    <div class="vine-save-row">
+      <label for="vine-json">JSON — copy it, or paste it back later</label>
+      <button id="vine-copy" type="button">Copy JSON</button>
+      <button id="vine-download" type="button">Download</button>
+      <button id="vine-load" type="button">Load…</button>
+      <input id="vine-load-file" type="file" accept=".json,application/json" hidden>
+    </div>
+    <textarea id="vine-json" readonly spellcheck="false" rows="14"></textarea>
+    <p class="vine-load-status" id="vine-load-status" role="status" aria-live="polite"></p>
+    <p class="vine-save-note">
+      The desk remembers its controls in this browser between sessions. The JSON holds the
+      recipe (format, entry, options) and the measured summary; the geometry is rebuilt
+      from the exact circle formula each time.
+    </p>
+  </section>
+
+  <h2>The Gaussian-rational growth warp — in plain English</h2>
+  <p class="vine-note">
+    Think of the plane as a sheet with one fixed pin, called the <strong>pole</strong>. The
+    warp bends the sheet by inversion around that pin: points close to the pole are thrown
+    far out, and points far from the pole are pulled in near it. For the vine, the pole is
+    placed straight ahead of the growing tip on the vine’s own upward axis — above the
+    whole plant. That keeps the foot at the bottom and makes the growth open outward as the
+    vine rises: the lower stem stays compact and the upper curls and leaves stretch larger
+    toward the top. It is not reversed, not side-heavy, and the foot stays exactly where
+    the original vine started. The result is then fitted into the chosen rectangle.
+  </p>
+  <p class="vine-note">
+    This particular bend never tears or creases the sheet. A circle on the flat sheet is
+    still a circle after the bend, only larger, smaller or on the other side; a circular
+    arc is still a circular arc. So the vine stays one connected drawing with the same
+    tangent joins, and every leaf stays an outline made of two round arcs. Nothing is
+    redrawn from sampled points or rounded: the new centre, radius and endpoints are still
+    exact ratios of whole numbers. If the pole happens to lie inside a circle, that circle
+    is turned inside out and its arc runs the other way; the growth poles sit well above
+    the vine so no arc is cut or lost.
+  </p>
+  <p class="vine-note">
+    The three presets simply choose how far above the tip the pole sits. A farther pole
+    gives gentle growth, a middle pole gives steady growth, and the nearest pole gives
+    strong growth at the top. Each pole was chosen and checked so the warped parts still
+    keep their distance: the same clearance floor holds after the bend.
+  </p>
+
+  <h3>How it is computed (technical)</h3>
+  <p class="vine-note">
+    A point of the plane is written as one Gaussian rational <code>z = x + yi</code>, where
+    <code>x</code> and <code>y</code> are exact fractions. A preset applies the Möbius
+    transformation
+    <code>w = s·|p|² / (z − p) − w(foot)</code>, where the pole is
+    <code>p = 0 + Yi</code> with <code>Y</code> above the whole vine, <code>s</code> is a
+    positive rational scale, and subtracting <code>w(foot)</code> anchors the foot at its
+    original origin <code>(0, 0)</code>. The shape is the complex inversion
+    <code>1 / (z − p)</code>; the real factor <code>s·|p|²</code> only keeps the warped
+    model a sensible size. The local stretch is
+    <code>|dw/dz| = s·|p|² / |z − p|²</code>; because <code>Y</code> is above the vine,
+    <code>|z − p|</code> decreases as the vine rises, so the stretch increases from foot
+    to tip. Division is exact and uses no trigonometry:
+    <code>(a + bi)/(c + di) = ((ac + bd) + (bc − ad)i)/(c² + d²)</code>.
+  </p>
+  <p class="vine-note">
+    One quotient moves every station and every leaf endpoint. Because a Möbius map sends
+    circles to circles, a source circle with centre <code>c</code> and radius <code>R</code>
+    has image centre <code>s·|p|²·conj(c − p)/D</code> and radius
+    <code>s·|p|²·R/|D|</code>, where <code>D = |c − p|² − R²</code>. If <code>D &lt; 0</code>
+    the pole is inside the source circle, so that arc's direction flag is reversed. Both
+    arcs of every leaf are mapped separately; after the warp a leaf's two arcs may have
+    different radii, so the SVG prints each arc's own radius. Every warped arc, leaf arc,
+    centre and station is still an exact rational circle. With only real coordinate
+    algebra the same job needs separate inversion-of-a-circle formulae and arc-side case
+    analysis for the stem, branches, volutes and leaves; here one Gaussian-rational
+    division handles them all. The three growth poles are <code>0 + 5000i</code>,
+    <code>0 + 3000i</code> and <code>0 + 2000i</code>, and each was tested to have zero
+    collisions at the 8-unit clearance floor.
+  </p>
+
+  <h2>What the lines are</h2>
+  <p class="vine-note">
+    A circular arc is fixed by its start station, its end station and its centre; the
+    radius is then the exact distance from the centre to either station. The main stem is
+    four arcs, each turning by a rational angle: 53.13°, 90°, 36.87° and 73.74°, all from
+    small Pythagorean triples (3-4-5, 7-24-25). A branch starts at a stem station with a
+    tangent turned by another rational angle, takes one or two arcs, and ends in a
+    <strong>volute</strong>: consecutive quarter-turn arcs, each tangent to the last, with
+    the radius shrunk by <code>4/5</code> at every quarter turn. The tangents meet exactly,
+    station after station.
+  </p>
+  <p class="vine-note">
+    A leaf is a pointed outline made of two circular arcs, the second the exact mirror of
+    the first across the leaf's axis. Its half length <code>a</code> and half width
+    <code>b</code> give radius <code>R = (a² + b²)/(2b)</code> and centre offset
+    <code>c = (b² − a²)/(2b)</code>. Every leaf now shares one fixed size:
+    <code>a = 54</code>, <code>b = 18</code>, giving the whole-number triple
+    <code>(a, |c|, R) = (54, 72, 90)</code>. A berry is one fixed circle of radius 8 at the
+    end of each volute; the number of leaves and berries grows with the number of branches
+    and volutes while their sizes stay fixed. Leaves and berries are optional outlines:
+    no fill, no colour.
+  </p>
+  <p class="vine-note">
+    <strong>Limitations for now.</strong> Black lines, 2 pt stroke at the stated rectangle
+    size, white ground. Rectangles only: tall (6 × 9 in), wide (9 × 6 in), square
+    (7.5 × 7.5 in). The vine enters from the bottom and spreads up, or from the left or
+    right side with branches spreading up and down. Only circles and circular arcs enter
+    the drawing: no ellipses, no other conic sections, no higher-degree curves. Other
+    outlines (triangular, circular, hexagonal) are left for later.
+  </p>
+  <VineHarmony />
+  <VineTeaching />
+
+  <p class="vine-links">
+    The maths: <code>app/src/lib/vine.ts</code> ·
+    the SVG writer: <code>app/src/lib/vine-svg.ts</code> ·
+    clear-space measure: <code>app/src/lib/vine-clearance.ts</code> ·
+    the guards: <code>tests/js/vine.test.ts</code>
+  </p>
+</BaseLayout>
+
+<script>
+  import "../scripts/vine-desk.ts";
+</script>
+
+<style is:global>
+  /* The desk layout the sandboxes share: the figure holds still on the left, the controls
+     sit beside it; below 940 px the controls drop under the figure. The page declares no
+     margin: the shell's half-inch rule owns the page box. */
+  .vine-lede { max-width: 92ch; line-height: 1.55; margin: 0 0 14px; }
+  .vine-one {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 24px;
+    align-items: start;
+    margin: 1.2rem 0 1.6rem;
+  }
+  @media (max-width: 940px) { .vine-one { grid-template-columns: 1fr; } }
+  .vine-figure {
+    background: #fff;
+    border: 1px solid #d9d9d9;
+    padding: 8px;
+    min-width: 0;
+  }
+  .vine-figure svg { display: block; width: 100%; height: auto; }
+  .vine-status {
+    margin: 0 0 8px;
+    font: 12px/1.5 ui-monospace, Menlo, monospace;
+    color: #222;
+  }
+  .vine-status[data-state="collision"] { color: #9b1c1c; font-weight: 600; }
+  .vine-form { display: grid; gap: 8px; align-content: start; }
+  .vine-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+  .vine-wide { grid-column: 1 / -1; }
+  .vine-field {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2px 6px;
+    font-size: 0.84rem;
+    line-height: 1.25;
+    color: #222;
+  }
+  .vine-field > input[type="range"],
+  .vine-field > select { grid-column: 1 / -1; width: 100%; margin: 0; }
+  .vine-field > input[type="range"] { height: 16px; accent-color: #000; }
+  .vine-field > select { height: 26px; padding: 0 6px; font-size: 0.8rem; border: 1px solid #cfcfcf; background: #fff; color: #111; }
+  .vine-field output { font-variant-numeric: tabular-nums; font-weight: 600; color: #000; }
+  .vine-check {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    font-size: 0.8rem;
+    line-height: 1.25;
+    margin: 0;
+    color: #222;
+  }
+  .vine-check input { margin: 2px 0 0; accent-color: #000; }
+  .vine-buttons { display: flex; gap: 8px; }
+  .vine-buttons button { flex: 1 1 0; font-size: 0.82rem; padding: 5px 10px; border: 1px solid #111; background: #fff; color: #111; cursor: pointer; }
+  .vine-state {
+    margin: 2px 0 0;
+    padding: 7px 9px;
+    background: #fff;
+    border: 1px solid #d9d9d9;
+    font: 11.5px/1.45 ui-monospace, Menlo, monospace;
+    color: #222;
+    white-space: pre-line;
+    min-height: 3em;
+  }
+  .vine-save { margin: 1.6rem 0 1.2rem; }
+  .vine-save-head { display: flex; gap: 12px; align-items: center; margin: 0 0 8px; }
+  .vine-save-head label { font-weight: 600; font-size: 0.92rem; }
+  .vine-save-head input {
+    max-width: 24rem;
+    margin: 0;
+    padding: 4px 8px;
+    border: 1px solid #cfcfcf;
+    background: #fff;
+    color: #111;
+    font: 13px/1.4 ui-monospace, Menlo, monospace;
+  }
+  .vine-save-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .vine-save-row label { font-weight: 600; font-size: 0.88rem; }
+  .vine-save-row button { flex: 0 0 auto; padding: 4px 12px; border: 1px solid #111; background: #fff; color: #111; cursor: pointer; font-size: 0.82rem; }
+  .vine-save textarea {
+    width: 100%;
+    margin: 6px 0 4px;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    background: #fff;
+    border: 1px solid #d9d9d9;
+    color: #111;
+    resize: vertical;
+  }
+  .vine-load-status { margin: 2px 0 0; font-size: 0.82rem; color: #333; min-height: 1.2em; }
+  .vine-save-note { font-size: 0.82rem; color: #555; max-width: 76ch; }
+  .vine-note { max-width: 88ch; font-size: 0.92rem; line-height: 1.6; color: #222; }
+  .vine-links { margin: 22px 0 0; font: 12px/1.7 ui-monospace, Menlo, monospace; color: #555; }
+</style>
