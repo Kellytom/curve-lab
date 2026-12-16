@@ -1,16 +1,24 @@
 # SPEC — the vine desk (`/vine/`)
 
-**Status, 2026-12-14:** first attempt, black-and-white 2 pt lines, circles only.
+**Status, 2026-12-16:** exact-circle vine desk with growth warp, fixed foliage,
+harmony/variety diagrams, exact rational bifurcation, labelled chaos experiment,
+cusp catastrophe regime switch and deterministic Halton/MAP-Elites variety.
 
 **The page:** `app/src/pages/vine.astro`.
 **The maths:** `app/src/lib/vine.ts` (`circlePoint`, `reflect8`, `rationalDirections`,
 `arcTurn`, `curl`, `leaf`, `buildVine`).
+**The theory maths:** `app/src/lib/vine-dynamics.ts` (`bifurcationAt`, `cuspPoint`,
+`cuspCrossing`, `mobiusStep`, `chaosExperiment`, `catastropheAt`, `potentialSvg`).
+**The deterministic variety:** `app/src/lib/vine-variety.ts` (`halton`, `haltonPoint`,
+`variantFor`) and `app/src/lib/vine-gallery.ts` (`getVineGallery`, `cycleVariant`,
+`variantFeatures`).
 **The SVG writer:** `app/src/lib/vine-svg.ts` (`vineSvg`, `orientDesign`, `orientPoint`, `FORMAT_PT`).
 **The clear-space measure:** `app/src/lib/vine-clearance.ts` (`clearanceReport`).
 **The Gaussian-rational layer:** `app/src/lib/gaussian.ts` (`giMul`, `giDiv`, `giConj`, `giNorm2`).
 **The Möbius warp:** `app/src/lib/vine-warp.ts` (`invertArc`, `invertPoint`, `invertDesign`, `WARP_PRESETS`).
-**The desk wiring:** `app/src/scripts/vine-desk.ts`.
+**The desk wiring:** `app/src/scripts/vine-desk.ts`; theory controls `app/src/scripts/vine-theory.ts`.
 **The harmony/variety section:** `app/src/components/VineHarmony.astro` (`branchChoices`).
+**The theory section:** `app/src/components/VineTheory.astro`.
 **The teaching diagrams:** `app/src/components/VineTeaching.astro`.
 **The tests:** `tests/js/vine.test.ts`; browser check `app/scripts/check-vine.mjs`.
 
@@ -89,6 +97,35 @@ circular arcs, the second the exact mirror of the first across the leaf's axis.
 - **Page layout.** The shared shell owns the half-inch margin; the figure is left, the
   controls right at wide widths, and the three type buttons and draft mark are present.
   Check: `node app/scripts/check-pages.mjs /vine/`.
+- **Exact rational bifurcation.** The map `x ↦ x² + λ` has fixed points
+  `x² − x + λ = 0` with discriminant `Δ = 1 − 4λ`; at `λ = 1/4` the two exact branches
+  meet at `x = 1/2`. Four rational λ presets show two branches, the merge, and no real
+  branch, and the figure and readout are built from the exact formula. Check:
+  `vine.test.ts` (`exact rational bifurcation`) and `check-vine.mjs` (B1 controls/readout).
+- **Pre-solved rational cusp manifold.** `z(u)` and `a(u)` are smooth rational sweeps
+  through a Möbius step `s(u) = k u / (1 + (k − 1)u)`, with `x = a` and `y = z³ − a z`
+  evaluated exactly; a control path that crosses `a = 0` produces the S-cliff with no
+  cubic solver. Check: `vine.test.ts` (`pre-solved rational cusp manifold`).
+- **Labelled chaos experiment.** The logistic map `x ↦ r x (1 − x)` is iterated in exact
+  rational fractions from `x₀ = 1/10` and `101/1000`; the readout gives the exact
+  separation after 8 steps and its growth, plus a separately labelled sampled attractor
+  window. At `r = 4` separation grows more than 100×; at `r = 2` it shrinks and the
+  attractor collapses to `1/2`. Check: `vine.test.ts` (`labelled chaos experiment`) and
+  `check-vine.mjs` (C1 changes with `r`).
+- **Cusp catastrophe regime switch.** For `z³ − a z − b = 0` the exact discriminant is
+  `D = 4a³ − 27b²`. `D > 0` is the curl regime (two stable wells, three rational roots),
+  `D < 0` is the branch regime (one stable well) and `D = 0` is the switch boundary. The
+  potential `V(z) = z⁴/4 − a z²/2 − b z` is drawn sampled with exact rational roots
+  marked, and changing the preset switches the readout and drawing. Check:
+  `vine.test.ts` (`catastrophe regime switch`) and `check-vine.mjs` (K1/K2 switch).
+- **Deterministic variety without random numbers.** Previous/Next cycles a gallery of
+  clear vine variants. Each variant is a deterministic Halton low-discrepancy iteration
+  (iteration 0 is the original vine) selecting rational radius offsets; a MAP-Elites grid
+  on measured harmony/variety keeps one clear representative per occupied cell and
+  rejects collisions. Every variant keeps 7 strokes (stem, crown, five branches), 65
+  arcs, 6 leaves and 6 berries. The variant iteration is stored in desk state and JSON
+  as `options.variant`. Check: `vine.test.ts` (`deterministic Halton variety`) and
+  `check-vine.mjs` (Previous/Next, fixed counts, clear, reload).
 
 ## Limits for now
 

@@ -11,6 +11,8 @@ import { buildVine } from "../lib/vine.ts";
 import { FORMAT_PT, vineSvg, type VineEntry, type VineFormat } from "../lib/vine-svg.ts";
 import { clearanceReport, type ClearanceReport } from "../lib/vine-clearance.ts";
 import { isWarpId } from "../lib/vine-warp.ts";
+import { cycleVariant, getVineGallery } from "../lib/vine-gallery.ts";
+import { initVineTheory } from "./vine-theory.ts";
 
 const $ = <T extends Element>(id: string): T => document.getElementById(id) as unknown as T;
 
@@ -24,6 +26,8 @@ interface DeskOptions {
   berries: boolean;
   stations: boolean;
   warp: string;
+  /** deterministic Halton iteration index; 0 is the original hand-set vine */
+  variant: number;
 }
 
 interface DeskState {
@@ -45,6 +49,7 @@ const DEFAULTS: DeskState = {
     berries: true,
     stations: false,
     warp: "none",
+    variant: 0,
   },
 };
 
@@ -79,6 +84,9 @@ const els = {
   berries: $<HTMLInputElement>("vine-berries"),
   stations: $<HTMLInputElement>("vine-stations"),
   warp: $<HTMLSelectElement>("vine-warp"),
+  variantPrev: $<HTMLButtonElement>("vine-variant-prev"),
+  variantNext: $<HTMLButtonElement>("vine-variant-next"),
+  variantReadout: $<HTMLOutputElement>("vine-variant-readout"),
   reset: $<HTMLButtonElement>("vine-reset"),
   name: $<HTMLInputElement>("vine-name"),
   json: $<HTMLTextAreaElement>("vine-json"),
@@ -124,6 +132,7 @@ function sanitizeOptions(raw: unknown): DeskOptions {
     berries: source.berries === undefined ? true : Boolean(source.berries),
     stations: Boolean(source.stations),
     warp: isWarpId(source.warp) ? source.warp : "none",
+    variant: clampNumber(source.variant, 0, 100000, 0),
   };
 }
 
@@ -177,6 +186,12 @@ function syncControls(): void {
 function paintOutputs(): void {
   els.detail.textContent = DETAIL_WORDS[String(state.options.curlDetail)] ?? "standard";
   els.curl.textContent = `${state.options.curlScale}%`;
+  if (els.variantReadout) {
+    const entries = getVineGallery().entries;
+    const position = entries.findIndex((entry) => entry.iteration === state.options.variant);
+    const where = position >= 0 ? ` · gallery ${position + 1}/${entries.length}` : " · outside gallery";
+    els.variantReadout.textContent = `Halton iteration ${state.options.variant}${where}`;
+  }
 }
 
 function readControls(): void {
@@ -190,6 +205,7 @@ function readControls(): void {
     berries: els.berries.checked,
     stations: els.stations.checked,
     warp: isWarpId(els.warp.value) ? els.warp.value : "none",
+    variant: state.options.variant,
   };
   paintOutputs();
 }
@@ -204,6 +220,7 @@ function writeJson(): void {
       arcs: currentArcs,
       leaves: currentDesign.leaves.length,
       berries: currentDesign.berries.length,
+      variant: state.options.variant,
       minGap: lastReport ? Number(lastReport.minGap.toFixed(2)) : null,
       collisions: lastReport ? lastReport.collisions.length : null,
     },
@@ -218,7 +235,7 @@ function drawFigure(): void {
   currentArcs = currentDesign.strokes.reduce((sum, s) => sum + s.arcs.length, 0);
   const fmt = FORMAT_PT[state.format];
   els.state.textContent =
-    `format ${fmt.inches} · entry ${state.entry} · 2 pt lines · arcs ${currentArcs} · leaves ${currentDesign.leaves.length} · berries ${currentDesign.berries.length}\n` +
+    `format ${fmt.inches} · entry ${state.entry} · 2 pt lines · arcs ${currentArcs} · leaves ${currentDesign.leaves.length} · berries ${currentDesign.berries.length} · variant ${state.options.variant}\n` +
     `leaf and berry sizes are fixed · clearance floor ${lastReport?.floor ?? 8} units`;
   els.status.dataset.state = "clear";
   els.status.textContent = "measuring clearance…";
@@ -236,7 +253,7 @@ function measureClearance(): void {
     : `clear: no collisions — tightest gap ${report.minGap.toFixed(1)} units (floor ${report.floor})`;
   const fmt = FORMAT_PT[state.format];
   els.state.textContent =
-    `format ${fmt.inches} · entry ${state.entry} · 2 pt lines · arcs ${currentArcs} · leaves ${currentDesign.leaves.length} · berries ${currentDesign.berries.length}\n` +
+    `format ${fmt.inches} · entry ${state.entry} · 2 pt lines · arcs ${currentArcs} · leaves ${currentDesign.leaves.length} · berries ${currentDesign.berries.length} · variant ${state.options.variant}\n` +
     (pair
       ? `collision: ${pair.a} and ${pair.b} at ${pair.gap.toFixed(1)} units`
       : `clear · tightest gap ${report.minGap.toFixed(1)} units · floor ${report.floor}`);
@@ -289,6 +306,18 @@ for (const el of [
   el.addEventListener("input", onControl);
   el.addEventListener("change", onControl);
 }
+
+function stepVariant(direction: 1 | -1): void {
+  const next = cycleVariant(state.options.variant, direction);
+  state.options.variant = next.iteration;
+  syncControls();
+  saveDesk();
+  refreshNow();
+  els.loadStatus.textContent = `variant ${next.position + 1} of ${next.count} · Halton iteration ${next.iteration}`;
+}
+
+els.variantPrev.addEventListener("click", () => stepVariant(-1));
+els.variantNext.addEventListener("click", () => stepVariant(1));
 
 els.reset.addEventListener("click", () => {
   state = structuredClone(DEFAULTS);
@@ -350,6 +379,7 @@ els.loadFile.addEventListener("change", async () => {
 });
 
 // boot: restore the saved desk, put its values on the controls, and draw once
+initVineTheory();
 readDesk();
 syncControls();
 currentDesign = buildVine(state.options);

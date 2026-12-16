@@ -35,6 +35,7 @@ import {
   q,
   qadd,
   qsub,
+  qdiv,
   rat,
   qneg,
   qmul,
@@ -56,6 +57,33 @@ import {
   giToVec,
 } from "../../app/src/lib/gaussian.ts";
 import { invertArc, poleVec, WARP_PRESETS } from "../../app/src/lib/vine-warp.ts";
+import {
+  BIFURCATION_PRESETS,
+  CATASTROPHE_PRESETS,
+  CHAOS_R_PRESETS,
+  CUSP_PATH_PRESETS,
+  bifurcationAt,
+  catastropheAt,
+  chaosExperiment,
+  cubicValue,
+  cuspCrossing,
+  cuspDiscriminant,
+  cuspPoint,
+  cuspSamples,
+  exactLogisticOrbit,
+  logisticStep,
+  mobiusStep,
+  potentialSvg,
+  qDecimal,
+} from "../../app/src/lib/vine-dynamics.ts";
+import {
+  BASE_VARIANT,
+  halton,
+  haltonPoint,
+  normalizeVariant,
+  variantFor,
+} from "../../app/src/lib/vine-variety.ts";
+import { cycleVariant, getVineGallery, variantFeatures } from "../../app/src/lib/vine-gallery.ts";
 
 const sameQ = (a: Qa, b: Qa): boolean => a.n === b.n && a.d === b.d;
 const isUnit = (v: Vec): boolean => sameQ(vnorm2(v), ONE);
@@ -450,4 +478,193 @@ test("each Möbius warp preset keeps every arc circular, joined, exact and clear
     assert.ok(poleVec(preset.pole).x.d > 0n);
   }
   assert.equal(buildVine({ warp: "not-a-preset" }).options.warp, "none");
+});
+
+test("exact rational bifurcation: x ↦ x² + λ branches meet at λ = 1/4", () => {
+  const zero = bifurcationAt(rat(0));
+  assert.equal(zero.branchCount, 2);
+  assert.ok(sameQ(zero.discriminant, ONE));
+  assert.deepEqual(zero.roots, [rat(0), rat(1)]);
+
+  const below = bifurcationAt(rat(3, 16));
+  assert.equal(below.branchCount, 2);
+  assert.ok(sameQ(below.discriminant, rat(1, 4)));
+  assert.ok(sameQ(below.roots[0], rat(1, 4)));
+  assert.ok(sameQ(below.roots[1], rat(3, 4)));
+
+  const at = bifurcationAt(rat(1, 4));
+  assert.equal(at.branchCount, 1);
+  assert.equal(at.discriminant.n, 0n);
+  assert.ok(sameQ(at.roots[0], rat(1, 2)));
+
+  const above = bifurcationAt(rat(5, 16));
+  assert.equal(above.branchCount, 0);
+  assert.equal(above.discriminant.n < 0n, true);
+  assert.equal(above.roots.length, 0);
+
+  for (const preset of BIFURCATION_PRESETS) {
+    const readout = bifurcationAt(preset.lambda);
+    for (const root of readout.roots) {
+      // exact fixed-point equation x² − x + λ = 0
+      const residual = qadd(qsub(qmul(root, root), root), preset.lambda);
+      assert.equal(residual.n, 0n, `${preset.id}: root ${root.n}/${root.d} satisfies the fixed equation`);
+    }
+  }
+});
+
+test("pre-solved rational cusp manifold obeys y = z³ − a z and crosses at a = 0", () => {
+  const cross = CUSP_PATH_PRESETS.find((preset) => preset.id === "cross")!;
+  const swift = CUSP_PATH_PRESETS.find((preset) => preset.id === "swift")!;
+  const glide = CUSP_PATH_PRESETS.find((preset) => preset.id === "glide")!;
+  for (const preset of CUSP_PATH_PRESETS) {
+    assert.ok(sameQ(mobiusStep(preset.k, rat(0)), rat(0)), `${preset.id}: s(0) = 0`);
+    assert.ok(sameQ(mobiusStep(preset.k, rat(1)), rat(1)), `${preset.id}: s(1) = 1`);
+    for (const u of [rat(0), rat(1, 2), rat(1)]) {
+      const pt = cuspPoint(preset, u);
+      const expected = qsub(qmul(qmul(pt.z, pt.z), pt.z), qmul(pt.a, pt.z));
+      assert.ok(sameQ(pt.y, expected), `${preset.id}: y = z³ − a z exactly at u = ${u.n}/${u.d}`);
+      assert.ok(sameQ(pt.x, pt.a), "x is the control a");
+    }
+    for (const pt of cuspSamples(preset, 12)) {
+      assert.ok(sameQ(pt.y, qsub(qmul(qmul(pt.z, pt.z), pt.z), qmul(pt.a, pt.z))));
+    }
+  }
+  const crossReadout = cuspCrossing(cross);
+  assert.equal(crossReadout.crosses, true);
+  assert.ok(sameQ(crossReadout.sCross!, rat(1, 2)));
+  assert.ok(sameQ(crossReadout.uCross!, rat(1, 2)));
+  const crossPoint = cuspPoint(cross, crossReadout.uCross!);
+  assert.equal(crossPoint.a.n, 0n, "at the crossing the control a is exactly zero");
+
+  const swiftReadout = cuspCrossing(swift);
+  assert.equal(swiftReadout.crosses, true);
+  assert.ok(sameQ(swiftReadout.sCross!, rat(1, 2)));
+  assert.ok(sameQ(swiftReadout.uCross!, rat(1, 5)), "swift k = 4 reaches the crossing at u = 1/5");
+
+  const glideReadout = cuspCrossing(glide);
+  assert.equal(glideReadout.crosses, false, "the glide curve never crosses into the cliff region");
+  for (const pt of cuspSamples(glide, 12)) assert.ok(pt.a.n <= 0n, "a stays ≤ 0 on the glide");
+});
+
+test("labelled chaos experiment: exact separation grows at r = 4, shrinks at r = 2", () => {
+  const calm = chaosExperiment(rat(2));
+  assert.equal(calm.grew, false);
+  assert.equal(calm.separation.n > 0n, true, "the exact separation is still non-zero");
+  assert.equal(
+    calm.separation.n * calm.initialSeparation.d < calm.initialSeparation.n * calm.separation.d,
+    true,
+  );
+  assert.ok(calm.attractor.width < 1e-6, "the r = 2 attractor collapses to the fixed point");
+  assert.ok(Math.abs(calm.attractor.min - 0.5) < 1e-5 && Math.abs(calm.attractor.max - 0.5) < 1e-5);
+
+  const chaotic = chaosExperiment(rat(4));
+  assert.equal(chaotic.grew, true);
+  const growth = qdiv(chaotic.separation, chaotic.initialSeparation);
+  assert.ok(growth.n > 100n * growth.d, `r = 4 separation grows more than 100× (${qDecimal(growth, 4)})`);
+  assert.ok(chaotic.separation.n * 10n > chaotic.separation.d * 3n, "r = 4 separation exceeds 0.3");
+  assert.ok(chaotic.attractor.width > 0.9, "the sampled r = 4 attractor spans almost [0, 1]");
+  assert.match(chaotic.attractor.label, /sampled doubles/);
+  assert.ok(sameQ(chaotic.separationByStep[0], rat(1, 1000)));
+  assert.ok(sameQ(exactLogisticOrbit(rat(4), rat(1, 10), 1)[1], rat(9, 25)));
+  assert.ok(sameQ(logisticStep(rat(4), rat(1, 10)), rat(9, 25)));
+
+  const window = chaosExperiment(rat(7, 2));
+  assert.equal(window.grew, true);
+  assert.ok(
+    window.attractor.width > 0.1 && window.attractor.width < 0.99,
+    "periodic window has a bounded spread",
+  );
+  assert.match(qDecimal(chaotic.separation, 6), /^0\./);
+  for (const preset of CHAOS_R_PRESETS) assert.ok(chaosExperiment(preset.r).steps === 8);
+});
+
+test("catastrophe regime switch: exact discriminant and rational roots separate curl and branch", () => {
+  const branch = CATASTROPHE_PRESETS.find((preset) => preset.id === "branch")!;
+  const curl = CATASTROPHE_PRESETS.find((preset) => preset.id === "curl")!;
+  const boundary = CATASTROPHE_PRESETS.find((preset) => preset.id === "boundary")!;
+  const branchReadout = catastropheAt(branch.a, branch.b);
+  const curlReadout = catastropheAt(curl.a, curl.b);
+  const boundaryReadout = catastropheAt(boundary.a, boundary.b);
+  assert.equal(branchReadout.regime, "branch");
+  assert.equal(branchReadout.stableStates, 1);
+  assert.ok(branchReadout.discriminant.n < 0n);
+  assert.equal(curlReadout.regime, "curl");
+  assert.equal(curlReadout.stableStates, 2);
+  assert.ok(sameQ(curlReadout.discriminant, rat(25, 4)));
+  assert.equal(boundaryReadout.regime, "boundary");
+  assert.equal(boundaryReadout.discriminant.n, 0n);
+  assert.ok(sameQ(cuspDiscriminant(curl.a, curl.b), rat(25, 4)));
+  for (const preset of CATASTROPHE_PRESETS) {
+    for (const root of preset.roots) {
+      assert.equal(
+        cubicValue(preset.a, preset.b, root).n,
+        0n,
+        `${preset.id}: exact root ${root.n}/${root.d} satisfies z³ − a z − b = 0`,
+      );
+    }
+  }
+  assert.equal(branchReadout.regime !== curlReadout.regime, true, "the regime switches across the boundary");
+  const svg = potentialSvg(curl.a, curl.b, curl.roots);
+  assert.match(svg, /Fig\. K2/);
+  assert.match(svg, /exact roots/);
+});
+
+test("deterministic Halton variety: no random numbers, fixed counts, clear gallery cycle", () => {
+  assert.equal(halton(1, 2), 0.5);
+  assert.equal(halton(2, 2), 0.25);
+  assert.ok(Math.abs(halton(1, 3) - 1 / 3) < 1e-15);
+  const point = haltonPoint(3, 6);
+  assert.equal(point.length, 6);
+  assert.ok(point.every((value) => value >= 0 && value < 1));
+  assert.deepEqual(variantFor(0), BASE_VARIANT);
+  assert.deepEqual(variantFor(4), variantFor(4), "the same iteration always gives the same variant");
+  assert.notDeepEqual(variantFor(1), variantFor(2), "different iterations give different rational choices");
+  assert.equal(normalizeVariant(-3), 0);
+  assert.equal(normalizeVariant("7"), 7);
+
+  for (const iteration of [1, 2, 3, 4, 5]) {
+    const design = buildVine({ variant: iteration });
+    assert.equal(design.strokes.length, 7, "stem, crown and five branches");
+    assert.equal(design.leaves.length, 6, "six fixed-size leaves");
+    assert.equal(design.berries.length, 6, "six fixed-size berries");
+    assert.equal(
+      design.strokes.reduce((sum, stroke) => sum + stroke.arcs.length, 0),
+      65,
+      "the arc count stays fixed",
+    );
+  }
+
+  const gallery = getVineGallery();
+  assert.ok(gallery.entries.length >= 4, `gallery has several clear variants (${gallery.entries.length})`);
+  assert.equal(gallery.entries[0].iteration, 0, "the original vine anchors the gallery");
+  for (const entry of gallery.entries) {
+    const design = buildVine({ variant: entry.iteration });
+    assert.equal(design.strokes.length, 7, "stem, crown and five branches");
+    assert.equal(design.leaves.length, 6);
+    assert.equal(design.berries.length, 6);
+    assert.equal(
+      design.strokes.reduce((sum, stroke) => sum + stroke.arcs.length, 0),
+      65,
+    );
+    const report = clearanceReport(design);
+    assert.equal(
+      report.collisions.length,
+      0,
+      `gallery iteration ${entry.iteration} is clear (${report.collisions.map((c) => `${c.a}×${c.b}`).join("; ")})`,
+    );
+    const features = variantFeatures(design);
+    assert.ok(features.harmony >= 0 && features.harmony <= 1);
+    assert.ok(features.variety >= 0 && features.variety <= 1);
+  }
+
+  const next = cycleVariant(0, 1);
+  assert.equal(next.count, gallery.entries.length);
+  assert.notEqual(next.iteration, 0, "Next moves off the original vine");
+  assert.equal(cycleVariant(next.iteration, -1).iteration, 0, "Previous returns to the original vine");
+  const prevFromBase = cycleVariant(0, -1);
+  assert.equal(prevFromBase.position, gallery.entries.length - 1, "Previous wraps around the cycle");
+  const svgA = vineSvg(buildVine({ variant: next.iteration }));
+  const svgB = vineSvg(buildVine({ variant: next.iteration }));
+  assert.equal(svgA, svgB, "a gallery variant is reproducible from its iteration number");
+  assert.notEqual(svgA, vineSvg(buildVine({ variant: 0 })), "a gallery variant is a different drawing");
 });

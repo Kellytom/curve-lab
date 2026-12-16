@@ -17,6 +17,7 @@
 
 import { q, qadd, qsub, qmul, qdiv, qneg, rat, ZERO, ONE, type Qa } from "./exact-rational.ts";
 import { invertArc, invertPoint, isWarpId, poleVec, presetScale, warpPreset } from "./vine-warp.ts";
+import { normalizeVariant, variantFor } from "./vine-variety.ts";
 
 export interface Vec {
   x: Qa;
@@ -558,6 +559,8 @@ export interface VineOptions {
   stations?: boolean;
   /** the Gaussian-rational Möbius warp preset; "none" leaves the plain vine */
   warp?: string;
+  /** deterministic Halton iteration index; 0 is the original hand-set vine */
+  variant?: number;
 }
 
 export function resolveOptions(options: VineOptions = {}): Required<VineOptions> {
@@ -569,6 +572,7 @@ export function resolveOptions(options: VineOptions = {}): Required<VineOptions>
     berries: options.berries ?? true,
     stations: options.stations ?? false,
     warp: isWarpId(options.warp) ? options.warp : "none",
+    variant: normalizeVariant(options.variant ?? 0),
   };
 }
 
@@ -590,6 +594,7 @@ function stationTangent(stroke: Stroke, index: number): Vec {
 
 export function buildVine(options: VineOptions = {}): VineDesign {
   const opt = resolveOptions(options);
+  const variant = variantFor(opt.variant);
   const st = stemStations();
   const ratio = rat(opt.curlShrink[0], opt.curlShrink[1]);
   const stems: Stroke = { id: "stem", layer: "stem", arcs: [], stations: st.map((s) => s.point) };
@@ -623,23 +628,22 @@ export function buildVine(options: VineOptions = {}): VineDesign {
   }
 
   const scale = rat(opt.curlScale, 100);
-  for (const spec of BRANCHES) {
+  BRANCHES.forEach((spec, index) => {
+    const choice = variant.branches[index];
     const base = st[spec.node];
-    const dir = turnDir(base.heading, spec.rotate, spec.rotateTurn);
+    const dir = turnDir(base.heading, choice.rotate, choice.rotateTurn);
     const arcs: CircleArc[] = [];
     const own: StemStation[] = [{ point: base.point, heading: dir }];
     let p = base.point;
     let d = dir;
-    for (const step of spec.arcs) {
-      const t = TURN[step.turnName];
-      const res = arcTurn(p, d, rat(step.radius), t.cos, t.sin, step.turn, "branch");
-      arcs.push(res.arc);
-      p = res.end;
-      d = res.heading;
-      own.push({ point: p, heading: d });
-    }
+    const t = TURN[choice.arcTurn];
+    const res = arcTurn(p, d, rat(choice.arcRadius), t.cos, t.sin, choice.arcTurnSign, "branch");
+    arcs.push(res.arc);
+    p = res.end;
+    d = res.heading;
+    own.push({ point: p, heading: d });
     const count = Math.max(4, spec.curlCount + opt.curlDetail);
-    const c = curl(p, d, qmul(rat(spec.curlRadius), scale), ratio, count, spec.curlTurn);
+    const c = curl(p, d, qmul(rat(choice.curlRadius), scale), ratio, count, choice.curlTurn);
     const stroke: Stroke = {
       id: spec.id,
       layer: "branch",
@@ -649,7 +653,7 @@ export function buildVine(options: VineOptions = {}): VineDesign {
     strokes.push(stroke);
     stationInfo[spec.id] = own;
     voluteEnds.push({ id: spec.id, point: c.end });
-  }
+  });
 
   // the growth warp maps the strokes; leaves and berries keep their fixed size
   const baseFoot = strokes[0].stations[0];
@@ -677,7 +681,7 @@ export function buildVine(options: VineOptions = {}): VineDesign {
   // orientation turns with the local tangent's exact conformal angle
   const leaves: Leaf[] = [];
   if (opt.leaves) {
-    for (const spec of LEAVES) {
+    LEAVES.forEach((spec, index) => {
       let baseBase: Vec;
       let tangentBase: Vec;
       if (spec.on === "stem") {
@@ -688,10 +692,7 @@ export function buildVine(options: VineOptions = {}): VineDesign {
         baseBase = list[spec.station].point;
         tangentBase = list[spec.station].heading;
       }
-      const axisBase =
-        spec.dir !== undefined
-          ? directionByDegrees(spec.dir)
-          : turnDir(tangentBase, spec.rotate!, spec.rotateTurn!);
+      const axisBase = directionByDegrees(variant.leafDirs[index]);
       let axisFinal = axisBase;
       if (preset) {
         const owner = warpedStrokes.find((stroke) => stroke.id === spec.on);
@@ -701,7 +702,7 @@ export function buildVine(options: VineOptions = {}): VineDesign {
         }
       }
       leaves.push(leaf(mapPoint(baseBase), axisFinal, LEAF_HALF_LENGTH, LEAF_HALF_WIDTH, spec.on));
-    }
+    });
   }
 
   // berries: one fixed-size circle at each volute end, in the same model units

@@ -1,0 +1,448 @@
+---
+// The theory layer on /vine/: exact rational bifurcation, logistic chaos,
+// cusp catastrophe regime switch, and deterministic Halton/MAP-Elites variety.
+// Every readout and diagram is built from the exact functions in vine-dynamics.ts.
+import { num } from "../lib/exact-rational.ts";
+import {
+  BIFURCATION_PRESETS,
+  CATASTROPHE_PRESETS,
+  CHAOS_R_PRESETS,
+  CUSP_PATH_PRESETS,
+  bifurcationAt,
+  bifurcationText,
+  catastropheText,
+  chaosText,
+  cuspSamples,
+  cuspText,
+  potentialSvg,
+} from "../lib/vine-dynamics.ts";
+import { getVineGallery } from "../lib/vine-gallery.ts";
+
+const ink = "#2a2118";
+const warm = "#6f4a2a";
+const gold = "#b0842a";
+const blue = "#2f6fa8";
+const gray = "#9b8a6b";
+const pale = "#f7f2e6";
+
+const fmt = (value: number, places = 2): string => {
+  const s = value.toFixed(places);
+  return s.replace(/\.?0+$/, "") || "0";
+};
+
+const bifInitial = BIFURCATION_PRESETS.find((p) => p.id === "threshold") ?? BIFURCATION_PRESETS[0];
+const cuspInitial = CUSP_PATH_PRESETS.find((p) => p.id === "cross") ?? CUSP_PATH_PRESETS[0];
+const chaosInitial = CHAOS_R_PRESETS.find((p) => p.id === "chaos") ?? CHAOS_R_PRESETS[0];
+const catInitial = CATASTROPHE_PRESETS.find((p) => p.id === "curl") ?? CATASTROPHE_PRESETS[0];
+const gallery = getVineGallery();
+
+// Fig. B1: fixed points of x ↦ x² + λ, drawn from the exact formula
+const bLeft = 58;
+const bRight = 18;
+const bTop = 54;
+const bBottom = 48;
+const bW = 560;
+const bH = 310;
+const bLamMin = -0.12;
+const bLamMax = 0.35;
+const bXMin = -0.55;
+const bXMax = 1.65;
+const bPlotW = bW - bLeft - bRight;
+const bPlotH = bH - bTop - bBottom;
+const bSx = (lambda: number): number => bLeft + ((lambda - bLamMin) / (bLamMax - bLamMin)) * bPlotW;
+const bSy = (x: number): number => bTop + ((bXMax - x) / (bXMax - bXMin)) * bPlotH;
+const bifPath = (sign: 1 | -1): string => {
+  let d = "";
+  for (let i = 0; i <= 140; i++) {
+    const lambda = bLamMin + ((0.25 - bLamMin) * i) / 140;
+    const disc = Math.max(0, 1 - 4 * lambda);
+    const x = (1 + sign * Math.sqrt(disc)) / 2;
+    d += `${i === 0 ? "M" : "L"}${fmt(bSx(lambda))} ${fmt(bSy(x))} `;
+  }
+  return d.trim();
+};
+const bifLower = bifPath(-1);
+const bifUpper = bifPath(1);
+const bifMarkers = BIFURCATION_PRESETS.map((preset) => {
+  const readout = bifurcationAt(preset.lambda);
+  const active = preset.id === bifInitial.id;
+  const circles = readout.roots.length
+    ? readout.roots
+        .map(
+          (root) =>
+            `<circle cx="${fmt(bSx(num(preset.lambda)))}" cy="${fmt(bSy(num(root)))}" r="4.4" fill="${active ? gold : gray}"/>`,
+        )
+        .join("")
+    : `<circle cx="${fmt(bSx(num(preset.lambda)))}" cy="${fmt(bSy(0.5))}" r="4.4" fill="#fff" stroke="${gray}" stroke-width="1.4"/>`;
+  return `<g data-bif-preset="${preset.id}" data-active="${active ? "true" : "false"}">${circles}<title>${preset.label}</title></g>`;
+}).join("\n      ");
+
+// Fig. B2: pre-solved rational cusp curves x = a, y = z³ − a z
+const cuspDrawn = CUSP_PATH_PRESETS.map((preset) => ({
+  preset,
+  points: cuspSamples(preset, 72).map((pt) => [num(pt.x), num(pt.y)] as [number, number]),
+}));
+let cXMin = Infinity;
+let cXMax = -Infinity;
+let cYMin = Infinity;
+let cYMax = -Infinity;
+for (const drawn of cuspDrawn) {
+  for (const [x, y] of drawn.points) {
+    cXMin = Math.min(cXMin, x);
+    cXMax = Math.max(cXMax, x);
+    cYMin = Math.min(cYMin, y);
+    cYMax = Math.max(cYMax, y);
+  }
+}
+cXMin -= 0.12;
+cXMax += 0.12;
+cYMin -= 0.25;
+cYMax += 0.25;
+const cW = 560;
+const cH = 310;
+const cLeft = 56;
+const cRight = 18;
+const cTop = 54;
+const cBottom = 46;
+const cPlotW = cW - cLeft - cRight;
+const cPlotH = cH - cTop - cBottom;
+const cSx = (x: number): number => cLeft + ((x - cXMin) / (cXMax - cXMin)) * cPlotW;
+const cSy = (y: number): number => cTop + ((cYMax - y) / (cYMax - cYMin)) * cPlotH;
+const palette = (id: string): string => {
+  if (id === "swift") return gold;
+  if (id === "cross") return ink;
+  return warm;
+};
+const cuspMarkup = cuspDrawn
+  .map(({ preset, points }) => {
+    const active = preset.id === cuspInitial.id;
+    const d = points
+      .map(([x, y], index) => `${index === 0 ? "M" : "L"}${fmt(cSx(x))} ${fmt(cSy(y))}`)
+      .join(" ");
+    const colour = preset.id === "glide" ? blue : preset.id === "late" ? "#7a5c9e" : palette(preset.id);
+    return `<g data-cusp-preset="${preset.id}" data-active="${active ? "true" : "false"}"><path d="${d}" fill="none" stroke="${colour}" stroke-width="${active ? "3" : "1.6"}" opacity="${active ? "1" : "0.55"}"/><title>${preset.label}</title></g>`;
+  })
+  .join("\n      ");
+
+// Fig. C1: sampled logistic bifurcation diagram (the drawing is sampled; the map is exact)
+const kLeft = 54;
+const kRight = 18;
+const kTop = 56;
+const kBottom = 42;
+const kW = 560;
+const kH = 310;
+const kPlotW = kW - kLeft - kRight;
+const kPlotH = kH - kTop - kBottom;
+const kRMin = 2.4;
+const kRMax = 4;
+const kSx = (r: number): number => kLeft + ((r - kRMin) / (kRMax - kRMin)) * kPlotW;
+const kSy = (x: number): number => kTop + ((1 - x) / 1) * kPlotH;
+let chaosD = "";
+for (let i = 0; i <= 120; i++) {
+  const r = kRMin + ((kRMax - kRMin) * i) / 120;
+  let x = 0.1;
+  for (let j = 0; j < 90; j++) x = r * x * (1 - x);
+  for (let j = 0; j < 20; j++) {
+    x = r * x * (1 - x);
+    chaosD += `M${fmt(kSx(r))} ${fmt(kSy(x))}h0.8 `;
+  }
+}
+const chaosMarkers = CHAOS_R_PRESETS.map((preset) => {
+  const r = num(preset.r);
+  const active = preset.id === chaosInitial.id;
+  return `<g data-chaos-preset="${preset.id}" data-active="${active ? "true" : "false"}"><circle cx="${fmt(kSx(r))}" cy="${fmt(kH - kBottom + 8)}" r="4" fill="${active ? gold : gray}"/><title>${preset.label}</title></g>`;
+}).join("\n      ");
+
+// Fig. K1: cusp control plane 4a³ = 27b²
+const pW = 540;
+const pH = 310;
+const pLeft = 54;
+const pRight = 18;
+const pTop = 54;
+const pBottom = 42;
+const pPlotW = pW - pLeft - pRight;
+const pPlotH = pH - pTop - pBottom;
+const paMin = -0.5;
+const paMax = 2;
+const pbMin = -1.2;
+const pbMax = 1.2;
+const pSx = (a: number): number => pLeft + ((a - paMin) / (paMax - paMin)) * pPlotW;
+const pSy = (b: number): number => pTop + ((pbMax - b) / (pbMax - pbMin)) * pPlotH;
+const boundaryPoints: Array<[number, number]> = [];
+for (let i = -80; i <= 80; i++) {
+  const b = (i / 80) * 1.1;
+  const a = Math.cbrt((27 * b * b) / 4);
+  boundaryPoints.push([a, b]);
+}
+const boundaryPathUpper = boundaryPoints
+  .filter(([, b]) => b >= 0)
+  .reverse()
+  .map(([a, b], index) => `${index === 0 ? "M" : "L"}${fmt(pSx(a))} ${fmt(pSy(b))}`)
+  .join(" ");
+const boundaryPathLower = boundaryPoints
+  .filter(([, b]) => b <= 0)
+  .map(([a, b], index) => `${index === 0 ? "M" : "L"}${fmt(pSx(a))} ${fmt(pSy(b))}`)
+  .join(" ");
+const curlRegion =
+  boundaryPoints.filter(([, b]) => b >= 0).map(([a, b]) => `${fmt(pSx(a))},${fmt(pSy(b))}`).join(" ") +
+  " " +
+  boundaryPoints
+    .filter(([, b]) => b <= 0)
+    .reverse()
+    .map(([a, b]) => `${fmt(pSx(a))},${fmt(pSy(b))}`)
+    .join(" ");
+const catMarkers = CATASTROPHE_PRESETS.map((preset) => {
+  const active = preset.id === catInitial.id;
+  const x = pSx(num(preset.a));
+  const y = pSy(num(preset.b));
+  return `<g data-cat-preset="${preset.id}" data-active="${active ? "true" : "false"}"><circle cx="${fmt(x)}" cy="${fmt(y)}" r="4.6" fill="${active ? gold : gray}"/><text x="${fmt(x + 7)}" y="${fmt(y - 6)}" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="${ink}">${preset.id}</text><title>${preset.label}</title></g>`;
+}).join("\n      ");
+---
+
+<section class="vine-theory" aria-label="Harmony, variety, bifurcation, chaos and catastrophe">
+  <h2>From one rule to harmony and variety: bifurcation, chaos and catastrophe</h2>
+  <p class="vine-theory-intro">
+    A genuine bifurcation system makes harmony and variety emerge from a single continuous
+    rule rather than placing changes by hand. The smooth glide and the sudden drop are read
+    from the same exact equation, so the pacing and contrast belong to the geometry. This
+    section demonstrates three layers on the exact-circle vine: an exact rational
+    bifurcation, a labelled logistic chaos experiment with a measured separation and
+    attractor readout, and a cusp catastrophe regime switch between a single branch and two
+    competing curls. All choices are deterministic equations and rational fractions — no
+    random-number generator is used anywhere.
+  </p>
+
+  <div class="vine-theory-grid">
+    <article class="vine-theory-card">
+      <h3>1 · Exact rational bifurcation</h3>
+      <p>
+        The map <code>x ↦ x² + λ</code> has fixed points where <code>x² − x + λ = 0</code>.
+        Its discriminant is <code>Δ = 1 − 4λ</code>: below <code>λ = 1/4</code> there are two
+        exact rational branch choices; at <code>λ = 1/4</code> they merge into the double
+        fixed point <code>x = 1/2</code>; above it there is no real fixed branch. The diagram
+        is drawn from the exact formula, and every chosen preset is a rational fraction.
+      </p>
+      <label class="vine-theory-field">choose λ for x ↦ x² + λ
+        <select id="vine-bif-lambda">
+          {BIFURCATION_PRESETS.map((preset) => (
+            <option value={preset.id} selected={preset.id === bifInitial.id}>{preset.label}</option>
+          ))}
+        </select>
+      </label>
+      <p class="vine-theory-readout" id="vine-bif-readout">{bifurcationText(bifInitial.lambda)}</p>
+      <div class="vine-theory-figure">
+        <svg viewBox={`0 0 ${bW} ${bH}`} role="img" aria-label="Fig. B1: fixed points of x squared plus lambda meeting at lambda one quarter">
+          <rect x="0" y="0" width={bW} height={bH} rx="6" fill="#fff"/>
+          <text x="16" y="21" font-family="Georgia, serif" font-size="17" font-weight="600" fill={ink}>Fig. B1 · x ↦ x² + λ: two branches meet at λ = 1/4</text>
+          <text x="16" y="38" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={warm}>fixed points of x² − x + λ = 0 · Δ = 1 − 4λ · exact rational presets marked</text>
+          <line x1={bLeft} y1={fmt(bSy(0))} x2={bW - bRight} y2={fmt(bSy(0))} stroke={gray} stroke-width="1.2"/>
+          <line x1={fmt(bSx(0))} y1={bTop} x2={fmt(bSx(0))} y2={bH - bBottom} stroke={gray} stroke-width="1.2"/>
+          <path d={bifLower} fill="none" stroke={blue} stroke-width="2.2"/>
+          <path d={bifUpper} fill="none" stroke={ink} stroke-width="2.2"/>
+          <line x1={fmt(bSx(0.25))} y1={bTop} x2={fmt(bSx(0.25))} y2={bH - bBottom} stroke={gold} stroke-width="1.2" stroke-dasharray="4 3"/>
+          <text x={fmt(bSx(0.25) + 4)} y={bTop + 14} font-family="ui-monospace, Menlo, monospace" font-size="12" fill={warm}>λ = 1/4</text>
+          <text x={bW - bRight - 4} y={fmt(bSy(0) - 6)} text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>λ (control)</text>
+          <text x={fmt(bSx(0) + 5)} y={bTop - 6} font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>fixed point x</text>
+          {[-0.0, 0.5, 1].map((tick) => (
+            <text x={fmt(bSx(0) - 6)} y={fmt(bSy(tick) + 4)} text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill={ink}>{tick === 0 ? "0" : tick === 0.5 ? "1/2" : "1"}</text>
+          ))}
+          <g set:html={bifMarkers}></g>
+          <text x="16" y={bH - 12} font-family="ui-monospace, Menlo, monospace" font-size="12" fill={blue}>blue: lower branch · black: upper branch · gold: the chosen exact rational preset</text>
+        </svg>
+      </div>
+    </article>
+
+    <article class="vine-theory-card">
+      <h3>2 · Pre-solved rational cusp manifold</h3>
+      <p>
+        Instead of solving <code>z³ − a z − b = 0</code> for <code>z</code>, the elevation
+        <code>z</code> and control <code>a</code> sweep smoothly while the height is read
+        directly as <code>b = z³ − a z</code>. A rational Möbius step
+        <code>s(u) = k u / (1 + (k − 1) u)</code> controls when the drop happens. When the
+        control path crosses <code>a = 0</code>, the curve automatically takes an S-cliff;
+        no cubic roots and no solver are needed.
+      </p>
+      <label class="vine-theory-field">choose the exact control path
+        <select id="vine-cusp-path">
+          {CUSP_PATH_PRESETS.map((preset) => (
+            <option value={preset.id} selected={preset.id === cuspInitial.id}>{preset.label}</option>
+          ))}
+        </select>
+      </label>
+      <p class="vine-theory-readout" id="vine-cusp-readout">{cuspText(cuspInitial)}</p>
+      <div class="vine-theory-figure">
+        <svg viewBox={`0 0 ${cW} ${cH}`} role="img" aria-label="Fig. B2: pre-solved cusp manifold curves">
+          <rect x="0" y="0" width={cW} height={cH} rx="6" fill="#fff"/>
+          <text x="16" y="21" font-family="Georgia, serif" font-size="17" font-weight="600" fill={ink}>Fig. B2 · Pre-solved cusp: x = a(u), y = z³ − a z</text>
+          <text x="16" y="38" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={warm}>z(u) and a(u) are rational sweeps · b is read from the cubic · crossing a = 0 makes the cliff</text>
+          <line x1={cLeft} y1={fmt(cSy(0))} x2={cW - cRight} y2={fmt(cSy(0))} stroke={gray} stroke-width="1.2"/>
+          <line x1={fmt(cSx(0))} y1={cTop} x2={fmt(cSx(0))} y2={cH - cBottom} stroke={gray} stroke-width="1.2"/>
+          <g set:html={cuspMarkup}></g>
+          <text x={cW - cRight - 4} y={fmt(cSy(0) - 6)} text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>a (control)</text>
+          <text x={fmt(cSx(0) + 6)} y={cTop - 6} font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>b = z³ − a z</text>
+          <text x="16" y={cH - 12} font-family="ui-monospace, Menlo, monospace" font-size="12" fill={blue}>blue: glide only (a ≤ 0) · black: crossing (k = 1) · gold: swift k = 4 · purple: late k = 1/4</text>
+        </svg>
+      </div>
+    </article>
+  </div>
+
+  <div class="vine-theory-grid">
+    <article class="vine-theory-card">
+      <h3>3 · Labelled chaos experiment</h3>
+      <p>
+        The logistic map <code>x ↦ r x (1 − x)</code> is iterated in exact rational fractions
+        from two nearby starting points, <code>x₀ = 1/10</code> and
+        <code>101/1000</code>. The separation after eight steps is a measured exact fraction
+        printed as a decimal; the attractor window is a separately labelled sampled readout
+        in doubles. At <code>r = 4</code> the exact separation grows by hundreds of times and
+        the sampled attractor fills almost all of <code>[0, 1]</code>; at <code>r = 2</code> it
+        shrinks and the window collapses to the fixed point <code>1/2</code>.
+      </p>
+      <label class="vine-theory-field">choose the growth rate r
+        <select id="vine-chaos-r">
+          {CHAOS_R_PRESETS.map((preset) => (
+            <option value={preset.id} selected={preset.id === chaosInitial.id}>{preset.label}</option>
+          ))}
+        </select>
+      </label>
+      <p class="vine-theory-readout" id="vine-chaos-readout">{chaosText(chaosInitial.r)}</p>
+      <div class="vine-theory-figure">
+        <svg viewBox={`0 0 ${kW} ${kH}`} role="img" aria-label="Fig. C1: logistic bifurcation diagram and chaos experiment">
+          <rect x="0" y="0" width={kW} height={kH} rx="6" fill="#fff"/>
+          <text x="16" y="21" font-family="Georgia, serif" font-size="17" font-weight="600" fill={ink}>Fig. C1 · Logistic map bifurcation diagram: x ↦ r x (1 − x)</text>
+          <text x="16" y="38" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={warm}>drawing sampled: 121 rational r slices × 20 kept steps after 90 discarded · the formula is exact</text>
+          <line x1={kLeft} y1={fmt(kSy(0))} x2={kW - kRight} y2={fmt(kSy(0))} stroke={gray} stroke-width="1.2"/>
+          <line x1={kLeft} y1={kTop} x2={kLeft} y2={kH - kBottom} stroke={gray} stroke-width="1.2"/>
+          <path d={chaosD} fill="none" stroke={ink} stroke-width="0.9" opacity="0.72"/>
+          <text x={kW - kRight - 4} y={fmt(kSy(0) + 18)} text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>r (growth rate) →</text>
+          <text x={kLeft + 6} y={kTop - 6} font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>x (attractor)</text>
+          {[0, 0.5, 1].map((tick) => (
+            <text x={kLeft - 6} y={fmt(kSy(tick) + 4)} text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill={ink}>{tick}</text>
+          ))}
+          <g set:html={chaosMarkers}></g>
+          <text x={fmt(kSx(3.5))} y={kTop + 14} text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill={warm}>r = 7/2</text>
+          <text x={fmt(kSx(4))} y={kTop + 28} text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill={warm}>r = 4</text>
+          <text x="16" y={kH - 10} font-family="ui-monospace, Menlo, monospace" font-size="12" fill={blue}>dots: chosen growth-rate presets · the exact separation readout uses rational fractions</text>
+        </svg>
+      </div>
+    </article>
+
+    <article class="vine-theory-card">
+      <h3>4 · Cusp catastrophe regime switch</h3>
+      <p>
+        For <code>z³ − a z − b = 0</code> the exact discriminant is
+        <code>D = 4a³ − 27b²</code>. Inside the cusp boundary <code>4a³ = 27b²</code>
+        (<code>D &gt; 0</code>) the potential <code>V(z) = z⁴/4 − a z²/2 − b z</code> has two
+        stable wells: the <strong>curl regime</strong>, with three real equilibria and two
+        stable sides. Outside it (<code>D &lt; 0</code>) there is one stable well: the
+        <strong>branch regime</strong>. The boundary <code>D = 0</code> is the switch point
+        where two equilibria merge. Every root shown is an exact rational fraction.
+      </p>
+      <label class="vine-theory-field">choose a rational control pair (a, b)
+        <select id="vine-cat-preset">
+          {CATASTROPHE_PRESETS.map((preset) => (
+            <option value={preset.id} selected={preset.id === catInitial.id}>{preset.label}</option>
+          ))}
+        </select>
+      </label>
+      <p class="vine-theory-readout" id="vine-cat-readout">{catastropheText(catInitial)}</p>
+      <div class="vine-theory-figure">
+        <svg viewBox={`0 0 ${pW} ${pH}`} role="img" aria-label="Fig. K1: cusp control plane and regime boundary">
+          <rect x="0" y="0" width={pW} height={pH} rx="6" fill="#fff"/>
+          <text x="16" y="21" font-family="Georgia, serif" font-size="17" font-weight="600" fill={ink}>Fig. K1 · Cusp control plane: branch or curl regime</text>
+          <text x="16" y="38" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={warm}>boundary 4a³ = 27b² · D = 4a³ − 27b² · inside D &gt; 0: curl (two wells) · outside D &lt; 0: branch</text>
+          <polygon points={curlRegion} fill={pale} opacity="0.85"/>
+          <path d={`${boundaryPathLower} ${boundaryPathUpper}`} fill="none" stroke={blue} stroke-width="2.2"/>
+          <line x1={pLeft} y1={fmt(pSy(0))} x2={pW - pRight} y2={fmt(pSy(0))} stroke={gray} stroke-width="1.2"/>
+          <line x1={fmt(pSx(0))} y1={pTop} x2={fmt(pSx(0))} y2={pH - pBottom} stroke={gray} stroke-width="1.2"/>
+          <text x={pW - pRight - 4} y={fmt(pSy(0) - 6)} text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>a →</text>
+          <text x={fmt(pSx(0) + 6)} y={pTop - 6} font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>b</text>
+          <text x={fmt(pSx(0.95))} y={fmt(pSy(0) + 4)} font-family="ui-monospace, Menlo, monospace" font-size="12" fill={warm}>curl regime · two wells</text>
+          <text x={fmt(pSx(0.95))} y={fmt(pSy(0.85))} font-family="ui-monospace, Menlo, monospace" font-size="12" fill={ink}>branch regime · one well</text>
+          <g set:html={catMarkers}></g>
+          <text x="16" y={pH - 10} font-family="ui-monospace, Menlo, monospace" font-size="12" fill={blue}>gold: chosen preset · blue: cusp boundary · filled region: curl regime</text>
+        </svg>
+      </div>
+      <div id="vine-cat-potential" class="vine-theory-potential" set:html={potentialSvg(catInitial.a, catInitial.b, catInitial.roots)}></div>
+    </article>
+  </div>
+
+  <h3>Variety without random numbers: Halton sampling and the MAP-Elites gallery</h3>
+  <p class="vine-theory-text">
+    The Previous/Next variant cycle is deterministic. Each iteration <code>n</code> reads one
+    point of a Halton low-discrepancy sequence in the rational choice cube; that point selects
+    only exact tables — named rational turns, whole-number arc radii and rational directions —
+    so the illustration changes while the branch, leaf and berry counts stay fixed. Candidate
+    curves are placed in a small MAP-Elites aesthetic grid by two measured features: harmony
+    (how evenly the vine fills both sides of its ground axis) and variety (how widely the five
+    branch reaches spread). Each occupied cell keeps its clearest representative, and any
+    candidate below the clearance floor is rejected before it can enter the gallery. The cycle
+    has {gallery.entries.length} clear entries chosen from {gallery.evaluated} evaluated
+    candidates ({gallery.rejected} rejected for collisions).
+  </p>
+  <div class="vine-theory-table-wrap">
+    <table class="vine-theory-table">
+      <caption>The MAP-Elites gallery — each row is a clear deterministic Halton iteration</caption>
+      <thead>
+        <tr>
+          <th scope="col">cell</th>
+          <th scope="col">Halton iteration</th>
+          <th scope="col">harmony</th>
+          <th scope="col">variety</th>
+          <th scope="col">min gap</th>
+          <th scope="col">rational choice summary</th>
+        </tr>
+      </thead>
+      <tbody>
+        {gallery.entries.map((entry) => (
+          <tr>
+            <td>{entry.cell}</td>
+            <td>{entry.iteration}</td>
+            <td>{entry.harmony.toFixed(4)}</td>
+            <td>{entry.variety.toFixed(4)}</td>
+            <td>{entry.minGap.toFixed(2)}</td>
+            <td>{entry.summary}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h3>The five-parameter map family and non-forking routes to chaos</h3>
+  <p class="vine-theory-text">
+    A rational map with a skew denominator
+    <code>x ↦ r x (1 − x) / (1 + a x)</code> tilts the bifurcation tree without changing its
+    universal proportions, while a bimodal numerator such as
+    <code>r x (1 − x) ((x − c)² + d) / (1 + b x²)</code> creates competing bands and interior
+    crises. Iterating by topological complexity — unimodal, bimodal, trimodal — and then by
+    rational skew, steepness, transient depth and starting value gives a deterministic
+    five-parameter variety vector. Not every route to chaos forks: intermittency keeps one
+    smooth channel with sudden bursts; a rational circle map at
+    <code>u ↦ u + 1/3 − K u(1−u)(1−2u)/(1 + 4u(1−u))</code> can wrinkle a smooth ribbon
+    into chaos; a bimodal crisis jumps from one band to two; and a rational stereographic
+    spiral with an elevated return produces Shilnikov-style loops. All of these are
+    deterministic equations on the same exact-rational base, so they can be fitted to cubic
+    curves later without any noise having entered the construction.
+  </p>
+</section>
+
+<style>
+  .vine-theory { margin: 30px 0 18px; }
+  .vine-theory-intro { max-width: 92ch; font-size: 0.94rem; line-height: 1.6; color: #222; }
+  .vine-theory-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; margin: 14px 0; }
+  @media (max-width: 980px) { .vine-theory-grid { grid-template-columns: 1fr; } }
+  .vine-theory-card { border: 1px solid #d9d9d9; background: #fff; padding: 10px 14px 12px; min-width: 0; }
+  .vine-theory-card h3 { margin: 0 0 6px; font-size: 1rem; }
+  .vine-theory-card p { font-size: 0.9rem; line-height: 1.55; color: #222; }
+  .vine-theory-field { display: grid; gap: 4px; font-size: 0.82rem; color: #222; margin: 6px 0; }
+  .vine-theory-field select { height: 28px; padding: 0 6px; font-size: 0.8rem; border: 1px solid #cfcfcf; background: #fff; color: #111; }
+  .vine-theory-readout { font: 11.5px/1.5 ui-monospace, Menlo, monospace; color: #222; background: #fff; border: 1px solid #d9d9d9; padding: 6px 8px; min-height: 3em; white-space: pre-line; }
+  .vine-theory-figure, .vine-theory-potential { border: 1px solid #d9d9d9; background: #fff; padding: 6px; margin: 8px 0 0; overflow-x: auto; }
+  .vine-theory-figure svg, .vine-theory-potential svg { display: block; width: 100%; height: auto; }
+  .vine-theory-text { max-width: 92ch; font-size: 0.92rem; line-height: 1.6; color: #222; }
+  .vine-theory-table-wrap { overflow-x: auto; margin: 10px 0 12px; border: 1px solid #d9d9d9; }
+  .vine-theory-table { width: 100%; border-collapse: collapse; font: 12px/1.5 ui-monospace, Menlo, monospace; }
+  .vine-theory-table caption { text-align: left; padding: 8px 10px; font: 0.9rem/1.4 Georgia, serif; color: #222; background: #fff; }
+  .vine-theory-table th, .vine-theory-table td { text-align: left; padding: 5px 9px; border-top: 1px solid #d9d9d9; vertical-align: top; }
+  .vine-theory-table th { font-weight: 600; background: #f7f2e6; white-space: nowrap; }
+</style>

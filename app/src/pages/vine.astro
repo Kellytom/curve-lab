@@ -12,6 +12,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import VineHarmony from "../components/VineHarmony.astro";
 import VineTeaching from "../components/VineTeaching.astro";
+import VineTheory from "../components/VineTheory.astro";
 import { buildVine } from "../lib/vine.ts";
 import { vineSvg } from "../lib/vine-svg.ts";
 import { clearanceReport } from "../lib/vine-clearance.ts";
@@ -90,6 +91,15 @@ const initialArcs = design.strokes.reduce((sum, s) => sum + s.arcs.length, 0);
         <label class="vine-check vine-wide"><input id="vine-berries" type="checkbox" checked> show berries (same fixed size; one circle at each volute end)</label>
         <label class="vine-check vine-wide"><input id="vine-stations" type="checkbox"> show construction dots at the exact stations</label>
       </div>
+      <div class="vine-variant-row">
+        <button type="button" id="vine-variant-prev">← Previous variant</button>
+        <output id="vine-variant-readout">Halton iteration 0</output>
+        <button type="button" id="vine-variant-next">Next variant →</button>
+      </div>
+      <p class="vine-variant-note">
+        Previous/next step through a deterministic Halton gallery of clear vines; branch, leaf
+        and berry counts stay fixed.
+      </p>
       <div class="vine-buttons">
         <button type="button" id="vine-reset">reset to the first vine</button>
       </div>
@@ -210,6 +220,7 @@ const initialArcs = design.strokes.reduce((sum, s) => sum + s.arcs.length, 0);
     the drawing: no ellipses, no other conic sections, no higher-degree curves. Other
     outlines (triangular, circular, hexagonal) are left for later.
   </p>
+  <VineTheory />
   <VineHarmony />
   <VineTeaching />
 
@@ -280,6 +291,10 @@ const initialArcs = design.strokes.reduce((sum, s) => sum + s.arcs.length, 0);
   .vine-check input { margin: 2px 0 0; accent-color: #000; }
   .vine-buttons { display: flex; gap: 8px; }
   .vine-buttons button { flex: 1 1 0; font-size: 0.82rem; padding: 5px 10px; border: 1px solid #111; background: #fff; color: #111; cursor: pointer; }
+  .vine-variant-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .vine-variant-row button { flex: 1 1 0; font-size: 0.78rem; padding: 4px 8px; border: 1px solid #111; background: #fff; color: #111; cursor: pointer; }
+  .vine-variant-row output { flex: 1 1 100%; font: 11px/1.4 ui-monospace, Menlo, monospace; color: #222; }
+  .vine-variant-note { margin: 0; font-size: 0.78rem; line-height: 1.35; color: #444; }
   .vine-state {
     margin: 2px 0 0;
     padding: 7px 9px;

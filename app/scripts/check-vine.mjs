@@ -66,6 +66,75 @@ check(
   "the figure holds the left, controls the right",
 );
 
+// theory controls: exact bifurcation, cusp path, chaos experiment and catastrophe switch
+const readout = async (id) => (await page.locator(`#${id}`).textContent()) || "";
+check(
+  /λ = 1\/4/.test(await readout("vine-bif-readout")) &&
+    /exact rational fixed points: 1\/2/.test(await readout("vine-bif-readout")),
+  "the bifurcation readout starts at the exact rational merge λ = 1/4",
+);
+await page.selectOption("#vine-bif-lambda", "below");
+check(
+  /1\/4, 3\/4/.test(await readout("vine-bif-readout")),
+  "choosing λ = 3/16 gives the exact rational branches 1/4 and 3/4",
+);
+await page.selectOption("#vine-bif-lambda", "above");
+check(
+  /no real fixed branch/.test(await readout("vine-bif-readout")),
+  "above the threshold the bifurcation readout reports no real branch",
+);
+check(
+  (await page.locator('[data-bif-preset="above"]').getAttribute("data-active")) === "true",
+  "the chosen bifurcation preset is marked active",
+);
+
+check(/S-cliff/.test(await readout("vine-cusp-readout")), "the cusp path starts at the crossing cliff");
+await page.selectOption("#vine-cusp-path", "glide");
+check(
+  /never crosses 0/.test(await readout("vine-cusp-readout")),
+  "the glide cusp path reports no a = 0 crossing",
+);
+await page.selectOption("#vine-cusp-path", "swift");
+check(
+  /u = 1\/5/.test(await readout("vine-cusp-readout")),
+  "the swift rational step reaches the cusp crossing at u = 1/5",
+);
+
+check(
+  /grows to 0\.402/.test(await readout("vine-chaos-readout")) &&
+    /sampled doubles/.test(await readout("vine-chaos-readout")),
+  "the chaos experiment reports the exact separation growth and the labelled sampled attractor",
+);
+await page.selectOption("#vine-chaos-r", "calm");
+check(
+  /shrinks/.test(await readout("vine-chaos-readout")),
+  "changing r to 2 reports the separation shrinking",
+);
+check(
+  /0\.5000 … 0\.5000/.test(await readout("vine-chaos-readout")),
+  "r = 2 collapses the sampled attractor window to the fixed point 1/2",
+);
+
+check(
+  /CURL regime/.test(await readout("vine-cat-readout")),
+  "the catastrophe readout starts in the curl regime",
+);
+const potentialBefore = await page.locator("#vine-cat-potential").innerHTML();
+await page.selectOption("#vine-cat-preset", "branch");
+check(
+  /BRANCH regime/.test(await readout("vine-cat-readout")),
+  "choosing the branch preset switches the regime to BRANCH",
+);
+check(
+  (await page.locator('[data-cat-preset="branch"]').getAttribute("data-active")) === "true",
+  "the chosen catastrophe preset is marked active",
+);
+check(
+  (await page.locator("#vine-cat-potential").innerHTML()) !== potentialBefore,
+  "the cusp potential figure redraws when the regime switches",
+);
+await page.selectOption("#vine-cat-preset", "curl");
+
 // the Gaussian-rational Möbius warp changes the figure and stays clear
 check((await page.locator("#vine-warp").inputValue()) === "none", "the default has no warp");
 const plainPath = await page.locator("#vine-figure svg path").first().getAttribute("d");
@@ -203,6 +272,63 @@ check((await page.locator("#vine-name").inputValue()) === "vine-1", "reset retur
 check(
   /clear: no collisions/.test((await page.locator("#vine-status").textContent()) || ""),
   "reset keeps the vine clear",
+);
+
+// Previous/Next deterministically cycles clear Halton variants with fixed counts
+const baseVariantPath = await page.locator("#vine-figure svg path").first().getAttribute("d");
+const baseVariantD = await page.locator("#vine-figure svg path").nth(1).getAttribute("d");
+await page.click("#vine-variant-next");
+await page.waitForFunction(
+  () => /Halton iteration [1-9]/.test(document.querySelector("#vine-variant-readout")?.textContent || ""),
+  { timeout: 10000 },
+);
+const nextVariantPath = await page.locator("#vine-figure svg path").first().getAttribute("d");
+const nextVariantD = await page.locator("#vine-figure svg path").nth(1).getAttribute("d");
+check(nextVariantPath !== baseVariantPath || nextVariantD !== baseVariantD, "Next changes the drawn vine");
+check(
+  /gallery \d+\/\d+/.test((await page.locator("#vine-variant-readout").textContent()) || ""),
+  "the variant readout names its gallery position",
+);
+check(
+  /leaves 6 · berries 6/.test((await page.locator("#vine-state").textContent()) || ""),
+  "a cycled variant keeps six leaves and six berries",
+);
+check(
+  /clear: no collisions/.test((await page.locator("#vine-status").textContent()) || ""),
+  "a cycled variant is clear",
+);
+check(
+  (await page.locator("#vine-figure svg circle").count()) === 6,
+  "a cycled variant still has one berry circle per volute",
+);
+const nextIteration = /Halton iteration (\d+)/.exec(
+  (await page.locator("#vine-variant-readout").textContent()) || "",
+)?.[1];
+await page.reload({ waitUntil: "domcontentloaded" });
+await page.waitForSelector("#vine-figure svg", { timeout: 20000 });
+check(
+  ((await page.locator("#vine-variant-readout").textContent()) || "").includes(
+    `Halton iteration ${nextIteration}`,
+  ),
+  "the chosen variant iteration survives a reload",
+);
+check(
+  (await page.locator("#vine-figure svg path").nth(1).getAttribute("d")) === nextVariantD,
+  "the reloaded page redraws the same variant",
+);
+const afterReloadIteration = nextIteration;
+await page.click("#vine-variant-prev");
+await page.waitForFunction(
+  (old) =>
+    !new RegExp(`Halton iteration ${old}(\\s|$)`).test(
+      document.querySelector("#vine-variant-readout")?.textContent || "",
+    ),
+  afterReloadIteration,
+  { timeout: 10000 },
+);
+check(
+  (await page.locator("#vine-figure svg path").nth(1).getAttribute("d")) === baseVariantD,
+  "Previous returns to the original vine",
 );
 
 check(errors.length === 0, `no page error (${errors.join("; ")})`);

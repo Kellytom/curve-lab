@@ -106,3 +106,44 @@ Q1, and the full branch recipe table) plus four high-school teaching diagrams in
 amplitudes `ψ = 1 + q` and Born shares (18/175, 9/35, 32/175, 8/35, 8/35) that sum to 1.
 **Guard:** the page table/figures and browser/page checks; `tests/js/vine.test.ts` covers
 the underlying amplitudes and shared rules.
+
+## 10 — Broad rational choices made every deterministic variant collide (2026-12-16)
+
+**Seen:** the first Halton variant generator drew branch turns, branch arcs and leaf
+axes from wide tables; all 20–28 candidates were rejected by the clearance filter, so
+the gallery held only the original vine. **Cause:** the rational tables were centered
+on arbitrary alternatives rather than on the measured clear base geometry, and changing
+branch/leaf directions caused crossings at the stem. **Fix:** the deterministic
+sequence now selects exact whole-number offsets for the branch arc and volute radii
+around the original hand-set choices, keeping the rational turn skeleton fixed; the
+gallery uses a 3×2 MAP-Elites grid on measured harmony and variety and keeps one clear
+representative per cell. **Guard:** `vine.test.ts` checks every gallery entry is clear
+at the default floor with fixed counts, and `check-vine.mjs` clicks Next/Previous.
+
+## 11 — Cusp glide path touched zero and counted as a cliff (2026-12-16)
+
+**Seen:** the "glide only" cusp path had `a` from −1 to 0, so the crossing detector
+reported an S-cliff at the endpoint. **Cause:** `a = 0` lies on the switch boundary, so
+a path ending there still crosses it. **Fix:** the glide preset ends at `a = −1/4`,
+strictly below zero; the crossing detector remains exact. **Guard:** `vine.test.ts`
+(`pre-solved rational cusp manifold`) asserts the glide never crosses and stays `a ≤ 0`.
+
+## 12 — Stale dev server hid the new component and variant buttons (2026-12-16)
+
+**Seen:** `/vine/` returned 500 (`FailedToLoadModuleSSR`) for the new `VineTheory.astro`
+even after the file existed, and a browser check saw the old page with no variant
+button. **Cause:** an old Astro daemon was still holding `:4321` (the `astro dev stop`
+instruction did not reach it); it kept a stale module graph from before the component
+existed. **Fix:** stop the pid on `:4321`, start a fresh Node 24 dev server, and check
+`/api/health` for `node v24` and `astro 7`. **Guard:** `check-vine.mjs` and
+`check-pages.mjs /vine/` both pass on the fresh server; the old daemon trap is recorded
+in `TODO.md` §Deferred — `astro dev stop` cannot see the `--json` daemon.
+
+## 13 — Marker groups rendered as escaped text in the theory SVGs (2026-12-16)
+
+**Seen:** the theory diagrams showed escaped `<g ...>` text instead of the preset
+markers, and `check-vine.mjs` timed out waiting for `[data-bif-preset="above"]`.
+**Cause:** marker strings built in the frontmatter were interpolated as `{bifMarkers}`,
+so Astro escaped them. **Fix:** insert the marker strings with `set:html` inside an SVG
+group (`<g set:html={...}></g>`). **Guard:** `check-vine.mjs` reads the active marker
+attributes and the rendered page carries four bifurcation markers.
