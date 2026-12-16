@@ -1,3 +1,9 @@
+## 2026-12-16 — vine desk: bifurcation, chaos and catastrophe (next; operator)
+
+The operator: "the next session will include biforkation and chaos and catastrophy code..." Continue the `/vine/` branch: add bifurcation, chaos and catastrophe code and theory on top of the exact-circle/Gaussian-rational growth warp, fixed foliage, harmony/variety algorithm and Born weights.
+
+Proves: `/vine/` demonstrates at least one exact rational bifurcation, one labelled chaos experiment with a measured separation/attractor readout, and one catastrophe regime switch; `node --test tests/js/vine.test.ts`, `node app/scripts/check-vine.mjs` and `node app/scripts/check-pages.mjs /vine/` pass.
+
 ## 2026-12-10 — the chain ledger and the simple page (landed)
 
 The operator's chain asks, all landed: the degree rule (at most power + 1 spans), the 50% blue
@@ -29,7 +35,7 @@ writes an SVG and a JSON holding its exact controls, its chain and its measured 
 action named this and did not finish it.
 
 Proves: each chosen figure writes one SVG and one JSON; every JSON names its formula, a chain of at
-most 40 spans and an error under 0.1% of its *short* side or local feature; each SVG opens at 100 mm
+most 40 spans and an error under 0.1% of its _short_ side or local feature; each SVG opens at 100 mm
 with +y up in one flip group; `node --test tests/js/bezier-form.test.ts` and `npx astro check` pass.
 
 ## 2026-12-08 — the Chebyshev session (landed: the page, the analysis, the seven attempts, the chain, the zeta spiral)
@@ -44,7 +50,7 @@ Proves: 47 unit tests in `tests/js/chebyshev-*.test.ts`, `tests/js/bezier-form.t
 `tests/js/zeta-spiral.test.ts`; `node app/scripts/check-pages.mjs /chebyshev/ /chebyshev-search/
 /zeta-spiral/`; `npx astro check`; `scripts/chebyshev_analysis.ts --check`.
 
-## 2026-12-07 — the zoom frames the crossing cluster (next)
+## 2026-12-07 — the zoom frames the crossing cluster (parked in TODO.md 2026-12-16; not next)
 
 The previous action did not land: the detail zooms on `/exp/` frame the bounding box of all
 crossings, so several magnifications are ×1 and the "interesting part" is not framed. Frame the
@@ -98,7 +104,7 @@ The operator, 2026-12-03: "we will do lace-lab later" — parked behind the rota
 
 **This is a rolling plan.** The top row that is not marked landed is the next
 session's action. It is edited at every handoff — a finished row is marked
-*landed* and kept, a blocked one moves to *Parked* with the reason, a new
+_landed_ and kept, a blocked one moves to _Parked_ with the reason, a new
 direction goes to the top — and it is never rewritten from memory. It is the
 queue behind `next-fhandoff-int.md`; that file names only the one action.
 
@@ -116,7 +122,7 @@ nobody has made — and then write the question instead of picking.
 
 - **Landed:** both formulae recorded (`plain`, `centred`, `offset`, `origin` in `Note`), the
   even–odd split (`curve_lab/split.py`, `redo.md`), `/picks/` by formula with the four degrees
-  and the divide-and-conquer tree, and `/nonic-lab/` — draw, HUD, 72 grid, the 41 chosen **
+  and the divide-and-conquer tree, and `/nonic-lab/` — draw, HUD, 72 grid, the 41 chosen \*\*
   curves, exact formula and Inkscape spans in the save. Commits `e7993361` … `f8901bd9`.
 - **Next:** the small hub becomes a view of the centre 12 by 12 of the 72 grid, so a drag in
   either place moves the same control point. `Proves:` loading `c-0022` and dragging one hub
@@ -143,20 +149,19 @@ continue working on nurbs and curve flow from here to inkscape and back."
 Neither reserves files; the rule is the operator's latest words and the registers. Read
 `docs/SIDE-CURVES.md` before changing a rail or the preset.
 
-
 ## Current (2026-11-26) — land what is already on disk, then clear the gate
 
 Checked at HEAD `2b0aa130` (main, 2 ahead of origin), working tree 30 modified + 2 untracked.
 **The c-0022 action is answered and landed** (this section's first row); the gate was tidied after it.
 
-| # | action | `Proves:` | state |
-|---|---|---|---|
-| 1 | **Land the c-0022 finding** — the rows are the `wave3` family; the figure had lost its mirror half | commit; register row 76; `tests/js/figure-rows.test.ts` 2 pass; figure index 412 entries, 0 failed | **landed 2026-11-26** |
-| 2 | **The formula test** — filter on `kind === "rows"`, so a cut record's "polyline through N stations" is not parsed as a polynomial | the test green; 213 rows records checked | **landed 2026-11-26** |
-| 3 | **Metrics 6 behind** | 412/412; the data README counts are the files' own | **landed 2026-11-26** |
-| 4 | **The five new records** — `c-0028a`, `c-0057a`–`c-0057c`, `c-0058a` | each has a 3000 px plate, SVG, figure, web plate and metrics row; the rail indexes merged | **landed 2026-11-26** |
-| 5 | **Push** — the local commits | `git push origin main`; remote green | **landed 2026-11-26** — `origin/main` = `841c40b9`, 0 ahead; CI not polled |
-| 6 | **Close the two ports** — both `.ts` twins landed 2026-11-24 (`scripts/root_search.ts`, `scripts/coupler_curves.ts`); what is left is retiring or registering the Python. The register's Python twin is already gone (`tests/test_regressions.ts`). | each port has a `state/PORT-int.md` row saying "retired" or naming its last consumer; `tests/js/*.test.ts` green | **landed 2026-11-29** — both registered with one consumer each (`adder_roots.py`; `test_crossing_calibration.py`), twins 6 tests green, `check_asks` ok |
+| #   | action                                                                                                                                                                                                                                              | `Proves:`                                                                                                        | state                                                                                                                                                   |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Land the c-0022 finding** — the rows are the `wave3` family; the figure had lost its mirror half                                                                                                                                                  | commit; register row 76; `tests/js/figure-rows.test.ts` 2 pass; figure index 412 entries, 0 failed               | **landed 2026-11-26**                                                                                                                                   |
+| 2   | **The formula test** — filter on `kind === "rows"`, so a cut record's "polyline through N stations" is not parsed as a polynomial                                                                                                                   | the test green; 213 rows records checked                                                                         | **landed 2026-11-26**                                                                                                                                   |
+| 3   | **Metrics 6 behind**                                                                                                                                                                                                                                | 412/412; the data README counts are the files' own                                                               | **landed 2026-11-26**                                                                                                                                   |
+| 4   | **The five new records** — `c-0028a`, `c-0057a`–`c-0057c`, `c-0058a`                                                                                                                                                                                | each has a 3000 px plate, SVG, figure, web plate and metrics row; the rail indexes merged                        | **landed 2026-11-26**                                                                                                                                   |
+| 5   | **Push** — the local commits                                                                                                                                                                                                                        | `git push origin main`; remote green                                                                             | **landed 2026-11-26** — `origin/main` = `841c40b9`, 0 ahead; CI not polled                                                                              |
+| 6   | **Close the two ports** — both `.ts` twins landed 2026-11-24 (`scripts/root_search.ts`, `scripts/coupler_curves.ts`); what is left is retiring or registering the Python. The register's Python twin is already gone (`tests/test_regressions.ts`). | each port has a `state/PORT-int.md` row saying "retired" or naming its last consumer; `tests/js/*.test.ts` green | **landed 2026-11-29** — both registered with one consumer each (`adder_roots.py`; `test_crossing_calibration.py`), twins 6 tests green, `check_asks` ok |
 
 **Decided 2026-11-26:** the frames question (90 recorded vs 231 selected) waits until the curves are
 in hand — do not render the 924 thumbnails yet. The hardware ask (row 13, pen display first) is open
@@ -202,8 +207,6 @@ and independent.
   register for the Node and browser checks.
 - **Next 3 — a studied curve to a plate** needs the operator's word (Study row vs record).
 - **Blocked:** the start-point shift / the symmetric cut's final reading; the human figure.
-
-
 
 - **Landed 2026-11-23:** the rail crossings (`1f4ce27f`: dots, hidden spans, `rail-holes.json`),
   the tune page's readout and other-kinds strip (`39308c52`), the hub's stills and notes menu
@@ -312,24 +315,24 @@ The operator's aim (2026-11-17): export PNG plates now for a book, with SVGs
 and cubic Béziers later. Mostly symmetric curves, with character offsets, and
 integer stations where a branch can attach.
 
-| # | action | `Proves:` | needs |
-|---|---|---|---|
-| B1 | **plate pipeline** | six plates, white ground, no text, 300 dpi, tight to the curve; a plain gallery; seven tests | **landed 2026-11-17** |
-| B2 | **landed 2026-11-17** — choose the plate set | 27 saved curves in the gallery, each with its character rails; the operator can pick | B1 |
-| B3 | balance stations | for one curve, a page lists the lattice stations at a grid whose tangent is vertical, horizontal or a 3-4-5 direction, and any pair balanced about y = k; all exact; a test pins one | B1 |
-| B4 | LibreOffice contact sheet | the plates inserted at trim size, one per page, and a PDF proof; no upscaling | B2 |
-| B5 | **landed 2026-11-17** — character offsets | 25 of the 27 plates carry character rails (width %, plus/minus, bow/s/taper); the gallery prints them; two are spine-only because the base offset folds | B1 |
-| B6 | **square and frame lab** | a live page: curve a, curve b, counts across and down, an a/b pattern, leg angle, print size, fill; the joins and leaf tips measured; a 1 pt stroke floor at 1–4 in; 18 JS tests | **landed 2026-11-17** |
-| B7 | **landed 2026-11-17** — real curves in the lab | the selectors list the saved curves and none of the sandbox cubics; the lab draws `plate_math.js` groups with their character rails; the readout prints the paths and the note | B6 |
-| B8 | **landed 2026-11-17** — the chain form | two curves end to end (a shallow leg, a steep leg), not flipped, with the join angle printed | B6 |
+| #   | action                                         | `Proves:`                                                                                                                                                                            | needs                 |
+| --- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
+| B1  | **plate pipeline**                             | six plates, white ground, no text, 300 dpi, tight to the curve; a plain gallery; seven tests                                                                                         | **landed 2026-11-17** |
+| B2  | **landed 2026-11-17** — choose the plate set   | 27 saved curves in the gallery, each with its character rails; the operator can pick                                                                                                 | B1                    |
+| B3  | balance stations                               | for one curve, a page lists the lattice stations at a grid whose tangent is vertical, horizontal or a 3-4-5 direction, and any pair balanced about y = k; all exact; a test pins one | B1                    |
+| B4  | LibreOffice contact sheet                      | the plates inserted at trim size, one per page, and a PDF proof; no upscaling                                                                                                        | B2                    |
+| B5  | **landed 2026-11-17** — character offsets      | 25 of the 27 plates carry character rails (width %, plus/minus, bow/s/taper); the gallery prints them; two are spine-only because the base offset folds                              | B1                    |
+| B6  | **square and frame lab**                       | a live page: curve a, curve b, counts across and down, an a/b pattern, leg angle, print size, fill; the joins and leaf tips measured; a 1 pt stroke floor at 1–4 in; 18 JS tests     | **landed 2026-11-17** |
+| B7  | **landed 2026-11-17** — real curves in the lab | the selectors list the saved curves and none of the sandbox cubics; the lab draws `plate_math.js` groups with their character rails; the readout prints the paths and the note       | B6                    |
+| B8  | **landed 2026-11-17** — the chain form         | two curves end to end (a shallow leg, a steep leg), not flipped, with the join angle printed                                                                                         | B6                    |
 
 **The live action is B8, the chain form.** The book is at B2/B4; the JS port's
 first slice is landed.
 
-**B3 — balance, not symmetry.** A *balance station* is a lattice point at a
+**B3 — balance, not symmetry.** A _balance station_ is a lattice point at a
 chosen grid whose tangent has a declared clean direction: vertical, horizontal,
 or a Pythagorean slope such as 3/4. The branch then leaves at a clean angle. A
-*balanced pair* is two such stations related by a declared horizontal axis
+_balanced pair_ is two such stations related by a declared horizontal axis
 y = k — equal offsets above and below, or mirrored tangent angles — without the
 curve itself being symmetric. For a PH or integer curve the derivative is a
 polynomial, so a direction (a, b) is the rational root of `a·y' − b·x' = 0`, and
@@ -339,13 +342,13 @@ The one clean case proved so far is the symmetric PH candidate: a horizontal
 tangent at t = 1/2, on grid 15 at (0, 5) after the station shift. Do not call
 this symmetry; call it balance.
 
-| # | session | the one action | `Proves:` | needs |
-|---|---|---|---|---|
-| S1 | **landed 2026-11-17** — cone terminal, proof half | Draw the two-arc cone terminal, default and **symmetric**, and wire it into the terminal report | A page shows the two arcs, `R = 2 × half`, both arc centres and the `√3 × half` tip at three offsets, and shows the symmetric mode snapping a leaned pair onto the centreline with its `shift` and `axis_twist` printed; a test regenerates the page; `tests/test_cone_terminal.py` still passes | engine, symmetric mode and eleven tests landed 2026-11-17 |
-| S2 | **landed 2026-11-17** — offset catalogue: the integer cubic rail | Add the exact PH offset rail for `integer-105`, drawn beside the Levien fit on the same curve | A card shows both rails; the exact one is labelled exact; the fit reports its measured deviation; a test pins the exact rail | none |
-| S3 | `Section` wiring (engine) | Terminals and clearance read `Section` instead of re-deriving width from the rails | The plant-form proof prints the same numbers before and after; a test fails if a terminal computes its own width again | S1 |
-| S4 | **landed 2026-11-17** — curve completeness audit | One script checks every stored curve has a picture, grid, crossings, notes and a page link, and fills what is missing | `scripts/curve_audit.py` prints **179 rows and 0 gaps**; `tests/test_curve_audit.py` keeps it so | S2 |
-| S5 | Bézier fitting | Fit three stored curves with cubic spans and print span count and deviation as a share of the curve's size | `scripts/bezier_fit.py` and `tests/test_bezier_fit.py`, deviation under the tolerance the script states | S1–S4 |
+| #   | session                                                          | the one action                                                                                                        | `Proves:`                                                                                                                                                                                                                                                                                        | needs                                                     |
+| --- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| S1  | **landed 2026-11-17** — cone terminal, proof half                | Draw the two-arc cone terminal, default and **symmetric**, and wire it into the terminal report                       | A page shows the two arcs, `R = 2 × half`, both arc centres and the `√3 × half` tip at three offsets, and shows the symmetric mode snapping a leaned pair onto the centreline with its `shift` and `axis_twist` printed; a test regenerates the page; `tests/test_cone_terminal.py` still passes | engine, symmetric mode and eleven tests landed 2026-11-17 |
+| S2  | **landed 2026-11-17** — offset catalogue: the integer cubic rail | Add the exact PH offset rail for `integer-105`, drawn beside the Levien fit on the same curve                         | A card shows both rails; the exact one is labelled exact; the fit reports its measured deviation; a test pins the exact rail                                                                                                                                                                     | none                                                      |
+| S3  | `Section` wiring (engine)                                        | Terminals and clearance read `Section` instead of re-deriving width from the rails                                    | The plant-form proof prints the same numbers before and after; a test fails if a terminal computes its own width again                                                                                                                                                                           | S1                                                        |
+| S4  | **landed 2026-11-17** — curve completeness audit                 | One script checks every stored curve has a picture, grid, crossings, notes and a page link, and fills what is missing | `scripts/curve_audit.py` prints **179 rows and 0 gaps**; `tests/test_curve_audit.py` keeps it so                                                                                                                                                                                                 | S2                                                        |
+| S5  | Bézier fitting                                                   | Fit three stored curves with cubic spans and print span count and deviation as a share of the curve's size            | `scripts/bezier_fit.py` and `tests/test_bezier_fit.py`, deviation under the tolerance the script states                                                                                                                                                                                          | S1–S4                                                     |
 
 ## Why this order
 
@@ -370,23 +373,23 @@ without the operator saying so.
 
 ## Parked — not in this plan
 
-| thing | why it is parked | where it is recorded |
-|---|---|---|
-| One figure pipeline (review item 2) | Blocked on the operator's accept/reject of the factored views. Collapsing it now deletes evidence for an undecided judgement. | `TODO.md` "From the 2026-11-16 review" |
-| Bézier step | The operator parked it until the curves and engine are complete. | `next-fhandoff-int.md` history; this plan's S5 |
-| Primal studies (fire, water, earth, air) | After the ornament grammar, per `app/src/content/docs/docs/primal.md`. | `goals.md` |
-| W03 fleur grammar, W04 twenty parameter sets | Board order, not this queue. | `state/BACKLOG-int.md`, `workbench/ornament-board.html` |
-| Modulated width (former Stage IV) | Its own proof, after the ornament grammar. | `goals.md` |
-| Other polygons (pentagon, pentagram) | Operator, 2026-11-17: squares and rectangles first; the same corner rule holds (54°, 18°) when they come back. | this table; `founder/LOG.md` |
+| thing                                        | why it is parked                                                                                                              | where it is recorded                                    |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| One figure pipeline (review item 2)          | Blocked on the operator's accept/reject of the factored views. Collapsing it now deletes evidence for an undecided judgement. | `TODO.md` "From the 2026-11-16 review"                  |
+| Bézier step                                  | The operator parked it until the curves and engine are complete.                                                              | `next-fhandoff-int.md` history; this plan's S5          |
+| Primal studies (fire, water, earth, air)     | After the ornament grammar, per `app/src/content/docs/docs/primal.md`.                                                        | `goals.md`                                              |
+| W03 fleur grammar, W04 twenty parameter sets | Board order, not this queue.                                                                                                  | `state/BACKLOG-int.md`, `workbench/ornament-board.html` |
+| Modulated width (former Stage IV)            | Its own proof, after the ornament grammar.                                                                                    | `goals.md`                                              |
+| Other polygons (pentagon, pentagram)         | Operator, 2026-11-17: squares and rectangles first; the same corner rule holds (54°, 18°) when they come back.                | this table; `founder/LOG.md`                            |
 
 ## Astro app — the operator's new stack
 
-| # | action | `Proves:` | needs |
-|---|---|---|---|
-| A1 | **lab + save in Astro** | the page at :4321 renders the 88 curves; a star and **save to workbench** write `workbench/starred.json`; 4 save tests in the gate | **landed 2026-11-17** |
-| A2 | **landed 2026-11-17** — port the book gallery | an Astro page lists the star file and the simple designs; the generated `book/index.html` is retired | A1 |
-| A3 | port pages on touch (the next action) | each moved page is deleted from the generators in the same commit; the shared maths stays one file | A2 |
-| A4 | the Python bridge | one Node entry point calls the exact engine (or the spline connector) with a whitelisted operation, and a test round-trips one result | A1 |
+| #   | action                                        | `Proves:`                                                                                                                             | needs                 |
+| --- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| A1  | **lab + save in Astro**                       | the page at :4321 renders the 88 curves; a star and **save to workbench** write `workbench/starred.json`; 4 save tests in the gate    | **landed 2026-11-17** |
+| A2  | **landed 2026-11-17** — port the book gallery | an Astro page lists the star file and the simple designs; the generated `book/index.html` is retired                                  | A1                    |
+| A3  | port pages on touch (the next action)         | each moved page is deleted from the generators in the same commit; the shared maths stays one file                                    | A2                    |
+| A4  | the Python bridge                             | one Node entry point calls the exact engine (or the spline connector) with a whitelisted operation, and a test round-trips one result | A1                    |
 
 **Note:** the book (B1–B5) and the older JS port feed Astro; A2 is the next
 wiring step after B3/B4 if the operator keeps the book first.
@@ -407,21 +410,20 @@ The operator's direction: classic designs (Roman, Greek, French) for all the cur
 with DeepSeek2 — they own the Inkscape code, this side owns the repo code, both work to one data
 structure. Everything below is landed and pushed.
 
-| # | action | `Proves:` | state |
-|---|---|---|---|
-| 1 | **200 six-point guide curves**, ten mathematical families and ten of the canon | 100 + 100 curves, six integer points each; `Fig. QG1`–`QG4` | **landed** |
-| 2 | **The shared contract** `curve-lab.quintic/1` | `format/quintic.schema.json`; `tests/js/quintic-data.test.ts` 8 pass | **landed** |
-| 3 | **Spans chained and measured** | `Fig. QC1`; cyma reversa → recta is G3, the other joins G1 with their Δκ printed | **landed** |
-| 4 | **A closed shape** | `Fig. QX1`; four-span ring, G3 at every join, winding ccw, radial error 0.325 | **landed** |
-| 5 | **The fullness fixture** | `Fig. QF1`; five α values × five guides; `tests/js/quintic-fullness.test.ts` 5 pass | **landed** |
-| 6 | **Source one real moulding profile** | the ornament fit error measured against a published profile, not against my own target | next for the curve work; the photo reduction is the live job |
-| 7 | **Close the two ports** (`root_search`, `coupler_curves`) | `state/PORT-int.md` row per port, "retired" or its consumer named | **parked 2026-11-27** — the operator's direction is photos and the canon; this is not blocked, just outranked |
+| #   | action                                                                         | `Proves:`                                                                              | state                                                                                                         |
+| --- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1   | **200 six-point guide curves**, ten mathematical families and ten of the canon | 100 + 100 curves, six integer points each; `Fig. QG1`–`QG4`                            | **landed**                                                                                                    |
+| 2   | **The shared contract** `curve-lab.quintic/1`                                  | `format/quintic.schema.json`; `tests/js/quintic-data.test.ts` 8 pass                   | **landed**                                                                                                    |
+| 3   | **Spans chained and measured**                                                 | `Fig. QC1`; cyma reversa → recta is G3, the other joins G1 with their Δκ printed       | **landed**                                                                                                    |
+| 4   | **A closed shape**                                                             | `Fig. QX1`; four-span ring, G3 at every join, winding ccw, radial error 0.325          | **landed**                                                                                                    |
+| 5   | **The fullness fixture**                                                       | `Fig. QF1`; five α values × five guides; `tests/js/quintic-fullness.test.ts` 5 pass    | **landed**                                                                                                    |
+| 6   | **Source one real moulding profile**                                           | the ornament fit error measured against a published profile, not against my own target | next for the curve work; the photo reduction is the live job                                                  |
+| 7   | **Close the two ports** (`root_search`, `coupler_curves`)                      | `state/PORT-int.md` row per port, "retired" or its consumer named                      | **parked 2026-11-27** — the operator's direction is photos and the canon; this is not blocked, just outranked |
 
 **The arithmetic that decides the chain work:** an open chain of n spans has `2n` unknowns (two
 handle lengths each) and `2(n−1)` G3 constraints, so **two degrees of freedom survive** — the end
 handles. A **closed** chain has `2n` constraints, so **none** survive: a closed G3 chain is fully
 determined, and shape control there needs G2 or declared datums.
-
 
 ## Queued (2026-11-27) — photo reduction, a new project behind the curves
 
@@ -459,7 +461,6 @@ out (54 %), 4,410 duplicates, 56 GiB free**.
 
 Next, in order: let the batch finish (it resumes the Mac plan itself), review `duplicates.csv` and
 `naming-plan.csv`, then decide whether to apply the names. Nothing in the photo tree is in git.
-
 
 ### Photos — the archive is a product, the names are not — 2026-11-29
 

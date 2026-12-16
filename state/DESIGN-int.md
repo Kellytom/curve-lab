@@ -63,8 +63,8 @@ entry says so.
   step defaults to ½. Reason: a curve under test must not sit among the ones we
   keep. Settled 2026-11-14, by the operator.
 - **The knotlike section leads with the operator's six pasted curves**
-  (`wave3`, `knot`, `bud`, `knot-2`, `wave5`, `hersheys copy`), tagged *yours*,
-  then the finds tagged *found*. Reason: the finds are compared against them,
+  (`wave3`, `knot`, `bud`, `knot-2`, `wave5`, `hersheys copy`), tagged _yours_,
+  then the finds tagged _found_. Reason: the finds are compared against them,
   not instead of them. Settled 2026-11-14.
 - **Order inside the finds: most meetings with the partner copy first, then the
   cheapest grid, then the lowest bend.** Reason: meetings is the knot measure;
@@ -97,7 +97,7 @@ entry says so.
   over 569 random rows at steps 1, ½, ¾, 3/2 and 2: not one came within 1e-3 of
   its own mirror or half turn. The reason is arithmetic, not sampling: symmetry
   needs the parameter point `t = 2^(-1/s)`, which is irrational for every
-  rational step except 1. So half powers are for *new shapes*, never for
+  rational step except 1. So half powers are for _new shapes_, never for
   balanced knots. Settled by measurement 2026-11-14.
 - **The x row may carry its own mirrored roots.** This is the axis that adds
   loops while keeping the mirror exact: both rows are mirrored, so the curve
@@ -110,14 +110,14 @@ The low powers set the knot; a small tail at the top powers (measured on the
 operator's find: `t^11` to `t^14`, coefficients of order one) opens it up and
 costs the mirror.
 
-| tail scale | crossings | knot share | mirror gap |
-|---|---|---|---|
-| 0 (the lace) | 13 | 4% | 0.00 |
-| 0.5 | 8 | 9% | 0.28 |
-| 1 (the find) | 8 | 19% | 0.51 |
-| 2 | 7 | **43%** | 0.55 |
-| 4 | 5 | 3% | 0.16 |
-| 8 | 4 | 1% | 0.44 |
+| tail scale   | crossings | knot share | mirror gap |
+| ------------ | --------- | ---------- | ---------- |
+| 0 (the lace) | 13        | 4%         | 0.00       |
+| 0.5          | 8         | 9%         | 0.28       |
+| 1 (the find) | 8         | 19%        | 0.51       |
+| 2            | 7         | **43%**    | 0.55       |
+| 4            | 5         | 3%         | 0.16       |
+| 8            | 4         | 1%         | 0.44       |
 
 So: doubling the tail takes the knot from 19% to 43%; quadrupling it destroys the
 crossings instead of loosening them. The symmetry is gone from the first step —
@@ -133,13 +133,13 @@ even (reads the same from the far end), y is odd (reads as its own negative).
 
 Patterns that hold the mirror, as additions at the given powers, times a size:
 
-| row | powers | numbers |
-|---|---|---|
-| x (even) | t1, t2 | -1, +1 |
-| x (even) | t2, t3, t4 | +1, -2, +1 |
-| x (even) | t3 … t6 | +1, -3, +3, -1 |
-| y (odd) | t1, t2, t3 | -1, +3, -2 |
-| y (odd) | t2 … t5 | -1, +4, -5, +2 |
+| row      | powers     | numbers        |
+| -------- | ---------- | -------------- |
+| x (even) | t1, t2     | -1, +1         |
+| x (even) | t2, t3, t4 | +1, -2, +1     |
+| x (even) | t3 … t6    | +1, -3, +3, -1 |
+| y (odd)  | t1, t2, t3 | -1, +3, -2     |
+| y (odd)  | t2 … t5    | -1, +4, -5, +2 |
 
 The operator's own habit — +0.1 on one power, −0.1 on the next — is the first
 row: it works because the two changes cancel when the row is read backwards.
@@ -160,13 +160,13 @@ pattern above at steps 1 and 1/2.
 The tweak sizes are fractions, and the fraction decides the integer grid the curve
 needs. Measured on the operator's curve at step 1, adding `x: t1,t2`:
 
-| size | grid after | factor |
-|---|---|---|
-| 1 | 6,930 | ×2 |
-| 1/4 | 22,176 | ×6.4 |
-| 1/2 | 27,720 | ×8 |
-| 1/8 | (cheaper than 1/4 in every case tried) | — |
-| **1/3** | **86,625,000,000,000** | ruined |
+| size    | grid after                             | factor |
+| ------- | -------------------------------------- | ------ |
+| 1       | 6,930                                  | ×2     |
+| 1/4     | 22,176                                 | ×6.4   |
+| 1/2     | 27,720                                 | ×8     |
+| 1/8     | (cheaper than 1/4 in every case tried) | —      |
+| **1/3** | **86,625,000,000,000**                 | ruined |
 
 1/3 is not an arithmetic limit but a machine one: a third cannot be written
 exactly in binary, so every coefficient becomes a long decimal and the grid
@@ -185,12 +185,12 @@ has equal magnitude, so a quarter of 16 moves both ends by 4.
 
 Measured on the default curve at step 1, adding `x: t1, t2`:
 
-| share of the 16 pair | tweak | x becomes | grid |
-|---|---|---|---|
-| 1/16 | +1 | 3, -17, 17 | 6,930 |
-| 1/8 | +2 | 3, -18, 18 | 3,465 |
-| **1/4** | **+4** | 3, -20, 20 | **693** |
-| 1/2 | +8 | 3, -24, 24 | 3,465 |
+| share of the 16 pair | tweak  | x becomes  | grid    |
+| -------------------- | ------ | ---------- | ------- |
+| 1/16                 | +1     | 3, -17, 17 | 6,930   |
+| 1/8                  | +2     | 3, -18, 18 | 3,465   |
+| **1/4**              | **+4** | 3, -20, 20 | **693** |
+| 1/2                  | +8     | 3, -24, 24 | 3,465   |
 
 All keep the mirror exact. The grid is a least common multiple over the whole
 position polynomial, so a share can lower it — 1/4 made the curve five times
@@ -223,7 +223,7 @@ Probed 2026-11-14 with `scripts/half_probe.py`; three answers, all measured.
 3. **The balanced tweak patterns are step-safe.** At step 1/2 they land on the
    whole-power boxes (the panel maps powers, not boxes), so the mirror stays exact:
    measured gap 0.0000 with the x pattern, the y pattern, and both, and the knot
-   moves 38% → 40%, 41%, 34%. Used on an *odd* box instead they break the mirror,
+   moves 38% → 40%, 41%, 34%. Used on an _odd_ box instead they break the mirror,
    which is the dial above.
 
 **Consequence for the Bezier step:** a half-power row has no polynomial
@@ -241,8 +241,6 @@ family to catalogue.
   adds a 17 — exact, but the grid jumps to 4250 and 13260, which is no longer
   simple. Treat a denominator above 5 as a red flag of the same kind as a
   `cos`: allowed if a reason is written down, not by accident.
-
-
 
 Settled by the operator: "I don't mind trig that uses rational fractions like 3/4
 or 7/24 but we have to stay on the integer grid, and once you go irrational it is
@@ -358,8 +356,8 @@ Settled 2026-11-16, after the page and the record disagreed on
   stroke passes through the same place. It is scale-free, and it is what the
   galleries sort by and the page prints.
 - **Three passes through one point are three pairs.** That curve has 5 pairs at
-  3 places, one of them a triple point. If a reader needs places, say *meeting
-  points*; never call both "crossings".
+  3 places, one of them a triple point. If a reader needs places, say _meeting
+  points_; never call both "crossings".
 - **The stored numbers were stale.** The galleries' `self` values were written
   before the parameter-pair dedupe replaced the distance dedupe, and nothing
   recomputed them: 100 numbers across seven files were wrong. `scripts/crossing_audit.py`
@@ -567,7 +565,7 @@ quarter turn, west the mirror. `curve_lab/square_assembly.py` and
 proof and `workbench/square-frame.html` is the lab.
 
 - **One rule: the leg bisects the corner.** A square corner is 90°, so the leg
-  is 45°. The angle is reached by scaling the curve *across its chord*, so the
+  is 45°. The angle is reached by scaling the curve _across its chord_, so the
   ends stay on the edge and the square stays closed at the measured side.
 - **Measured joins:** an arch at a 45° leg joins continuously (0° kink); an S
   at 45° joins at 90° (a miter); an arch as drawn leaves 16°.
@@ -811,7 +809,6 @@ Settled by the operator after the naming loss and the desk save that never ran.
 - **The user directory is not public.** It is the one store deliberately kept
   out of GitHub.
 
-
 ## 2026-11-19 — the prime mover's method: remove the blind part, then station by the circle
 
 Settled, with the reasons, so the argument is not had twice.
@@ -842,7 +839,7 @@ page, recorded because the table-only version of Fig. 9 was rejected by the oper
 2026-11-19, when the row was entered as `c-0272`. The rule in §12 of the spec writes the
 reformed point as `z·(P − C)/P`, but `P = x² + y²` is zero wherever the lace curve passes
 the origin, so that curve has poles there and cannot be a record. The form that can be
-stored is the re-stationing: the *same* curve sampled at `t = Y/(1+X)`, each station an
+stored is the re-stationing: the _same_ curve sampled at `t = Y/(1+X)`, each station an
 exact rational with its own rational point of the circle. Reason: it is the only form of
 the reform that is exact everywhere, and it keeps the honest claim — a radial removal
 cannot bend the curve, so the outline is unchanged. `scripts/circle_split.py`
@@ -856,7 +853,7 @@ Settled by the operator: "we might have 5 different versions from one spine, and
 then "i want to choose the name if i want a new curve... and see it show up next to the old
 curve in /plates ... all with UIDs".
 
-- **A tuning row holds the four values for one uid.** *Save* merges it: only the four values
+- **A tuning row holds the four values for one uid.** _Save_ merges it: only the four values
   and the turn are replaced, so a chosen name, a construction and every field the tune does
   not own survive. A save is one transaction, then the JSON copy, then the plate.
 - **A new curve is a record, not a row.** It takes the next letter uid on its spine
@@ -880,7 +877,7 @@ curve in /plates ... all with UIDs".
 ## A band is never broken; the inside of a turn is cut, the outside stays wide — 2026-11-22
 
 **Superseded 2026-11-23:** the inside cap is withdrawn; the rail keeps the ask and crosses
-itself (see *The rail crosses itself; the plate dots and hides the loop*). What still holds:
+itself (see _The rail crosses itself; the plate dots and hides the loop_). What still holds:
 the band is never broken, and the outside keeps the asked width.
 
 Tried and withdrawn the same day: breaking the band at every sharp turn ("it breaks too many
@@ -909,8 +906,8 @@ hairline whenever one side was tight. What stands is the operator's own explanat
 
 ## The outside rail's self-crossings are cut points — 2026-11-22
 
-**Extended 2026-11-23:** every crossing on *either* rail is a dot now, and the small loop is
-hidden and recorded in `book/print/rail-holes.json` (see *The rail crosses itself*).
+**Extended 2026-11-23:** every crossing on _either_ rail is a dot now, and the small loop is
+hidden and recorded in `book/print/rail-holes.json` (see _The rail crosses itself_).
 
 The operator: "find the intersection points of the outside curve with itself on curves like
 c-0273 to c-0337 and mark with a dot. that is a future cut point".
@@ -930,7 +927,7 @@ c-0273 to c-0337 and mark with a dot. that is a future cut point".
 
 ## The rail crosses itself; the plate dots and hides the loop — 2026-11-23
 
-**Supersedes the inside cap** in *A band is never broken* below.
+**Supersedes the inside cap** in _A band is never broken_ below.
 
 The operator: "removing the inside cap and the roundSpikes bevel from the character rails,
 letting each rail cross itself at a tight turn, marking every crossing with a red dot, hiding
@@ -984,6 +981,7 @@ narrower than the ask.
   guard bound and slabs where it did not. The fixed number is retired for the measured gap.
 
 ## An outline keeps its precision — 2026-11-21
+
 - **The registry copies a sampled outline at six decimals, never two.** Two decimals is coarser
   than the step between samples on a curve of size 1–3, and it turns a smooth curve into a run
   of axis-aligned steps: `c-0143` (y = x² as a t² cover) drew as a staircase, not a parabola
@@ -1097,7 +1095,7 @@ EXCEPT FOR SCROLLWORK, AND A FEW SELECT CASES."
   (the normal changes fastest, and the edge wobbles or folds).
 - **Exceptions: none in the current set** (operator, 2026-11-23). Scrollwork was the example, but
   no selected curve needs a parallel curve; the parallel route is kept for special diagram plates
-  only — see *A parallel rail is for a special diagram* below.
+  only — see _A parallel rail is for a special diagram_ below.
 - **The character/width rails are legacy on the general set.** The plates and the tune page
   keep them only as a labelled reference until each family's partner rule lands. Nothing is
   stripped from the curated book plates silently; the migration is per family.
@@ -1125,7 +1123,7 @@ scroll, the temple, and other signs that indicate the mystery.. that is coming..
 
 - **The set is closed on parallel.** No curve among the selected 393 takes a parallel side curve;
   the select list is empty. The character band stays as the labelled legacy reference until each
-  family's partner rule lands (see *Side curves are per-construction partners*).
+  family's partner rule lands (see _Side curves are per-construction partners_).
 - **The method is solved and stored elsewhere.** The operator names the `grid-8` project
   (`~/developer/grid-8`) as where the parallel-curve solution lives. Read it there when a diagram
   needs one; do not rebuild it here.
@@ -1232,7 +1230,7 @@ GeoGebra, and the exact object is the **six control points `P0…P5`**, not the 
 The operator: "the reason i chose 1/12 is because that is what we used elsewhere; if
 it makes the formula clean lets default to 1/12". So the lab snaps to **1/12 of 1024**
 — the house lattice — and the formula's coefficients are read from the resulting
-twelfths (`(1/12,1/6)`, `(3/4,5/12)`). The gcd line only *reduces* within that lattice
+twelfths (`(1/12,1/6)`, `(3/4,5/12)`). The gcd line only _reduces_ within that lattice
 (1/12 → 1/6 when every numerator is even); a different denominator (ninths,
 sixteenths) is an explicit choice for a particular curve, never the default. The
 reason is consistency: the Inkscape side, the fullness fractions (p/12 × m) and the
@@ -1248,7 +1246,7 @@ Three facts are now code, not conversation (`app/src/lib/quintic-lattice.ts`, te
   the hit is an integer point iff that sum is 0 mod q⁵ in x and y. The coefficients' gcd
   is 1, so the control sets that hit form a sublattice of index **q¹⁰**: one curve in
   q¹⁰ hits at t = 1/2 (1024), one in 59,049 at t = 1/3. The sufficient trick — multiply
-  all six points by q⁵ — is the *large* sublattice, not the exact one.
+  all six points by q⁵ — is the _large_ sublattice, not the exact one.
 - **A C³ join is integer arithmetic.** Q0 = P5, Q1 = 2P5−P4, Q2 = P3−4P4+4P5,
   Q3 = −P2+6P3−12P4+8P5; the last two points are free. No division, no square root, so
   integers stay integers (G³ does not: unit normals need a root; PH is the only exact
@@ -1320,8 +1318,8 @@ gaps comment: eg 'memory is missing for...'"
 - **Every answer ends with one gap line**, `gaps: none` or `gaps: memory is missing for …`. A
   real gap is appended once to `state/MEMORY-GAPS-int.md`, the command's only write, so a gap
   outlives the conversation that found it.
-- **Rejected: a list of question shapes.** The earlier table keyed on *why*, *what is proved* and
-  *what broke*, and had no row for a definitional question; "what is the project" had to be
+- **Rejected: a list of question shapes.** The earlier table keyed on _why_, _what is proved_ and
+  _what broke_, and had no row for a definitional question; "what is the project" had to be
   routed by hand on its first use.
 - **Freshness carries a clock.** Fault of the same day: a line read `2026-11-30` when the cited
   files were `2026-11-18 07:36`. The clock now comes from `stat` or `git log`; a date alone
@@ -1415,7 +1413,7 @@ search for one must search all three.
 
 **Original** is a different word and must not be searched with them. It means the
 curve before an operation — before the cut, the offset or the mirror — as in "the
-original curve" and "the original stem" (photo naming). Searching *original* for
+original curve" and "the original stem" (photo naming). Searching _original_ for
 archetypes returns the wrong file.
 
 `/memory` carries all four in its expansion table so a question phrased in either
@@ -1598,11 +1596,11 @@ the existing high rated curves."
 He is right, and the saved curves say it outright. Take the two speeds as polynomials and
 ask where each vanishes:
 
-| curve | degree | `x'` zero at | `y'` zero at |
-| --- | --- | --- | --- |
-| `wave-1of6-1of4-1` | 5 | 1/6, 5/6 | 1/6, 1/4, 1/2, 5/6, 3/4 |
-| `wave-1of6-1of4-3` | 7 | 1/4, 3/4 | 1/6, 1/4, 1/2, 5/6, 3/4 |
-| `lace-1of8-1of4-1` | 5 | 1/2 (double) | 1/8, 1/4, 1/2, 3/4 |
+| curve              | degree | `x'` zero at | `y'` zero at            |
+| ------------------ | ------ | ------------ | ----------------------- |
+| `wave-1of6-1of4-1` | 5      | 1/6, 5/6     | 1/6, 1/4, 1/2, 5/6, 3/4 |
+| `wave-1of6-1of4-3` | 7      | 1/4, 3/4     | 1/6, 1/4, 1/2, 5/6, 3/4 |
+| `lace-1of8-1of4-1` | 5      | 1/2 (double) | 1/8, 1/4, 1/2, 3/4      |
 
 **A cusp is a shared zero; a flat is a zero of one speed.** The stations in the name are
 those zeros, exactly. So the catalogue was not found by enumerating coefficients — it was
@@ -1749,10 +1747,10 @@ each end — so the trims are the parent with the degenerate ends removed, not n
 
 The 58 split by record, not by taste:
 
-| record | count | how it is stored |
-| --- | ---: | --- |
-| rows | 40 | integer speeds `speedX`, `speedY`; a curve is a scalar times the product of its stations |
-| path | 18 | `x = C(t)^p`, `y = S(t)^q` with cuts and ends; the petal/balloon family |
+| record | count | how it is stored                                                                         |
+| ------ | ----: | ---------------------------------------------------------------------------------------- |
+| rows   |    40 | integer speeds `speedX`, `speedY`; a curve is a scalar times the product of its stations |
+| path   |    18 | `x = C(t)^p`, `y = S(t)^q` with cuts and ends; the petal/balloon family                  |
 
 Degrees among the row curves: 3 at 2, 3 at 3, **20 at 5**, 1 at 6, 13 at 7. Degree 5 is the
 mode. Cusps are rare: only four of the 58 contain one; the picks are the smooth, even,
@@ -1808,7 +1806,6 @@ divide them exactly in half".
   the exact cases exact and names the inexact ones.
 - **Where it is proved.** `tests/test_split.py` (exact `Fraction` arithmetic) and
   `redo.md` §3–§5.
-
 
 ## 2026-12-01 — the store grid is a ruler, not the curve's arithmetic
 
@@ -1873,13 +1870,13 @@ Full arithmetic, worked examples and the table-mode consequences:
 Every step is a **2×2 integer matrix over a divisor**; the curve is the product applied to its
 points, never a float rotation.
 
-| step | matrix / divisor |
-|---|---|
-| 90° square stable | `[[0, −1], [1, 0]] / 1` (orthogonal; no distortion) |
-| 45° square expand / contract | `[[1, −1], [1, 1]] / 1` or `/ 2` |
-| 30° triangle expand / contract | `[[2, −1], [1, 1]] / 1` or `/ 3` |
-| −30° triangle expand / contract | `[[1, 1], [−1, 2]] / 1` or `/ 3` |
-| 60° triangle stable | `[[1, −1], [1, 0]] / 1` |
+| step                            | matrix / divisor                                    |
+| ------------------------------- | --------------------------------------------------- |
+| 90° square stable               | `[[0, −1], [1, 0]] / 1` (orthogonal; no distortion) |
+| 45° square expand / contract    | `[[1, −1], [1, 1]] / 1` or `/ 2`                    |
+| 30° triangle expand / contract  | `[[2, −1], [1, 1]] / 1` or `/ 3`                    |
+| −30° triangle expand / contract | `[[1, 1], [−1, 2]] / 1` or `/ 3`                    |
+| 60° triangle stable             | `[[1, −1], [1, 0]] / 1`                             |
 
 **Tested, 2026-12-04.** The −30 expand + −30 contract is the −60 stable `[[0, 1], [−1, 1]]`,
 integer and exact. The **+90 square then −60 triangular** is
@@ -1926,7 +1923,7 @@ and print. The seven regularized `-500r` tiles and `tri-arch-500` are the curve 
 The operator: "what is it that gives it character?" and, of the sandbox's own
 suggestions, "most it produced something that look like a line".
 
-**Settled.** The drawn shape is the integral of the velocity's *direction*, not its
+**Settled.** The drawn shape is the integral of the velocity's _direction_, not its
 length. For a PH curve `θ = 2·arg(p + iq)`, so the roots of `q` are horizontal
 tangents and the roots of `p` are backwards ones; `p² + q²` sets only the pace.
 Character is the accumulated (unsigned) turning, not the net turn. And roots alone
@@ -1961,7 +1958,7 @@ figs 47–55, 57) is a curve whose derivative factors as `x′ = u² − v²`, `
 `u² + v²`, a perfect square. The pair is **derived from the curve** and is a property of it, not
 the source. Choosing `u, v` first is a construction method, but the curve it produces is the
 position `x(t), y(t)` — the exact integral — and that is what the card prints. An earlier version
-of this paragraph said those figures "print their formula *as* a speed pair", which inverted the
+of this paragraph said those figures "print their formula _as_ a speed pair", which inverted the
 order: a derivative is always of something. The Chebyshev pairs (`T2,T3`; `T3,T4`; `T4,T5`;
 `T4,T7`; `T3,T5`) are positions too, and generally not PH, because `a⁴ + b⁴` is never a square.
 
@@ -2001,6 +1998,7 @@ tests require every commercial chain's source and compare `state/CHAIN-SOURCES-i
 files, so a chain built from the wrong object cannot appear quietly.
 
 **The rest of the chain work, recorded so it is not learned twice.**
+
 - A rational curve (the hybrid, its double, the walkers, the mobiles) is exported on the projective
   chart `u = t/(1+t)`: one chart covers `t ∈ [0,∞]`, its mirror `[−∞,0]`, and the chart's control
   points are the power coefficients divided by `C(n,k)`. Weights stay positive, so the projected
@@ -2023,6 +2021,35 @@ files, so a chain built from the wrong object cannot appear quietly.
 - `/exp-survey/` stores a choice as one `FigureNote` row whose `source` is the candidate's roots
   spec; `/exp/` rebuilds from it. A second store (`exp/starred.json`) is a fault, not a fallback.
 
+## 2026-12-16 — the vine desk: exact circles, growth warp anchored at the foot, fixed foliage, Born-style weights
+
+Settled for the `/vine/` branch (operator, 2026-12-14 to 2026-12-16):
+
+- **Circles only for now.** The vine is circular arcs and circles only, from one rational circle
+  point `t = 1/3 → (4/5, 3/5)` and its exact swaps/sign flips; rational turns are 3-4-5, 7-24-25
+  and quarter turns; the volute shrinks its radius by 4/5 each quarter turn. No ellipses, conic
+  sections or higher-degree polynomials in this branch yet.
+- **Black and white 2 pt lines; rectangles tall/wide/square**, bottom or side entry; no page
+  margin declared (the shell owns the half-inch rule).
+- **Growth warp must not reverse the vine.** The operator: the vine "is not reversed ... starts in
+  the same place" and "the expansion begins at the beginning of the vine and expands as it grows
+  ... if it is growing upward, the expansion occurs at the top". Presets put the Möbius pole on the
+  upward axis ahead of the top tip (`0 + 5000i`, `0 + 3000i`, `0 + 2000i`) and subtract the image
+  of the foot so the foot stays `(0,0)`; side poles that made it lopsided were rejected.
+- **Leaves and berries have fixed sizes for now; counts may grow with curves.** Every leaf is
+  54×18 (outline radius 90); every berry is a radius-8 2 pt circle at a volute end. Warping maps
+  the strokes and leaf base but rebuilds each leaf at fixed size along the local conformal tangent
+  rotation; berries keep fixed radius. Leaves and berries are independent toggles; berries were
+  restored after being lost in the black-and-white conversion.
+- **Harmony and variety.** Harmony is the shared alphabet (seed, rational turns, 4/5 volute law,
+  one leaf size, one berry size, 2 pt line); variety is the ordered choices (branch node, tangent
+  turn, arc, volute size/count/turn, warp, frame/entry). `/vine/` explains this in plain English
+  first, then technically, with diagrams H1/Q1 and T1–T4.
+- **Quantum-style weights are probabilities, not physics.** For each branch `q = cosθ + i sinθ`,
+  amplitude `ψ = 1 + q`, Born weight `|ψ|²/Σ|ψ|²` exact in Gaussian rationals; the five shares sum
+  to 1. They are a deterministic priority for extra curves/leaves/berries.
+- **Next session:** bifurcation, chaos and catastrophe code on this branch.
+
 ## 2026-12-08 — the fitted three are quarantined, and their construction is a priority
 
 The operator, on learning that the involute, the Euler spiral and the log spiral are polynomial fits:
@@ -2031,6 +2058,7 @@ those numbers cant be right... take them out of this page, make a separate page 
 (euler-log-chains.html), and add to todo as a priority to recover all the calculations we made".
 
 **Settled.**
+
 - The three (`c-0015`, `c-0017`, `c-0018`) are **off `/cubic-chains/`** and have their own page,
   `/euler-log-chains/`, which says what they are: a fit stands in the place of an exact chained
   Pythagorean construction, and the chain follows the fit.
@@ -2052,7 +2080,7 @@ Fig. 133 — u-bowl-gothic (c-0008a) to the same one with the euler spiral and l
 
 - **Two facts, kept apart.** The **formula** is exact for every chosen curve except the three fits;
   the **cubic chain** is a fit for every curve whose degree is above 3, because four control points
-  cannot reproduce a degree-7 Bézier. The ledger's groups therefore name the *formula* (polynomial,
+  cannot reproduce a degree-7 Bézier. The ledger's groups therefore name the _formula_ (polynomial,
   rational, sampled/drawing), each with one sentence saying that the chain's error is on the card,
   and a curve of degree three or less is the only case that reads 0.0000%.
 - **The data says it too.** Each export's JSON carries `formulaKind` (polynomial, rational, fit,
