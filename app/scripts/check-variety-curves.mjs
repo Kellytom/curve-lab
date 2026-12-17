@@ -1,5 +1,6 @@
-// The variety-curves desk in a real browser: the visible vine is circular arcs
-// following an invisible cubic guide, and every dropdown redraws the figure.
+// The variety-curves desk in a real browser: pastel circular arcs following an
+// invisible cubic guide, arc centres and angles marked, and every dropdown
+// redraws the figure.
 //
 //   node app/scripts/check-variety-curves.mjs
 //
@@ -29,34 +30,73 @@ await gotoStable(page, URL);
 await page.waitForSelector("#variety-figure svg", { timeout: 20000 });
 
 const guide = page.locator('#variety-figure path[data-role="guide"]');
-const main = page.locator('#variety-figure path[data-role="vine-arcs"]');
-const branches = page.locator('#variety-figure path[data-role="branch-arcs"]');
 check((await guide.count()) === 1, "the fitted cubic guide exists");
-check((await main.count()) === 1, "the main visible vine path exists");
-check((await branches.count()) === 1, "the branch visible path exists");
-const guideStroke = await guide.getAttribute("stroke");
-check(guideStroke === "none", "the cubic guide is invisible");
-const mainPath = (await main.getAttribute("d")) ?? "";
-const branchPath = (await branches.getAttribute("d")) ?? "";
-check(/ A[0-9.]+ [0-9.]+ 0 [01] [01] /.test(mainPath), "the main vine uses circular arc commands");
-check(!/ C/.test(mainPath), "the visible main vine carries no cubic Bézier commands");
-check(/ A[0-9.]+ [0-9.]+ 0 [01] [01] /.test(branchPath), "the branches use circular arc commands");
-check(!/ C/.test(branchPath), "the visible branches carry no cubic Bézier commands");
+check((await guide.getAttribute("stroke")) === "none", "the cubic guide is invisible");
 
-const svgBox = await page.locator("#variety-figure svg").boundingBox();
-const mainBox = await main.boundingBox();
-const branchBox = await branches.boundingBox();
-const inside = (inner, outer) =>
-  Boolean(
-    inner &&
-      outer &&
-      inner.x >= outer.x - 2 &&
-      inner.y >= outer.y - 2 &&
-      inner.x + inner.width <= outer.x + outer.width + 2 &&
-      inner.y + inner.height <= outer.y + outer.height + 2,
-  );
-check(inside(mainBox, svgBox), "the visible main arc vine stays inside the figure box");
-check(inside(branchBox, svgBox), "the visible branch arcs stay inside the figure box");
+const arcDs = (role) =>
+  page
+    .locator(`#variety-figure [data-role="${role}"] path`)
+    .evaluateAll((els) => els.map((el) => el.getAttribute("d") || "").join("|"));
+const mainPaths = page.locator('#variety-figure [data-role="vine-arcs"] path');
+const branchPaths = page.locator('#variety-figure [data-role="branch-arcs"] path');
+const mainCount = await mainPaths.count();
+const branchCount = await branchPaths.count();
+check(mainCount >= 20 && mainCount <= 30, `main stem has 20-30 arcs (${mainCount})`);
+check(branchCount > 0, "branches have pastel arc paths");
+check(
+  await mainPaths.evaluateAll((els) =>
+    els.every(
+      (el) =>
+        / A[0-9.]+ [0-9.]+ 0 [01] [01] /.test(el.getAttribute("d") || "") &&
+        !/ C/.test(el.getAttribute("d") || ""),
+    ),
+  ),
+  "every main arc uses circular arc commands only",
+);
+check(
+  await branchPaths.evaluateAll((els) =>
+    els.every(
+      (el) =>
+        / A[0-9.]+ [0-9.]+ 0 [01] [01] /.test(el.getAttribute("d") || "") &&
+        !/ C/.test(el.getAttribute("d") || ""),
+    ),
+  ),
+  "every branch arc uses circular arc commands only",
+);
+const arcGroups = page.locator('#variety-figure [data-role="arc"]');
+const arcTotal = mainCount + branchCount;
+check((await arcGroups.count()) === arcTotal, "one arc group per visible arc");
+check(
+  (await page.locator("#variety-figure svg title").count()) >= arcTotal,
+  "each arc has a centre/angle title",
+);
+const labels = await page
+  .locator("#variety-figure svg text")
+  .evaluateAll((els) => els.map((el) => el.textContent || "").filter((t) => t.includes("°")));
+check(labels.length >= arcTotal, "each arc has an angle label in degrees");
+check(
+  await page.evaluate(() => {
+    const svg = document.querySelector("#variety-figure svg")?.getBoundingClientRect();
+    if (!svg) return false;
+    const els = [...document.querySelectorAll('#variety-figure [data-role="arc"] path')];
+    return els.every((el) => {
+      const r = el.getBoundingClientRect();
+      return (
+        r.width > 0 &&
+        r.height > 0 &&
+        r.left >= svg.left - 2 &&
+        r.top >= svg.top - 2 &&
+        r.right <= svg.right + 2 &&
+        r.bottom <= svg.bottom + 2
+      );
+    });
+  }),
+  "all visible arc paths stay inside the figure box",
+);
+const colours = await page
+  .locator('#variety-figure [data-role="arc"] path')
+  .evaluateAll((els) => new Set(els.map((el) => el.getAttribute("stroke"))).size);
+check(colours >= 6, `pastel palette is used (${colours} colours)`);
 
 const statusBefore = (await page.locator("#variety-status").textContent()) ?? "";
 check(/circle arcs/.test(statusBefore), "the status readout names the circle arcs");
@@ -65,30 +105,38 @@ check(
   "the default fit is within 2%",
 );
 
+const mainBefore = await arcDs("vine-arcs");
+const branchBefore = await arcDs("branch-arcs");
 for (const [id, value] of [
   ["#variety-rise", "1500"],
   ["#variety-crest", "4"],
   ["#variety-fall", "-1600"],
   ["#variety-recovery", "800"],
 ]) {
-  const before = (await main.getAttribute("d")) ?? "";
-  const branchBefore = (await branches.getAttribute("d")) ?? "";
   await page.selectOption(id, value);
   await page.waitForFunction(
-    ({ selector, old }) => document.querySelector(selector)?.getAttribute("d") !== old,
-    { selector: '#variety-figure path[data-role="vine-arcs"]', old: before },
+    ({ old }) => {
+      const ds = [...document.querySelectorAll('#variety-figure [data-role="vine-arcs"] path')]
+        .map((el) => el.getAttribute("d") || "")
+        .join("|");
+      return ds !== old;
+    },
+    { old: mainBefore },
     { timeout: 10000 },
   );
-  const after = (await main.getAttribute("d")) ?? "";
-  const branchAfter = (await branches.getAttribute("d")) ?? "";
-  check(after !== before, `${id} redraws the visible arc vine`);
-  check(branchAfter !== branchBefore, `${id} redraws the visible arc branches`);
+  check((await arcDs("vine-arcs")) !== mainBefore, `${id} redraws the visible arc vine`);
+  check((await arcDs("branch-arcs")) !== branchBefore, `${id} redraws the visible arc branches`);
 }
 
 await page.click("#variety-reset");
 await page.waitForFunction(
-  (old) => document.querySelector('#variety-figure path[data-role="vine-arcs"]')?.getAttribute("d") === old,
-  mainPath,
+  (old) => {
+    const ds = [...document.querySelectorAll('#variety-figure [data-role="vine-arcs"] path')]
+      .map((el) => el.getAttribute("d") || "")
+      .join("|");
+    return ds === old;
+  },
+  mainBefore,
   { timeout: 10000 },
 );
 check(
@@ -104,4 +152,4 @@ if (failures.length) {
   console.error(failures.map((f) => `FAIL - ${f}`).join("\n"));
   process.exit(1);
 }
-console.log("ok   variety-curves: invisible cubic guide, visible arc vine, all controls redraw");
+console.log("ok   variety-curves: pastel arc centres and angles, invisible cubic guide, all controls redraw");

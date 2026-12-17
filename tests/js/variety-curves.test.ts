@@ -163,13 +163,16 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
   assert.match(svg, /stroke="none" data-role="guide"/);
   assert.match(svg, /data-role="vine-arcs"/);
   assert.match(svg, /data-role="branch-arcs"/);
-  const arcPaths = [...svg.matchAll(/<path d="([^"]+)" data-role="(?:vine-arcs|branch-arcs)"/g)];
-  assert.equal(arcPaths.length, 2, "main and branch visible arc paths");
+  const arcPaths = [...svg.matchAll(/<path d="([^"]+)" fill="none" stroke="#[0-9a-f]{6}"/g)];
+  assert.equal(arcPaths.length, arcs.arcCount, "one visible pastel path per circle arc");
   for (const match of arcPaths) {
     assert.match(match[1], / A[0-9.]+ [0-9.]+ 0 [01] [01] /, "visible paths use SVG arc commands");
     assert.ok(!/ C/.test(match[1]), "visible arc paths carry no cubic Bézier commands");
   }
-  assert.ok(!/<ellipse|<circle|spiral|leaf|berry/i.test(svg), "monoline only: no foliage or spirals");
+  assert.equal((svg.match(/data-role="arc"/g) ?? []).length, arcs.arcCount);
+  assert.equal((svg.match(/°<\/text>/g) ?? []).length, arcs.arcCount, "every arc has an angle label");
+  assert.ok(/fill="#[0-9a-f]{6}"/.test(svg), "pastel colours are present");
+  assert.ok(!/<ellipse|spiral|leaf|berry/i.test(svg), "no foliage or spirals");
   assert.match(varietyReadout(curve), /cubic spans/);
   assert.match(varietyReadout(curve), /monoline branches/);
   assert.match(arcVineReadout(arcs), /main circle arcs weaving the guide/);

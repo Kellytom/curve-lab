@@ -1,11 +1,11 @@
 /**
- * app/src/lib/variety-curves-svg.ts — SVG writer for the monoline arc vine.
+ * app/src/lib/variety-curves-svg.ts — SVG writer for the pastel arc study.
  *
- * The fitted cubic Bézier chain is kept as an invisible guide only. The visible
- * main vine and its branches are circular-arc chains following that guide; no
- * guide stroke is drawn. Black 2 pt lines on white in the wide format
- * (9 × 6 in = 648 × 432 pt). Model +z is up; the single y-flip happens here.
- * Every figure label sits inside the figure.
+ * The fitted cubic Bézier chain is an invisible guide only. Every visible circle
+ * arc (main weave and branch arcs) gets its own pastel colour, its circle
+ * centre marked with a dot, a thin spoke to its midpoint, and its arc angle in
+ * degrees beside the arc. Black guide is not drawn; model +z is up and the one
+ * y-flip happens here. Every label sits inside the figure.
  */
 
 import { num } from "./exact-rational.ts";
@@ -18,26 +18,77 @@ const INK = "#111111";
 const MUTED = "#555555";
 const AXIS = "#9b8a6b";
 
+const PASTELS = [
+  "#d97b8a",
+  "#5ea7d1",
+  "#6bbf74",
+  "#dba64e",
+  "#a486d6",
+  "#4fb8ad",
+  "#dd86b8",
+  "#b6a544",
+  "#7f93d8",
+  "#95b36a",
+  "#d88a63",
+  "#62b58d",
+];
+
 const fmt = (value: number, places = 2): string => {
   const s = value.toFixed(places);
   return s.replace(/\.?0+$/, "") || "0";
 };
 
+interface DrawArc {
+  arc: CircleArc;
+  color: string;
+  label: string;
+  branch: boolean;
+}
+
 export function varietyCurveSvg(curve: VarietyCurve, arcsInput?: ArcVine): string {
   const { bounds, fitted } = curve;
   const arcs = arcsInput ?? buildArcVine(curve);
+  const drawMain: DrawArc[] = arcs.main.map((arc, index) => ({
+    arc,
+    color: PASTELS[index % PASTELS.length],
+    label: `#${index + 1}`,
+    branch: false,
+  }));
+  const drawBranches: DrawArc[] = [];
+  let bi = 0;
+  for (const chain of arcs.branches) {
+    bi += 1;
+    chain.forEach((arc, index) => {
+      drawBranches.push({
+        arc,
+        color: PASTELS[(drawMain.length + drawBranches.length) % PASTELS.length],
+        label: `b${bi}.${index + 1}`,
+        branch: true,
+      });
+    });
+  }
+  const allDraw = [...drawMain, ...drawBranches];
+
   const margin = { left: 58, right: 28, top: 78, bottom: 62 };
   const plotW = W - margin.left - margin.right;
   const plotH = H - margin.top - margin.bottom;
   const baseX = bounds.maxX - bounds.minX || 1;
   const baseZ = bounds.maxZ - bounds.minZ || 1;
-  // leave room for arc bows and branch tips beyond the cubic guide bounds
-  const minX = bounds.minX - baseX * 0.05;
-  const maxX = bounds.maxX + baseX * 0.05;
-  const minZ = bounds.minZ - baseZ * 0.05;
-  const maxZ = bounds.maxZ + baseZ * 0.05;
-  const spanX = maxX - minX;
-  const spanZ = maxZ - minZ;
+  let minX = bounds.minX - baseX * 0.05;
+  let maxX = bounds.maxX + baseX * 0.05;
+  let minZ = bounds.minZ - baseZ * 0.05;
+  let maxZ = bounds.maxZ + baseZ * 0.05;
+  // include arc centres so every centre dot and angle label is inside the frame
+  for (const draw of allDraw) {
+    for (const pt of [draw.arc.start, draw.arc.end, draw.arc.center]) {
+      minX = Math.min(minX, pt[0]);
+      maxX = Math.max(maxX, pt[0]);
+      minZ = Math.min(minZ, pt[1]);
+      maxZ = Math.max(maxZ, pt[1]);
+    }
+  }
+  const spanX = maxX - minX || 1;
+  const spanZ = maxZ - minZ || 1;
   const scale = Math.min(plotW / spanX, plotH / spanZ);
   const offsetX = margin.left + (plotW - spanX * scale) / 2;
   const offsetY = margin.top + (plotH - spanZ * scale) / 2;
@@ -56,42 +107,69 @@ export function varietyCurveSvg(curve: VarietyCurve, arcsInput?: ArcVine): strin
     })
     .join(" ");
 
-  const arcPath = (chain: CircleArc[]): string => {
-    if (!chain.length) return "";
-    let d = `M${pt(chain[0].start)}`;
-    for (const arc of chain) {
-      d += ` A${fmt(arc.radius)} ${fmt(arc.radius)} 0 ${arc.large} ${arc.sweep} ${pt(arc.end)}`;
-    }
-    return d;
-  };
-  // each branch chain restarts at its own base; arcs within a chain continue
-  const branchArcsPath = arcs.branches
-    .map((chain) => arcPath(chain))
-    .filter(Boolean)
-    .join(" ");
-  const mainArcsPath = arcPath(arcs.main);
-  const p = curve.profile.params;
-  const axisY = py(bounds.minZ - spanZ * 0.02);
-  const axisX = px(bounds.minX - spanX * 0.01);
+  const arcPath = (arc: CircleArc): string =>
+    `M${pt(arc.start)} A${fmt(arc.radius * scale)} ${fmt(arc.radius * scale)} 0 ${arc.large} ${arc.sweep} ${pt(arc.end)}`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Fig. V1: monoline circular-arc vine following an invisible cubic Bézier guide">
+  /** screen-space arc midpoint: rotate the start radius halfway along the sweep */
+  const arcMidpoint = (arc: CircleArc): [number, number] => {
+    const cx = px(arc.center[0]);
+    const cy = py(arc.center[1]);
+    const sx = px(arc.start[0]);
+    const sy = py(arc.start[1]);
+    const vx = sx - cx;
+    const vy = sy - cy;
+    const turn = ((arc.angleDegrees * Math.PI) / 180) * (arc.sweep === 1 ? 1 : -1) * 0.5;
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    return [cx + vx * cos - vy * sin, cy + vx * sin + vy * cos];
+  };
+
+  const arcMarkup = (draw: DrawArc): string => {
+    const { arc, color, label, branch } = draw;
+    const cx = px(arc.center[0]);
+    const cy = py(arc.center[1]);
+    const mid = arcMidpoint(arc);
+    const dx = mid[0] - cx;
+    const dy = mid[1] - cy;
+    const len = Math.hypot(dx, dy) || 1;
+    const labelX = Math.min(W - 24, Math.max(24, mid[0] + (dx / len) * 11));
+    const labelY = Math.min(H - 80, Math.max(72, mid[1] + (dy / len) * 11));
+    const angle = Math.round(arc.angleDegrees);
+    const title = `${label} ${branch ? "branch" : "main"} arc: centre (${fmt(arc.center[0], 1)}, ${fmt(arc.center[1], 1)}), angle ${angle}°`;
+    return `<g data-role="arc" data-arc-label="${label}" data-angle="${angle}">
+      <title>${title}</title>
+      <path d="${arcPath(arc)}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="${fmt(cx)}" y1="${fmt(cy)}" x2="${fmt(mid[0])}" y2="${fmt(mid[1])}" stroke="${color}" stroke-width="0.7" opacity="0.35"/>
+      <circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="2.7" fill="${color}" stroke="#ffffff" stroke-width="0.9"/>
+      <text x="${fmt(labelX)}" y="${fmt(labelY)}" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="${branch ? 8 : 8.5}" font-weight="600" fill="${color}" stroke="#ffffff" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round">${angle}°</text>
+    </g>`;
+  };
+
+  const p = curve.profile.params;
+  const axisY = py(minZ + spanZ * 0.02);
+  const axisX = px(minX + spanX * 0.01);
+  const mainMarkup = drawMain.map(arcMarkup).join("\n    ");
+  const branchMarkup = drawBranches.map(arcMarkup).join("\n    ");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Fig. V1: pastel circle-arc vine with centres and angles">
   <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
-  <text x="${margin.left}" y="22" font-family="Georgia, serif" font-size="17" font-weight="600" fill="${INK}">Fig. V1 · Circular-arc vine on an invisible cubic guide</text>
+  <text x="${margin.left}" y="22" font-family="Georgia, serif" font-size="17" font-weight="600" fill="${INK}">Fig. V1 · Circle-arc vine: centres and arc angles</text>
   <text x="${margin.left}" y="39" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${MUTED}">rise ${fmt(num(p.riseSlope))} · crest weight ${fmt(num(p.crestWeight))} · fall ${fmt(num(p.fallSlope))} · recovery ${fmt(num(p.recoverySlope))} · ${arcs.main.length} main + ${arcs.branchArcCount} branch arcs</text>
-  <text x="${margin.left}" y="54" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="${MUTED}">arc angles ${arcs.minAngle.toFixed(0)}–${arcs.maxAngle.toFixed(0)}° (min 30°) · max bow ${arcs.deviationPercent.toFixed(2)}% · guide not drawn</text>
+  <text x="${margin.left}" y="54" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="${MUTED}">angles ${arcs.minAngle.toFixed(0)}–${arcs.maxAngle.toFixed(0)}° (min 30°) · max bow ${arcs.deviationPercent.toFixed(2)}% · guide not drawn</text>
   <line x1="${fmt(axisX)}" y1="${fmt(axisY)}" x2="${fmt(W - margin.right)}" y2="${fmt(axisY)}" stroke="${AXIS}" stroke-width="1"/>
   <line x1="${fmt(axisX)}" y1="${fmt(margin.top - 8)}" x2="${fmt(axisX)}" y2="${fmt(axisY)}" stroke="${AXIS}" stroke-width="1"/>
   <text x="${fmt(W - margin.right)}" y="${fmt(axisY - 5)}" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${INK}">x (along profile)</text>
   <text x="${fmt(axisX - 8)}" y="${fmt(margin.top - 12)}" text-anchor="start" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${INK}">z (height)</text>
   <path d="${guidePath}" fill="none" stroke="none" data-role="guide" aria-hidden="true"/>
-  <g fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="${mainArcsPath}" data-role="vine-arcs"/>
-    <path d="${branchArcsPath}" data-role="branch-arcs"/>
+  <g data-role="vine-arcs">
+    ${mainMarkup}
   </g>
-  <g font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${MUTED}">
-    <line x1="${margin.left}" y1="${H - 32}" x2="${margin.left + 28}" y2="${H - 32}" stroke="${INK}" stroke-width="2"/>
-    <text x="${margin.left + 36}" y="${H - 28}">solid monoline: circle arcs following the invisible cubic guide</text>
-    <text x="${margin.left + 36}" y="${H - 13}">guide: invisible fitted cubic spans · ${arcs.arcCount} exact-rational circle arcs · bow ${arcs.deviationPercent.toFixed(2)}%</text>
+  <g data-role="branch-arcs">
+    ${branchMarkup}
+  </g>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="${MUTED}">
+    <text x="${margin.left}" y="${H - 30}">pastel arc per colour · dot = arc centre · label = arc angle (degrees)</text>
+    <text x="${margin.left}" y="${H - 14}">guide: invisible fitted cubic spans (${fitted.spans.length}) · ${arcs.arcCount} exact-rational circle arcs · bow ${arcs.deviationPercent.toFixed(2)}%</text>
   </g>
 </svg>`;
 }

@@ -25,9 +25,12 @@ total 34 arcs; maximum bow 1.05% of the diagonal. Controls: rise slope
 `app/src/lib/variety-curves.ts`, `app/src/lib/variety-arcs.ts`,
 `app/src/lib/variety-curves-svg.ts`, `app/src/scripts/variety-curves-desk.ts`,
 `app/src/pages/variety-curves.astro`, `tests/js/variety-curves.test.ts`,
-`app/scripts/check-variety-curves.mjs`. Operator notes collected; several
-formulas in the supplied notes were lost in formatting and are marked
-**CONFIRM** below. Open decisions stay in §10.
+`app/scripts/check-variety-curves.mjs`. The figure is a pastel study: every
+circle arc (main and branches) has its own pastel colour, a centre dot, a faint
+spoke to the arc midpoint, and its angle in degrees beside it; the SVG `<title>`
+gives centre coordinates and angle. Operator notes collected; several formulas
+in the supplied notes were lost in formatting and are marked **CONFIRM** below.
+Open decisions stay in §10.
 
 The operator's words for this branch:
 

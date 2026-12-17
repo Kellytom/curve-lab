@@ -43,6 +43,8 @@ export interface CircleArc {
   /** SVG arc flags (computed in the y-down output frame) */
   large: 0 | 1;
   sweep: 0 | 1;
+  /** arc turn angle in degrees (double readout) */
+  angleDegrees: number;
   /** exact rational circle: the endpoints and centre are exact Qa points */
   exact?: {
     start: Vec;
@@ -204,6 +206,7 @@ function exactArcThrough(a: Vec, b: Vec, c: Vec): CircleArc | null {
     center,
     radius,
     ...flags,
+    angleDegrees: centralAngleDegrees(center, p0, pm, p1),
     exact: { start: a, end: c, center: circle.center, radiusSquared: circle.radiusSquared },
   };
 }
@@ -271,6 +274,16 @@ const BRANCH_ARC_SPECS: BranchArcSpec[] = [
   },
 ];
 
+const minorAngleDegrees = (center: Vec, a: Vec, b: Vec): number => {
+  const ax = num(qsub(a.x, center.x));
+  const ay = num(qsub(a.y, center.y));
+  const bx = num(qsub(b.x, center.x));
+  const by = num(qsub(b.y, center.y));
+  const dot = ax * bx + ay * by;
+  const cross = Math.abs(ax * by - ay * bx);
+  return (Math.atan2(cross, dot) * 180) / Math.PI;
+};
+
 const convertVineArc = (arc: VineCircleArc): CircleArc => {
   const radiusSquared = qmul(arc.radius, arc.radius);
   return {
@@ -281,6 +294,7 @@ const convertVineArc = (arc: VineCircleArc): CircleArc => {
     large: 0,
     // model ccw=1 becomes screen sweep 0 after the single y-flip
     sweep: arc.ccw === 1 ? 0 : 1,
+    angleDegrees: minorAngleDegrees(arc.center, arc.start, arc.end),
     exact: { start: arc.start, end: arc.end, center: arc.center, radiusSquared },
   };
 };
@@ -334,6 +348,7 @@ export function buildArcVine(curve: VarietyCurve, options: ArcWeaveOptions = {})
       factor = qmul(factor, rat(6, 5));
     }
     if (!arc) continue;
+    arc.angleDegrees = measured;
     main.push(arc);
     angles.push(measured);
     const bow = Math.hypot(num(qsub(bowed.x, mid.x)), num(qsub(bowed.y, mid.y)));
