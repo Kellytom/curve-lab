@@ -116,8 +116,11 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
   assert.equal(arcs.arcCount, arcs.main.length + arcs.branches.reduce((sum, chain) => sum + chain.length, 0));
   assert.ok(
     arcs.deviationPercent > 0.5 && arcs.deviationPercent <= 4,
-    `max bow ${arcs.deviationPercent.toFixed(2)}% is in the 2-4% weave band`,
+    `max bow ${arcs.deviationPercent.toFixed(2)}% is in the weave band`,
   );
+  const chords = arcs.main.map((arc) => Math.hypot(arc.end[0] - arc.start[0], arc.end[1] - arc.start[1]));
+  const chordRatio = Math.max(...chords) / Math.min(...chords);
+  assert.ok(chordRatio < 1.3, `main arc spacing is regular by arc length (ratio ${chordRatio.toFixed(2)})`);
   assert.ok(arcs.minAngle >= 30, `minimum arc angle ${arcs.minAngle.toFixed(2)}° >= 30°`);
   assert.ok(
     new Set(arcs.angles.map((angle) => Math.round(angle))).size > 4,

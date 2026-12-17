@@ -18,7 +18,7 @@
  * No leaves, berries, flowers or spirals are drawn.
  */
 
-import { q, qsub, qmul, qdiv, qneg, rat, num, type Qa } from "./exact-rational.ts";
+import { q, qadd, qsub, qmul, qdiv, qneg, rat, num, type Qa } from "./exact-rational.ts";
 import {
   arcTurn,
   TURN,
@@ -89,6 +89,48 @@ const profileVec = (curve: VarietyCurve, u: Qa): Vec => {
   const p = profilePointExact(curve.profile, u);
   return { x: p.x, y: p.z };
 };
+
+/**
+ * Rational stations spaced evenly by approximate arc length, so the weave has
+ * a regular number of arcs on the rise, plateau, fall and recovery instead of
+ * piling most arcs on the long plateau in u. Stations are rounded to rational
+ * k/1200 and evaluated on the exact rational profile.
+ */
+function regularArcStations(curve: VarietyCurve, count: number): Qa[] {
+  const samples = 400;
+  const pairs: Array<[number, number]> = [];
+  for (let i = 0; i <= samples; i++) {
+    const p = profileVec(curve, rat(i, samples));
+    pairs.push([num(p.x), num(p.y)]);
+  }
+  const cumulative: number[] = [0];
+  for (let i = 1; i <= samples; i++) {
+    const dx = pairs[i][0] - pairs[i - 1][0];
+    const dy = pairs[i][1] - pairs[i - 1][1];
+    cumulative.push(cumulative[i - 1] + Math.hypot(dx, dy));
+  }
+  const total = cumulative[samples] || 1;
+  const stations: Qa[] = [];
+  for (let j = 0; j <= count; j++) {
+    if (j === 0) {
+      stations.push(rat(0));
+      continue;
+    }
+    if (j === count) {
+      stations.push(rat(1));
+      continue;
+    }
+    const target = (total * j) / count;
+    let i = 1;
+    while (i < samples && cumulative[i] < target) i++;
+    const span = cumulative[i] - cumulative[i - 1] || 1;
+    const frac = (target - cumulative[i - 1]) / span;
+    const u = (i - 1 + frac) / samples;
+    const k = Math.max(1, Math.min(1199, Math.round(u * 1200)));
+    stations.push(q(BigInt(k), 1200n));
+  }
+  return stations;
+}
 
 /** exact circumcircle through three exact rational points */
 function circumcircleExact(a: Vec, b: Vec, c: Vec): { center: Vec; radiusSquared: Qa } | null {
@@ -254,11 +296,12 @@ export function buildArcVine(curve: VarietyCurve, options: ArcWeaveOptions = {})
   const main: CircleArc[] = [];
   const angles: number[] = [];
   let deviation = 0;
+  const stations = regularArcStations(curve, N);
 
   for (let j = 0; j < N; j++) {
-    const u0 = rat(j, N);
-    const u1 = rat(j + 1, N);
-    const um = rat(2 * j + 1, 2 * N);
+    const u0 = stations[j];
+    const u1 = stations[j + 1];
+    const um = qdiv(qadd(u0, u1), rat(2));
     const p0 = profileVec(curve, u0);
     const p1 = profileVec(curve, u1);
     const mid = profileVec(curve, um);
@@ -266,8 +309,8 @@ export function buildArcVine(curve: VarietyCurve, options: ArcWeaveOptions = {})
     const normal: Vec = { x: qneg(slope), y: width };
     const chord = Math.hypot(num(qsub(p1.x, p0.x)), num(qsub(p1.y, p0.y)));
     const normLen = Math.hypot(widthNum, num(slope));
-    // deterministic rational phase schedule: variable target angles above the minimum
-    const phase = ((j * 7) % 12) / 12;
+    // regular rational four-step angle cycle above the minimum: 0, 1/4, 1/2, 3/4
+    const phase = (j % 4) / 4;
     const targetAngle = minAngle + (maxAngle - minAngle) * phase;
     const sagitta = (chord / 2) * Math.tan((targetAngle * Math.PI) / 180 / 4);
     const side = j % 2 === 0 ? 1 : -1;
