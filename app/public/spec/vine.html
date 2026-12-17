@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="acfa1487599c9d32">
+<meta name="spec-source-hash" content="c287da953e63df80">
 <title>SPEC — the vine desk (/vine/)</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -44,11 +44,15 @@
 <p><strong>Status, 2026-12-16.</strong> Baseline committed in <code>af80efa3</code> (exact-circle vine desk,
 growth warp, fixed foliage, harmony/variety diagrams, Born weights, exact rational
 bifurcation, labelled chaos experiment, cusp catastrophe switch, deterministic
-Halton/MAP-Elites cycle). The current follow-up extends the cycle with varied spine
-curvature/arc count, branch node/side/curl choices, leaf/berry locations and
-subbranches off branch interiors. The <strong>next-session ideas</strong> (growth seasons,
-field coverage, standalone chaos/catastrophe/collision/Möbius modules, ordering by
-variable or chaos/catastrophe level) are specified below and are <strong>not built yet</strong>.</p>
+Halton/MAP-Elites cycle). The follow-up in <code>3d8aace2</code> extended the cycle with varied
+spine curvature/arc count, branch node/side/curl choices, leaf/berry locations and
+subbranches off branch interiors. The later 2026-12-16 vine pass expands the spine
+presets (contrasting curvature ratios and 5-arc spines), gives the bottom and top
+branches real pose choices, fixes the Halton coordinate spread, and raises the
+4×3 MAP-Elites gallery to 12 clear entries. The standalone modules <code>chaos.ts</code>,
+<code>catastrophe.ts</code>, <code>mobius.ts</code> and <code>collision.ts</code> (with <code>fieldCoverage</code>,
+<code>clearanceBetween</code>, <code>intersects</code>) are now built; the growth-season/ordering/
+branch-budget/desk-readout stage is still specified below for the next pass.</p>
 <p>The operator's standing words for this branch:</p>
 <blockquote>
 <p>“the task is to show both harmony and variety in a graphic design; the first
@@ -142,7 +146,23 @@ random-number generator.</p>
 </tr>
 <tr>
 <td><code>app/src/lib/vine-dynamics.ts</code></td>
-<td>exact rational bifurcation, logistic chaos readout, cusp catastrophe and potential SVG</td>
+<td>compatibility re-export of <code>chaos.ts</code> and <code>catastrophe.ts</code></td>
+</tr>
+<tr>
+<td><code>app/src/lib/chaos.ts</code></td>
+<td>standalone exact bifurcation, logistic chaos and rational map families; no vine imports</td>
+</tr>
+<tr>
+<td><code>app/src/lib/catastrophe.ts</code></td>
+<td>standalone pre-solved cusp manifold, cusp discriminant/regime and potential SVG; no vine imports</td>
+</tr>
+<tr>
+<td><code>app/src/lib/mobius.ts</code></td>
+<td>standalone exact Gaussian-rational Möbius point/arc/disk map and generic presets; no vine imports</td>
+</tr>
+<tr>
+<td><code>app/src/lib/collision.ts</code></td>
+<td>standalone circle-arc/disk clearance, exact incidence (<code>intersects</code>) and sampled <code>fieldCoverage</code>; no vine imports</td>
 </tr>
 <tr>
 <td><code>app/src/scripts/vine-desk.ts</code></td>
@@ -188,35 +208,48 @@ random-number generator.</p>
 <code>arcs</code>, <code>leaves</code>, <code>berries</code>, <code>variant</code>, <code>minGap</code>, <code>collisions</code>. <code>variant</code> is a
 deterministic Halton iteration number, not a random seed.</p>
 <h2 id="3-current-variation-extension-the-code-being-finished">3 · Current variation extension (the code being finished)</h2>
-<p><code>variantFor(n)</code> proposes deterministic choices from rotated Halton coordinates
-(golden-ratio per-coordinate shift so early iterations spread across choices).
-Iteration <code>0</code> is <code>BASE_VARIANT</code>, the original vine. <code>clearVariantFor(n)</code> repairs a
-proposal against clearance:</p>
+<p><code>variantFor(n)</code> proposes deterministic choices from rotated Halton coordinates.
+The coordinates cycle the small Halton bases <code>2, 3, 5, 7, 11, 13, 17, 19</code>
+instead of one high prime per decision, with a golden-ratio shift per decision:
+high-prime coordinates move in tiny steps for the first several iterations, which
+made early frames choose almost the same option. Iteration <code>0</code> is <code>BASE_VARIANT</code>,
+the original vine. <code>clearVariantFor(n)</code> repairs a proposal against clearance:</p>
 <ul>
-<li><strong>Spine curvature and curve count.</strong> <code>stem</code> uses one of six safe 4-arc curvature
-  radius sets; <code>crownRadius</code> and <code>crownArcs</code> vary; branch <code>curlCount</code> varies, so
-  total arc count and spine curvature vary.</li>
-<li><strong>Branch choices.</strong> Each branch has its own <code>rotate</code>, <code>rotateTurn</code> (side),
-  <code>arcTurn</code>, <code>arcTurnSign</code>, <code>arcRadius</code>, <code>curlRadius</code>, <code>curlCount</code>, <code>curlTurn</code>.
-  Proposals are ordered by measured safe moves: curl direction on right branches
-  <code>1/2</code>, side flip on left-middle branch <code>3</code>, station shift on branches
-  <code>0/1/2/4</code>, with branch 4 able to move to station 1.</li>
+<li><strong>Spine curvature and curve count.</strong> <code>STEM_PRESETS</code> has 14 safe presets: nine
+  4-arc presets whose radius ratios differ strongly (a uniform scale would vanish
+  in the fitted frame) and five 5-arc presets adding a rational turn before the
+  crown. <code>crownRadius</code> (4 choices) and <code>crownArcs</code> (6 choices) vary; branch
+  <code>curlCount</code> varies, so total arc count and spine curvature vary.</li>
+<li><strong>Branch choices.</strong> <code>BRANCH_TABLES</code> holds measured safe node stations and
+  <code>(rotate, rotateTurn)</code> orientations for each of the five branch slots, with the
+  original pose first. The bottom two branches choose from their own tables too:
+  lower-left can attach at stations 1–4 and turn <code>b2+</code>, <code>b+</code>, <code>k−</code> or <code>quarter+</code>;
+  lower-right at stations 1 or 3 and turn <code>a−</code>, <code>c−</code> or <code>k−</code>. Each branch also
+  picks <code>arcRadius</code>, <code>curlRadius</code>, <code>curlCount</code> and a left/right <code>curlTurn</code>.</li>
 <li><strong>Leaves.</strong> <code>LEAF_OPTIONS</code> holds exact station/direction options per original
-  leaf slot; <code>LEAF_REPAIR_OPTIONS</code> adds fallbacks. Every leaf keeps the fixed size
-  <code>a = 54</code>, <code>b = 18</code>, radius <code>90</code>. A leaf direction may be an exact degree from
-  <code>LEAF_DEGREES</code> or <code>outward: true</code> (exact rational direction with maximal dot
-  product from the foot).</li>
+  leaf slot; <code>LEAF_REPAIR_OPTIONS</code> adds fallbacks, and the repair can search
+  outward directions at stations 1–3 and every rational direction, reattaching to
+  another curve only if its own curve has no clear placement. Every leaf keeps the
+  fixed size <code>a = 54</code>, <code>b = 18</code>, radius <code>90</code>. A leaf direction is an exact degree
+  from <code>LEAF_DEGREES</code> or <code>outward: true</code> (exact rational direction with maximal
+  dot product from the foot).</li>
 <li><strong>Berries.</strong> <code>berryBack[id]</code> is how many stations back from a volute end the
   berry sits (<code>0</code> or <code>1</code>). Every berry keeps radius <code>8</code>. One berry per volute.</li>
-<li><strong>Subbranches.</strong> A subbranch has <code>parent</code>, <code>parentStation</code> strictly interior
-  (never the base and never the volute end), its own turns/arcs/curl, its own leaf
-  and its own berry. The safe probe is off <code>b-left-low</code> at interior station <code>3</code>.</li>
-<li><strong>Clearance repair.</strong> Geometry is checked strokes-only at coarse spacing, risky
-  changes are offered one at a time, then foliage is placed greedily and a dense
-  pass (<code>spacing = 4</code>) moves a colliding leaf or berry. No random numbers are used
+<li><strong>Subbranches.</strong> A subbranch has <code>parent</code> (chosen from the main branches),
+  <code>parentStation</code> strictly interior (never the base and never the volute end),
+  its own turns/arcs/curl, its own leaf and its own berry. A fallback subbranch
+  stays on <code>b-left-low</code> at interior station 3 if the chosen parent clashes.</li>
+<li><strong>Clearance repair.</strong> Core geometry (spine, crown, branch sizes) is tried as a
+  whole and then one piece at a time. Branch orientation, node and curl changes
+  are offered one at a time with a second table option as fallback; geometry is
+  checked strokes-only. Foliage is placed greedily by checking the candidate leaf
+  against the rest of the drawing, then one final pass at the default sampled
+  spacing (<code>2.5</code>) repairs a colliding leaf or berry. No random numbers are used
   anywhere. The MAP-Elites grid uses harmony (left/right fill balance) and variety
-  (spread of branch reach), 3×2 cells, and prefers richer variants in a cell while
-  keeping the gallery clear.</li>
+  (spread of branch reach), now 4×3 cells with edges <code>H = [0.74, 0.79, 0.90]</code> and
+  <code>V = [0.61, 0.74]</code>, 18 candidates, and prefers richer variants in a cell while
+  keeping the gallery clear. The gallery has 12 clear entries including the
+  original, with at least 8 distinct spine choices.</li>
 </ul>
 <p>The current cycle keeps five main branches; subbranch count can add one; leaves
 and berries follow the non-stem curves (<code>leaves = 6 + subbranches</code>,
@@ -224,38 +257,67 @@ and berries follow the non-stem curves (<code>leaves = 6 + subbranches</code>,
 wants fixed total counts again, add an option <code>fixedCounts</code> and restrict the
 generator; this is an open decision below.</p>
 <h2 id="4-next-session-design-not-built-yet-review-before-implementation">4 · Next-session design (NOT built yet; review before implementation)</h2>
-<h3 id="41-standalone-modules">4.1 Standalone modules</h3>
-<p>Split the coupled pieces so they stand alone, like <code>pyth_triples</code> / the spiral
-module. Proposed files, all pure TypeScript with no vine imports:</p>
+<h3 id="41-standalone-modules-built">4.1 Standalone modules (built)</h3>
+<p>The coupled pieces are split so they stand alone, like <code>pyth_triples</code> / the spiral
+module. Every new file is pure TypeScript with no vine, DOM or SVG imports; each
+depends only on <code>exact-rational.ts</code> (and <code>mobius.ts</code> also on <code>gaussian.ts</code>). A
+source-text guard in each test checks these files import no vine module.</p>
 <ul>
 <li><strong><code>app/src/lib/chaos.ts</code></strong> — exact rational bifurcation and iterated maps:
-  <code>bifurcationAt(lambda)</code>, <code>logisticStep(r, x)</code>, <code>exactLogisticOrbit(r, x0, steps)</code>,
-  <code>chaosExperiment(r, steps)</code>, <code>rationalSkewMap(r, a, x)</code>, <code>bimodalMap(r, c, d, b, x)</code>,
-  <code>intermittencyMap(eps, a, b, x)</code>, <code>torusCircleMap(u, K)</code>, <code>shilnikovRational(u)</code>.
-  No vine, DOM or SVG imports. Tests: <code>tests/js/chaos.test.ts</code>.</li>
-<li><strong><code>app/src/lib/catastrophe.ts</code></strong> — the cusp and higher catastrophes:
+  <code>bifurcationAt(lambda)</code>, <code>BIFURCATION_PRESETS</code>, <code>rationalSqrt(a)</code>,
+  <code>bifurcationText(lambda)</code>, <code>CHAOS_R_PRESETS</code>, <code>logisticStep(r, x)</code>,
+  <code>exactLogisticOrbit(r, x0, steps)</code>, <code>chaosExperiment(r, steps)</code>, <code>chaosText(r)</code>,
+  <code>rationalSkewMap(r, a, x)</code>, <code>bimodalMap(r, c, d, b, x)</code>,
+  <code>intermittencyMap(eps, a, b, x)</code>, <code>torusCircleMap(u, K)</code>,
+  <code>shilnikovRational(u)</code>. The three extra rational families are pinned as:
+  <code>rationalSkewMap = r x (1 − x)/(1 + a x)</code>,
+  <code>bimodalMap = r x (1 − x)((x − c)² + d)/(1 + b x²)</code>,
+  <code>intermittencyMap = x + eps + a x² + b x³</code>,
+  <code>torusCircleMap = u + 1/3 − K u(1 − u)(1 − 2u)/(1 + 4u(1 − u))</code>,
+  <code>shilnikovRational(u)</code> returns the exact rational point
+  <code>((1 − u²)/(1 + u²), (2u + u²)/(1 + u²))</code> (stereographic circle with the
+  return lifted by <code>u²/(1 + u²)</code>). Tests: <code>tests/js/chaos.test.ts</code>.</li>
+<li><strong><code>app/src/lib/catastrophe.ts</code></strong> — the cusp and catastrophe layer:
   <code>cuspDiscriminant(a, b)</code>, <code>catastropheAt(a, b)</code>, <code>cubicValue(a, b, z)</code>,
-  <code>CATASTROPHE_PRESETS</code>, <code>bifurcation presets and cusp manifold</code> (<code>cuspPoint</code>,
-  <code>cuspCrossing</code>, <code>cuspSamples</code>, <code>mobiusStep</code>), <code>potentialSvg(a, b, roots)</code>.
-  No vine imports. Tests: <code>tests/js/catastrophe.test.ts</code>.</li>
-<li><strong><code>app/src/lib/mobius.ts</code></strong> — generic exact Gaussian-rational Möbius map
-  (<code>mobiusPoint</code>, <code>mobiusArc</code>, <code>mobiusDisk</code>, <code>WARP_PRESETS</code>); <code>vine-warp.ts</code>
-  becomes a thin adapter over it. Tests: <code>tests/js/mobius.test.ts</code>.</li>
+  <code>CATASTROPHE_PRESETS</code>, <code>CUSP_PATH_PRESETS</code> (the pre-solved cusp manifold:
+  <code>cuspPoint</code>, <code>cuspCrossing</code>, <code>cuspSamples</code>, <code>mobiusStep</code>), <code>cuspText</code>,
+  <code>catastropheText</code>, <code>potentialSvg(a, b, roots)</code>. <code>mobiusStep</code> here is the
+  rational speed control <code>s(u) = k u/(1 + (k − 1)u)</code>, not the generic circle map
+  in <code>mobius.ts</code>. Tests: <code>tests/js/catastrophe.test.ts</code>.</li>
+<li><strong><code>app/src/lib/mobius.ts</code></strong> — generic exact Gaussian-rational Möbius map:
+  <code>mobiusPoint</code>, <code>mobiusArc</code>, <code>mobiusDisk</code>, <code>WARP_PRESETS</code>, <code>warpPreset</code>,
+  <code>isWarpId</code>, <code>poleVec</code>, <code>presetScale</code>, <code>poleScale</code>. All map
+  <code>w = s|p|²/(z − p)</code> exactly; <code>mobiusArc</code> preserves extra fields on the arc and
+  reverses <code>ccw</code> when the pole is inside the source circle; <code>mobiusDisk</code> returns
+  the image circle plus <code>reversed</code> and throws if the pole lies on the circle.
+  <code>vine-warp.ts</code> is a thin adapter adding the foot anchor and mapping a whole
+  <code>VineDesign</code>. Tests: <code>tests/js/mobius.test.ts</code>.</li>
 <li><strong><code>app/src/lib/collision.ts</code></strong> — generic circle-arc/disk clearance and coverage:
   <code>arcSamples(arc, spacing)</code>, <code>clearanceBetween(a, b)</code>, <code>clearanceReport(entities)</code>,
-  <code>intersects(a, b)</code>, <code>fieldCoverage(shapes, frame, grid)</code> and shape types
-  (<code>ArcShape</code>, <code>DiskShape</code>, <code>Entity</code>). No vine imports; <code>vine-clearance.ts</code>
-  becomes an adapter that projects <code>VineDesign</code> to shapes. Tests:
+  <code>clearanceAgainst(subject, others)</code>, <code>intersects(a, b)</code>,
+  <code>fieldCoverage(shapes, frame, grid, options)</code> and shape types (<code>ArcShape</code>,
+  <code>DiskShape</code>, <code>Shape</code>, <code>Entity</code>, <code>ClearanceEntry</code>, <code>ClearanceReport</code>,
+  <code>CoverageReport</code>). <code>clearanceReport</code> accepts entities (or bare shapes) and keeps
+  the declared-port junction exclusion and berry-owner seat rule; <code>intersects</code>
+  uses exact circle/circle and arc/disk incidence (only angles are doubles). Tests:
   <code>tests/js/collision.test.ts</code>.</li>
 <li><strong>Vine adapters stay vine-specific:</strong> <code>vine.ts</code>, <code>vine-variety.ts</code>,
-  <code>vine-gallery.ts</code>, <code>vine-clearance.ts</code>, <code>vine-warp.ts</code>, <code>vine-svg.ts</code>,
-  <code>vine-dynamics.ts</code> (or <code>vine-dynamics.ts</code> re-exports from <code>chaos.ts</code> and
-  <code>catastrophe.ts</code> for compatibility).</li>
+  <code>vine-gallery.ts</code>, <code>vine-clearance.ts</code> (projects <code>VineDesign</code> to <code>Entity[]</code> and
+  shapes), <code>vine-warp.ts</code> (anchor + design map), <code>vine-svg.ts</code>, and
+  <code>vine-dynamics.ts</code> (compatibility re-export of <code>chaos.ts</code> and <code>catastrophe.ts</code>).</li>
 </ul>
-<h3 id="42-seasons-of-growth-and-light-seeking-coverage">4.2 Seasons of growth and light-seeking coverage</h3>
-<p>A <strong>season</strong> is an integer <code>season &gt;= 1</code> (default <code>1</code>) on the variant/desk state:
+<h3 id="42-seasons-of-growth-and-light-seeking-coverage-next-pass-generic-fieldcoverage-built">4.2 Seasons of growth and light-seeking coverage (next pass; generic <code>fieldCoverage</code> built)</h3>
+<p>A <strong>season</strong> is an integer <code>season &gt;= 1</code> on the variant/desk state:
 <code>VineOptions.season</code>, stored in localStorage/JSON. The same exact vine geometry
-can be dressed differently by season:</p>
+can be dressed differently by season. <strong>Recommended decisions to keep the current
+desk unchanged:</strong> keep <code>season = 3</code> (full foliage) as the default for existing
+saved desks and tests; season 1 and 2 are opt-in through the desk control. A
+season changes foliage dressing and branch-curl choices only; the five main
+branches and the exact stroke geometry stay the same. Sparse seasons take the
+first <code>leafTarget</code> leaf slots and first <code>berryTarget</code> volute positions rather than
+redecorating each volute; the invariant <code>leaves = berries = strokes − 1</code> is
+amended to "full-season counts" and tests will check the season plan bounds in
+addition to non-empty counts.</p>
 <ul>
 <li><strong>Season 1 — sparse establishment.</strong> Few leaves and berries (e.g. targets
   <code>leafTarget = 3</code>, <code>berryTarget = 2</code>), fewer branch curls, only the coarse
@@ -269,17 +331,24 @@ can be dressed differently by season:</p>
 <p>Variables: <code>SEASON_PLANS: Record&lt;number, SeasonPlan&gt;</code> with
 <code>{ leafTarget, berryTarget, subbranchMax, coverageTarget, clearanceScale }</code>.
 Counts in a season are bounded by the plan; no random numbers.</p>
-<p><strong>Field coverage (light-seeking).</strong> <code>fieldCoverage</code> samples the field frame (or
-model box) on a fixed rational/regular grid and marks a sample covered when its
-distance to any ink shape (arc, leaf, berry outline, or its dilated <code>coverRadius</code>
-kernel) is within the chosen radius. Return:
-<code>{ coveredFraction, emptyCells, largestEmptyPocket, sampleCount, grid, preWarp, label }</code>.
-A variant's “light score” is the uncovered fraction; candidates with a large
-empty pocket get a deterministic fill move (extend a branch curl, add a leaf, or
-add a subbranch into that pocket) in the next season. <code>coverRadius</code> and grid size
-are declared; the metric is sampled and labelled sampled. “Fully covered” means
-<code>coveredFraction &gt;= 1 - tolerance</code> for the declared grid/tolerance (define the
-tolerance and grid explicitly in the UI readout).</p>
+<p><strong>Field coverage (light-seeking).</strong> Generic <code>fieldCoverage(shapes, frame, grid,
+options)</code> is built in <code>collision.ts</code>. It samples the field frame on a regular grid
+at cell centres and marks a sample covered when its distance to any ink shape
+(arc, or filled disk boundary distance) is within <code>coverRadius</code>. Declared defaults:
+<code>grid = { cols: 24, rows: 24 }</code>, <code>coverRadius = 12</code> model units, <code>tolerance = 0</code>,
+<code>preWarp = true</code>; the frame will be the model box of the un-warped design expanded
+by <code>coverRadius</code> (so the frame edge is not an artificial empty strip). Return:
+<code>{ coveredFraction, emptyCells, largestEmptyPocket, sampleCount, grid, preWarp,
+label, coverRadius, tolerance, fullyCovered }</code> where <code>emptyCells</code> is an array of
+<code>{ col, row, x, y }</code> centres, and <code>largestEmptyPocket</code> is the largest 4-connected
+empty component <code>{ size, cells, center }</code> or <code>null</code>. The metric is sampled and its
+label always says "sampled" and whether it is pre-warp or post-warp. “Fully
+covered” means <code>coveredFraction &gt;= 1 - tolerance</code> for the declared grid/radius/
+tolerance; the desk readout must print the grid, radius, tolerance and
+pre/post-warp choice. A variant's “light score” is the uncovered fraction;
+candidates with a large empty pocket get a deterministic fill move (extend a
+branch curl, add a leaf, or add a subbranch into that pocket) in the next season;
+the pocket's <code>center</code> is the fill target.</p>
 <h3 id="43-checks-before-the-mobius-mutation">4.3 Checks before the Möbius mutation</h3>
 <p>The Möbius map <code>w = s|p|²/(z − p) − w(foot)</code> (growth presets put the pole outside
 all vine circles, so it is a bijection on the vine) maps circles to circles and
@@ -288,15 +357,26 @@ disjoint shapes stay disjoint. Therefore:</p>
 <ul>
 <li>Run <code>clearanceReport</code>, <code>intersects</code>, branch/leaf/berry collision checks and
   coverage “empty/non-empty” tests on the <strong>un-warped exact geometry</strong> first.
-  This is both faster and exact. Only after those pass, apply the warp.</li>
+  This is both faster and exact for incidence. Only after those pass, apply the
+  warp.</li>
+<li><strong>The absolute clearance floor is not invariant either.</strong> Möbius maps preserve
+  crossings and disjointness (a bijection on the shape), but they stretch model
+  distances by <code>|dw/dz|</code>. A pair that clears the 8-unit floor before the warp can
+  fail it after the warp. Leaves and berries are rebuilt at fixed size after the
+  warp too, so their post-warp space is not predicted by pre-warp clearance.
+  Therefore: pre-warp checks decide intersections/collisions by geometry; the
+  absolute clearance floor and fixed foliage collision still need one final
+  post-warp sanity check (outside the hot search loop). <code>/vine/</code> currently reports
+  clearance on the drawn (post-warp when a warp is selected) design, which is the
+  honest floor readout.</li>
 <li><strong>Area fraction is not invariant.</strong> If <code>coveredFraction</code> is meant as the
   <strong>visible post-warp page fraction</strong>, it changes by the conformal area weight
   <code>|dw/dz|² = (s|p|²/|z−p|²)²</code>. To remain honest choose one:
-  1. report coverage <strong>pre-warp</strong> and say so in the readout, or
+  1. report coverage <strong>pre-warp</strong> and say so in the readout (the default), or
   2. compute the post-warp fraction by weighting each pre-warp sample by the
      Jacobian squared and normalising (still deterministic, no post-warp
      sampling).
-     The spec requires the readout to state which one is shown (<code>preWarp: true/false</code>).</li>
+     The readout always states which one is shown (<code>preWarp: true/false</code>).</li>
 <li>Keep one optional final sanity check after the warp for tests/diagnostics, not in
   the hot loop.</li>
 </ul>
@@ -314,61 +394,82 @@ disjoint shapes stay disjoint. Therefore:</p>
   season: number;
 }
 </code></pre>
+<p>Exact tag formulas: <code>chaos</code> is <code>clamp01((r − 2)/2)</code> for the chosen logistic
+parameter <code>r</code> (so the presets <code>r = 2, 7/2, 4</code> give <code>0, 3/4, 1</code>), kept as a <code>Qa</code>
+fraction; <code>catastrophe</code> is the exact rational depth inside the cusp,
+<code>clamp01(D / (|D| + 4|a|³ + 27b² + 1))</code> with <code>D = 4a³ − 27b²</code>, so branch-regime
+cases read 0 and curl-regime cases rise toward 1. A variant's tags come from its
+chosen chaos/catastrophe preset (desk controls or gallery defaults); no floating
+trig and no random numbers.</p>
 <p>Expose <code>orderVariants(gallery, mode)</code> with two modes:</p>
 <ul>
 <li><code>mode: "variable"</code> groups/orders by the variable name (<code>stem</code>, <code>branch</code>, <code>leaf</code>,
-  <code>berry</code>, <code>subbranch</code>, <code>warp</code>, <code>season</code>), with the variable's primary axis first;</li>
-<li><code>mode: "intensity"</code> orders by <code>chaos</code> then <code>catastrophe</code> (or a declared weighted
-  rational key), so calm harmonic curves and chaotic/catastrophic variants are
-  together. The gallery table can show columns for the tags. The operator asked
-  that variations be organised “by the variable name or by the amount of chaos or
-  catastrophe included in each”; both modes are required.</li>
+  <code>berry</code>, <code>subbranch</code>, <code>warp</code>, <code>season</code>) in that fixed primary-axis order, then
+  by iteration ascending;</li>
+<li><code>mode: "intensity"</code> orders by <code>chaos</code> ascending then <code>catastrophe</code> ascending
+  (with a declared rational key; ties by iteration ascending), so calm harmonic
+  curves sit together and chaotic/catastrophic variants sit together. The gallery
+  table can show columns for the tags.
+  The operator asked that variations be organised “by the variable name or by the
+  amount of chaos or catastrophe included in each”; both modes are required.
+  The gallery cache must key on <code>season</code> and <code>mode</code> as well as iteration.</li>
 </ul>
 <h3 id="45-branch-capacity-near-the-foot">4.5 Branch capacity near the foot</h3>
 <p>Branches nearer the start should have the <strong>ability</strong> to be longer and carry more
 turns; this is an upper bound, not a requirement. Define:</p>
 <pre><code>branchBudget(node, stemArcs) = {
-  maxCurlCount = clamp(round(maxCurl * (stemArcs - node + 1) / stemArcs), minCurl, maxCurl),
-  maxArcRadius = clamp(round(maxArc  * (stemArcs - node + 1) / stemArcs), minArc, maxArc),
-  maxSubBranches = node &lt;= ceil(stemArcs/2) ? 2 : 1
+  // node is a stem station index: 1 is the first station above the foot,
+  // stemArcs is the number of stem arcs; use exact integer arithmetic (floor)
+  maxCurlCount = clamp(floor((maxCurl * (stemArcs - node + 1)) / stemArcs), minCurl, maxCurl),
+  maxArcRadius = clamp(floor((maxArc  * (stemArcs - node + 1)) / stemArcs), minArc, maxArc),
+  maxSubBranches = node &lt;= ceil(stemArcs / 2) ? 2 : 1
 }
 </code></pre>
-<p>Lower branches may be longer and turn more; the deterministic proposal picks
-within <code>[min, max]</code> from Halton coordinates, and the repair pass only enforces the
+<p><code>clamp(x, lo, hi) = min(hi, max(lo, x))</code>; when <code>lo &gt; hi</code> treat the upper bound as
+<code>lo</code>. Lower branches have the <strong>ability</strong> to be longer and turn more; this is an
+upper bound, not a requirement. The deterministic proposal picks a curl count and
+arc radius within <code>[min, budget]</code> from Halton coordinates; lower branches may also
+be proposed shorter than the base value, and the repair pass only enforces the
 upper bound. State the formula on the page so the reader sees why lower branches
 can reach further.</p>
 <h3 id="46-pseudocode-for-the-next-generator">4.6 Pseudocode for the next generator</h3>
-<pre><code>variantFor(iteration, season, axes):
-  point = rotateHalton(iteration, dims, golden)       # deterministic, no RNG
+<pre><code>variantFor(iteration, season = 3, axes):
+  point = cycle small Halton bases + golden shift         # deterministic, no RNG
   stem = STEM_PRESETS[pick(point)]
   crown = { radius, arcs }
   for each branch slot i:
-    node = clamp(base.node + shift(pick), 1, stem.length)
-    turn rotation / side / arc / curl from rational tables
-    budget = branchBudget(node, stem.length)          # ability, not force
+    node = pick from BRANCH_TABLES[i].nodes              # clamp &lt;= stem.length
+    orientation = pick from BRANCH_TABLES[i].turns
+    curl sizes/count from exact offset tables
+    budget = branchBudget(node, stem.length)              # ability, not force
     curlCount &lt;= budget.maxCurlCount
-  subBranches = offer interior-station subbranch(es)  # parentStation &lt; last station
-  leaves = leaf slots tied to curves, season leafTarget
-  berries = volute stations, season berryTarget and berryBack 0/1/2
+  subBranches = offer interior-station subbranch(es)      # parentStation &lt; last station
+  leaves = leaf slots tied to curves, bounded by season leafTarget
+  berries = volute stations, bounded by season berryTarget and berryBack 0/1
   warp = warp preset (applied last)
 
 clearVariantFor(iteration, season):
   candidate = variantFor(...)
-  check pre-warp geometry with standalone collision module
+  check pre-warp stroke geometry with standalone collision module
   check/place foliage to season targets and clearance floor
   if coverage &lt; season coverageTarget: propose light-seeking fill moves
-  if any check fails: drop risky proposal or reject candidate
+  if any check fails: drop risky proposal or try the table's fallback / reject candidate
   apply Möbius warp last
+  post-warp sanity check: absolute clearance floor and fixed foliage
   return candidate + VariantTags + measured coverage/clearance
 
 gallery:
   for iterations 0..N:
      v = clearVariantFor(...) or reject with reason
      features = { harmony, variety } from variantFeatures
-     cell = mapElitesCell(features, grid)
+     cell = mapElitesCell(features, 4×3 grid)             # edges H [0.74,0.79,0.90], V [0.61,0.74]
      keep clearest/richest representative per cell
   orderVariants(gallery, mode)  # &quot;variable&quot; or &quot;intensity&quot;
 </code></pre>
+<p>The current implementation is the no-season/no-warp version of this pseudocode:
+<code>variantFor(iteration)</code> and <code>clearVariantFor(iteration)</code> preserve the existing
+call signatures; the default gallery is 18 candidates, 12 clear entries on the
+4×3 grid, and each entry is checked with the default sampled clearance.</p>
 <h2 id="5-checks-invariants-and-guards">5 · Checks, invariants and guards</h2>
 <ul>
 <li>Circles only: every path <code>d</code> uses <code>M</code>, <code>A</code>, <code>Z</code> only; no <code>&lt;ellipse&gt;</code>.</li>
@@ -392,36 +493,46 @@ gallery:
 <li>Branch budget: <code>maxCurlCount</code> and <code>maxArcRadius</code> are non-increasing with <code>node</code>;
   proposals never exceed the bound; they do not have to reach it.</li>
 <li>Current copy checks: <code>node --test tests/js/vine.test.ts</code> (17 tests),
-  <code>node app/scripts/check-vine.mjs</code>, <code>node app/scripts/check-pages.mjs /vine/</code>.
-  Next session adds <code>tests/js/chaos.test.ts</code>, <code>catastrophe.test.ts</code>,
-  <code>collision.test.ts</code>, <code>mobius.test.ts</code> and updates <code>vine.test.ts</code> +
-  <code>check-vine.mjs</code> for seasons/coverage/order modes.</li>
+  <code>node --test tests/js/chaos.test.ts tests/js/catastrophe.test.ts
+  tests/js/collision.test.ts tests/js/mobius.test.ts</code> (18 tests; each guards that
+  its module has no vine imports), <code>node app/scripts/check-vine.mjs</code>,
+  <code>node app/scripts/check-pages.mjs /vine/</code>. The gallery checks require at least
+  10 clear entries, at least 8 distinct spine choices, a 5-arc spine, and the
+  lower-left/lower-right/top-left branches leaving their original poses. The next
+  pass updates <code>vine.test.ts</code> + <code>check-vine.mjs</code> for seasons/coverage/order modes
+  when those UI controls are built.</li>
 </ul>
-<h2 id="6-open-decisions-for-the-operator">6 · Open decisions for the operator</h2>
+<h2 id="6-decisions-and-recommendations">6 · Decisions and recommendations</h2>
 <ol>
-<li><strong>Counts:</strong> should main branch count stay 5, and should leaf/berry counts stay
-   fixed across a cycle, or follow seasons/subbranches as proposed?</li>
-<li><strong>Field coverage definition:</strong> grid resolution, <code>coverRadius</code> dilation, and
-   whether the readout reports pre-warp coverage or Jacobian-weighted post-warp
-   coverage.</li>
-<li><strong>Seasons:</strong> is <code>season</code> a desk control cycling 1→2→3, or does each Next variant
-   advance a season automatically? Should Previous/Next cycle within one season or
-   across all seasons?</li>
-<li><strong>Ordering default:</strong> variable-name grouping or chaos/catastrophe intensity as
-   the first gallery order?</li>
-<li><strong>Standalone module names:</strong> <code>chaos.ts</code> + <code>catastrophe.ts</code> split, or one
-   <code>rational-dynamics.ts</code>; should <code>vine-dynamics.ts</code> remain as a compatibility
-   re-export?</li>
-<li><strong>Branch capacity:</strong> confirm the rational <code>branchBudget</code> shape above and whether
-   lower branches should sometimes be shorter as well as sometimes longer.</li>
+<li><strong>Counts (recommended):</strong> main branch count stays 5. In the default full
+   season, leaves/berries follow the existing <code>6 + subbranches</code> rule; sparse
+   seasons bound their counts by the season plan and amend that invariant only
+   for those seasons. To be confirmed before seasons are built.</li>
+<li><strong>Field coverage (settled defaults):</strong> grid <code>24×24</code> cells, <code>coverRadius = 12</code>
+   model units, <code>tolerance = 0</code>, frame = the un-warped model box expanded by
+   <code>coverRadius</code>, and the default readout is pre-warp (<code>preWarp: true</code>). A
+   post-warp display must say so and weight by the Jacobian squared.</li>
+<li><strong>Seasons (recommended):</strong> a desk control cycles <code>season</code> 1→2→3; Previous/Next
+   cycles within the selected season; the gallery cache keys on season. Default
+   season 3 keeps existing desks and tests unchanged until the control is used.</li>
+<li><strong>Ordering default (recommended):</strong> variable-name grouping first, with
+   chaos/catastrophe intensity as the second mode; both views required, ties by
+   iteration ascending.</li>
+<li><strong>Standalone module names (built):</strong> the split <code>chaos.ts</code> + <code>catastrophe.ts</code>
+   is kept; <code>vine-dynamics.ts</code> remains a compatibility re-export. <code>mobius.ts</code> and
+   <code>collision.ts</code> are independent and have no vine imports.</li>
+<li><strong>Branch capacity (recommended):</strong> use the exact integer <code>branchBudget</code> above;
+   lower branches may be proposed shorter or longer within their bounds, and the
+   budget is only an upper bound.</li>
 </ol>
 <h2 id="7-limits-for-now">7 · Limits for now</h2>
 <p>Black lines, 2 pt stroke, white ground; rectangles only (tall, wide, square);
 bottom or side entrance; circles/arcs only. No fill, no flower, no ellipses or
 higher-degree curves. Leaves and berries are optional outline shapes with fixed
 sizes. The growth warp presets stay on the upward axis (<code>0+5000i</code>, <code>0+3000i</code>,
-<code>0+2000i</code>) and clear the floor. Coverage/seasons/standalone modules are proposed
-only until reviewed.</p>
+<code>0+2000i</code>) and clear the floor. The standalone modules and generic <code>fieldCoverage</code>
+are built; the seasons/ordering/branch-budget/desk-readout integration is the next
+pass.</p>
 <p class="note">Generated from <code>state/SPEC-vine-int.md</code> by <code>scripts/spec_page.py</code>. Edit the markdown, not this page.</p>
 </main>
 <script>

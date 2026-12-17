@@ -38,6 +38,24 @@ export const qisZero = (a: Qa): boolean => a.n === 0n;
 /** the double nearest a fraction: the drawing is written in doubles, the record is not */
 export const num = (c: Qa): number => Number(c.n) / Number(c.d);
 
+/** a fraction written as a whole number or n/d */
+export const qLabel = (a: Qa): string => (a.d === 1n ? `${a.n}` : `${a.n}/${a.d}`);
+
+/** a readable decimal of an exact fraction, without converting huge numerators to floats */
+export function qDecimal(x: Qa, places = 6): string {
+  const negative = x.n < 0n;
+  const n = negative ? -x.n : x.n;
+  const scale = 10n ** BigInt(places);
+  const scaled = (n * scale) / x.d;
+  if (scaled === 0n && n !== 0n) {
+    return `${negative ? "-" : ""}<0.${"0".repeat(Math.max(0, places - 1))}1`;
+  }
+  const whole = scaled / scale;
+  let frac = (scaled % scale).toString().padStart(places, "0");
+  frac = frac.replace(/0+$/, "");
+  return `${negative ? "-" : ""}${whole}${frac ? `.${frac}` : ""}`;
+}
+
 /** a rational literal kept exact: rat(1, 6) is 1/6, not the nearest double */
 export const rat = (n: number, d = 1): Qa => q(BigInt(n), BigInt(d));
 
@@ -47,7 +65,8 @@ export const fromNumber = (v: number, places = 1e12): Qa =>
 
 export const polyMul = (a: Qa[], b: Qa[]): Qa[] => {
   const o = Array.from({ length: a.length + b.length - 1 }, () => ZERO);
-  for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) o[i + j] = qadd(o[i + j], qmul(a[i], b[j]));
+  for (let i = 0; i < a.length; i++)
+    for (let j = 0; j < b.length; j++) o[i + j] = qadd(o[i + j], qmul(a[i], b[j]));
   return o;
 };
 

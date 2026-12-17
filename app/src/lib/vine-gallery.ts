@@ -15,23 +15,28 @@
  */
 
 import { buildVineFromVariant, resolveOptions, vnum, type VineDesign, type VineOptions } from "./vine.ts";
-import { clearanceReport } from "./vine-clearance.ts";
+import { clearanceReport, designEntities } from "./vine-clearance.ts";
+import { clearanceAgainst } from "./collision.ts";
 import { designBounds } from "./vine-svg.ts";
 import {
   BASE_VARIANT,
+  BRANCH_TABLES,
+  LEAF_DEGREES,
   LEAF_OPTIONS,
   LEAF_REPAIR_OPTIONS,
   summarizeVariant,
   variantFor,
   type VineVariant,
+  type VariantLeafSpec,
+  type VariantSubBranch,
 } from "./vine-variety.ts";
 
-export const GALLERY_COLUMNS = 3;
-export const GALLERY_ROWS = 2;
-export const GALLERY_CANDIDATES = 5;
+export const GALLERY_COLUMNS = 4;
+export const GALLERY_ROWS = 3;
+export const GALLERY_CANDIDATES = 18;
 /** fixed cell edges measured on the vine's own feature scale */
-export const HARMONY_EDGES = [0.79, 0.83];
-export const VARIETY_EDGES = [0.707];
+export const HARMONY_EDGES = [0.74, 0.79, 0.9];
+export const VARIETY_EDGES = [0.61, 0.74];
 
 export interface VineGalleryEntry {
   /** deterministic Halton iteration number (0 is the original vine) */
@@ -84,18 +89,36 @@ const cellName = (harmony: number, variety: number): { key: number; name: string
   return { key: row * GALLERY_COLUMNS + column, name: `H${column + 1}/V${row + 1}` };
 };
 
-const clearAt = (variant: VineVariant, spacing: number): boolean =>
-  clearanceReport(buildVineFromVariant({}, variant), 8, spacing).collisions.length === 0;
+/** check one leaf against every other entity at the requested sampled spacing */
+const leafClearAt = (variant: VineVariant, leafIndex: number, spacing = 2.5): boolean => {
+  const design = buildVineFromVariant({}, variant);
+  const entities = designEntities(design);
+  const leafId = `leaf-${leafIndex + 1}`;
+  const leafEntity = entities.find((entity) => entity.id === leafId);
+  if (!leafEntity) return false;
+  const others = entities.filter((entity) => entity.id !== leafId);
+  return clearanceAgainst(leafEntity, others, { floor: 8, spacing, exclusion: 14 }).clear;
+};
 
 const strokesClearAt = (variant: VineVariant, spacing: number): boolean =>
   clearanceReport(buildVineFromVariant({ leaves: false, berries: false }, variant), 8, spacing).collisions
     .length === 0;
 
+/** deterministic fallback leaf placements: outward at stations 1–3 first, then every rational direction */
+function fallbackLeafOptions(owner: string): VariantLeafSpec[] {
+  const out: VariantLeafSpec[] = [];
+  for (const station of [1, 2, 3]) out.push({ on: owner, station, outward: true });
+  for (const station of [1, 2, 3]) {
+    for (const dir of LEAF_DEGREES) out.push({ on: owner, station, dir });
+  }
+  return out;
+}
+
 /** try one geometry mutation, keep it only when the strokes still clear the floor */
 function keepGeometryIfClear(
   variant: VineVariant,
   mutate: (draft: VineVariant) => void,
-  spacing = 14,
+  spacing = 4,
 ): boolean {
   const draft = clone(variant);
   mutate(draft);
@@ -122,36 +145,32 @@ export function clearVariantFor(iterationInput: number): VineVariant {
   }
   const desired = variantFor(iteration);
 
-  // 1 · geometry first: spine radii/crown/branch core sizes, without foliage
+  // 1 · geometry first, without foliage. Start from the clear base and keep each
+  // clear spine, crown and branch-size change on its own, so one clash does not
+  // discard the whole spine choice.
   const core = clone(BASE_VARIANT);
   core.iteration = iteration;
   core.leaves = [];
   core.subBranches = [];
   core.berryBack = { crown: 0 };
-  core.stem = desired.stem.map((step) => ({ ...step }));
-  core.crownRadius = desired.crownRadius;
-  core.crownArcs = desired.crownArcs;
-  for (let i = 0; i < core.branches.length; i++) {
-    const branch = core.branches[i];
-    const wants = desired.branches[i];
-    branch.node = Math.min(core.stem.length, BASE_VARIANT.branches[i].node);
-    branch.arcRadius = wants.arcRadius;
-    branch.curlRadius = wants.curlRadius;
-    branch.curlCount = wants.curlCount;
-  }
-  if (!strokesClearAt(core, 14)) {
-    // rare core clash: start from the base geometry and keep clear pieces one at a time
-    core.stem = BASE_VARIANT.stem.map((step) => ({ ...step }));
-    core.crownRadius = BASE_VARIANT.crownRadius;
-    core.crownArcs = BASE_VARIANT.crownArcs;
-    for (let i = 0; i < core.branches.length; i++) {
-      core.branches[i] = { ...BASE_VARIANT.branches[i] };
+  const applyCore = (mutate: (draft: VineVariant) => void): boolean => {
+    const draft = clone(core);
+    mutate(draft);
+    if (!strokesClearAt(draft, 4)) return false;
+    Object.assign(core, draft);
+    return true;
+  };
+  const applyDesiredCore = (draft: VineVariant): void => {
+    draft.stem = desired.stem.map((step) => ({ ...step }));
+    draft.crownRadius = desired.crownRadius;
+    draft.crownArcs = desired.crownArcs;
+    for (let i = 0; i < draft.branches.length; i++) {
+      draft.branches[i].arcRadius = desired.branches[i].arcRadius;
+      draft.branches[i].curlRadius = desired.branches[i].curlRadius;
+      draft.branches[i].curlCount = desired.branches[i].curlCount;
     }
-    const applyCore = (mutate: (draft: VineVariant) => void): void => {
-      const draft = clone(core);
-      mutate(draft);
-      if (strokesClearAt(draft, 14)) Object.assign(core, draft);
-    };
+  };
+  if (!applyCore(applyDesiredCore)) {
     applyCore((draft) => {
       draft.stem = desired.stem.map((step) => ({ ...step }));
     });
@@ -160,27 +179,54 @@ export function clearVariantFor(iterationInput: number): VineVariant {
       draft.crownArcs = desired.crownArcs;
     });
     for (let i = 0; i < core.branches.length; i++) {
+      const wants = desired.branches[i];
       applyCore((draft) => {
-        draft.branches[i].arcRadius = desired.branches[i].arcRadius;
-        draft.branches[i].curlRadius = desired.branches[i].curlRadius;
-        draft.branches[i].curlCount = desired.branches[i].curlCount;
+        draft.branches[i].arcRadius = wants.arcRadius;
+        draft.branches[i].curlRadius = wants.curlRadius;
+        draft.branches[i].curlCount = wants.curlCount;
       });
     }
   }
 
-  // 2 · risky branch proposals: location, side, curl direction — one at a time
+  // 2 · risky branch proposals: orientation (angle and side), node station and curl
+  // direction — one at a time, trying the branch table's remaining options when the
+  // first choice collides. The bottom two branches use the same tables, so they are
+  // no longer locked to the original pose.
   const variant = clone(core);
   for (let i = 0; i < variant.branches.length; i++) {
     const wants = desired.branches[i];
-    if (wants.node !== variant.branches[i].node) {
-      keepGeometryIfClear(variant, (draft) => {
-        draft.branches[i].node = wants.node;
+    const table = BRANCH_TABLES[i];
+    const current = variant.branches[i];
+    if (wants.rotate !== current.rotate || wants.rotateTurn !== current.rotateTurn) {
+      const seen = new Set<string>();
+      const candidates = [wants, ...table.turns].filter((option) => {
+        const key = `${option.rotate}${option.rotateTurn}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
       });
+      for (const option of candidates.slice(0, 2)) {
+        const now = variant.branches[i];
+        if (option.rotate === now.rotate && option.rotateTurn === now.rotateTurn) continue;
+        const ok = keepGeometryIfClear(variant, (draft) => {
+          draft.branches[i].rotate = option.rotate;
+          draft.branches[i].rotateTurn = option.rotateTurn;
+        });
+        if (ok) break;
+      }
     }
-    if (wants.rotateTurn !== variant.branches[i].rotateTurn) {
-      keepGeometryIfClear(variant, (draft) => {
-        draft.branches[i].rotateTurn = wants.rotateTurn;
-      });
+    if (wants.node !== variant.branches[i].node) {
+      const nodes = [wants.node, ...table.nodes];
+      let tried = 0;
+      for (const node of nodes) {
+        if (tried >= 2) break;
+        if (node === variant.branches[i].node || node > variant.stem.length) continue;
+        tried += 1;
+        const ok = keepGeometryIfClear(variant, (draft) => {
+          draft.branches[i].node = node;
+        });
+        if (ok) break;
+      }
     }
     if (wants.curlTurn !== variant.branches[i].curlTurn) {
       keepGeometryIfClear(variant, (draft) => {
@@ -191,9 +237,29 @@ export function clearVariantFor(iterationInput: number): VineVariant {
 
   // 3 · subbranches off interior branch stations; accepted only when geometry stays clear
   for (const wants of desired.subBranches) {
-    keepGeometryIfClear(variant, (draft) => {
+    const accepted = keepGeometryIfClear(variant, (draft) => {
       draft.subBranches.push({ ...wants });
     });
+    if (accepted) continue;
+    const parent = variant.branches[0];
+    const fallback: VariantSubBranch = {
+      ...wants,
+      parent: parent.id,
+      parentStation: Math.min(parent.curlCount, 3),
+      rotate: "a",
+      rotateTurn: -1,
+      arcTurn: parent.arcTurn,
+      arcTurnSign: -1,
+      arcRadius: 40,
+      curlRadius: 30,
+      curlCount: 4,
+      curlTurn: 1,
+    };
+    if (fallback.parent !== wants.parent || fallback.parentStation !== wants.parentStation) {
+      keepGeometryIfClear(variant, (draft) => {
+        draft.subBranches.push({ ...fallback });
+      });
+    }
   }
   for (const sub of variant.subBranches) {
     variant.berryBack[sub.id] = desired.berryBack[sub.id] ?? 0;
@@ -205,20 +271,43 @@ export function clearVariantFor(iterationInput: number): VineVariant {
   // 4 · place leaves greedily from their exact options, then check the full drawing
   const placeFoliage = (target: VineVariant, desiredBerry: Record<string, number>): boolean => {
     const baseLeaves = BASE_VARIANT.leaves;
+    const curveIds = [
+      "crown",
+      ...target.branches.map((branch) => branch.id),
+      ...target.subBranches.map((sub) => sub.id),
+      "stem",
+    ];
+    const uniqueOptions = (options: VariantLeafSpec[]): VariantLeafSpec[] => {
+      const seen = new Set<string>();
+      const out: VariantLeafSpec[] = [];
+      for (const option of options) {
+        const key = `${option.on}:${option.station}:${option.dir ?? "out"}:${option.outward ? 1 : 0}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(option);
+      }
+      return out;
+    };
     const leafAttempts: VariantLeafSpec[][] = [];
     for (let i = 0; i < baseLeaves.length; i++) {
       const options = LEAF_OPTIONS[i];
+      const owner = options[0].on;
       const wanted = desired.leaves[i];
-      const ordered = wanted
-        ? [wanted, ...options.filter((o) => JSON.stringify(o) !== JSON.stringify(wanted))]
-        : options;
-      leafAttempts.push(ordered);
+      const others = curveIds.filter((id) => id !== owner).flatMap((id) => fallbackLeafOptions(id));
+      leafAttempts.push(
+        uniqueOptions([...(wanted ? [wanted] : []), ...options, ...fallbackLeafOptions(owner), ...others]),
+      );
     }
     for (const sub of target.subBranches) {
-      leafAttempts.push([
-        { on: sub.id, station: 1, outward: true },
-        { on: sub.id, station: 2, outward: true },
-      ]);
+      const others = curveIds.filter((id) => id !== sub.id).flatMap((id) => fallbackLeafOptions(id));
+      leafAttempts.push(
+        uniqueOptions([
+          { on: sub.id, station: 1, outward: true },
+          { on: sub.id, station: 2, outward: true },
+          ...fallbackLeafOptions(sub.id),
+          ...others,
+        ]),
+      );
     }
     for (const berryMap of [
       desiredBerry,
@@ -233,7 +322,8 @@ export function clearVariantFor(iterationInput: number): VineVariant {
         for (const option of options) {
           const draft = clone(trial);
           draft.leaves.push({ ...option });
-          if (clearAt(draft, 14)) {
+          const leafIndex = draft.leaves.length - 1;
+          if (leafClearAt(draft, leafIndex, 4)) {
             trial.leaves = draft.leaves;
             placed = true;
             break;
@@ -261,31 +351,15 @@ export function clearVariantFor(iterationInput: number): VineVariant {
     return draft;
   };
 
-  let final = variant;
-  let placed = placeFoliage(final, { ...final.berryBack });
-  if (!placed) final = stripSubs(final);
-  if (!placed) placed = placeFoliage(final, { ...final.berryBack });
-  if (!placed) {
-    // risky geometry left no clear foliage placement: keep only the core geometry
-    final = clone(core);
-    placed = placeFoliage(final, { ...final.berryBack });
-  }
-  if (!placed) {
-    final = clone(BASE_VARIANT);
-    final.iteration = iteration;
-  }
-
-  // 5 · dense final pass: close leaf-to-branch gaps are checked and repaired
-  const denseClear = (candidate: VineVariant): boolean =>
-    clearanceReport(buildVineFromVariant({}, candidate), 8, 4).collisions.length === 0;
-  if (!denseClear(final)) {
-    let fixed = false;
-    for (let round = 0; round < 4 && !fixed; round++) {
-      const report = clearanceReport(buildVineFromVariant({}, final), 8, 4);
-      if (report.collisions.length === 0) {
-        fixed = true;
-        break;
-      }
+  // 5 · dense final pass: check and repair at the default sampled spacing, one
+  // colliding leaf at a time. A leaf is accepted once its own collisions are gone;
+  // other unrelated colliding leaves are repaired in the following passes.
+  const reportOf = (candidate: VineVariant) => clearanceReport(buildVineFromVariant({}, candidate));
+  const repairDense = (source: VineVariant): VineVariant | null => {
+    let candidate = clone(source);
+    for (let round = 0; round < 12; round++) {
+      const report = reportOf(candidate);
+      if (report.collisions.length === 0) return candidate;
       const badLeafIds = new Set<number>();
       const badBerryOwners = new Set<string>();
       for (const pair of report.collisions) {
@@ -294,65 +368,103 @@ export function clearVariantFor(iterationInput: number): VineVariant {
           if (leafMatch) badLeafIds.add(Number(leafMatch[1]) - 1);
           const berryMatch = /^berry-(\d+)$/.exec(id);
           if (berryMatch) {
-            const owner = final.berryBack && Object.keys(final.berryBack)[Number(berryMatch[1]) - 1];
+            const owner = candidate.berryBack && Object.keys(candidate.berryBack)[Number(berryMatch[1]) - 1];
             if (owner) badBerryOwners.add(owner);
           }
         }
       }
       let moved = false;
       for (const leafIndex of badLeafIds) {
-        const current = final.leaves[leafIndex];
+        const leafId = `leaf-${leafIndex + 1}`;
+        const current = candidate.leaves[leafIndex];
         if (!current) continue;
-        const repairOptions = current.on.startsWith("sub-")
-          ? [
-              { on: current.on, station: 1, outward: true },
-              { on: current.on, station: 2, outward: true },
-            ]
-          : (LEAF_REPAIR_OPTIONS[leafIndex] ?? [current]);
+        const stillBad = reportOf(candidate).collisions.some(
+          (pair) => pair.a === leafId || pair.b === leafId,
+        );
+        if (!stillBad) continue;
+        const curveIds = [
+          current.on,
+          "crown",
+          ...candidate.branches.map((branch) => branch.id),
+          ...candidate.subBranches.map((sub) => sub.id),
+          "stem",
+        ];
+        const seen = new Set<string>();
+        const repairOptions: VariantLeafSpec[] = [];
+        const addOption = (option: VariantLeafSpec): void => {
+          const key = `${option.on}:${option.station}:${option.dir ?? "out"}:${option.outward ? 1 : 0}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          repairOptions.push(option);
+        };
+        for (const option of LEAF_REPAIR_OPTIONS[leafIndex] ?? []) addOption(option);
+        for (const id of curveIds) for (const option of fallbackLeafOptions(id)) addOption(option);
         for (const option of repairOptions) {
           if (JSON.stringify(option) === JSON.stringify(current)) continue;
-          const draft = clone(final);
+          const draft = clone(candidate);
           draft.leaves[leafIndex] = { ...option };
-          if (denseClear(draft)) {
-            final = draft;
+          if (leafClearAt(draft, leafIndex, 2.5)) {
+            candidate = draft;
             moved = true;
-            fixed = true;
             break;
           }
         }
-        if (fixed) break;
       }
-      if (!fixed && badBerryOwners.size) {
-        const draft = clone(final);
+      if (!moved && badBerryOwners.size) {
+        const draft = clone(candidate);
         for (const owner of badBerryOwners) draft.berryBack[owner] = 0;
-        if (denseClear(draft)) {
-          final = draft;
+        const draftReport = reportOf(draft);
+        if (draftReport.collisions.length < report.collisions.length) {
+          candidate = draft;
           moved = true;
-          fixed = true;
         }
       }
-      if (!moved) break;
+      if (!moved) return null;
     }
-    if (!fixed) {
-      // last resort: keep branch changes if possible, then fall back to clear core
-      const withoutSubs = stripSubs(final);
-      if (placeFoliage(withoutSubs, { ...withoutSubs.berryBack }) && denseClear(withoutSubs)) {
-        final = withoutSubs;
-      } else {
-        const simple = clone(core);
-        simple.leaves = [];
-        simple.subBranches = [];
-        simple.berryBack = { crown: 0 };
-        for (const branch of simple.branches) simple.berryBack[branch.id] = 0;
-        if (placeFoliage(simple, { ...simple.berryBack }) && denseClear(simple)) {
-          final = simple;
-        } else {
-          const bare = clone(BASE_VARIANT);
-          bare.iteration = iteration;
-          final = bare;
-        }
-      }
+    return reportOf(candidate).collisions.length === 0 ? candidate : null;
+  };
+
+  const foliageCandidates: VineVariant[] = [];
+  const first = clone(variant);
+  if (placeFoliage(first, { ...first.berryBack })) foliageCandidates.push(first);
+  if (!foliageCandidates.length) {
+    const stripped = stripSubs(clone(variant));
+    if (placeFoliage(stripped, { ...stripped.berryBack })) foliageCandidates.push(stripped);
+  }
+  if (!foliageCandidates.length) {
+    const coreTrial = clone(core);
+    if (placeFoliage(coreTrial, { ...coreTrial.berryBack })) foliageCandidates.push(coreTrial);
+  }
+
+  let final: VineVariant | null = null;
+  for (const candidate of foliageCandidates) {
+    const fixed = repairDense(candidate);
+    if (fixed) {
+      final = fixed;
+      break;
     }
+  }
+  if (!final) {
+    const stripped = stripSubs(clone(variant));
+    if (placeFoliage(stripped, { ...stripped.berryBack })) {
+      const fixed = repairDense(stripped);
+      if (fixed) final = fixed;
+    }
+  }
+  if (!final) {
+    const simple = clone(core);
+    simple.leaves = [];
+    simple.subBranches = [];
+    simple.berryBack = { crown: 0 };
+    for (const branch of simple.branches) simple.berryBack[branch.id] = 0;
+    if (placeFoliage(simple, { ...simple.berryBack })) {
+      const fixed = repairDense(simple);
+      if (fixed) final = fixed;
+    }
+  }
+  if (!final) {
+    final = clone(BASE_VARIANT);
+    final.iteration = iteration;
   }
 
   final.summary = summarizeVariant(final);
@@ -372,12 +484,21 @@ let cachedGallery: VineGallery | null = null;
 /** how many varied structural choices a repaired variant carries (for gallery selection) */
 function variantRisk(variant: VineVariant): number {
   let score = variant.subBranches.length * 2;
+  const stemKey = (steps: VineVariant["stem"]): string =>
+    steps.map((s) => `${s.turnName}${s.turn}:${s.radius}`).join("/");
+  if (stemKey(variant.stem) !== stemKey(BASE_VARIANT.stem)) score += 4;
+  if (variant.crownRadius !== BASE_VARIANT.crownRadius) score += 1;
+  if (variant.crownArcs !== BASE_VARIANT.crownArcs) score += 1;
   for (let i = 0; i < variant.branches.length; i++) {
     const branch = variant.branches[i];
     const base = BASE_VARIANT.branches[i];
     if (branch.node !== base.node) score += 2;
+    if (branch.rotate !== base.rotate) score += 2;
     if (branch.rotateTurn !== base.rotateTurn) score += 2;
     if (branch.curlTurn !== base.curlTurn) score += 2;
+    if (branch.arcRadius !== base.arcRadius) score += 1;
+    if (branch.curlRadius !== base.curlRadius) score += 1;
+    if (branch.curlCount !== base.curlCount) score += 1;
   }
   const movedLeaves = variant.leaves.filter((leaf, index) => {
     const base = BASE_VARIANT.leaves[index];
@@ -397,13 +518,13 @@ export function getVineGallery(): VineGallery {
   let evaluated = 0;
   let rejected = 0;
 
-  const entryFor = (iteration: number, coarse: boolean): VineGalleryEntry | null => {
+  const entryFor = (iteration: number): VineGalleryEntry | null => {
     evaluated += 1;
     const variant = clearVariantFor(iteration);
     const design = buildVineFromVariant({}, variant);
     const features = variantFeatures(design);
     const cell = cellName(features.harmony, features.variety);
-    const report = coarse ? clearanceReport(design, 8, 10, 14) : clearanceReport(design);
+    const report = clearanceReport(design);
     if (report.collisions.length > 0) {
       rejected += 1;
       return null;
@@ -419,9 +540,9 @@ export function getVineGallery(): VineGallery {
   };
 
   // iteration 0 is the original vine and always anchors the gallery
-  const base = entryFor(0, false);
+  const base = entryFor(0);
   for (let iteration = 1; iteration <= GALLERY_CANDIDATES; iteration++) {
-    const entry = entryFor(iteration, true);
+    const entry = entryFor(iteration);
     if (!entry) continue;
     const risk = variantRisk(clearVariantFor(iteration));
     const key = cellName(entry.harmony, entry.variety).key;

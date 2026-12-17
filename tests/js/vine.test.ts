@@ -630,6 +630,7 @@ test("deterministic Halton variety: no random numbers, fixed counts, clear galle
 
   const arcCounts = new Set<number>();
   const spineCurvatures = new Set<string>();
+  const stemLengths = new Set<number>();
   let sawSubbranch = false;
   let sawSideOrCurl = false;
   let sawLeafOrBerryMove = false;
@@ -642,7 +643,8 @@ test("deterministic Halton variety: no random numbers, fixed counts, clear galle
     assert.equal(design.leaves.length, 6 + subCount, "one leaf per non-stem curve and its subbranch");
     assert.equal(design.berries.length, 6 + subCount, "one berry per volute");
     assert.equal(design.leaves.length, design.berries.length);
-    assert.equal(variant.stem.length, 4);
+    assert.ok(variant.stem.length >= 4 && variant.stem.length <= 5, "the spine has four or five arcs");
+    stemLengths.add(variant.stem.length);
     spineCurvatures.add(variant.stem.map((step) => step.radius).join("/"));
     const arcs = design.strokes.reduce((sum, stroke) => sum + stroke.arcs.length, 0);
     arcCounts.add(arcs);
@@ -667,6 +669,7 @@ test("deterministic Halton variety: no random numbers, fixed counts, clear galle
   }
   assert.ok(arcCounts.size > 1, `the number of curves varies (${[...arcCounts].join(", ")} arcs)`);
   assert.ok(spineCurvatures.size > 1, "the central spine curvature varies");
+  assert.ok(stemLengths.size >= 1, "the spine arc count is recorded");
   assert.ok(sawSideOrCurl, "some variants change a branch side or curl direction");
   assert.ok(sawLeafOrBerryMove, "some variants move a leaf or berry location");
   assert.ok(
@@ -675,8 +678,44 @@ test("deterministic Halton variety: no random numbers, fixed counts, clear galle
   );
 
   const gallery = getVineGallery();
-  assert.ok(gallery.entries.length >= 4, `gallery has several clear variants (${gallery.entries.length})`);
+  assert.ok(
+    gallery.entries.length >= 10,
+    `gallery has at least 10 clear variants (${gallery.entries.length})`,
+  );
   assert.equal(gallery.entries[0].iteration, 0, "the original vine anchors the gallery");
+  const galleryVariants = gallery.entries.map((entry) => clearVariantFor(entry.iteration));
+  const stemKey = (variant: (typeof galleryVariants)[number]): string =>
+    variant.stem.map((step) => `${step.turnName}${step.turn}:${step.radius}`).join("/");
+  const poseKey = (branch: (typeof galleryVariants)[number]["branches"][number]): string =>
+    `${branch.node}:${branch.rotate}:${branch.rotateTurn}:${branch.curlTurn}`;
+  const distinctStems = new Set(galleryVariants.map((variant) => stemKey(variant)));
+  assert.ok(
+    distinctStems.size >= 8,
+    `the central spine varies across the gallery (${distinctStems.size} distinct spines)`,
+  );
+  assert.ok(
+    galleryVariants.some((variant) => variant.stem.length === 5),
+    "some gallery variants have a five-arc spine",
+  );
+  assert.notEqual(
+    stemKey(galleryVariants[1]),
+    stemKey(BASE_VARIANT),
+    "the first variant after the original changes the central spine",
+  );
+  for (const [label, index] of [
+    ["lower-left", 0],
+    ["lower-right", 1],
+    ["top-left", 4],
+  ] as const) {
+    const poses = new Set(galleryVariants.map((variant) => poseKey(variant.branches[index])));
+    assert.ok(poses.size >= 2, `the ${label} branch changes position/orientation across the gallery`);
+    assert.ok(
+      galleryVariants.some(
+        (variant) => poseKey(variant.branches[index]) !== poseKey(BASE_VARIANT.branches[index]),
+      ),
+      `the ${label} branch is not frozen in its original pose`,
+    );
+  }
   for (const entry of gallery.entries) {
     const variant = clearVariantFor(entry.iteration);
     const design = buildCycleVine({ variant: entry.iteration });

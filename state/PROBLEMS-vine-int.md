@@ -148,6 +148,27 @@ so Astro escaped them. **Fix:** insert the marker strings with `set:html` inside
 group (`<g set:html={...}></g>`). **Guard:** `check-vine.mjs` reads the active marker
 attributes and the rendered page carries four bifurcation markers.
 
+## 15 — The bottom branches and the central spine looked the same from frame to frame (2026-12-16)
+
+**Seen:** the operator said "the bottom two branches always are basically the same
+and in the same orientation and position. the top branches are also monotonously
+the same from frame to frame. and the spine or central vine doesnt change." **Cause:**
+(1) the six stem presets were near-proportional scalings of one shape, which the
+fitting frame cancels out; (2) the branch generator only varied one node shift,
+one side flip and one curl flip, so the bottom two branches kept their base pose;
+(3) using a different high Halton prime per decision made early iterations move
+through the choice space in tiny steps, so neighbouring frames picked the same
+option; (4) the 3×2 gallery had only five entries. **Fix:** `STEM_PRESETS` now has
+nine contrasting-ratio 4-arc presets and five 5-arc presets; `BRANCH_TABLES`
+gives every branch (including both bottom branches and the top branch) safe node
+and orientation choices with fallbacks; Halton decisions cycle the small bases;
+the MAP-Elites grid is 4×3 with 18 candidates and 12 clear entries; leaves search
+outward/rational placements when branches move. **Guard:** `tests/js/vine.test.ts`
+requires at least 10 gallery entries, at least 8 distinct spines, a 5-arc spine,
+the first variant after the original changing the spine, and the lower-left,
+lower-right and top-left branches leaving their original poses; every gallery
+entry stays clear at the default sampled clearance.
+
 ## 14 — Coarse clearance passed leaves that were 6 units from a branch (2026-12-16)
 
 **Seen:** after adding varied leaf locations and branch curl flips, a coarse clearance
