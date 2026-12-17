@@ -1,11 +1,27 @@
-## 2026-12-16 — vine desk: standalone modules (spec review gate; operator)
+## 2026-12-16 — variety-curves desk: interactive method-family chooser (operator, 2026-12-16)
+
+The `/variety-curves/` desk landed in `0284ea90` with the four-phase rational profile, exact arc
+weave, smooth dark-blue cubic chain, frame sliders, leaf decorations, bottom annotated
+reproduction and ten clean actual-method studies. Next, add a method-family selector on
+`/variety-curves/` so choosing one of the ten clean studies (`profile`, logistic bifurcation tree,
+single-orbit sweep, cusp pitchfork, fold A2, cusp A3 surface, bimodal crisis map, rational circle
+map, Shilnikov spiral-loop, U/V/W/M/N shapes) displays that method as the main clean drawing with
+its formula/readout, while keeping the existing desk controls and checks green.
+
+Proves: all ten method studies can be selected and each shows its formula/diagram readout; the
+clean main figure redraws for the selected method; `node --test tests/js/variety-curves.test.ts`,
+`node app/scripts/check-variety-curves.mjs` and `node app/scripts/check-pages.mjs /variety-curves/`
+pass.
+
+## 2026-12-16 — vine desk: standalone modules (standalone landed `09e50b53`; seasons/coverage still to build)
 
 The operator's next-session spec (`state/SPEC-vine-int.md` §4) asks that chaos, catastrophe, Möbius
 and collision detection stand alone, with growth seasons and light-seeking field coverage to follow.
-**Do not start until the operator has reviewed and approved `state/SPEC-vine-int.md` §4.** First
-action after approval: extract the standalone modules and keep `/vine/` behaviour unchanged.
+The standalone modules landed in `09e50b53`; the remaining season plans, light-seeking
+`fieldCoverage` integration, variable/intensity ordering and branch capacity budget are still
+unbuilt.
 
-Proves: `app/src/lib/chaos.ts`, `catastrophe.ts`, `mobius.ts` and `collision.ts` have no vine imports; `tests/js/chaos.test.ts`, `catastrophe.test.ts`, `mobius.test.ts`, `collision.test.ts` and `tests/js/vine.test.ts` pass; `node app/scripts/check-vine.mjs` and `node app/scripts/check-pages.mjs /vine/` pass.
+Proves: `app/src/lib/chaos.ts`, `catastrophe.ts`, `mobius.ts` and `collision.ts` have no vine imports; `tests/js/chaos.test.ts`, `catastrophe.test.ts`, `mobius.test.ts`, `collision.test.ts` and `tests/js/vine.test.ts` pass; `node app/scripts/check-vine.mjs` and `node app/scripts/check-pages.mjs /vine/` pass. Season/coverage features pass their named spec checks when built.
 
 ## 2026-12-16 — vine desk: bifurcation, chaos and catastrophe (landed `af80efa3`; variation `3d8aace2`)
 

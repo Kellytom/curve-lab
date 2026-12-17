@@ -5326,3 +5326,75 @@ now varies whole-number arc and volute radius offsets around the base choices an
 rejects any candidate below the clearance floor. A stale dev daemon held `:4321`;
 kill the pid and restart a fresh Node 24 server when a new component reports
 `FailedToLoadModuleSSR`.
+
+## 2026-12-16 — vine desk: varied spine/branches and standalone theory modules
+
+**Landed in `09e50b53`.** `/vine/` now varies the central spine with nine
+contrasting-ratio 4-arc presets and five 5-arc presets, and gives every main branch
+(including both bottom branches and the top branch) measured node/orientation
+tables (`BRANCH_TABLES`). Halton decisions cycle the small bases so early frames
+differ; the MAP-Elites gallery is 4×3 with 18 candidates and 12 clear entries
+(10 distinct spines). The standalone modules `app/src/lib/chaos.ts`,
+`catastrophe.ts`, `mobius.ts` and `collision.ts` have no vine imports;
+`vine-dynamics.ts` re-exports chaos+catastrophe, `vine-warp.ts` adapts mobius, and
+`vine-clearance.ts` adapts collision. `state/SPEC-vine-int.md` and its twin were
+revised (exact extra map formulas, module ownership, coverage defaults, pre/post
+warp clearance caveat, tag formulas, branchBudget floor rule, decisions).
+
+**Checks.** `node --test tests/js/vine.test.ts tests/js/chaos.test.ts
+tests/js/catastrophe.test.ts tests/js/mobius.test.ts tests/js/collision.test.ts`:
+35/35 pass. `node app/scripts/check-vine.mjs`: ok. `node app/scripts/check-pages.mjs
+/vine/`: ok. `node app/scripts/check-db.mjs`: 441/441 pass.
+
+**Next.** Seasons/ordering/branch-budget/desk-readout integration from spec §4.2,
+§4.4–4.5 is not built yet.
+
+## 2026-12-16 — variety-curves desk: rational profile, arc weave, smooth chain and method gallery
+
+**Current truth.** Local app `http://127.0.0.1:4321/variety-curves/` → 200; `/variety-curves/`
+spec twin `http://127.0.0.1:4321/spec/variety-curves.html` live. Remote not probed (private URL;
+carried). HEAD is `0284ea90`; everything in this session landed through `0284ea90` (the previous
+handoff's standalone-module action landed earlier in `09e50b53`). Other sessions' uncommitted files
+were left untouched: `app/src/theme/marginalia/ornaments.json`, `data/curves.json`,
+`data/manifest.json`, `state/PONDER-ARCHIVE-int.md`, `workbench/curve-notes*.json`.
+
+**Landed.** New desk `/variety-curves/` (files: `app/src/pages/variety-curves.astro`,
+`app/src/scripts/variety-curves-desk.ts`, `app/src/lib/variety-curves.ts`, `variety-arcs.ts`,
+`variety-bezier-chain.ts`, `variety-studies.ts`, `variety-curves-svg.ts`, `exact-sampling.ts`
+rational circle/Halton additions, `tests/js/variety-curves.test.ts`,
+`app/scripts/check-variety-curves.mjs`, `state/SPEC-variety-curves-int.md`,
+`state/PROBLEMS-variety-curves-int.md` + twins). Four-phase rational profile (doorway default
+`u1=1/8,u2=5/8,u3=7/8`, heights 50→320→70→130) with rational slope/weight selects; exact rational
+circular-arc main weave (36 arcs, target angles 60/90/120/150°, measured 60–165°, min 60°); exact
+rational serpentine branches (forward 30–60° divergence, alternating ±36.87° turns, anchored on
+main-arc stations, leaf at each tip, confined to a live-slider frame default x [-30,630] z [0,390],
+boundary turns); smooth dark-blue cubic Bézier chain fitted to arc stations/tangents (53 spans,
+0.28% arc-fit error); pastel centres/angles study; bottom horizontal rule then full annotated SVG
+reproduction and ten clean actual-method studies: elevation profile, logistic bifurcation tree,
+logistic single-orbit sweep, cusp pitchfork, fold A2, cusp surface A3 wireframe, bimodal crisis map,
+rational circle map, Shilnikov rational spiral-loop, U/V/W/M/N shape family. Operator's latest
+feedback asked for genuine methods rather than parameter tweaks and said shapes may be U/V/W/M/N,
+anything shaped — all ten are distinct and clean (no pastel/angles/frame).
+
+**Checks (2026-12-16).** `node --test tests/js/variety-curves.test.ts`: 6/6 pass.
+`node app/scripts/check-variety-curves.mjs`: ok (pastel arcs, centres/angles, leaves, frame sliders,
+smooth chain, reproduction, 10 clean study cards, controls redraw). `node app/scripts/check-pages.mjs
+/variety-curves/`: ok. `npm --prefix app test`: 107/107 pass. `node app/scripts/check-db.mjs`:
+441/441 pass. `scripts/test.py --fast`: red only on carried `MemoryStalenessTest` (said-deep2 newest
+2026-12-04 vs last commit 2026-12-16); `node --test tests/test_regressions.ts`: 45 tests, 43 pass,
+2 fail carried (`SaidRollTest` open said rows lack next steps; `MemoryStalenessTest`). `scripts/recheck.py`:
+65/65 pass. `scripts/reading_counts.py` run; counts refreshed. Remote status not probed (private URL).
+
+**Next move.** The next handoff action is the method-family selector on `/variety-curves/`: let the
+operator choose one of the ten clean method studies as the main clean drawing with its formula and
+readout, keeping the existing desk and checks intact (see `next-fhandoff-int.md` and the new top row
+of `state/PLAN-int.md`). The old vine standalone-module row landed in `09e50b53`; seasons/coverage
+integration from `SPEC-vine-int.md` §4.2/4.4–4.5 remains unbuilt.
+
+Tried and rejected: six re-parameterised copies of the doorway elevation profile as the variety
+gallery — operator said "all the curves look basically same... use the actual math and algorithms",
+replaced by ten actual-method studies (`0284ea90`); arcs built only from floating circumcircles with
+no smooth joins — replaced by exact-rational circumcircles plus the dark-blue G1 cubic chain;
+branches attached to off-vine guide points — fixed by anchoring to actual main-arc stations; fixed
+`u` stations for the weave — arcs piled on the plateau, fixed by equal arc-length stations;
+`SplitMix64` bit-mixing PRNG — operator would not use what has no geometric explanation, removed.

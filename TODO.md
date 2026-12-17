@@ -11,6 +11,13 @@ The focused handoff block that was in `next-fhandoff-int.md` (from `state/PLAN-i
 - [ ] **Frame each rows-curve detail zoom on `/exp/` on its densest crossing cluster.** Every rows-curve detail zoom shows a magnification above ×2 and every crossing of that curve lies inside its window; use it to judge the composed family at the lowest degree that keeps its crossings.
       Proves: every rows curve's zoom shows a magnification above x2 and every crossing of that curve lies inside its window; `node app/scripts/check-pages.mjs /exp/` and `npx astro check` pass.
 
+## Next branch — variety-curves desk (operator, 2026-12-16)
+
+The `/variety-curves/` desk landed in `0284ea90`: rational four-phase profile, exact circular-arc weave, smooth dark-blue cubic chain, frame sliders, branches anchored with tip leaves, annotated educational reproduction and ten clean actual-method studies (logistic bifurcation tree/sweep, cusp pitchfork/fold A2/A3 surface, bimodal crisis map, rational circle map, Shilnikov spiral-loop, U/V/W/M/N shapes).
+
+- [ ] **Add a method-family selector on `/variety-curves/`.** Choosing any of the ten clean method studies displays it as the main clean drawing with its formula and readout; keep the existing desk controls and checks green.
+      Proves: all ten method studies are selectable with formula/diagram readout; `node --test tests/js/variety-curves.test.ts`, `node app/scripts/check-variety-curves.mjs` and `node app/scripts/check-pages.mjs /variety-curves/` pass.
+
 ## Next branch — vine desk: bifurcation, chaos and catastrophe (operator, 2026-12-16)
 
 The operator: "the next session will include biforkation and chaos and catastrophy code..." Continue the `/vine/` branch on top of the exact-circle, Gaussian-rational growth warp, fixed foliage, harmony/variety algorithm and Born-weight readout, keeping exact rationals where the construction allows and labelling anything sampled or approximate.
@@ -18,8 +25,11 @@ The operator: "the next session will include biforkation and chaos and catastrop
 - [x] **Add bifurcation, chaos and catastrophe code and theory to the vine desk.** Extend `app/src/lib/vine*.ts` and `/vine/` with the next theoretical layer: a bifurcation family where a parameter crosses a branching threshold, a chaos/iteration experiment with a measured sensitivity or attractor, and a catastrophe rule that switches between curl/branch regimes; show the formulas, controls, readouts and diagrams, update `state/SPEC-vine-int.md` and `state/PROBLEMS-vine-int.md`, and extend the vine tests and browser check.
       Proves: `/vine/` demonstrates at least one exact rational bifurcation, one labelled chaos experiment with a measured separation/attractor readout, and one catastrophe regime switch; `node --test tests/js/vine.test.ts`, `node app/scripts/check-vine.mjs` and `node app/scripts/check-pages.mjs /vine/` pass. (Landed `af80efa3`; variation and full spec `3d8aace2`.)
 
-- [ ] **After the operator reviews `state/SPEC-vine-int.md` §4, extract the standalone vine modules and build season 1 growth/coverage.** Follow the reviewed spec: `chaos.ts`, `catastrophe.ts`, `mobius.ts`, `collision.ts` independent of vine; then season plans, light-seeking `fieldCoverage`, pre-Möbius checks, variable/intensity ordering and branch capacity.
-      Proves: standalone module tests pass with no vine imports and `/vine/` checks still pass; season/coverage features pass their named spec checks when built.
+- [x] **Extract the standalone vine modules (`chaos.ts`, `catastrophe.ts`, `mobius.ts`, `collision.ts`) independent of vine.** Landed in `09e50b53`; no-vine-import tests and `/vine/` checks pass.
+      Proves: standalone module tests pass with no vine imports and `/vine/` checks still pass.
+
+- [ ] **Finish the vine desk season plans, light-seeking `fieldCoverage` integration, ordering and branch capacity from `state/SPEC-vine-int.md` §4.2, §4.4–4.5.**
+      Proves: season/coverage features pass their named spec checks and `/vine/` checks still pass.
 
 **Existing code to reuse for seeded variety cycling** (full pointers in `state/HANDOFF-int.md` § Existing code for seeded variety): `seededRandom(seed)` and the `searchRandom` generate-filter-rank pattern in `app/src/lib/coupler-curves.ts`; `branchChoices()` exact Born weights, `rationalDirections()`, `TURN`, `turnDir`, `arcTurn`, `curl`, `leaf` in `app/src/lib/vine.ts`; exact Gaussian rationals in `gaussian.ts` and growth warp in `vine-warp.ts`; `chain.ts`, `rotator.ts`, `regularize.ts` for exact step/placement/similarity; `direction_curves.py`, `mobile_exact.py`, `lattice_circle_mobile.py`, `curve_lab/pyth_triples.py`, `PRIME-MOVER-int.md` for more exact rational choices; `vine-clearance.ts` `clearanceReport` plus `character_search.py` / `exp-family.ts` for filtering and scoring; `curve_lab/grammar.py`, `primal.py`, `plant.py` for plant/branch design vocabulary. **Operator rejected the random-number generator for variety (2026-12-16): the implemented gallery uses deterministic rotated Halton coordinates and exact rational tables, with a clear MAP-Elites repair; collisions are filtered before acceptance.**
 
