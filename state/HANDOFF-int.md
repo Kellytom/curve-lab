@@ -5582,38 +5582,49 @@ ok, 4 page checks ok, `check_repo_status.mjs` ok, `check_page_curves` and
 `check-db` ok; `astro check` only carried 3 unrelated errors. Committed
 `612468ed`.
 
-## 2026-12-17 — current state and next move after operator feedback
+## 2026-12-17 — operator correction landed: sharp catastrophe-cliff fit and formula text below figure (`2f0d5cd7`)
 
-**Previous action landed:** `612468ed` built `/variety-turtle/` solver +
-grey fit + formula side widths; HEAD is `612468ed`, local `http://127.0.0.1:4321/`
-answers 200 (remote not probed). The session's checks passed at commit time
-(`tests/js/turtle.test.ts` 11/11, `check-variety-turtle.mjs`, 4 page checks,
-`check_repo_status`, `check_page_curves`, `check-db`; `astro check` carried 3
-unrelated errors in `chain-accept.ts`/`chosen.ts`); no code changed after that
-commit.
+**Operator correction landed.** "ok but put the formula below the illustration
+in text. with an explanation. those dont look catastrophic to me. there must be
+a sharp drop off. what did you actually do?" — built in `2f0d5cd7`:
 
-**Operator correction, not yet built.** "ok but put the formula below the
-illustration in text. with an explanation. those dont look catastrophic to me.
-there must be a sharp drop off. what did you actually do?" — the current solver
-picks the smooth cusp A3 potential arch (residual 0.1416) because RMS fit prefers
-it; its grey fit has no sharp cliff, and the formula text sits in the side panel
-and tiny SVG subtitle, not below the illustration.
+- Added the `catastrophe-cliff` variety family to `app/src/lib/variety-solver.ts`:
+  smoothstep rise `H(3s² − 2s³)` to crest `H` at `u₁`, crest to `u₂`, then a
+  rational quadratic fall `x = u₂ + (1−u₂)t²`, `z = T + (H−T)(1−t)²` with a
+  vertical tangent at the crest. On the worked example
+  it wins naturally on RMS with `u₁ = u₂ = 0.65`, residual `0.0996` (smooth cusp
+  was `0.1416`) and `maxDropSlope = 105.8` (cusp `3.1`), so the grey curve now
+  shows the near-vertical drop at x ≈ 4.
+- `VarietyFit` carries `maxDropSlope`, `leftFormulaWithParams`,
+  `rightFormulaWithParams`; companions and saved JSON/API carry them too.
+- `#turtle-fit-explanation` sits directly below `#turtle-figure` and prints the
+  fitted formula with parameters, family name, parameters, residual, steepest
+  drop slope, a plain-English explanation and both side formulas with parameters;
+  it updates on every redraw/width change.
+- Specs `state/SPEC-variety-solver-int.md`, `state/SPEC-variety-turtle-int.md`,
+  PROBLEMS row 3 and twin HTML updated; seed record `study-variety-turtle-0001`
+  refreshed to `catastrophe-cliff`/residual `0.0996`/`maxDropSlope 105.79`.
 
-**Next move.** On `/variety-turtle/`:
+**Check gate fixed in `cc24327f`:** `chain-accept.ts` and `chosen.ts` made
+modules so `astro check` reports 0 errors; `eslint.config.js` browser globals
+gained `getComputedStyle` and `Node`, and `check-pages.mjs` dropped the duplicate
+global comment so `npm --prefix app run check` exits 0 (warnings 4, errors 0);
+regenerated stale `state/CHEBYSHEV-ANALYSIS-int.md` + HTML so `test.py --slim`
+passes.
 
-1. add the fitted variety formula, its fitted parameters, residual, selected
-   side formulas and a plain-English explanation in text directly below the
-   figure (not only in the side panel/SVG subtitle);
-2. fix the solver to select a genuinely catastrophic sharp-drop variety formula
-   for the turtle curve (for example a cusp-equilibrium jump/cliff family or a
-   steep rational catastrophe fall), instead of the smooth quartic arch, and
-   recompute its grey fit and formula-derived left/right side curves; look at the
-   rendered page to confirm the sharp drop is visible;
-3. keep the separate `path-analysis.ts` module and left/right width variables
-   working; update tests/check for the new family, formula text below figure,
-   sharp-drop property and visual check.
+**Current checks:** `tests/js/turtle.test.ts` 11/11, `check-variety-turtle.mjs`
+ok (including formula section below figure, steepest drop slope, saved JSON),
+`check-pages.mjs` 4 pages ok, `check_repo_status.mjs` ok, `check_page_curves`
+ok, `check-db` ok, `npm --prefix app run check` exit 0, `npm --prefix app test`
+107/107, `test.py --slim` passes. **Known pre-existing red:** `node --test
+tests/test_regressions.ts` has 43 pass and 2 fail from the local /said/ roll
+administration — `state/SAID-CHECKLIST-int.md` has 30 old `open` rows with no
+next step plus 5 new messages not yet folded, and `data/said-deep2.json` is
+13 days behind (`MemoryStalenessTest`). Those need `/memory` + `/reflect` or the
+operator's checklist edit; they are not code faults.
 
-**Tried and rejected:** none in this handoff run (the smooth cusp-potential
-result is the problem to replace, not an accepted path). Note rejected earlier:
-illustrative U/V/W/M/N shape family (`method-shapes`) removed 2026-12-17; random
-variety generators rejected in favour of deterministic rational formulas.
+**Next move.** Run `/memory` then `/reflect` to fold the 5 new `/said/` messages
+and merge the open checklist rows honestly, and refresh the sidechat roll, so
+`tests/test_regressions.ts` returns to 46/46. **Tried and rejected:** none; the
+old smooth cusp-potential as the example fit was rejected because it hid the
+drop.

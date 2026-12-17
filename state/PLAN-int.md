@@ -1,13 +1,14 @@
-## 2026-12-17 — variety-turtle: formula text below figure and a sharp catastrophic drop in the solver
+## 2026-12-17 — variety-turtle: formula text below figure and a sharp catastrophic drop in the solver (landed `2f0d5cd7`)
 
 The variety curve solver landed in `612468ed` (fits actual catastrophe/chaos formulas, grey fitted
-path, formula-varied left/right sides with width variables). Operator correction still open on
+path, formula-varied left/right sides with width variables). Operator correction on
 `/variety-turtle/`: "ok but put the formula below the illustration in text. with an explanation.
 those dont look catastrophic to me. there must be a sharp drop off. what did you actually do?" —
-place the fitted formula, parameters, residual, side formulas and a plain-English explanation in
-text directly below the illustration, and fix the solver so the selected variety formula on the
-turtle curve is genuinely catastrophic with a visible sharp drop, then recompute the grey fit and
-formula-varied side curves while keeping `path-analysis.ts` and the width controls working.
+landed in `2f0d5cd7`: added the `catastrophe-cliff` family (smoothstep rise + vertical-tangent
+rational quadratic fall) which wins naturally with residual 0.0996 and `maxDropSlope 105.8`;
+`#turtle-fit-explanation` below `#turtle-figure` prints formula, parameters, residual, steepest
+drop slope, plain-English explanation and both side formulas; seed record refreshed. App check
+gate fixed in `cc24327f` (`astro check`/eslint 0 errors, Chebyshev state refreshed).
 
 Proves: `/variety-turtle/` shows fitted formula + parameters + residual + plain-English explanation
 below the figure; the selected variety family has a measured sharp-drop property (not the smooth
