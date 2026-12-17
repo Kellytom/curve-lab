@@ -108,24 +108,46 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
     assert.ok(branch.c1.x.d > 0n && branch.c2.z.d > 0n);
   }
   const arcs = buildArcVine(curve);
-  assert.ok(arcs.main.length >= curve.fitted.spans.length, "at least one arc per guide span");
+  assert.equal(arcs.main.length, 24, "the main stem weaves with 24 circle arcs");
+  assert.ok(arcs.main.length >= 20 && arcs.main.length <= 30, "20-30 main arcs");
   assert.equal(arcs.branches.length, 5, "one arc chain per branch");
+  assert.ok(arcs.branches.every((chain) => chain.length >= 2 && chain.length <= 3));
   assert.equal(arcs.arcCount, arcs.main.length + arcs.branches.reduce((sum, chain) => sum + chain.length, 0));
-  assert.ok(arcs.deviationPercent <= 2, `guide-arc deviation ${arcs.deviationPercent.toFixed(2)}%`);
+  assert.ok(arcs.deviationPercent <= 2, `max bow ${arcs.deviationPercent.toFixed(2)}%`);
+  assert.ok(arcs.minAngle >= 30, `minimum arc angle ${arcs.minAngle.toFixed(2)}° >= 30°`);
+  assert.ok(
+    new Set(arcs.angles.map((angle) => Math.round(angle))).size > 4,
+    "arc angles vary along the chain",
+  );
+  assert.ok(arcs.maxAngle - arcs.minAngle > 10, "angles vary above the minimum");
   for (const arc of [...arcs.main, ...arcs.branches.flat()]) {
     const d0 = Math.hypot(arc.start[0] - arc.center[0], arc.start[1] - arc.center[1]);
     const d1 = Math.hypot(arc.end[0] - arc.center[0], arc.end[1] - arc.center[1]);
     assert.ok(Math.abs(d0 - arc.radius) < 1e-6, "start lies on its circle");
     assert.ok(Math.abs(d1 - arc.radius) < 1e-6, "end lies on its circle");
     assert.ok(arc.radius > 0);
+    assert.ok(arc.exact, "arc carries its exact rational circle");
+    const exact = arc.exact!;
+    const r0 = qadd(
+      qmul(qsub(exact.start.x, exact.center.x), qsub(exact.start.x, exact.center.x)),
+      qmul(qsub(exact.start.y, exact.center.y), qsub(exact.start.y, exact.center.y)),
+    );
+    const r1 = qadd(
+      qmul(qsub(exact.end.x, exact.center.x), qsub(exact.end.x, exact.center.x)),
+      qmul(qsub(exact.end.y, exact.center.y), qsub(exact.end.y, exact.center.y)),
+    );
+    assert.ok(sameQ(r0, exact.radiusSquared), "exact start lies on the exact rational circle");
+    assert.ok(sameQ(r1, exact.radiusSquared), "exact end lies on the exact rational circle");
   }
   for (let i = 1; i < arcs.main.length; i++) {
+    const prev = arcs.main[i - 1].end;
+    const next = arcs.main[i].start;
+    assert.ok(Math.hypot(next[0] - prev[0], next[1] - prev[1]) < 1e-6, "arc chain shares stations");
+    const prevExact = arcs.main[i - 1].exact!.end;
+    const nextExact = arcs.main[i].exact!.start;
     assert.ok(
-      Math.hypot(
-        arcs.main[i].start[0] - arcs.main[i - 1].end[0],
-        arcs.main[i].start[1] - arcs.main[i - 1].end[1],
-      ) < 1e-6,
-      "arc chain shares stations",
+      sameQ(prevExact.x, nextExact.x) && sameQ(prevExact.y, nextExact.y),
+      "exact stations are shared",
     );
   }
   const svg = varietyCurveSvg(curve, arcs);
@@ -143,7 +165,8 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
   assert.ok(!/<ellipse|<circle|spiral|leaf|berry/i.test(svg), "monoline only: no foliage or spirals");
   assert.match(varietyReadout(curve), /cubic spans/);
   assert.match(varietyReadout(curve), /monoline branches/);
-  assert.match(arcVineReadout(arcs), /circle arcs following the invisible cubic guide/);
+  assert.match(arcVineReadout(arcs), /main circle arcs weaving the guide/);
+  assert.match(arcVineReadout(arcs), /min default 30°/);
 });
 
 test("every preset combination keeps the fit within the 2% gate", () => {

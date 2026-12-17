@@ -79,8 +79,8 @@ export function varietyCurveSvg(curve: VarietyCurve, arcsInput?: ArcVine): strin
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Fig. V1: monoline circular-arc vine following an invisible cubic Bézier guide">
   <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
   <text x="${margin.left}" y="22" font-family="Georgia, serif" font-size="17" font-weight="600" fill="${INK}">Fig. V1 · Circular-arc vine on an invisible cubic guide</text>
-  <text x="${margin.left}" y="39" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${MUTED}">rise ${fmt(num(p.riseSlope))} · crest weight ${fmt(num(p.crestWeight))} · fall ${fmt(num(p.fallSlope))} · recovery ${fmt(num(p.recoverySlope))} · ${fitted.spans.length} guide spans · ${arcs.arcCount} arcs</text>
-  <text x="${margin.left}" y="54" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="${MUTED}">guide–arc deviation ${arcs.deviationPercent.toFixed(2)}% · rational profile → fitted cubic guide → ${arcs.arcCount} circle arcs</text>
+  <text x="${margin.left}" y="39" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${MUTED}">rise ${fmt(num(p.riseSlope))} · crest weight ${fmt(num(p.crestWeight))} · fall ${fmt(num(p.fallSlope))} · recovery ${fmt(num(p.recoverySlope))} · ${arcs.main.length} main + ${arcs.branchArcCount} branch arcs</text>
+  <text x="${margin.left}" y="54" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="${MUTED}">arc angles ${arcs.minAngle.toFixed(0)}–${arcs.maxAngle.toFixed(0)}° (min 30°) · max bow ${arcs.deviationPercent.toFixed(2)}% · guide not drawn</text>
   <line x1="${fmt(axisX)}" y1="${fmt(axisY)}" x2="${fmt(W - margin.right)}" y2="${fmt(axisY)}" stroke="${AXIS}" stroke-width="1"/>
   <line x1="${fmt(axisX)}" y1="${fmt(margin.top - 8)}" x2="${fmt(axisX)}" y2="${fmt(axisY)}" stroke="${AXIS}" stroke-width="1"/>
   <text x="${fmt(W - margin.right)}" y="${fmt(axisY - 5)}" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${INK}">x (along profile)</text>
@@ -94,7 +94,7 @@ export function varietyCurveSvg(curve: VarietyCurve, arcsInput?: ArcVine): strin
   <g font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${MUTED}">
     <line x1="${margin.left}" y1="${H - 32}" x2="${margin.left + 28}" y2="${H - 32}" stroke="${INK}" stroke-width="2"/>
     <text x="${margin.left + 36}" y="${H - 28}">solid monoline: circle arcs following the invisible cubic guide</text>
-    <text x="${margin.left + 36}" y="${H - 13}">guide: invisible fitted cubic spans · max guide–arc deviation ${arcs.deviationPercent.toFixed(2)}%</text>
+    <text x="${margin.left + 36}" y="${H - 13}">guide: invisible fitted cubic spans · ${arcs.arcCount} exact-rational circle arcs · bow ${arcs.deviationPercent.toFixed(2)}%</text>
   </g>
 </svg>`;
 }

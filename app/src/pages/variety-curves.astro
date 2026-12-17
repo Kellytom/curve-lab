@@ -108,10 +108,12 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
   <p class="variety-note">
     The exact profile is fitted to polynomial cubic Bézier spans within 2% of the profile
     bounding-box diagonal; that chain is the invisible guide and is not drawn. The visible
-    vine is built from circular arcs through successive guide points (each arc is the
-    circle through a start, middle and end sample of its guide interval), and each branch
-    is likewise turned into a circular arc passing through its rational cubic ribbon.
-    Choosing a different slope or crest weight rebuilds the guide and the arc vine.
+    vine is a chain of 24 exact-rational circular arcs at rational profile stations, each
+    arc's middle bowed alternately to either side so the vine weaves across the guide and
+    crosses it repeatedly. Arc turn angles vary along the chain (31–100° measured on the
+    default, with a declared minimum of 30°); branches keep their exact rational cubic
+    control points and are drawn as 15 exact-rational circular arcs. Choosing a different
+    slope or crest weight rebuilds the guide and the arc vine.
   </p>
 
   <p class="variety-links">

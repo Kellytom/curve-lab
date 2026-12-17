@@ -1,25 +1,29 @@
 # SPEC — the variety-curves desk (`/variety-curves/`)
 
-**Status, 2026-12-16 — FIRST SLICE BUILT.** `/variety-curves/` draws a monoline
-vine made of **circular arcs** following the fitted cubic Bézier chain as an
-invisible guide, with monoline arc branches and no leaves, berries, flowers or
-spirals. The profile is exact rational (four C1 cubic segments at fixed
-`u1 = 1/4`, `u2 = 1/2`, `u3 = 4/5`); it is fitted to cubic Bézier spans within 2%
-of the curve diagonal (default 1.5% target, measured 0.97% with 7 guide spans for
-the default). The guide is not drawn; the visible vine is 19 circular arcs
-through guide samples (guide-to-arc deviation 0.08% of diagonal). Controls: rise
-slope (presets 600/900/1200/1500), crest weight (1/2, 1, 4, 8), fall slope
-(-400/-800/-1200/-1600), recovery slope (200/400/600/800), defaulting to
-1200/1/-1200/400; every dropdown redraws the arc vine (verified by
-`app/scripts/check-variety-curves.mjs`). Files:
+**Status, 2026-12-16 — FIRST SLICE BUILT with arc weave.** `/variety-curves/`
+draws a monoline vine made of **exact-rational circular arcs** weaving around the
+invisible fitted cubic Bézier guide, with monoline arc branches and no leaves,
+berries, flowers or spirals. The profile is exact rational (four C1 cubic
+segments at fixed `u1 = 1/4`, `u2 = 1/2`, `u3 = 4/5`); it is fitted to cubic
+Bézier spans within 2% of the curve diagonal (default 1.5% target, measured
+0.97% with 7 guide spans for the default, diagonal 687 units). The guide is not
+drawn. The visible main vine is **24 circle arcs** at exact rational profile
+stations with their middle points bowed alternately to either side; measured
+turn angles run **31–100°** with a declared **minimum of 30°** (variable along
+the chain, nominal degrees). Each arc carries an exact rational centre,
+radius-squared and endpoints, computed with the vine desk's exact rational
+vector helpers (`vine.ts`); SVG radius is the double square root. Branches add
+**15 exact-rational circle arcs** (3 per branch), total 39 arcs; maximum bow is
+1.68% of the diagonal. Controls: rise slope (presets 600/900/1200/1500), crest
+weight (1/2, 1, 4, 8), fall slope (-400/-800/-1200/-1600), recovery slope
+(200/400/600/800), defaulting to 1200/1/-1200/400; every dropdown redraws the
+arc vine (verified by `app/scripts/check-variety-curves.mjs`). Files:
 `app/src/lib/variety-curves.ts`, `app/src/lib/variety-arcs.ts`,
 `app/src/lib/variety-curves-svg.ts`, `app/src/scripts/variety-curves-desk.ts`,
 `app/src/pages/variety-curves.astro`, `tests/js/variety-curves.test.ts`,
-`app/scripts/check-variety-curves.mjs`. Branches are exact rational polynomial
-cubics at rational stations using Pythagorean directions, then turned into
-circular arcs. Fluctuations (arcs like the vine bench) are deferred beyond these
-arcs. Operator notes collected; several formulas in the supplied notes were lost
-in formatting and are marked **CONFIRM** below. Open decisions stay in §10.
+`app/scripts/check-variety-curves.mjs`. Operator notes collected; several
+formulas in the supplied notes were lost in formatting and are marked
+**CONFIRM** below. Open decisions stay in §10.
 
 The operator's words for this branch:
 
@@ -113,9 +117,9 @@ combinations are tested to fit within 2%. Branches (`VARIETY_BRANCHES`) attach
 at rational stations `u = 1/10, 3/10, 1/2, 5/8, 9/10` with rational unit
 directions from Pythagorean triples; each is a polynomial cubic Bézier with
 exact rational control points. `variety-arcs.ts` treats the fitted cubic chain
-(and each branch cubic) as an invisible guide and replaces it with circular arcs
-through start/middle/end samples (default two arcs per guide span; 19 arcs total,
-guide-to-arc deviation 0.08%). No foliage or spirals are drawn.
+as an invisible guide and draws a 24-arc exact-rational circular weave (angles
+31–100°, min 30° default) plus 15 branch arc pieces (3 per branch), maximum bow
+1.68% of diagonal. No foliage or spirals are drawn.
 
 A rational cubic Hermite/Bézier profile over `u` lets us prescribe exact endpoint
 heights, exact rational tangent slopes `dz/du`, and exact shoulder rounding via
@@ -176,7 +180,7 @@ the exact inequality on the final weights):
 The condition must be checked by a test on every preset before it is offered as
 a safe preset; the profile stays monotone without overshooting the trough.
 
-### 4.4 Arc-chain weave rules (next pass; operator 2026-12-16)
+### 4.4 Arc-chain weave rules (built 2026-12-16; operator 2026-12-16)
 
 The visible vine should read as a vine weaving around the doorway guide, not a
 trim line lying on it. The target is **20–30 chained circular arcs along the
@@ -200,10 +204,17 @@ arcs each.
 - **Offset / crossing:** adjacent arcs alternate side of the guide with a
   lateral bow of roughly 2–4% of the guide diagonal (about 8–15 model units on
   the default 654-unit diagonal), so the curve visibly meanders and crosses the
-  guide at the joins instead of staying 0.08% from it.
+  guide at the joins instead of staying on it (implemented max bow 1.68% of the
+  diagonal, 24 main arcs).
 - **Default schedule:** one minimum-angle parameter (default 30°), a maximum or
   range, and a deterministic side/angle sequence; no RNG or irrational
-  constants.
+  constants. Implemented in `app/src/lib/variety-arcs.ts`: 24 main arcs at
+  `u = j/24`, bow side alternating `(−1)^j`, target angles varied by the
+  rational phase `(7j mod 12)/12` between 30° and 90°, with a rational bow scale
+  increased by 6/5 where the measured angle would fall below 30°; measured
+  angles 31–100°. Exact circumcircles use Qa centres and radius-squared; tests
+  check exact incidence at both endpoints and exact shared stations. Branches
+  use 3 exact-rational arcs each (15 total).
 
 ### 4.5 Single-equation rational blend (alternative)
 
