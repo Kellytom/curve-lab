@@ -60,6 +60,21 @@ const initialStatus = initialResult.ok && initialResult.curve
 
     <div class="turtle-side-panel">
       <section class="turtle-card">
+        <h2>Companion sides — fitted variety formula</h2>
+        <p class="turtle-note" id="turtle-fit-info">
+          The grey curve is a rough fit of an actual catastrophe or chaotic formula over the whole path; both side curves use that same fitted formula with parameter variation set by the left and right widths.
+        </p>
+        <div class="turtle-point-grid">
+          <label class="turtle-field" for="turtle-left-width">left side width
+            <input id="turtle-left-width" type="number" step="0.25" min="0" value="0.5" />
+          </label>
+          <label class="turtle-field" for="turtle-right-width">right side width
+            <input id="turtle-right-width" type="number" step="0.25" min="0" value="0.5" />
+          </label>
+        </div>
+      </section>
+
+      <section class="turtle-card">
         <h2>Selected point — element actions</h2>
         <p class="turtle-note" id="turtle-point-info">
           Click any point on the curve. Arrow keys move a selected point; the input boxes rewrite its line in the numbered script.
@@ -159,7 +174,9 @@ const initialStatus = initialResult.ok && initialResult.curve
           select it. Arrow keys move a selected line point; on an arc the left/right arrows turn its
           target heading and the up/down arrows make more/less curve (smaller/larger radius). The
           input boxes rewrite the command line and redraw; the numbered script stays the editable
-          source of truth.
+          source of truth. The grey path is a rough fit of a catastrophe/chaos formula over the
+          whole path; the two 1 pt side curves are that same formula varied by the left and right
+          width controls.
         </p>
       </section>
     </div>

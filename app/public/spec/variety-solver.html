@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="spec-source-hash" content="1db7d2437c6046e9">
+<title>SPEC — the variety curve solver</title>
+<link rel="stylesheet" href="/vendor/pico.min.css">
+<link rel="stylesheet" href="/vendor/curve-lab-theme.css">
+<link rel="stylesheet" href="/vendor/app-shell.css">
+<style>
+  body { background: #fffdf7; color: #3b2d1c; }
+  h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  h2 { font-size: 1.1rem; margin-top: 30px; border-bottom: 1px solid #e6dcc6; padding-bottom: 4px; }
+  p, li { line-height: 1.6; }
+  code { font: 12.5px/1.5 ui-monospace, Menlo, monospace; background: #f7f1e3; padding: 1px 5px; border-radius: 2px; }
+  table { font: 12.5px/1.5 ui-monospace, Menlo, monospace; border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid #efe4c9; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { color: #8c6a21; font-weight: 400; }
+  blockquote { border-left: 3px solid #c9a441; margin-left: 0; padding-left: 14px; color: #5a4a32; }
+  .note { margin-top: 34px; padding-top: 12px; border-top: 1px solid #efe4c9; font-size: 12px; color: #8a7a5e; }
+  li input[type="checkbox"] { margin-right: 0.5rem; }
+  li:has(> input[type="checkbox"]) { list-style: none; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">skip to the content</a>
+<header class="site-header">
+  <div class="title-row">
+    <a class="brand" href="/">curve-lab</a>
+    <span class="draft">draft A</span>
+    <span class="page-title">this page is <strong>SPEC — the variety curve solver</strong></span>
+  </div>
+  <div class="options">
+    <span class="type-size" role="group" aria-label="Type size">
+      <button type="button" data-type-step="-1" aria-label="smaller type">A−</button>
+      <button type="button" data-type-reset data-type-readout title="reset the type to 100%">100%</button>
+      <button type="button" data-type-step="1" aria-label="larger type">A+</button>
+    </span>
+  </div>
+</header>
+<main id="main">
+<h1 id="spec-the-variety-curve-solver">SPEC — the variety curve solver</h1>
+<p><strong>Built 2026-12-17.</strong> <code>app/src/lib/variety-solver.ts</code> fits a whole target path
+with one <strong>actual catastrophe or chaos formula</strong> and derives the two companion
+curves from that same fitted formula using separate left and right width
+variables. It is not a polynomial/Bézier curve fit and does not replace the
+high-level turtle curve.</p>
+<p>"The reason we are doing this is so we can define one high level curve over the
+whole path (catastrophic for example) and then calculate the companion curves on
+either side... it is not just turtle graphics." (operator, 2026-12-17)</p>
+<h2 id="1-what-a-variety-curve-means-here">1 · What a variety curve means here</h2>
+<p>The settled term is <strong>variety curve</strong>: a curve whose shape comes from an actual
+catastrophe or chaotic change — a catastrophe potential or manifold, a
+bifurcation/catastrophe map, a logistic/bimodal/torus map, a Shilnikov/torus
+loop — not from substituting a generic high-degree polynomial or Bézier fit for
+the shape. The fitted formula is not a smooth approximation chosen for closeness;
+it is one of the named variety formulas with its parameters chosen to roughly
+match the whole path. The residual is reported, not hidden. If the fit is wildly
+off it is still an actual variety formula and remains the source for the side
+curves.</p>
+<h2 id="2-candidate-families-deterministic-grids">2 · Candidate families (deterministic grids)</h2>
+<table>
+<thead>
+<tr>
+<th>family id</th>
+<th>kind</th>
+<th>formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cusp-potential</code></td>
+<td>catastrophe A3</td>
+<td><code>V(u) = u⁴/4 + a u²/2 + b u</code>, <code>a,b ∈ {−4,−2,−1,0,1,2,4}</code></td>
+</tr>
+<tr>
+<td><code>cusp-manifold</code></td>
+<td>catastrophe cusp manifold</td>
+<td><code>a = −1 + 2s</code>, <code>z = z₁ s</code>, <code>b = z³ − a z</code>, Möbius <code>s = k u/(1+(k−1)u)</code>, <code>k ∈ {¼,½,1,2,4,8}</code>, <code>z₁ ∈ {1.2,2,3}</code></td>
+</tr>
+<tr>
+<td><code>fold-potential</code></td>
+<td>catastrophe A2</td>
+<td><code>V(u) = u³/3 + a u</code>, <code>a ∈ {−3,−2,−1,−½,0,½,1,2,3}</code></td>
+</tr>
+<tr>
+<td><code>bimodal-map</code></td>
+<td>chaos</td>
+<td><code>f_r(x) = r x(1−x)((x−c)²+¼)/(1+x²/5)</code>, <code>r ∈ {2…9}</code>, <code>c ∈ {¼,½,¾}</code></td>
+</tr>
+<tr>
+<td><code>torus-map</code></td>
+<td>chaos</td>
+<td><code>v(u) = u + 1/3 − K u(1−u)(1−2u)/(1+4u(1−u))</code>, <code>K ∈ {−4…4}</code> in half steps</td>
+</tr>
+<tr>
+<td><code>logistic-graph</code></td>
+<td>chaos</td>
+<td><code>f_r(x) = r x(1−x)</code>, <code>r ∈ {2.8,3,3.2,3.5,3.8,4}</code></td>
+</tr>
+</tbody>
+</table>
+<p>No random numbers, no trigonometric fitting, no gradient approximation. A
+family can be added later (for example Shilnikov spiral-loop) by adding its
+formula, parameter candidate grid and side-perturbation direction; the fit
+interface stays the same.</p>
+<h2 id="3-fit-algorithm">3 · Fit algorithm</h2>
+<ol>
+<li>Resample the target path by arc length to <code>samples</code> points (default 65).</li>
+<li>Normalise target and candidate model samples to their own bounding boxes
+   <code>[0,1]²</code>.</li>
+<li>Compare pointwise RMS in the unit box; allow either model direction
+   (<code>forward</code> or <code>reversed</code>) and keep the smallest RMS. The rest of the fit uses
+   the same affine bbox mapping from model to target coordinates, so the grey
+   formula is drawn in the target's own coordinates.</li>
+<li>Return <code>VarietyFit</code>: family id/name/kind, general formula, formula with fitted
+   parameters, params, <code>residual</code>, <code>reversed</code>, widths, side params, grey points,
+   left/right side points and warnings.</li>
+</ol>
+<p>Exact-fit checks: a target sampled from <code>V(u)=u⁴/4−u²/2</code> recovers
+<code>cusp-potential</code> with <code>a=−1, b=0</code> and residual under 1e-3; a target sampled from
+<code>3.5x(1−x)</code> recovers <code>logistic-graph</code> with residual under 1e-3.</p>
+<h2 id="4-companion-curves-and-widths">4 · Companion curves and widths</h2>
+<p><code>leftWidth</code> and <code>rightWidth</code> are independent non-negative model-unit widths
+(default <code>0.5</code> each). For each side:</p>
+<ol>
+<li>Build the unit perturbation direction from the family's own <code>perturb</code>
+   function (<code>sign = +1</code> for left, <code>−1</code> for right): e.g., cusp potential changes
+   <code>a</code> and <code>b</code>, cusp manifold changes <code>k</code> and <code>z₁</code>, fold potential changes <code>a</code>,
+   bimodal changes <code>r</code> and <code>c</code>, torus map changes <code>K</code>, logistic graph changes
+   <code>r</code>.</li>
+<li>Interpolate parameters from the main fit toward that perturbed point and
+   bisect the scalar until the average nearest distance of the mapped side curve
+   from the grey formula curve equals the requested width in model units. This
+   keeps the requested width as a real width, while the shape difference and
+   varying separation along the curve come from the formula's parameter
+   sensitivity — character inherited from the formula, not an exact parallel
+   offset.</li>
+<li>The same fitted formula string and bbox mapping are used for the main grey
+   path and both sides; only parameters change. Side curves are sampled points,
+   converted to line ops for the SVG/intersection check.</li>
+</ol>
+<p>Intersections of left/right sides with the main turtle path and with each other
+are counted as problems and listed behind the Show problems button. Collisions
+are allowed; they are never hidden.</p>
+<h2 id="5-integration">5 · Integration</h2>
+<ul>
+<li><code>app/src/lib/turtle-path.ts</code> calls <code>solveVarietyCurve(turtleSamplePoints(curve),
+  { leftWidth, rightWidth })</code> for every valid build; <code>TurtleBuildResult</code> carries
+  <code>varietyFit</code> and formula-derived <code>companions</code> (<code>law: "variety-formula"</code>).</li>
+<li><code>app/src/lib/turtle-svg.ts</code> draws the grey fitted formula path
+  (<code>data-role="turtle-variety-fit"</code>, <code>turtle-variety-fit-path</code>) behind the main
+  curve and companion sides; the subtitle names family and residual.</li>
+<li><code>/variety-turtle/</code> shows <code>left side width</code> and <code>right side width</code> inputs, the
+  fitted formula text and residual, and includes left/right params and fit
+  summary in the JSON/API record (<code>/api/turtle-curves/</code>).</li>
+<li>The grey fitted formula is drawn as a cubic Catmull-Rom interpolation through
+  its sampled points (the page's existing cubic interpolation style), behind the
+  main curve.</li>
+</ul>
+<h2 id="6-guards">6 · Guards</h2>
+<p><code>tests/js/turtle.test.ts</code> checks:</p>
+<ul>
+<li>exact cusp potential and logistic graph targets find those families with tiny
+  residual;</li>
+<li>the turtle example carries a non-null <code>varietyFit</code> with residual &lt; 0.5, sides
+  with <code>law: "variety-formula"</code>, left/right params both differ from the main
+  params, and grey points exist;</li>
+<li>changing <code>leftWidth</code> and <code>rightWidth</code> changes their side points, left and
+  right differ, and both sides keep the same fitted formula string;</li>
+<li>SVG has <code>turtle-variety-fit</code> and <code>turtle-variety-fit-path</code>; JSON record has
+  <code>companions.leftWidth/rightWidth/familyId/residual</code> and <code>varietyFit</code>;</li>
+<li><code>/variety-turtle/</code> browser check changes the left width input, sees the
+  companion curve path redraw and the fit readout update, and verifies save/load
+  retains both widths and the fitted family.</li>
+</ul>
+<p class="note">Generated from <code>state/SPEC-variety-solver-int.md</code> by <code>scripts/spec_page.py</code>. Edit the markdown, not this page.</p>
+</main>
+<script>
+  (function () {
+    var steps = [0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2];
+    var key = "curve-lab:type-scale";
+    function read() { try { var v = Number(localStorage.getItem(key)); return Number.isFinite(v) && v >= 0.5 && v <= 2.5 ? v : 1; } catch (e) { return 1; } }
+    function apply(s) {
+      document.documentElement.style.setProperty("--type-scale", String(s));
+      for (var el of document.querySelectorAll("[data-type-readout]")) el.textContent = Math.round(s * 100) + "%";
+      try { localStorage.setItem(key, String(s)); } catch (e) {}
+    }
+    var scale = read(); apply(scale);
+    for (var b of document.querySelectorAll("[data-type-step]")) b.addEventListener("click", function () {
+      var dir = Number(this.dataset.typeStep) || 1;
+      var list = dir > 0 ? steps : steps.slice().reverse();
+      var found = list.find(function (v) { return dir > 0 ? v > scale + 0.001 : v < scale - 0.001; });
+      if (found) { scale = found; apply(scale); }
+    });
+    for (var r of document.querySelectorAll("[data-type-reset]")) r.addEventListener("click", function () { scale = 1; apply(scale); });
+  })();
+</script>
+</body>
+</html>

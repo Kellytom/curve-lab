@@ -3,7 +3,8 @@
  * companion sides, x-axis datum, lead-in/end flourishes and problem markers.
  */
 
-import { num, qLabel, type Qa } from "./exact-rational.ts";
+import { num, type Qa } from "./exact-rational.ts";
+import { catmullRomD } from "./svg.ts";
 import {
   type ArcOp,
   type Companions,
@@ -143,11 +144,19 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
   for (const problem of result.problems) {
     if (problem.point) points.push(problem.point);
   }
+  const fit = result.varietyFit;
+  if (fit) for (const point of fit.greyPoints) points.push(point);
   const m = mapping(points);
   const mainOps = curve.primitives.map((primitive) => primitive.op);
   const mainPath = mappedPath(mainOps, m);
   const leftPath = mappedPath(companions.left, m);
   const rightPath = mappedPath(companions.right, m);
+  const greyPath = fit
+    ? catmullRomD(
+        fit.greyPoints.map(([x, y]) => [m.px(x), m.py(y)] as CurvePoint),
+        2,
+      )
+    : "";
   const title = options.title ?? "Turtle high-level curve · main 2 pt + companion sides 1 pt";
   const xAxisY = m.py(0);
   const xStart = m.px(
@@ -187,11 +196,12 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${title}" data-role="turtle-figure">
   <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
   <text x="64" y="26" font-family="Georgia, serif" font-size="17" font-weight="600" fill="${INK}">Fig. T1 · ${title}</text>
-  <text x="64" y="43" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#555555">${tierText} · companion offset-band ±${qLabel(companions.width)} · ${result.problems.length} problem${result.problems.length === 1 ? "" : "s"}</text>
+  <text x="64" y="43" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#555555">${tierText} · grey fit: ${fit ? `${fit.familyId} (residual ${fit.residual.toFixed(3)})` : "none"} · side widths L ${fmt(companions.leftWidth)} / R ${fmt(companions.rightWidth)} · ${result.problems.length} problem${result.problems.length === 1 ? "" : "s"}</text>
   <line x1="${fmt(xStart)}" y1="${fmt(xAxisY)}" x2="${fmt(xEnd)}" y2="${fmt(xAxisY)}" stroke="${AXIS}" stroke-width="1" stroke-dasharray="5 4" data-role="turtle-x-axis"/>
   <text x="${fmt(xEnd)}" y="${fmt(xAxisY - 8)}" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="${AXIS}">x-axis baseline (y = 0)</text>
   <line x1="${fmt(origin.x)}" y1="${fmt(m.py(Math.max(...points.map((p) => p[1])) + 0.5))}" x2="${fmt(origin.x)}" y2="${fmt(m.py(Math.min(...points.map((p) => p[1])) - 0.5))}" stroke="${AXIS}" stroke-width="0.7" opacity="0.5" data-role="turtle-y-axis"/>
-  <g data-role="turtle-companions" fill="none" stroke="${SIDE_INK}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-width="${qLabel(companions.width)}">
+  ${fit ? `<g data-role="turtle-variety-fit" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><title>grey rough fit: ${fit.formulaWithParams}</title><path d="${greyPath}" data-role="turtle-variety-fit-path"/></g>` : ""}
+  <g data-role="turtle-companions" fill="none" stroke="${SIDE_INK}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-left-width="${fmt(companions.leftWidth)}" data-right-width="${fmt(companions.rightWidth)}">
     <path d="${leftPath}" data-role="turtle-companion-left"/>
     <path d="${rightPath}" data-role="turtle-companion-right"/>
   </g>
@@ -212,6 +222,6 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
   <g data-role="turtle-problems" fill="${FLAG}">
     ${problemMarkup}
   </g>
-  <text x="64" y="${H - 20}" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#555555">main curve 2 pt · companion sides 1 pt · corners stay on this curve · entry/exit flourishes styled like serifs or handwriting</text>
+  <text x="64" y="${H - 20}" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#555555">main 2 pt · formula sides 1 pt · grey = rough variety fit · same curve across corners · serif/handwriting ends</text>
 </svg>`;
 }

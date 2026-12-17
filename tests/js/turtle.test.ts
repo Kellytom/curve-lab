@@ -21,6 +21,7 @@ import {
   turtleRecordPayload,
 } from "../../app/src/lib/turtle-path.ts";
 import { turtleSvg } from "../../app/src/lib/turtle-svg.ts";
+import { solveVarietyCurve } from "../../app/src/lib/variety-solver.ts";
 import {
   analyseCompound,
   analyseCubicChain,
@@ -86,10 +87,49 @@ test("the worked example is one high-level curve with internal corners and close
   assert.equal(result.curve.tier, "rational");
   assert.ok(result.curve.approxAngles, "80° / 280° / 15° are rational-table approximations of degrees");
   assert.ok(result.companions.left.length > 0 && result.companions.right.length > 0);
-  assert.ok(result.companions.joins.some((join) => join.kind === "round"));
-  assert.ok(result.companions.joins.some((join) => join.kind === "bevel"));
-  assert.ok(result.problems.some((problem) => problem.kind === "companion-arc-collapse"));
+  assert.equal(result.companions.law, "variety-formula");
+  assert.ok(result.varietyFit, "a real variety formula is fitted over the whole path");
+  assert.equal(result.companions.familyId, result.varietyFit?.familyId);
+  assert.ok((result.varietyFit?.residual ?? 1) < 0.5, "the rough fit has a measured residual");
+  assert.equal(result.companions.leftWidth, 0.5);
+  assert.equal(result.companions.rightWidth, 0.5);
+  assert.notDeepEqual(result.companions.leftParams, result.varietyFit?.params);
+  assert.notDeepEqual(result.companions.rightParams, result.varietyFit?.params);
+  assert.ok(result.varietyFit!.greyPoints.length > 2);
   assert.ok(result.companions.intersections >= 1, "crossings are reported, not hidden");
+});
+
+test("the variety solver fits actual catastrophe/chaos formulas and drives both side widths", () => {
+  const cuspTarget = Array.from({ length: 80 }, (_, i) => {
+    const u = -1 + (2 * i) / 79;
+    return [u, u ** 4 / 4 - (u * u) / 2] as [number, number];
+  });
+  const cusp = solveVarietyCurve(cuspTarget, { leftWidth: 0.25, rightWidth: 0.75 });
+  assert.ok(cusp);
+  assert.equal(cusp.familyId, "cusp-potential");
+  assert.ok(cusp.residual < 1e-3, `exact cusp potential has residual ${cusp.residual}`);
+  assert.equal(cusp.params.a, -1);
+  assert.equal(cusp.params.b, 0);
+
+  const logisticTarget = Array.from({ length: 80 }, (_, i) => {
+    const x = i / 79;
+    return [x, 3.5 * x * (1 - x)] as [number, number];
+  });
+  const logistic = solveVarietyCurve(logisticTarget);
+  assert.ok(logistic);
+  assert.equal(logistic.familyId, "logistic-graph");
+  assert.ok(logistic.residual < 1e-3, `exact logistic graph has residual ${logistic.residual}`);
+
+  const example = buildTurtle(TURTLE_EXAMPLE_SCRIPT);
+  assert.ok(example.varietyFit);
+  const wide = buildTurtle(TURTLE_EXAMPLE_SCRIPT, { leftWidth: 0.25, rightWidth: 0.75 });
+  assert.ok(wide.varietyFit);
+  assert.notDeepEqual(wide.varietyFit!.leftPoints, example.varietyFit!.leftPoints);
+  assert.notDeepEqual(wide.varietyFit!.rightPoints, example.varietyFit!.rightPoints);
+  assert.notDeepEqual(wide.varietyFit!.leftPoints, wide.varietyFit!.rightPoints);
+  assert.equal(wide.varietyFit!.leftWidth, 0.25);
+  assert.equal(wide.varietyFit!.rightWidth, 0.75);
+  assert.equal(wide.varietyFit!.formula, example.varietyFit!.formula, "sides use the same fitted formula");
 });
 
 test("cardinal straight moves and rational 3-4-5 turns stay on the integer lattice", () => {
@@ -331,7 +371,9 @@ test("the SVG and JSON record expose the high-level curve, companion controls ho
   assert.match(svg, /data-role="turtle-companion-right"/);
   assert.match(svg, /<g data-role="turtle-main"[^>]*stroke-width="2"/);
   assert.match(svg, /<path d="[^"]+" data-role="turtle-main-path"/);
-  assert.match(svg, /<g data-role="turtle-companions"[^>]*stroke-width="1"/);
+  assert.match(svg, /data-role="turtle-companions"[^>]*stroke-width="1"/);
+  assert.match(svg, /data-role="turtle-variety-fit"/);
+  assert.match(svg, /data-role="turtle-variety-fit-path"/);
   assert.match(svg, /data-role="turtle-x-axis"/);
   assert.match(svg, /data-role="turtle-lead-in-flourish"/);
   assert.match(svg, /data-role="turtle-end-flourish"/);
@@ -348,6 +390,9 @@ test("the SVG and JSON record expose the high-level curve, companion controls ho
   assert.ok(record.highLevel?.corners);
   assert.equal(record.highLevel?.end.closed, true);
   assert.ok(record.companions && record.companions.intersections >= 1);
+  assert.equal(record.companions?.law, "variety-formula");
+  assert.equal(record.companions?.familyId, record.varietyFit?.familyId);
+  assert.ok(record.varietyFit && record.varietyFit.residual >= 0);
   assert.equal(record.analysis?.method, "sampled");
   assert.ok(Number(record.analysis?.length) > 0);
 });

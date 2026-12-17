@@ -7,8 +7,8 @@
  * A requested degree value chooses the nearest rational unit direction; the
  * geometry stays exact rational and the degree readout is labelled approximate.
  * Corners are internal events on the single high-level curve. Companion sides
- * come from an offset-band law over that whole curve and report collisions and
- * other problems instead of hiding them.
+ * come from a fitted catastrophe/chaos variety formula with its parameters
+ * varied by the left/right widths; collisions are reported as problems.
  */
 
 import { q, qadd, qsub, qmul, qdiv, qneg, num, rat, qLabel, type Qa } from "./exact-rational.ts";
@@ -20,6 +20,7 @@ import {
   type PathAnalysisOptions,
   type PathPiece,
 } from "./path-analysis.ts";
+import { solveVarietyCurve, toRationalPoint, type FitPoint, type VarietyFit } from "./variety-solver.ts";
 import {
   TURTLE_TABLE_VERSION,
   parseTurtleScript,
@@ -33,7 +34,8 @@ import {
   type TurnSide,
 } from "./turtle-commands.ts";
 
-export const TURTLE_COMPANION_WIDTH = rat(1);
+export const TURTLE_LEFT_WIDTH = 0.5;
+export const TURTLE_RIGHT_WIDTH = 0.5;
 const CIRCLE_MAX_HYPOTENUSE = 1200;
 
 export interface QPoint {
@@ -125,8 +127,17 @@ export interface HighLevelCurve {
 }
 
 export interface Companions {
-  law: "offset-band";
-  width: Qa;
+  law: "variety-formula";
+  familyId: string;
+  familyName: string;
+  formula: string;
+  formulaWithParams: string;
+  params: Record<string, number>;
+  residual: number;
+  leftWidth: number;
+  rightWidth: number;
+  leftParams: Record<string, number>;
+  rightParams: Record<string, number>;
   left: PathOp[];
   right: PathOp[];
   joins: Array<{ side: TurnSide; at: QPoint; kind: "round" | "bevel" }>;
@@ -140,6 +151,7 @@ export interface TurtleBuildResult {
   lines: TurtleLine[];
   curve?: HighLevelCurve;
   companions?: Companions;
+  varietyFit?: VarietyFit;
   problems: TurtleProblem[];
   analysis?: PathAnalysis;
   tableVersion: string;
@@ -300,7 +312,12 @@ interface BuildState {
 
 export function buildTurtle(
   script: string,
-  options: { width?: Qa; family?: string } = {},
+  options: {
+    width?: Qa;
+    leftWidth?: number;
+    rightWidth?: number;
+    family?: string;
+  } = {},
 ): TurtleBuildResult {
   const parsed: ParseResult = parseTurtleScript(script);
   const errors = [...parsed.errors];
@@ -681,7 +698,13 @@ export function buildTurtle(
     approxAngles: state.approxAngles,
     bounds,
   };
-  const companions = buildCompanions(curve, options.width ?? TURTLE_COMPANION_WIDTH);
+  const leftWidth =
+    options.leftWidth ?? (options.width !== undefined ? num(options.width) : TURTLE_LEFT_WIDTH);
+  const rightWidth =
+    options.rightWidth ?? (options.width !== undefined ? num(options.width) : TURTLE_RIGHT_WIDTH);
+  const targetPoints = turtleSamplePoints(curve);
+  const varietyFit = solveVarietyCurve(targetPoints, { leftWidth, rightWidth }) ?? undefined;
+  const companions = buildCompanions(curve, leftWidth, rightWidth, varietyFit);
   const analysis = analyseTurtleCurve(curve);
   return {
     ok: true,
@@ -689,10 +712,30 @@ export function buildTurtle(
     lines,
     curve,
     companions,
+    varietyFit,
     problems: companions.problems,
     analysis,
     tableVersion: TURTLE_TABLE_VERSION,
   };
+}
+
+/** sampled points of the main high-level curve (lines exact, arcs rational-direction sampled) */
+export function turtleSamplePoints(curve: HighLevelCurve): FitPoint[] {
+  const out: FitPoint[] = [];
+  const push = (point: FitPoint): void => {
+    const last = out[out.length - 1];
+    if (last && Math.hypot(point[0] - last[0], point[1] - last[1]) < 1e-9) return;
+    out.push(point);
+  };
+  for (const primitive of curve.primitives) {
+    if (primitive.kind === "line") {
+      push([num(primitive.start.x), num(primitive.start.y)]);
+      push([num(primitive.end.x), num(primitive.end.y)]);
+    } else {
+      for (const point of pathOpPolyline(primitive.op, 24)) push(point);
+    }
+  }
+  return out;
 }
 
 /** pieces of the main high-level curve for the generic curve-shape analyser */
@@ -761,101 +804,8 @@ function computeBounds(primitives: TurtlePrimitive[]): {
 }
 
 /* ------------------------------------------------------------------ */
-/* Companion curves over the whole high-level curve                    */
+/* Companion curves from the fitted variety formula                   */
 /* ------------------------------------------------------------------ */
-
-function offsetPoint(point: QPoint, dir: Dir, side: TurnSide, width: Qa): QPoint {
-  const normal = leftNormal(dir);
-  const sign = side === "left" ? 1n : -1n;
-  return {
-    x: qadd(point.x, qmul(qmul(q(sign), width), normal.x)),
-    y: qadd(point.y, qmul(qmul(q(sign), width), normal.y)),
-  };
-}
-
-function buildSide(
-  curve: HighLevelCurve,
-  width: Qa,
-  side: TurnSide,
-): {
-  ops: PathOp[];
-  joins: Array<{ side: TurnSide; at: QPoint; kind: "round" | "bevel" }>;
-  problems: TurtleProblem[];
-} {
-  const ops: PathOp[] = [];
-  const joins: Array<{ side: TurnSide; at: QPoint; kind: "round" | "bevel" }> = [];
-  const problems: TurtleProblem[] = [];
-  const sideSign = side === "left" ? 1 : -1;
-  let prevEnd: QPoint | null = null;
-  let prevDir: Dir | null = null;
-  let prevPoint: QPoint | null = null;
-
-  for (const primitive of curve.primitives) {
-    const mainStart = primitive.start;
-    const mainEnd = primitive.end;
-    const startDir = primitive.startDir;
-    const endDir = primitive.endDir;
-    const offsetStart = offsetPoint(mainStart, startDir, side, width);
-    const offsetEnd = offsetPoint(mainEnd, endDir, side, width);
-
-    if (prevEnd && prevPoint && prevDir) {
-      if (!samePoint(prevEnd, offsetStart)) {
-        const cornerCross = crossQ(prevDir, startDir);
-        const cornerSideSign = cornerCross.n > 0n ? 1 : cornerCross.n < 0n ? -1 : 0;
-        const cornerSide: TurnSide = cornerSideSign >= 0 ? "left" : "right";
-        const isOuter = sideSign !== cornerSideSign;
-        if (cornerSideSign !== 0 && isOuter) {
-          const joinRadius = width;
-          const joinOp: ArcOp = {
-            kind: "arc",
-            start: prevEnd,
-            end: offsetStart,
-            center: prevPoint,
-            radius: joinRadius,
-            side: cornerSide,
-            large: false,
-          };
-          ops.push(joinOp);
-          joins.push({ side, at: prevPoint, kind: "round" });
-        } else {
-          ops.push({ kind: "line", start: prevEnd, end: offsetStart });
-          joins.push({ side, at: prevPoint, kind: "bevel" });
-        }
-      }
-    }
-
-    if (primitive.kind === "line") {
-      ops.push({ kind: "line", start: offsetStart, end: offsetEnd });
-    } else if (primitive.arc) {
-      const arc = primitive.arc;
-      const turnSign = arc.side === "left" ? 1 : -1;
-      const radiusSide = qsub(arc.radius, qmul(q(BigInt(turnSign * sideSign)), width));
-      if (radiusSide.n <= 0n) {
-        problems.push({
-          kind: "companion-arc-collapse",
-          line: primitive.line,
-          message: `${side} companion arc radius ${qLabel(radiusSide)} ≤ 0 on line ${primitive.line}; drawn as a chord`,
-          point: [num(arc.center.x), num(arc.center.y)],
-        });
-        ops.push({ kind: "line", start: offsetStart, end: offsetEnd });
-      } else {
-        ops.push({
-          kind: "arc",
-          start: offsetStart,
-          end: offsetEnd,
-          center: arc.center,
-          radius: radiusSide,
-          side: arc.side,
-          large: arc.large,
-        });
-      }
-    }
-    prevEnd = offsetEnd;
-    prevDir = endDir;
-    prevPoint = mainEnd;
-  }
-  return { ops, joins, problems };
-}
 
 /** sample a path op into a rational-direction polyline for bounds and intersection checks */
 export function pathOpPolyline(op: PathOp, segments = 16): CurvePoint[] {
@@ -893,34 +843,51 @@ export function pathOpPolyline(op: PathOp, segments = 16): CurvePoint[] {
 
 const headingDegreesRaw = (x: number, y: number): number => normDegrees((Math.atan2(y, x) * 180) / Math.PI);
 
-function intersectsOps(a: PathOp[], b: PathOp[]): CurvePoint[] {
-  const all: CurvePoint[] = [];
-  const seen = new Set<string>();
-  for (const opA of a) {
-    const pa = pathOpPolyline(opA);
-    for (const opB of b) {
-      const pb = pathOpPolyline(opB);
-      for (const hit of pathIntersections(pa, pb)) {
-        const key = `${Math.round(hit[0] * 1000)},${Math.round(hit[1] * 1000)}`;
-        if (!seen.has(key)) {
-          seen.add(key);
-          all.push(hit);
-        }
-      }
-    }
+function pointsToOps(points: FitPoint[]): PathOp[] {
+  const ops: PathOp[] = [];
+  for (let i = 1; i < points.length; i += 1) {
+    const a = toRationalPoint(points[i - 1]);
+    const b = toRationalPoint(points[i]);
+    if (a.x.n === b.x.n && a.x.d === b.x.d && a.y.n === b.y.n && a.y.d === b.y.d) continue;
+    ops.push({ kind: "line", start: a, end: b });
   }
-  return all;
+  return ops;
 }
 
-export function buildCompanions(curve: HighLevelCurve, width: Qa = TURTLE_COMPANION_WIDTH): Companions {
-  const leftSide = buildSide(curve, width, "left");
-  const rightSide = buildSide(curve, width, "right");
-  const problems: TurtleProblem[] = [...leftSide.problems, ...rightSide.problems];
-  const mainOps = curve.primitives.map((primitive) => primitive.op);
-  const crossMainLeft = intersectsOps(mainOps, leftSide.ops);
-  const crossMainRight = intersectsOps(mainOps, rightSide.ops);
-  const crossSides = intersectsOps(leftSide.ops, rightSide.ops);
-  const countPoints = (points: CurvePoint[], kind: string, message: string): void => {
+export function buildCompanions(
+  curve: HighLevelCurve,
+  leftWidth: number = TURTLE_LEFT_WIDTH,
+  rightWidth: number = TURTLE_RIGHT_WIDTH,
+  fit?: VarietyFit,
+): Companions {
+  if (!fit) {
+    return {
+      law: "variety-formula",
+      familyId: "none",
+      familyName: "no fit",
+      formula: "",
+      formulaWithParams: "",
+      params: {},
+      residual: 1,
+      leftWidth,
+      rightWidth,
+      leftParams: {},
+      rightParams: {},
+      left: [],
+      right: [],
+      joins: [],
+      problems: [{ kind: "variety-fit", message: "no variety formula fit for this curve" }],
+      intersections: 0,
+    };
+  }
+  const mainPoints = turtleSamplePoints(curve);
+  const leftOps = pointsToOps(fit.leftPoints);
+  const rightOps = pointsToOps(fit.rightPoints);
+  const problems: TurtleProblem[] = [];
+  for (const warning of fit.warnings) {
+    problems.push({ kind: "variety-fit-warning", message: warning });
+  }
+  const countPoints = (points: CurvePoint[], kind: string, message: string): number => {
     for (const point of points) {
       problems.push({
         kind,
@@ -928,18 +895,36 @@ export function buildCompanions(curve: HighLevelCurve, width: Qa = TURTLE_COMPAN
         point,
       });
     }
+    return points.length;
   };
-  countPoints(crossMainLeft, "main-left-crossing", "left companion crosses the main curve");
-  countPoints(crossMainRight, "main-right-crossing", "right companion crosses the main curve");
-  countPoints(crossSides, "left-right-crossing", "left and right companions cross");
+  const crossMainLeft = pathIntersections(mainPoints, fit.leftPoints);
+  const crossMainRight = pathIntersections(mainPoints, fit.rightPoints);
+  const crossSides = pathIntersections(fit.leftPoints, fit.rightPoints);
+  let intersections = 0;
+  intersections += countPoints(crossMainLeft, "main-left-crossing", "left companion crosses the main curve");
+  intersections += countPoints(
+    crossMainRight,
+    "main-right-crossing",
+    "right companion crosses the main curve",
+  );
+  intersections += countPoints(crossSides, "left-right-crossing", "left and right companions cross");
   return {
-    law: "offset-band",
-    width,
-    left: leftSide.ops,
-    right: rightSide.ops,
-    joins: [...leftSide.joins, ...rightSide.joins],
+    law: "variety-formula",
+    familyId: fit.familyId,
+    familyName: fit.familyName,
+    formula: fit.formula,
+    formulaWithParams: fit.formulaWithParams,
+    params: fit.params,
+    residual: fit.residual,
+    leftWidth: fit.leftWidth,
+    rightWidth: fit.rightWidth,
+    leftParams: fit.leftParams,
+    rightParams: fit.rightParams,
+    left: leftOps,
+    right: rightOps,
+    joins: [],
     problems,
-    intersections: crossMainLeft.length + crossMainRight.length + crossSides.length,
+    intersections,
   };
 }
 
@@ -982,12 +967,38 @@ export function turtleRecordPayload(result: TurtleBuildResult, extra: Record<str
     companions: result.companions
       ? {
           law: result.companions.law,
-          width: qLabel(result.companions.width),
+          familyId: result.companions.familyId,
+          familyName: result.companions.familyName,
+          formula: result.companions.formula,
+          formulaWithParams: result.companions.formulaWithParams,
+          params: result.companions.params,
+          residual: result.companions.residual,
+          leftWidth: result.companions.leftWidth,
+          rightWidth: result.companions.rightWidth,
+          leftParams: result.companions.leftParams,
+          rightParams: result.companions.rightParams,
           leftOps: result.companions.left.length,
           rightOps: result.companions.right.length,
           joins: result.companions.joins.length,
           intersections: result.companions.intersections,
           problems: result.companions.problems,
+        }
+      : null,
+    varietyFit: result.varietyFit
+      ? {
+          familyId: result.varietyFit.familyId,
+          familyName: result.varietyFit.familyName,
+          kind: result.varietyFit.kind,
+          formula: result.varietyFit.formula,
+          formulaWithParams: result.varietyFit.formulaWithParams,
+          params: result.varietyFit.params,
+          residual: result.varietyFit.residual,
+          reversed: result.varietyFit.reversed,
+          leftWidth: result.varietyFit.leftWidth,
+          rightWidth: result.varietyFit.rightWidth,
+          leftParams: result.varietyFit.leftParams,
+          rightParams: result.varietyFit.rightParams,
+          warnings: result.varietyFit.warnings,
         }
       : null,
     analysis: result.analysis ?? null,

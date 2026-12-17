@@ -101,7 +101,7 @@ function readoutMarkup(result: TurtleBuildResult): string {
     <p><strong>primitives:</strong> ${curve.primitives.length} (${curve.primitives.filter((p) => p.kind === "arc").length} arcs, ${curve.primitives.filter((p) => p.kind === "line").length} straights) · total length ${totalLength.toFixed(3)}</p>
     <p><strong>internal corners:</strong> ${cornerText}</p>
     <p><strong>tier:</strong> ${curve.tier === "integer" ? "integer lattice" : "exact rational fractions"}${curve.approxAngles ? " · degree labels approximated using rational circle points" : ""}</p>
-    <p><strong>companions:</strong> ${comp.law}, width ±${qLabel(comp.width)} · left ${comp.left.length} ops · right ${comp.right.length} ops · ${comp.intersections} crossing${comp.intersections === 1 ? "" : "s"} · joins: ${comp.joins.map((join) => `${join.side} ${join.kind}`).join(", ") || "none"}</p>
+    <p><strong>companions:</strong> ${comp.law}, ${comp.familyId} (${comp.formulaWithParams}) · residual ${comp.residual.toFixed(4)} · widths L ${comp.leftWidth} / R ${comp.rightWidth} · left ${comp.left.length} ops · right ${comp.right.length} ops · ${comp.intersections} crossing${comp.intersections === 1 ? "" : "s"}</p>
     ${analysisText}`;
 }
 
@@ -112,12 +112,20 @@ function problemsMarkup(result: TurtleBuildResult): string {
     .join("");
 }
 
+function currentWidth(inputId: string, fallback = 0.5): number {
+  const input = $<HTMLInputElement>(inputId);
+  const value = Number(input?.value);
+  return Number.isFinite(value) && value >= 0 ? value : fallback;
+}
+
 function render(): void {
   const area = $<HTMLTextAreaElement>("turtle-script");
   if (!area) return;
   const script = area.value;
   updateLineNumbers(script);
-  const result = buildTurtle(script);
+  const leftWidth = currentWidth("turtle-left-width");
+  const rightWidth = currentWidth("turtle-right-width");
+  const result = buildTurtle(script, { leftWidth, rightWidth });
   state.result = result;
   const figure = $("turtle-figure");
   const status = $("turtle-status");
@@ -125,6 +133,12 @@ function render(): void {
   const readout = $("turtle-readout");
   const problemsList = $("turtle-problems-list");
   const json = $("turtle-json");
+  const fitInfo = $("turtle-fit-info");
+  if (fitInfo) {
+    fitInfo.textContent = result.varietyFit
+      ? `grey fit: ${result.varietyFit.familyName} — ${result.varietyFit.formulaWithParams} · residual ${result.varietyFit.residual.toFixed(4)} · left width ${result.varietyFit.leftWidth} / right width ${result.varietyFit.rightWidth}`
+      : "no variety formula fit";
+  }
   if (!result.ok) {
     if (figure) {
       figure.innerHTML = `<p class="turtle-empty">script has ${result.errors.length} error${result.errors.length === 1 ? "" : "s"} — nothing drawn. Check the numbered errors beside the editor.</p>`;
@@ -187,7 +201,7 @@ function syncPointSelection(): void {
       const selected = circle.getAttribute("data-point-id") === state.selectedPointId;
       if (selected) circle.setAttribute("data-selected", "true");
       else circle.removeAttribute("data-selected");
-      circle.setAttribute("r", selected ? "5" : "3.2");
+      circle.setAttribute("r", "3.2");
     });
   }
   const info = $("turtle-point-info");
@@ -369,10 +383,25 @@ function scriptListeners(): void {
   area?.addEventListener("scroll", () => updateLineNumbers(area.value));
 
   $("turtle-figure")?.addEventListener("click", (event) => {
-    const target = event.target as Element | null;
-    const circle = target?.closest?.('[data-role="turtle-point"]');
-    if (!circle) return;
-    const id = circle.getAttribute("data-point-id");
+    const circles = [
+      ...document.querySelectorAll<SVGCircleElement>('#turtle-figure [data-role="turtle-point"]'),
+    ];
+    if (!circles.length) return;
+    const mouse = event as MouseEvent;
+    let nearest: SVGCircleElement | null = null;
+    let nearestDistance = Infinity;
+    for (const circle of circles) {
+      const rect = circle.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const distance = Math.hypot(mouse.clientX - cx, mouse.clientY - cy);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearest = circle;
+      }
+    }
+    if (!nearest || nearestDistance > 28) return;
+    const id = nearest.getAttribute("data-point-id");
     if (!id) return;
     state.selectedPointId = id;
     setPointMessage("");
@@ -390,12 +419,17 @@ function scriptListeners(): void {
     syncPointSelection();
   });
   for (const id of [
+    "turtle-left-width",
+    "turtle-right-width",
     "turtle-point-radius",
     "turtle-point-heading",
     "turtle-point-side",
     "turtle-point-length",
   ]) {
-    $(id)?.addEventListener("change", applyPointInputs);
+    $(id)?.addEventListener(
+      "change",
+      id.startsWith("turtle-left") || id.startsWith("turtle-right") ? render : applyPointInputs,
+    );
   }
   window.addEventListener("keydown", (event) => {
     if (!state.selectedPointId) return;
@@ -459,6 +493,8 @@ function scriptListeners(): void {
   $("turtle-save")?.addEventListener("click", async () => {
     const name = ($<HTMLInputElement>("turtle-name")?.value ?? "").trim();
     const script = area?.value ?? "";
+    const leftWidth = currentWidth("turtle-left-width");
+    const rightWidth = currentWidth("turtle-right-width");
     if (!name) {
       setMessage("type a name before saving");
       return;
@@ -467,7 +503,7 @@ function scriptListeners(): void {
       const response = await fetch("/api/turtle-curves/", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name, script, sourceSentence: state.sourceSentence }),
+        body: JSON.stringify({ name, script, sourceSentence: state.sourceSentence, leftWidth, rightWidth }),
       });
       const data = (await response.json()) as { uid?: string; error?: string };
       if (!response.ok) {
@@ -496,6 +532,11 @@ function scriptListeners(): void {
     }
     const name = $<HTMLInputElement>("turtle-name");
     if (name) name.value = String(row.name ?? "");
+    const savedCompanions = row.companions as { leftWidth?: number; rightWidth?: number } | null;
+    const leftInput = $<HTMLInputElement>("turtle-left-width");
+    const rightInput = $<HTMLInputElement>("turtle-right-width");
+    if (leftInput) leftInput.value = String(Number(savedCompanions?.leftWidth ?? 0.5));
+    if (rightInput) rightInput.value = String(Number(savedCompanions?.rightWidth ?? 0.5));
     const sentence = $<HTMLTextAreaElement>("turtle-sentence");
     state.sourceSentence = String(row.sourceSentence ?? "");
     if (sentence) sentence.value = state.sourceSentence;

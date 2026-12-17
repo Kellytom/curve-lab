@@ -58,9 +58,15 @@ for (const role of [
   "turtle-end-flourish",
   "turtle-markers",
   "turtle-problems",
+  "turtle-variety-fit",
+  "turtle-variety-fit-path",
 ]) {
   check((await page.locator(`#turtle-figure [data-role="${role}"]`).count()) >= 1, `${role} is drawn`);
 }
+check(
+  ((await page.locator("#turtle-fit-info").textContent()) ?? "").includes("grey fit:"),
+  "the grey fit is an actual variety formula with residual",
+);
 check(
   ((await page.locator("#turtle-line-numbers").textContent()) ?? "").split("\n").length === 11,
   "the script editor shows numbered lines for all 11 example lines",
@@ -103,6 +109,27 @@ check(
   "the side curves come back on the second click",
 );
 
+// Left/right width variables change the fitted formula sides
+const leftBefore = await page.locator('#turtle-figure [data-role="turtle-companion-left"]').getAttribute("d");
+await page.fill("#turtle-left-width", "0.25");
+await page.locator("#turtle-left-width").press("Tab");
+await page.waitForFunction(
+  (old) =>
+    document.querySelector('#turtle-figure [data-role="turtle-companion-left"]')?.getAttribute("d") !== old,
+  leftBefore,
+  { timeout: 10000 },
+);
+check(
+  ((await page.locator("#turtle-fit-info").textContent()) ?? "").includes("left"),
+  "the fitted-info line reports the side widths",
+);
+check(
+  ((await page.locator("#turtle-fit-info").textContent()) ?? "").includes("0.25"),
+  "changing the left width input updates the fit readout",
+);
+await page.fill("#turtle-left-width", "0.5");
+await page.locator("#turtle-left-width").press("Tab");
+
 // Show/hide problems
 check(await page.locator("#turtle-problems-panel").isHidden(), "the problems panel starts hidden");
 check(
@@ -130,7 +157,7 @@ check(
 const linePoint = page.locator(
   '#turtle-figure [data-role="turtle-point"][data-line="2"][data-point-role="end"]',
 );
-await linePoint.click();
+await linePoint.click({ force: true });
 check((await linePoint.getAttribute("data-selected")) === "true", "clicking a point selects it");
 check(
   ((await page.locator("#turtle-point-info").textContent()) ?? "").includes("selected line 2"),
@@ -147,7 +174,11 @@ check(true, "ArrowRight moves the selected line point and rewrites line 2");
 const arcPoint = page.locator(
   '#turtle-figure [data-role="turtle-point"][data-line="4"][data-point-id$="-f50"]',
 );
-await arcPoint.click();
+const arcBox = await arcPoint.boundingBox();
+check(Boolean(arcBox), "the arc midpoint has a clickable box");
+if (arcBox) {
+  await page.mouse.click(arcBox.x + arcBox.width / 2, arcBox.y + arcBox.height / 2);
+}
 check((await arcPoint.getAttribute("data-selected")) === "true", "an arc midpoint is selectable");
 const radiusBefore = await page.inputValue("#turtle-point-radius");
 await page.keyboard.press("ArrowUp");
@@ -276,7 +307,18 @@ if (uid) {
   check(api?.format === "curve-lab.turtle-curve/1", "the saved JSON record is available through the API");
   check(Array.isArray(api?.lines) && api.lines.length >= 11, "the saved JSON carries line-numbered commands");
   check(api?.highLevel?.end?.closed === true, "the saved JSON carries the closed high-level curve");
-  check(api?.companions?.law === "offset-band", "the saved JSON carries the companion data");
+  check(
+    api?.companions?.law === "variety-formula",
+    "the saved JSON carries the fitted-formula companion data",
+  );
+  check(
+    api?.companions?.leftWidth === 0.5 && api?.companions?.rightWidth === 0.5,
+    "the saved JSON carries both side widths",
+  );
+  check(
+    Boolean(api?.varietyFit?.familyId) && Number.isFinite(api?.varietyFit?.residual),
+    "the saved JSON carries the fitted variety formula",
+  );
   await page.selectOption("#turtle-saved", uid);
   await page.fill("#turtle-script", "begin\nend");
   await page.click("#turtle-load");

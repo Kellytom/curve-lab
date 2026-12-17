@@ -383,7 +383,9 @@
         "app/src/pages/api/turtle-curves.ts",
         "app/prisma/schema.prisma",
         "app/src/lib/turtle-edit.ts",
-        "app/src/lib/path-analysis.ts"
+        "app/src/lib/path-analysis.ts",
+        "app/src/lib/variety-solver.ts",
+        "state/SPEC-variety-solver-int.md"
       ],
       "specs": [
         "state/SPEC-variety-turtle-int.md"
@@ -398,6 +400,23 @@
         "tests/js/turtle.test.ts"
       ],
       "coupling": "One high-level curve over the whole path with internal corners; companion sides from offset-band law with show/hide controls and problems panel. Exact rational circle points, no sin/cos. TurtleCurve rows store script, parsed lines, high-level and companion JSON; loose links to /variety-curves/, /variety-vine/, /vine/, /exp/ and /plates/ by URL."
+    },
+    {
+      "id": "variety-solver",
+      "title": "Variety curve solver: fit catastrophe/chaos family and derive formula sides",
+      "status": "active",
+      "paths": [
+        "app/src/lib/variety-solver.ts"
+      ],
+      "specs": [
+        "state/SPEC-variety-solver-int.md"
+      ],
+      "problems": [],
+      "checks": [],
+      "tests": [
+        "tests/js/turtle.test.ts"
+      ],
+      "coupling": "Pure number fit over a whole target path using actual variety families (catastrophe potentials/manifolds and chaotic maps), not generic polynomial fits. Returns grey fitted formula and left/right formula-varied side point sets; turtle page uses it with separate left/right widths and records fit summary."
     },
     {
       "id": "path-analysis",

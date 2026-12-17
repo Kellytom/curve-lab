@@ -7,7 +7,7 @@ exist. Geometry uses exact rational fractions from the existing
 labels are approximate readouts. All decisions in §11 are confirmed: radius
 presets `5, 10, 15, …`, translated shallow default `15°`, `gentle` keyword from
 the rational `7-24-25` turn, closing arc `on x-axis`, corners as internal events,
-offset-band companion sides with show/hide buttons and a problems panel, and the
+fitted-variety-formula companion sides (left/right width variables) with show/hide buttons and a problems panel, and the
 signature/entry-flourish style at the lead-in and end. Database rows are in
 `app/prisma/schema.prisma` `TurtleCurve`, served by `/api/turtle-curves/`.
 
@@ -79,12 +79,13 @@ computes both lines from the complete high-level curve, not segment by segment:
 - **`formula-variant`** (preferred when the family has a formula): evaluate the
   same family formula with a small left/right variation of its parameters, as
   in the existing variety outlier sides.
-- **`offset-band`** (for a free-turtle path with no closed formula): form the
-  left and right curves at a declared lateral distance from the whole-path
-  centreline. The distance is chosen from the preset radius/length vocabulary
-  or a rational width. At a corner the band needs one declared join rule
-  (`round` with radius equal to the band width, or a `miter` with a limit); the
-  join is part of the same companion curve, not a new curve.
+- **`variety-formula`** (built): fit one actual catastrophe/chaos formula over the
+  whole path (see `state/SPEC-variety-solver-int.md`), draw the fitted formula
+  in grey behind the main curve, and evaluate that same formula with parameter
+  variation for the left and right sides. `leftWidth` and `rightWidth` are
+  independent model-unit widths; the separation is solved so the average
+  distance from the grey fit equals the width while the shape difference and
+  variation along the curve come from the formula parameters.
 - **`none`** draws the high-level curve alone for debugging.
 
 Companion curves are checked against the high-level curve and against each
@@ -421,8 +422,12 @@ follow-up step, while the database rows and API JSON are live now.
     "tier": "sampled"
   },
   "companions": {
-    "law": "offset-band",
-    "width": "1",
+    "law": "variety-formula",
+    "familyId": "cusp-potential",
+    "formulaWithParams": "V(u) = u⁴/4 + (-1)u²/2 + (0)u",
+    "residual": 0.1416,
+    "leftWidth": 0.5,
+    "rightWidth": 0.5,
     "left": [],
     "right": [],
     "intersections": 0,
@@ -495,6 +500,17 @@ margin of its own), A− / 100% / A+ controls, positive y up with one SVG flip,
 page carries no rules (parser/geometry/SVG in `app/src/lib/`, wiring in
 `app/src/scripts/`), TypeScript for new code, no random-number generator, no
 silent corrections, and figure labels readable at full width.
+
+### 8.3 · Variety curve solver sides and grey fit (built)
+
+`app/src/lib/variety-solver.ts` (spec `state/SPEC-variety-solver-int.md`) fits
+one actual catastrophe/chaos formula over the whole high-level curve and returns
+the grey fitted path plus left/right companion point sets. `buildTurtle` takes
+`leftWidth` and `rightWidth` (default 0.5 each) and attaches `varietyFit` and
+`variety-formula` companions; the SVG draws the grey fit behind the main curve
+and the page side panel has separate left/right width inputs plus the fitted
+family/formula/residual readout. The example fits the cusp catastrophe potential
+A3 with residual 0.1416.
 
 ## 9 · Proposed modules and coupling
 
@@ -572,9 +588,10 @@ then the registry is unchanged and the route is not built.
    and prints it; no automatic closing elsewhere.
 7. **Corners:** `forward <heading>` and `turn` record internal corner events on
    the same high-level curve; the worked example's `turn right to S` is line 7.
-8. **Companion law:** `offset-band` over the whole path, width ±1 by default;
-   outer corners use a round join, inner corners a bevel; crossings are
-   reported as problems and never hidden (the page has show/hide controls).
+8. **Companion law:** `variety-formula` over the whole path; grey fitted formula
+   behind the main curve, sides from the same formula varied by separate
+   `leftWidth` and `rightWidth` (default 0.5 each); crossings reported as
+   problems and never hidden (the page has show/hide controls).
 9. **High-level families:** `free-turtle` is the first family label; the
    `family` slot is ready for `catastrophic` and others.
 10. **Sentence translator and stored script:** original sentence provenance,

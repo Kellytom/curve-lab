@@ -35,6 +35,7 @@ const recordOut = (row: {
   updatedAt: Date;
 }) => {
   const commands = parseJson<{ lines?: unknown[]; tableVersion?: string }>(row.commands, {});
+  const companions = parseJson<Record<string, unknown> | null>(row.companions, null);
   return {
     format: "curve-lab.turtle-curve/1",
     uid: row.uid,
@@ -44,7 +45,22 @@ const recordOut = (row: {
     tableVersion: commands.tableVersion ?? "turtle-tables/1",
     lines: commands.lines ?? [],
     highLevel: parseJson<unknown>(row.highLevel, null),
-    companions: parseJson<unknown>(row.companions, null),
+    companions,
+    varietyFit:
+      companions && companions.familyId
+        ? {
+            familyId: companions.familyId,
+            familyName: companions.familyName,
+            formula: companions.formula,
+            formulaWithParams: companions.formulaWithParams,
+            params: companions.params,
+            residual: companions.residual,
+            leftWidth: companions.leftWidth,
+            rightWidth: companions.rightWidth,
+            leftParams: companions.leftParams,
+            rightParams: companions.rightParams,
+          }
+        : null,
     status: row.status,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -74,7 +90,19 @@ export const POST: APIRoute = async ({ request }) => {
     } catch {
       return json({ error: `cannot read width "${widthText}"` }, 422);
     }
-    const result = buildTurtle(script, { width });
+    const readSideWidth = (value: unknown, name: string): number | undefined | Response => {
+      if (value == null || value === "") return undefined;
+      const number = Number(value);
+      if (!Number.isFinite(number) || number < 0) {
+        return json({ error: `${name} must be a non-negative number` }, 422);
+      }
+      return number;
+    };
+    const leftWidth = readSideWidth(body.leftWidth, "leftWidth");
+    if (leftWidth instanceof Response) return leftWidth;
+    const rightWidth = readSideWidth(body.rightWidth, "rightWidth");
+    if (rightWidth instanceof Response) return rightWidth;
+    const result = buildTurtle(script, { width, leftWidth, rightWidth });
     const payload = turtleRecordPayload(result, {
       script,
       sourceSentence: String(body.sourceSentence ?? ""),

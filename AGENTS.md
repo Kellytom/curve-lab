@@ -62,6 +62,27 @@ Instructions accumulate. The operator's latest message is authoritative, and a
 new emphasis adds to the work rather than replacing what came before. Read what
 the work needs, not only what the handoff names.
 
+## Variety curves — the settled term
+
+Operator, 2026-12-17: "i use the term variety curves to mean curves we have been
+working on that have catastrophic or chaotic changes. if you want a better term,
+lets settle on it. look at what we have achieved and continue it. it is a given
+for this part of the project that we are not using just nonic or quintic beziers
+etc to fit the curve, but actual catastrophic / chaotic curves. that is what the
+variety curve solver module is for. every other question revolves around that..."
+
+**Variety curves** is the settled term for this part of the project. A variety
+curve is made by an actual catastrophe or chaos formula — cusp/fold catastrophe
+potentials and manifolds, logistic/bimodal/torus maps, Shilnikov/torus loops and
+the other named variety families — not by a generic high-degree polynomial or
+Bézier fit substituted for the shape. The **variety curve solver**
+(`app/src/lib/variety-solver.ts`) fits that family over the whole high-level
+path, draws the rough fitted formula in grey behind the curve, and derives the
+companion curves on either side from the same formula by varying its parameters
+with separate left/right width controls. Generic curve measurement belongs in
+the separate reusable analysis module (`app/src/lib/path-analysis.ts`), never
+inside the solver or a page.
+
 ## How a session begins
 
 Every session opens by hand: `/focus` then `/handon`. The sidechat's pair is
