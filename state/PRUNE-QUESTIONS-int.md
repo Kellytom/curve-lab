@@ -72,6 +72,10 @@ default recommendation from the inventory; the question is the operator's call.
 | Q23 | `IMG_2832.JPG`, `IMG_4668.JPG`, `ppoi-Def.md`, `ppoi.json`, two `*.whl`, `.DS_Store` (untracked local, ignored) | personal images/handoff notes/wheels                | keep locally ignored, or move the useful notes into `archive/notes/`?                                                                  |
 | Q24 | `state/backups/` (1.1G), `state/monitor.log`                                                                    | local snapshots/logs                                | already local generated; confirm they stay ignored (no question if yes)                                                                |
 | Q25 | `scripts/` (432 files, 12M), `state/` (159 markdown files)                                                      | many historical scripts and finished specs/problems | run a later orphan-reference pass to label dormant/archive scripts and completed notes; approve that approach or name folders to skip? |
+| Q26 | `dev/` | 9 files, active | command homes for `/memory`, `/reflect`, `/ltreflect`, `/think`, `/dev` etc. | active process commands (used by slash commands and checks): label active or keep outside areas? |
+| Q27 | `archive/` | 23 files, 928K, 2026-12-03 | `archive/notes/` mailbox and older notes referenced by the reading table | keep as the archive label's home (active memory/archive, not dormant)? |
+| Q28 | `assets/`, `deploy/` | 1 file 140K; 2 files 8K, 2026-11-18 | one asset and deployment config | active infrastructure/reference or archive? name the files before moving |
+| Q29 | repo config (`biome.json`, `package*.json`, `pyproject.toml`, `requirements*.txt`, `.github/`) | tracked repo config | package/test/CI configuration | keep active local tooling; no pruning needed unless superseded |
 
 ## What happens after the answers
 

@@ -71,6 +71,16 @@ that it existed and what it did.</p>
   trusted to show what was wrong.</li>
 </ul>
 <hr>
+<h2 id="2026-12-17-workflow-tracks-focus-fhandon-and-fstart-read-the-short-track-opening-b546f946">2026-12-17 · workflow tracks: /focus, /fhandon and /fstart read the short track opening — b546f946</h2>
+<p>Operator: "we wont split the repo actually but just divide the workflow so that context is not a problem... we reached 100% recently." <code>/focus</code>, <code>/fhandon</code> and <code>/fstart</code> now follow the short opening plus one track reading list (<code>state/READING-core-int.md</code> or <code>state/READING-variety-int.md</code>) instead of reading the full Tier 0 table on every session; <code>state/TRACKS-int.md</code> records the decision and <code>scripts/check_repo_status.mjs</code> enforces the two tracks and the 140-line cap. No change to the memory/reflect/think commands themselves.</p>
+<hr>
+<h2 id="2026-12-08-logged-late-the-focus-change-at-21aab7e2-21aab7e2">2026-12-08 · logged late: the /focus change at 21aab7e2 — 21aab7e2</h2>
+<p>Recorded on 2026-12-08 because the change landed on 2026-12-03 without its line here, and the
+CommandLog check was red on it. Commit <code>21aab7e2</code>, "focus: the reading lives in focus; fhandon
+carries only the action": <code>/focus</code> now carries the reading order and <code>/fhandon</code> carries only the one
+action. No doorway change; the project copies are the truth and <code>scripts/restore_commands.py --write</code>
+regenerates the register. The fault was a missing line, not a missing file.</p>
+<hr>
 <h2 id="2026-12-01-0810-said-and-dsaid-are-back-and-every-command-has-a-register-6352eccf">2026-12-01 08:10 · /said and /dsaid are back, and every command has a register — 6352eccf</h2>
 <p>The operator: "give me the / commands back, all of them. and at least / said for both
 deep1 and deep2" and "keep a log of custome slash commands so if they get lost we can

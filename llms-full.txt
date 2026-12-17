@@ -559,13 +559,25 @@ MPL-2.0, and the optional wheel is MIT. See `LICENSE` and `ATTRIBUTION.md`.
 > `node app/scripts/check-pages.mjs` fails when the rendered margin (`padding-left × zoom`) is not
 > 3.125vw of the viewport or a page lacks the three buttons.
 
+> **THE SECOND RULE — the curve is its formula, never its speed rows.**
+> Operator, 2026-12-08: "keep to the original formulae, not integrals or speed curves unless there
+> is no other way!" — then, when a generated page still described the rows as the curve, "how can we
+> document something if it is not understood!" A curve is `x(t)`, `y(t)` and an origin. The stored
+> `speedX`/`speedY` are its **derivative**; a page, a figure, a caption, a chain or a report presents
+> the formula and never the pair as the curve. The rows are kept as evidence and warn at the data
+> site (`speedNote: "DO NOT USE FOR BEZIERS…"` on 220 records). This was the same fault twice:
+> `redo.md` R7 said "for all 40 curves the rows do not integrate to the printed formula", and exact
+> arithmetic shows **37 of 40 agree exactly** and only the three decimal fits differ — a claim written
+> as fact without being computed, then used to justify rebuilding what was right. `redo.md` R7 is
+> corrected; `scripts/check_formula_first.py` fails when a memory file mentions the rows without the
+> warning; the chain tests require every chain to name the object it was built from.
+
 # curve-lab — agent notes
 
 > **Words that are not allowed.** `ladder`, `descent` and `fold` are banned as
 > names, in any file, at any time, without explicit permission (operator,
 > 2026-11-30). Say **steps**, **going down**, or **cut in half**. This binds new
 > writing; older files by other agents still carry them and are swept separately.
-
 
 ## Reason from the formula
 
@@ -584,7 +596,7 @@ is the curve, and none of them answers a question about the curve. So:
   (or the rational form) and its origin, then the numbers that follow from them.
 - **Data is evidence, never the subject.** Measure and count only to test a claim
   that came from reading the formula. A pattern found by crunching rows is a guess
-  *about* the formula; prove it on the formula.
+  _about_ the formula; prove it on the formula.
 - **Reason, then check.** The reasoning is the work; a check confirms it cheaply.
   A session that starts with a search and ends with a table has not done the work.
 - **Harness yourself without blocking yourself.** This rule is kept by judgement,
@@ -597,6 +609,27 @@ Instructions accumulate. The operator's latest message is authoritative, and a
 new emphasis adds to the work rather than replacing what came before. Read what
 the work needs, not only what the handoff names.
 
+## Variety curves — the settled term
+
+Operator, 2026-12-17: "i use the term variety curves to mean curves we have been
+working on that have catastrophic or chaotic changes. if you want a better term,
+lets settle on it. look at what we have achieved and continue it. it is a given
+for this part of the project that we are not using just nonic or quintic beziers
+etc to fit the curve, but actual catastrophic / chaotic curves. that is what the
+variety curve solver module is for. every other question revolves around that..."
+
+**Variety curves** is the settled term for this part of the project. A variety
+curve is made by an actual catastrophe or chaos formula — cusp/fold catastrophe
+potentials and manifolds, logistic/bimodal/torus maps, Shilnikov/torus loops and
+the other named variety families — not by a generic high-degree polynomial or
+Bézier fit substituted for the shape. The **variety curve solver**
+(`app/src/lib/variety-solver.ts`) fits that family over the whole high-level
+path, draws the rough fitted formula in grey behind the curve, and derives the
+companion curves on either side from the same formula by varying its parameters
+with separate left/right width controls. Generic curve measurement belongs in
+the separate reusable analysis module (`app/src/lib/path-analysis.ts`), never
+inside the solver or a page.
+
 ## How a session begins
 
 Every session opens by hand: `/focus` then `/handon`. The sidechat's pair is
@@ -604,6 +637,14 @@ Every session opens by hand: `/focus` then `/handon`. The sidechat's pair is
 with /focus and /handon so remember that". The pair is neither automatic nor
 optional; `/fhandon` is the same opening for a focused `/fstart` session.
 
+- **Two workflow tracks, one repository (2026-12-17).** Operator: "we wont split
+  the repo actually but just divide the workflow so that context is not a problem".
+  `state/TRACKS-int.md` and `state/repo-status.json` assign every area to `core`
+  or `variety`; `/focus` reads the short opening in `state/READING-int.md` plus
+  only that track's short reading list (`state/READING-core-int.md` or
+  `state/READING-variety-int.md`), not the full Tier 0 table. Full Tier 0 is for
+  memory, plan, design and cross-track work only. `v-focus.md` is the vine-only
+  shortcut inside the variety track.
 - `/focus` moves the session to this repo and reads what is already fixed.
   `/handon` takes the one focused action from `next-fhandoff-int.md` and stops
   at its `Proves:` line.
@@ -804,6 +845,11 @@ each answer fixed something on the server without clicking the button on the pag
 - **Close a row only with a commit, a file or a command** in its proof column. No
   proof, no close. `scripts/check_asks.py` and `RepeatedAskTest` fail the register when
   a row has no verbatim ask, no status, or no evidence.
+- **If you do not understand, ask questions.** Operator, 2026-12-17: "if you dont
+  understand ask questions." When the ask or the target is unclear, ask specific
+  questions and wait for the answer before building; do not guess at a design.
+  This sharpens the literal-sentence rule below: act on the literal sentence when
+  it is clear; when it is not clear, stop and ask.
 - **When the ask is ambiguous, say so and act on the literal sentence.** Guessing a
   bigger, easier ask is how a two-line save request turned into two sessions of server
   work.
@@ -982,63 +1028,63 @@ and documentation alike.
 
 ## Files that matter
 
-| Path | Purpose |
-|---|---|
-| `web/server.py` | stdlib server, auth, rate limit, `/api/render` |
-| `curve_lab/model.py` | `Design` and `Segment` |
-| `curve_lab/measure.py` | **the one exact core**: grid, bend, arc, inflections, closest in `Fraction` |
-| `curve_lab/crossings.py` | **the one crossing-pair counter**: grid-bucketed, identical to the brute-force loop |
-| `scripts/build-pages.py` | rebuilds the eight pages that load the shared JS, then the hub |
-| `scripts/exact_numbers.py` | audits every record's grid and bend against `curve_lab/measure.py` |
-| `scripts/crossing_audit.py` | audits every record's crossing-pair count |
-| `scripts/operator_list.py` | writes `workbench/operator-list.json` from the stored records |
-| `scripts/check-saved.mjs` | the saved-curve buttons: seed, repair, undo, load (headless) |
-| `scripts/check-rails.mjs` | rails draws and the complementary controls exist (headless) |
-| `workbench/ph_math.js`, `workbench/ph_nth_panels.js` | the shared page JS, written once by `build-pages.py`; pages load them |
-| `curve_lab/piece.py` | `Piece`, `Trace`, multi-trace render (W01) |
-| `curve_lab/clearance.py` | min-gap and crossing report; `piece_clearance()` |
-| `curve_lab/fillet.py` | tangent-arc fillet at a corner (`corner_fillet`) |
-| `curve_lab/junction.py` | `Junction`: branch + trunk + declared merge |
-| `curve_lab/grammar.py` | fleur study 01 ported from the old grammar |
-| `curve_lab/contact.py` | `Contact`: a declared legal touch |
-| `curve_lab/section.py` | `Section`: one station across a full line |
-| `curve_lab/bundle.py` | `Bundle`: the design box — full lines that must not touch |
-| `curve_lab/primal.py` | earth, water, air, fire: one grammar each |
-| `curve_lab/svg.py` | SVG writer; `document(..., groups=...)` |
-| `curve_lab/presets.py` | bracket, ogee, petal, S-curve |
-| `scripts/board/` | board generator + template + extractors (edit these, not `workbench/*.html`) |
-| `tests/` | the suite; `scripts/test.py` runs it (never count the tests by hand) |
-| `app/src/content/docs/docs/review.md` | architecture/print review — act after the current work |
-| `app/src/content/docs/docs/philosophy.md` | the design philosophy: glyph, full line, sections, joints |
-| `goals.md` | the long arc: plant-forms → ornament-forms; offsets, endings, lattice growth marks, branches |
-| `app/src/content/docs/docs/primal.md` | primal ornaments (fire, water, earth, air) and their gate |
-| `docs/G3-showcase-docs.md` | how the G3 showcase is built; the HTML twin is generated by `scripts/g3_showcase_doc.py` |
-| `state/G3-FIXES-int.md` | the tracked figure fixes, the colour rule and their proofs |
-| `reference/principles.json` | principle cards: gesture, 3 numbers, not-this |
-| `reference/` | attributed reference images + manifest (measurement only) |
-| `app/src/content/docs/docs/clearance.md` | the clearance/crossing rule and its limits |
-| `app/src/content/docs/docs/junction.md` | junctions: vocabulary, fillet, what comes next |
-| `workbench/spirals/` | recovered Stage II + LAC spines and their parity report |
-| `workbench/` | the working pages, one generator each; these become the app's input pages |
-| `pythagorean-spiral/` | the exact spine layer — central to the curve work, not a spike; not yet imported by the package |
-| `state/DESIGN-int.md` | settled design decisions, with the reason; read before changing a control |
-| `state/PRIME-MOVER-int.md` | the prime mover: drive parametrics with a unit circle walked by p-triples, not by a linear t; read before designing a new family |
-| `state/EXPLORATION-int.md` | future ideas with their first measurable step: the pendulum mobile, Gaussian transforms, tweaks as rows, rails on every curve, tails, the review, the empty cells |
-| `book/` | the book plates: manifest, PNGs, SVGs, gallery; rules in `book/README.md` |
-| `workbench/plate_math.js` | the plate maths in JS: character rails, caps, designs |
-| `app/` | the Astro app: the lab and the save endpoint; see `app/README.md` |
-| `app/src/lib/stars.js` | the plain-Node star save; portable to Next and Hono |
-| `app/src/pages/trim/` | **the trim desk**: cut any curve's legs off at rational t = p/q; the list leads with the 196 curves on `/plates`, the rest follow; maths in `app/src/lib/trim-curve.ts`, save `/api/trim-curve` |
-| `curve_lab/square_assembly.py` | the same corner rule in Python, for static proofs |
-| `founder/LOG.md` | the founder's current focus, dated entries and priority tags |
-| `state/PORT-int.md` | the language boundary: browser JS, Node for tests, Python where debugged |
-| `state/REGRESSIONS-int.md` | fixed faults, each with the test that keeps it fixed |
-| `state/HANDOFF-int.md` | current truth |
-| `state/DOT-SOLVER-int.md` | the dot-solver sub-focus and its image exception |
-| `next-fhandoff-int.md` | one action |
-| `state/PLAN-int.md` | the rolling queue of the next sessions; edited at every handoff |
-| `senior-dev.md` | twelve working rules; read on every focus command |
-| `state/parked-focus-int.md` | parked directions, newest first; `/fstart <direction>` pushes, `/fstart return` pops |
+| Path                                                 | Purpose                                                                                                                                                                                         |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `web/server.py`                                      | stdlib server, auth, rate limit, `/api/render`                                                                                                                                                  |
+| `curve_lab/model.py`                                 | `Design` and `Segment`                                                                                                                                                                          |
+| `curve_lab/measure.py`                               | **the one exact core**: grid, bend, arc, inflections, closest in `Fraction`                                                                                                                     |
+| `curve_lab/crossings.py`                             | **the one crossing-pair counter**: grid-bucketed, identical to the brute-force loop                                                                                                             |
+| `scripts/build-pages.py`                             | rebuilds the eight pages that load the shared JS, then the hub                                                                                                                                  |
+| `scripts/exact_numbers.py`                           | audits every record's grid and bend against `curve_lab/measure.py`                                                                                                                              |
+| `scripts/crossing_audit.py`                          | audits every record's crossing-pair count                                                                                                                                                       |
+| `scripts/operator_list.py`                           | writes `workbench/operator-list.json` from the stored records                                                                                                                                   |
+| `scripts/check-saved.mjs`                            | the saved-curve buttons: seed, repair, undo, load (headless)                                                                                                                                    |
+| `scripts/check-rails.mjs`                            | rails draws and the complementary controls exist (headless)                                                                                                                                     |
+| `workbench/ph_math.js`, `workbench/ph_nth_panels.js` | the shared page JS, written once by `build-pages.py`; pages load them                                                                                                                           |
+| `curve_lab/piece.py`                                 | `Piece`, `Trace`, multi-trace render (W01)                                                                                                                                                      |
+| `curve_lab/clearance.py`                             | min-gap and crossing report; `piece_clearance()`                                                                                                                                                |
+| `curve_lab/fillet.py`                                | tangent-arc fillet at a corner (`corner_fillet`)                                                                                                                                                |
+| `curve_lab/junction.py`                              | `Junction`: branch + trunk + declared merge                                                                                                                                                     |
+| `curve_lab/grammar.py`                               | fleur study 01 ported from the old grammar                                                                                                                                                      |
+| `curve_lab/contact.py`                               | `Contact`: a declared legal touch                                                                                                                                                               |
+| `curve_lab/section.py`                               | `Section`: one station across a full line                                                                                                                                                       |
+| `curve_lab/bundle.py`                                | `Bundle`: the design box — full lines that must not touch                                                                                                                                       |
+| `curve_lab/primal.py`                                | earth, water, air, fire: one grammar each                                                                                                                                                       |
+| `curve_lab/svg.py`                                   | SVG writer; `document(..., groups=...)`                                                                                                                                                         |
+| `curve_lab/presets.py`                               | bracket, ogee, petal, S-curve                                                                                                                                                                   |
+| `scripts/board/`                                     | board generator + template + extractors (edit these, not `workbench/*.html`)                                                                                                                    |
+| `tests/`                                             | the suite; `scripts/test.py` runs it (never count the tests by hand)                                                                                                                            |
+| `app/src/content/docs/docs/review.md`                | architecture/print review — act after the current work                                                                                                                                          |
+| `app/src/content/docs/docs/philosophy.md`            | the design philosophy: glyph, full line, sections, joints                                                                                                                                       |
+| `goals.md`                                           | the long arc: plant-forms → ornament-forms; offsets, endings, lattice growth marks, branches                                                                                                    |
+| `app/src/content/docs/docs/primal.md`                | primal ornaments (fire, water, earth, air) and their gate                                                                                                                                       |
+| `docs/G3-showcase-docs.md`                           | how the G3 showcase is built; the HTML twin is generated by `scripts/g3_showcase_doc.py`                                                                                                        |
+| `state/G3-FIXES-int.md`                              | the tracked figure fixes, the colour rule and their proofs                                                                                                                                      |
+| `reference/principles.json`                          | principle cards: gesture, 3 numbers, not-this                                                                                                                                                   |
+| `reference/`                                         | attributed reference images + manifest (measurement only)                                                                                                                                       |
+| `app/src/content/docs/docs/clearance.md`             | the clearance/crossing rule and its limits                                                                                                                                                      |
+| `app/src/content/docs/docs/junction.md`              | junctions: vocabulary, fillet, what comes next                                                                                                                                                  |
+| `workbench/spirals/`                                 | recovered Stage II + LAC spines and their parity report                                                                                                                                         |
+| `workbench/`                                         | the working pages, one generator each; these become the app's input pages                                                                                                                       |
+| `pythagorean-spiral/`                                | the exact spine layer — central to the curve work, not a spike; not yet imported by the package                                                                                                 |
+| `state/DESIGN-int.md`                                | settled design decisions, with the reason; read before changing a control                                                                                                                       |
+| `state/PRIME-MOVER-int.md`                           | the prime mover: drive parametrics with a unit circle walked by p-triples, not by a linear t; read before designing a new family                                                                |
+| `state/EXPLORATION-int.md`                           | future ideas with their first measurable step: the pendulum mobile, Gaussian transforms, tweaks as rows, rails on every curve, tails, the review, the empty cells                               |
+| `book/`                                              | the book plates: manifest, PNGs, SVGs, gallery; rules in `book/README.md`                                                                                                                       |
+| `workbench/plate_math.js`                            | the plate maths in JS: character rails, caps, designs                                                                                                                                           |
+| `app/`                                               | the Astro app: the lab and the save endpoint; see `app/README.md`                                                                                                                               |
+| `app/src/lib/stars.js`                               | the plain-Node star save; portable to Next and Hono                                                                                                                                             |
+| `app/src/pages/trim/`                                | **the trim desk**: cut any curve's legs off at rational t = p/q; the list leads with the 196 curves on `/plates`, the rest follow; maths in `app/src/lib/trim-curve.ts`, save `/api/trim-curve` |
+| `curve_lab/square_assembly.py`                       | the same corner rule in Python, for static proofs                                                                                                                                               |
+| `founder/LOG.md`                                     | the founder's current focus, dated entries and priority tags                                                                                                                                    |
+| `state/PORT-int.md`                                  | the language boundary: browser JS, Node for tests, Python where debugged                                                                                                                        |
+| `state/REGRESSIONS-int.md`                           | fixed faults, each with the test that keeps it fixed                                                                                                                                            |
+| `state/HANDOFF-int.md`                               | current truth                                                                                                                                                                                   |
+| `state/DOT-SOLVER-int.md`                            | the dot-solver sub-focus and its image exception                                                                                                                                                |
+| `next-fhandoff-int.md`                               | one action                                                                                                                                                                                      |
+| `state/PLAN-int.md`                                  | the rolling queue of the next sessions; edited at every handoff                                                                                                                                 |
+| `senior-dev.md`                                      | twelve working rules; read on every focus command                                                                                                                                               |
+| `state/parked-focus-int.md`                          | parked directions, newest first; `/fstart <direction>` pushes, `/fstart return` pops                                                                                                            |
 
 ## Commands
 
@@ -1250,7 +1296,6 @@ gcloud run deploy clothoid-web --source . --region us-central1 \
   `state/GEOMETRY-int.md` (Euclid I.4, I.47, III.20; reflection keeps the radius;
   two reflections make one rotation). A figure that cannot be named is not ready.
 
-
 - Label every figure **inside the figure**, not only in a caption: a figure
   number or letter (for example `Fig. 1`, `Fig. C1`, `Fig. G1`), a title naming
   the curve/case, x and y axis labels, units when they matter, a legend for the
@@ -1280,6 +1325,11 @@ tall, shorten or widen the opening, and say what the change cost or bought.
 
 ## Reading discipline
 
+- **Do not grep `scripts/board/data/ornaments-full.json`.** It is 1.0 MB with a
+  142 KB line; a grep hit dumps that line into the context and can force
+  compaction. `.ignore` already hides it from ripgrep; plain `grep -R` does not.
+  Use `rg` (which honours `.ignore`) or read it with a parser. Splitting it is
+  tracked in `TODO.md` (2026-12-16).
 - Probe once with a single shell call; grep to find the file, then read the
   sentence that matched. A match is not an answer: the same word often carries two
   meanings (`base files` is not `base curve`), and a hit whose word is incidental
@@ -1430,6 +1480,12 @@ only when you are changing the work.
 title: "One curve, end to end"
 ---
 
+> **The speed rows are the curve's derivative, not the curve — DO NOT USE FOR BEZIERS.**
+> The curve is its formula: `x(t)`, `y(t)` and an origin. The rows are kept as evidence and
+> warn at the data site. See `LTMemory-int.md` (head and foot) and `state/DESIGN-int.md`
+> §2026-12-08.
+
+
 > **draft A** — a working draft, not a final text.
 
 This page follows a single stored curve from its definition to its figure and
@@ -1576,6 +1632,12 @@ page is held to.
 ---
 title: "Concepts"
 ---
+
+> **The speed rows are the curve's derivative, not the curve — DO NOT USE FOR BEZIERS.**
+> The curve is its formula: `x(t)`, `y(t)` and an origin. The rows are kept as evidence and
+> warn at the data site. See `LTMemory-int.md` (head and foot) and `state/DESIGN-int.md`
+> §2026-12-08.
+
 
 > **draft A** — a working draft, not a final text.
 
@@ -3572,8 +3634,8 @@ entry says so.
   step defaults to ½. Reason: a curve under test must not sit among the ones we
   keep. Settled 2026-11-14, by the operator.
 - **The knotlike section leads with the operator's six pasted curves**
-  (`wave3`, `knot`, `bud`, `knot-2`, `wave5`, `hersheys copy`), tagged *yours*,
-  then the finds tagged *found*. Reason: the finds are compared against them,
+  (`wave3`, `knot`, `bud`, `knot-2`, `wave5`, `hersheys copy`), tagged _yours_,
+  then the finds tagged _found_. Reason: the finds are compared against them,
   not instead of them. Settled 2026-11-14.
 - **Order inside the finds: most meetings with the partner copy first, then the
   cheapest grid, then the lowest bend.** Reason: meetings is the knot measure;
@@ -3606,7 +3668,7 @@ entry says so.
   over 569 random rows at steps 1, ½, ¾, 3/2 and 2: not one came within 1e-3 of
   its own mirror or half turn. The reason is arithmetic, not sampling: symmetry
   needs the parameter point `t = 2^(-1/s)`, which is irrational for every
-  rational step except 1. So half powers are for *new shapes*, never for
+  rational step except 1. So half powers are for _new shapes_, never for
   balanced knots. Settled by measurement 2026-11-14.
 - **The x row may carry its own mirrored roots.** This is the axis that adds
   loops while keeping the mirror exact: both rows are mirrored, so the curve
@@ -3619,14 +3681,14 @@ The low powers set the knot; a small tail at the top powers (measured on the
 operator's find: `t^11` to `t^14`, coefficients of order one) opens it up and
 costs the mirror.
 
-| tail scale | crossings | knot share | mirror gap |
-|---|---|---|---|
-| 0 (the lace) | 13 | 4% | 0.00 |
-| 0.5 | 8 | 9% | 0.28 |
-| 1 (the find) | 8 | 19% | 0.51 |
-| 2 | 7 | **43%** | 0.55 |
-| 4 | 5 | 3% | 0.16 |
-| 8 | 4 | 1% | 0.44 |
+| tail scale   | crossings | knot share | mirror gap |
+| ------------ | --------- | ---------- | ---------- |
+| 0 (the lace) | 13        | 4%         | 0.00       |
+| 0.5          | 8         | 9%         | 0.28       |
+| 1 (the find) | 8         | 19%        | 0.51       |
+| 2            | 7         | **43%**    | 0.55       |
+| 4            | 5         | 3%         | 0.16       |
+| 8            | 4         | 1%         | 0.44       |
 
 So: doubling the tail takes the knot from 19% to 43%; quadrupling it destroys the
 crossings instead of loosening them. The symmetry is gone from the first step —
@@ -3642,13 +3704,13 @@ even (reads the same from the far end), y is odd (reads as its own negative).
 
 Patterns that hold the mirror, as additions at the given powers, times a size:
 
-| row | powers | numbers |
-|---|---|---|
-| x (even) | t1, t2 | -1, +1 |
-| x (even) | t2, t3, t4 | +1, -2, +1 |
-| x (even) | t3 … t6 | +1, -3, +3, -1 |
-| y (odd) | t1, t2, t3 | -1, +3, -2 |
-| y (odd) | t2 … t5 | -1, +4, -5, +2 |
+| row      | powers     | numbers        |
+| -------- | ---------- | -------------- |
+| x (even) | t1, t2     | -1, +1         |
+| x (even) | t2, t3, t4 | +1, -2, +1     |
+| x (even) | t3 … t6    | +1, -3, +3, -1 |
+| y (odd)  | t1, t2, t3 | -1, +3, -2     |
+| y (odd)  | t2 … t5    | -1, +4, -5, +2 |
 
 The operator's own habit — +0.1 on one power, −0.1 on the next — is the first
 row: it works because the two changes cancel when the row is read backwards.
@@ -3669,13 +3731,13 @@ pattern above at steps 1 and 1/2.
 The tweak sizes are fractions, and the fraction decides the integer grid the curve
 needs. Measured on the operator's curve at step 1, adding `x: t1,t2`:
 
-| size | grid after | factor |
-|---|---|---|
-| 1 | 6,930 | ×2 |
-| 1/4 | 22,176 | ×6.4 |
-| 1/2 | 27,720 | ×8 |
-| 1/8 | (cheaper than 1/4 in every case tried) | — |
-| **1/3** | **86,625,000,000,000** | ruined |
+| size    | grid after                             | factor |
+| ------- | -------------------------------------- | ------ |
+| 1       | 6,930                                  | ×2     |
+| 1/4     | 22,176                                 | ×6.4   |
+| 1/2     | 27,720                                 | ×8     |
+| 1/8     | (cheaper than 1/4 in every case tried) | —      |
+| **1/3** | **86,625,000,000,000**                 | ruined |
 
 1/3 is not an arithmetic limit but a machine one: a third cannot be written
 exactly in binary, so every coefficient becomes a long decimal and the grid
@@ -3694,12 +3756,12 @@ has equal magnitude, so a quarter of 16 moves both ends by 4.
 
 Measured on the default curve at step 1, adding `x: t1, t2`:
 
-| share of the 16 pair | tweak | x becomes | grid |
-|---|---|---|---|
-| 1/16 | +1 | 3, -17, 17 | 6,930 |
-| 1/8 | +2 | 3, -18, 18 | 3,465 |
-| **1/4** | **+4** | 3, -20, 20 | **693** |
-| 1/2 | +8 | 3, -24, 24 | 3,465 |
+| share of the 16 pair | tweak  | x becomes  | grid    |
+| -------------------- | ------ | ---------- | ------- |
+| 1/16                 | +1     | 3, -17, 17 | 6,930   |
+| 1/8                  | +2     | 3, -18, 18 | 3,465   |
+| **1/4**              | **+4** | 3, -20, 20 | **693** |
+| 1/2                  | +8     | 3, -24, 24 | 3,465   |
 
 All keep the mirror exact. The grid is a least common multiple over the whole
 position polynomial, so a share can lower it — 1/4 made the curve five times
@@ -3732,7 +3794,7 @@ Probed 2026-11-14 with `scripts/half_probe.py`; three answers, all measured.
 3. **The balanced tweak patterns are step-safe.** At step 1/2 they land on the
    whole-power boxes (the panel maps powers, not boxes), so the mirror stays exact:
    measured gap 0.0000 with the x pattern, the y pattern, and both, and the knot
-   moves 38% → 40%, 41%, 34%. Used on an *odd* box instead they break the mirror,
+   moves 38% → 40%, 41%, 34%. Used on an _odd_ box instead they break the mirror,
    which is the dial above.
 
 **Consequence for the Bezier step:** a half-power row has no polynomial
@@ -3750,8 +3812,6 @@ family to catalogue.
   adds a 17 — exact, but the grid jumps to 4250 and 13260, which is no longer
   simple. Treat a denominator above 5 as a red flag of the same kind as a
   `cos`: allowed if a reason is written down, not by accident.
-
-
 
 Settled by the operator: "I don't mind trig that uses rational fractions like 3/4
 or 7/24 but we have to stay on the integer grid, and once you go irrational it is
@@ -3867,8 +3927,8 @@ Settled 2026-11-16, after the page and the record disagreed on
   stroke passes through the same place. It is scale-free, and it is what the
   galleries sort by and the page prints.
 - **Three passes through one point are three pairs.** That curve has 5 pairs at
-  3 places, one of them a triple point. If a reader needs places, say *meeting
-  points*; never call both "crossings".
+  3 places, one of them a triple point. If a reader needs places, say _meeting
+  points_; never call both "crossings".
 - **The stored numbers were stale.** The galleries' `self` values were written
   before the parameter-pair dedupe replaced the distance dedupe, and nothing
   recomputed them: 100 numbers across seven files were wrong. `scripts/crossing_audit.py`
@@ -4076,7 +4136,7 @@ quarter turn, west the mirror. `curve_lab/square_assembly.py` and
 proof and `workbench/square-frame.html` is the lab.
 
 - **One rule: the leg bisects the corner.** A square corner is 90°, so the leg
-  is 45°. The angle is reached by scaling the curve *across its chord*, so the
+  is 45°. The angle is reached by scaling the curve _across its chord_, so the
   ends stay on the edge and the square stays closed at the measured side.
 - **Measured joins:** an arch at a 45° leg joins continuously (0° kink); an S
   at 45° joins at 90° (a miter); an arch as drawn leaves 16°.
@@ -4320,7 +4380,6 @@ Settled by the operator after the naming loss and the desk save that never ran.
 - **The user directory is not public.** It is the one store deliberately kept
   out of GitHub.
 
-
 ## 2026-11-19 — the prime mover's method: remove the blind part, then station by the circle
 
 Settled, with the reasons, so the argument is not had twice.
@@ -4351,7 +4410,7 @@ page, recorded because the table-only version of Fig. 9 was rejected by the oper
 2026-11-19, when the row was entered as `c-0272`. The rule in §12 of the spec writes the
 reformed point as `z·(P − C)/P`, but `P = x² + y²` is zero wherever the lace curve passes
 the origin, so that curve has poles there and cannot be a record. The form that can be
-stored is the re-stationing: the *same* curve sampled at `t = Y/(1+X)`, each station an
+stored is the re-stationing: the _same_ curve sampled at `t = Y/(1+X)`, each station an
 exact rational with its own rational point of the circle. Reason: it is the only form of
 the reform that is exact everywhere, and it keeps the honest claim — a radial removal
 cannot bend the curve, so the outline is unchanged. `scripts/circle_split.py`
@@ -4365,7 +4424,7 @@ Settled by the operator: "we might have 5 different versions from one spine, and
 then "i want to choose the name if i want a new curve... and see it show up next to the old
 curve in /plates ... all with UIDs".
 
-- **A tuning row holds the four values for one uid.** *Save* merges it: only the four values
+- **A tuning row holds the four values for one uid.** _Save_ merges it: only the four values
   and the turn are replaced, so a chosen name, a construction and every field the tune does
   not own survive. A save is one transaction, then the JSON copy, then the plate.
 - **A new curve is a record, not a row.** It takes the next letter uid on its spine
@@ -4389,7 +4448,7 @@ curve in /plates ... all with UIDs".
 ## A band is never broken; the inside of a turn is cut, the outside stays wide — 2026-11-22
 
 **Superseded 2026-11-23:** the inside cap is withdrawn; the rail keeps the ask and crosses
-itself (see *The rail crosses itself; the plate dots and hides the loop*). What still holds:
+itself (see _The rail crosses itself; the plate dots and hides the loop_). What still holds:
 the band is never broken, and the outside keeps the asked width.
 
 Tried and withdrawn the same day: breaking the band at every sharp turn ("it breaks too many
@@ -4418,8 +4477,8 @@ hairline whenever one side was tight. What stands is the operator's own explanat
 
 ## The outside rail's self-crossings are cut points — 2026-11-22
 
-**Extended 2026-11-23:** every crossing on *either* rail is a dot now, and the small loop is
-hidden and recorded in `book/print/rail-holes.json` (see *The rail crosses itself*).
+**Extended 2026-11-23:** every crossing on _either_ rail is a dot now, and the small loop is
+hidden and recorded in `book/print/rail-holes.json` (see _The rail crosses itself_).
 
 The operator: "find the intersection points of the outside curve with itself on curves like
 c-0273 to c-0337 and mark with a dot. that is a future cut point".
@@ -4439,7 +4498,7 @@ c-0273 to c-0337 and mark with a dot. that is a future cut point".
 
 ## The rail crosses itself; the plate dots and hides the loop — 2026-11-23
 
-**Supersedes the inside cap** in *A band is never broken* below.
+**Supersedes the inside cap** in _A band is never broken_ below.
 
 The operator: "removing the inside cap and the roundSpikes bevel from the character rails,
 letting each rail cross itself at a tight turn, marking every crossing with a red dot, hiding
@@ -4493,6 +4552,7 @@ narrower than the ask.
   guard bound and slabs where it did not. The fixed number is retired for the measured gap.
 
 ## An outline keeps its precision — 2026-11-21
+
 - **The registry copies a sampled outline at six decimals, never two.** Two decimals is coarser
   than the step between samples on a curve of size 1–3, and it turns a smooth curve into a run
   of axis-aligned steps: `c-0143` (y = x² as a t² cover) drew as a staircase, not a parabola
@@ -4606,7 +4666,7 @@ EXCEPT FOR SCROLLWORK, AND A FEW SELECT CASES."
   (the normal changes fastest, and the edge wobbles or folds).
 - **Exceptions: none in the current set** (operator, 2026-11-23). Scrollwork was the example, but
   no selected curve needs a parallel curve; the parallel route is kept for special diagram plates
-  only — see *A parallel rail is for a special diagram* below.
+  only — see _A parallel rail is for a special diagram_ below.
 - **The character/width rails are legacy on the general set.** The plates and the tune page
   keep them only as a labelled reference until each family's partner rule lands. Nothing is
   stripped from the curated book plates silently; the migration is per family.
@@ -4634,7 +4694,7 @@ scroll, the temple, and other signs that indicate the mystery.. that is coming..
 
 - **The set is closed on parallel.** No curve among the selected 393 takes a parallel side curve;
   the select list is empty. The character band stays as the labelled legacy reference until each
-  family's partner rule lands (see *Side curves are per-construction partners*).
+  family's partner rule lands (see _Side curves are per-construction partners_).
 - **The method is solved and stored elsewhere.** The operator names the `grid-8` project
   (`~/developer/grid-8`) as where the parallel-curve solution lives. Read it there when a diagram
   needs one; do not rebuild it here.
@@ -4741,7 +4801,7 @@ GeoGebra, and the exact object is the **six control points `P0…P5`**, not the 
 The operator: "the reason i chose 1/12 is because that is what we used elsewhere; if
 it makes the formula clean lets default to 1/12". So the lab snaps to **1/12 of 1024**
 — the house lattice — and the formula's coefficients are read from the resulting
-twelfths (`(1/12,1/6)`, `(3/4,5/12)`). The gcd line only *reduces* within that lattice
+twelfths (`(1/12,1/6)`, `(3/4,5/12)`). The gcd line only _reduces_ within that lattice
 (1/12 → 1/6 when every numerator is even); a different denominator (ninths,
 sixteenths) is an explicit choice for a particular curve, never the default. The
 reason is consistency: the Inkscape side, the fullness fractions (p/12 × m) and the
@@ -4757,7 +4817,7 @@ Three facts are now code, not conversation (`app/src/lib/quintic-lattice.ts`, te
   the hit is an integer point iff that sum is 0 mod q⁵ in x and y. The coefficients' gcd
   is 1, so the control sets that hit form a sublattice of index **q¹⁰**: one curve in
   q¹⁰ hits at t = 1/2 (1024), one in 59,049 at t = 1/3. The sufficient trick — multiply
-  all six points by q⁵ — is the *large* sublattice, not the exact one.
+  all six points by q⁵ — is the _large_ sublattice, not the exact one.
 - **A C³ join is integer arithmetic.** Q0 = P5, Q1 = 2P5−P4, Q2 = P3−4P4+4P5,
   Q3 = −P2+6P3−12P4+8P5; the last two points are free. No division, no square root, so
   integers stay integers (G³ does not: unit normals need a root; PH is the only exact
@@ -4829,8 +4889,8 @@ gaps comment: eg 'memory is missing for...'"
 - **Every answer ends with one gap line**, `gaps: none` or `gaps: memory is missing for …`. A
   real gap is appended once to `state/MEMORY-GAPS-int.md`, the command's only write, so a gap
   outlives the conversation that found it.
-- **Rejected: a list of question shapes.** The earlier table keyed on *why*, *what is proved* and
-  *what broke*, and had no row for a definitional question; "what is the project" had to be
+- **Rejected: a list of question shapes.** The earlier table keyed on _why_, _what is proved_ and
+  _what broke_, and had no row for a definitional question; "what is the project" had to be
   routed by hand on its first use.
 - **Freshness carries a clock.** Fault of the same day: a line read `2026-11-30` when the cited
   files were `2026-11-18 07:36`. The clock now comes from `stat` or `git log`; a date alone
@@ -4924,7 +4984,7 @@ search for one must search all three.
 
 **Original** is a different word and must not be searched with them. It means the
 curve before an operation — before the cut, the offset or the mirror — as in "the
-original curve" and "the original stem" (photo naming). Searching *original* for
+original curve" and "the original stem" (photo naming). Searching _original_ for
 archetypes returns the wrong file.
 
 `/memory` carries all four in its expansion table so a question phrased in either
@@ -5107,11 +5167,11 @@ the existing high rated curves."
 He is right, and the saved curves say it outright. Take the two speeds as polynomials and
 ask where each vanishes:
 
-| curve | degree | `x'` zero at | `y'` zero at |
-| --- | --- | --- | --- |
-| `wave-1of6-1of4-1` | 5 | 1/6, 5/6 | 1/6, 1/4, 1/2, 5/6, 3/4 |
-| `wave-1of6-1of4-3` | 7 | 1/4, 3/4 | 1/6, 1/4, 1/2, 5/6, 3/4 |
-| `lace-1of8-1of4-1` | 5 | 1/2 (double) | 1/8, 1/4, 1/2, 3/4 |
+| curve              | degree | `x'` zero at | `y'` zero at            |
+| ------------------ | ------ | ------------ | ----------------------- |
+| `wave-1of6-1of4-1` | 5      | 1/6, 5/6     | 1/6, 1/4, 1/2, 5/6, 3/4 |
+| `wave-1of6-1of4-3` | 7      | 1/4, 3/4     | 1/6, 1/4, 1/2, 5/6, 3/4 |
+| `lace-1of8-1of4-1` | 5      | 1/2 (double) | 1/8, 1/4, 1/2, 3/4      |
 
 **A cusp is a shared zero; a flat is a zero of one speed.** The stations in the name are
 those zeros, exactly. So the catalogue was not found by enumerating coefficients — it was
@@ -5258,10 +5318,10 @@ each end — so the trims are the parent with the degenerate ends removed, not n
 
 The 58 split by record, not by taste:
 
-| record | count | how it is stored |
-| --- | ---: | --- |
-| rows | 40 | integer speeds `speedX`, `speedY`; a curve is a scalar times the product of its stations |
-| path | 18 | `x = C(t)^p`, `y = S(t)^q` with cuts and ends; the petal/balloon family |
+| record | count | how it is stored                                                                         |
+| ------ | ----: | ---------------------------------------------------------------------------------------- |
+| rows   |    40 | integer speeds `speedX`, `speedY`; a curve is a scalar times the product of its stations |
+| path   |    18 | `x = C(t)^p`, `y = S(t)^q` with cuts and ends; the petal/balloon family                  |
 
 Degrees among the row curves: 3 at 2, 3 at 3, **20 at 5**, 1 at 6, 13 at 7. Degree 5 is the
 mode. Cusps are rare: only four of the 58 contain one; the picks are the smooth, even,
@@ -5318,7 +5378,6 @@ divide them exactly in half".
 - **Where it is proved.** `tests/test_split.py` (exact `Fraction` arithmetic) and
   `redo.md` §3–§5.
 
-
 ## 2026-12-01 — the store grid is a ruler, not the curve's arithmetic
 
 **The question (operator):** if the ten control points sit at simple large numbers (500,000;
@@ -5342,6 +5401,313 @@ irrational at those points and no rescaling of the grid changes that. 500,000 st
 **What follows.** A curve whose rails must be exact has to be PH by construction (the p-triple
 machinery, `curve_lab/ph_*.py`); a general nonic's rails are approximations and its record says
 so. Keep the points; do not build offset work on them.
+
+## 2026-12-04 — a 30° turn is an integer map with an expansion, not a float rotation
+
+The operator:
+
+> "this is not simply a rotation 30 degrees but with an expansion or contraction, so an integer
+> point say (1,1) is transformed to another integer point. there is no floating point or
+> irrational number. the expansion and contraction trick is just to get rid of curve distortion."
+
+**Settled.** On the triangular lattice `(a, b) = a + bω`, `ω² = −1 − ω`:
+
+- 30° expand `2 + ω`: `(a, b) → (2a − b, a + b)`, length ×√3, integer for every point.
+- 30° contract `(2 + ω)/3`: `((2a − b)/3, (a + b)/3)`, length ×1/√3, integer only where the
+  coordinates divide by 3.
+- The pair **expand then contract** is `(a, b) → (a − b, a)`: 60° at scale 1, integer for every
+  point. Worked: `(1, 1) → (1, 2) → (0, 1)`.
+
+The `√3` is only in the drawing projection `(a − b/2, √3/2 b)`; it is never in the arithmetic.
+
+**Consequences.** The pair is a transform of **one copy**, not two petals; the 60° stable step is
+the same net in one step, and six of those make the six-fold ring. A contract **alone** is a
+rational half-step on a sublattice, so the lab's table must not treat it as an exact integer step
+without the expand. The square display has the analogue: 45° expand + 45° contract = 90° stable at
+×1; the current two-row square pair draws the middle copy at ×√2, which is an alternating-size
+design, not six equal copies. The 15° third display combines a 45° square step and a 30° triangular
+step, and its scale budget is a separate equation.
+
+**The limit.** There is no 30° integer similarity on the square lattice: `cos 30° = √3/2` is
+irrational, so no Gaussian integer gives it. The ordinary square curves keep the 45°/90° family;
+the 30° family belongs to the triangular curves. Reading square coordinates as `(a, b)` is the
+distortion, not the integer map.
+
+Full arithmetic, worked examples and the table-mode consequences:
+`state/ROTATION-INTEGER-int.md`.
+
+## 2026-12-04 — the matrix form, the shear, and the rational guard
+
+Every step is a **2×2 integer matrix over a divisor**; the curve is the product applied to its
+points, never a float rotation.
+
+| step                            | matrix / divisor                                    |
+| ------------------------------- | --------------------------------------------------- |
+| 90° square stable               | `[[0, −1], [1, 0]] / 1` (orthogonal; no distortion) |
+| 45° square expand / contract    | `[[1, −1], [1, 1]] / 1` or `/ 2`                    |
+| 30° triangle expand / contract  | `[[2, −1], [1, 1]] / 1` or `/ 3`                    |
+| −30° triangle expand / contract | `[[1, 1], [−1, 2]] / 1` or `/ 3`                    |
+| 60° triangle stable             | `[[1, −1], [1, 0]] / 1`                             |
+
+**Tested, 2026-12-04.** The −30 expand + −30 contract is the −60 stable `[[0, 1], [−1, 1]]`,
+integer and exact. The **+90 square then −60 triangular** is
+`[[1, 0], [1, 1]]`: a shear, a right angle becomes 45°; the 30° is the map's angle, not a
+similarity. The **p-triple** 7/24 expand is integer, but its same-angle contract on `(1, 0)`
+gives `(527/625, 336/625)` — a unit rotation at 32.52°, rational, not integer. The 45° and 30°
+pairs are special because their double angles (90°, 60°) are lattice symmetries and the divisor
+cancels. The **ordinary square curves' integer points survive** the triangular maps (the 30 pair
+sends `(1,0) → (2,1) → (1,1)`), but the **square drawing shears**; the shape is a property of the
+basis, and the triangle display uses its own triangular curves.
+
+**The lab guard.** `allInteger` checks every repeated lattice point; a chain with rational points
+says "a contract needs its expand" and the save is refused. The route refuses rational
+`latticeRings`. The readout prints the net matrix over its divisor. The full arithmetic and the
+tested counterexamples: `state/ROTATION-INTEGER-int.md`.
+
+## 2026-12-04 — the mixed display: 60°, 30° and 15° end to end
+
+`/rotator-mixed/` is the third display, built on `app/src/lib/mixed.ts` over `chain.ts`:
+
+- **60°** — one triangular stable row `[[1, −1], [1, 0]] / 1`; six equal copies end to end at
+  1:1; the joins are 120°.
+- **30°** — the 30° expand + 30° contract pair; twelve copies end to end at 30°; the joins are
+  150° (180 − 30); the pair's sizes alternate ×√3 and ×1.
+- **15°** — the square 45° layer (8) and the triangular 30° layer (12), each end to end; the
+  joins are 135° (180 − 45) and 150° (180 − 30); the 15° is the difference of the two layer
+  turns. A one-layer 15° turn would join at 165° (180 − 15), but no single-lattice 15° step
+  exists.
+
+The **individual-curves table** lists every copy (6/12/20) with the letter, layer/base,
+editable name, measured face, copy angle, size and S/E reverse; the name, face and S/E are the
+operator's, the layer/angle/size are the step's. Reversing a copy redraws it.
+
+The **sheared versions** — `90° − 30E − 30C` (12 equal) and `90° − 45° − 30°` (20 equal), the
+collapsed spirograph — are frozen at `/rotator-mixed-exp/` (`app/src/lib/mixed-exp.ts`) for
+later use. The live page is the end-to-end border the operator asked for.
+
+**No saved rotation table.** The rotations are calculated at draw time; the formula is the
+record and a saved set would be a second copy that can drift. The page is static, for screen
+and print. The seven regularized `-500r` tiles and `tri-arch-500` are the curve menu.
+
+## 2026-12-05 — the tangent drives the shape; roots are the phase, scale is the amplitude
+
+The operator: "what is it that gives it character?" and, of the sandbox's own
+suggestions, "most it produced something that look like a line".
+
+**Settled.** The drawn shape is the integral of the velocity's _direction_, not its
+length. For a PH curve `θ = 2·arg(p + iq)`, so the roots of `q` are horizontal
+tangents and the roots of `p` are backwards ones; `p² + q²` sets only the pace.
+Character is the accumulated (unsigned) turning, not the net turn. And roots alone
+do not make a knot: with `p = 1` a monic `q` gives a straight line, while the same
+roots scaled by 600–2,600 give 3–5 crossings (`c-0057` is ×2,592). Repeating a root
+adds degree and no crossings.
+
+**Consequence.** A design is driven by three things — the flat spots, the amplitude,
+and `p`'s degree — and the response is not monotone, so the survey measures rather
+than predicts. Full rules and the measured numbers: `LTMemory-int.md` §What drives a
+curve's character.
+
+## 2026-12-08 — the chain comes from the formula as written, not from its integral
+
+The operator, 2026-12-08: "i must insist that we keep to the original formulae, not integrals or
+speed curves unless there is no other way!"
+
+**Settled.** A cubic chain is built from the record's formula **as it is written**:
+
+- a position polynomial (`x = Q − P, y = Q + P` for the septic and solved-crossing families);
+- the stored Bernstein control points (`params.nonic/quintic/points`);
+- the family formula (`x = C^p·P`, `x = X(1 − Y²)`, `Σ A·ρ·R^t`, the gothic drawing's own record).
+
+A **speed pair** `(u, v)` is integrated only when the record stores nothing else, and the JSON then
+says so in its `tier`/`pipeline`. The stored rows are not the curve: `redo.md` §8 dropped "calling
+the stored rows the curve", and R7 measures the gap — for **40 of 40** polynomial curves the rows
+do not integrate to the printed formula.
+
+**The derivative is never the formula — corrected 2026-12-09.** The operator: "the derivative is by
+definition derivative, meaning coming from something else." A PH figure (14b–14d, fig13, mixed14,
+figs 47–55, 57) is a curve whose derivative factors as `x′ = u² − v²`, `y′ = 2uv`; the speed is
+`u² + v²`, a perfect square. The pair is **derived from the curve** and is a property of it, not
+the source. Choosing `u, v` first is a construction method, but the curve it produces is the
+position `x(t), y(t)` — the exact integral — and that is what the card prints. An earlier version
+of this paragraph said those figures "print their formula _as_ a speed pair", which inverted the
+order: a derivative is always of something. The Chebyshev pairs (`T2,T3`; `T3,T4`; `T4,T5`;
+`T4,T7`; `T3,T5`) are positions too, and generally not PH, because `a⁴ + b⁴` is never a square.
+
+**Measured 2026-12-08, before the fix:** 62 of the 145 exports were built from a speed pair, 56 of
+them catalogue curves.
+
+**How it was fixed the same evening.** `workbench/picks-formulae.json` already held the 40 printed
+curves as `x(t)`, `y(t)`, origin, `t ∈ [0,1]`. `workbench/pick-formula-uids.json` links **47**
+records to their printed formula — exact name first, then the shape compared in exact proportions
+(each curve normalised to its own box, two-way Hausdorff; the real matches measure **0.000%**, the
+nearest non-match **19%**, so the 0.5% cut is not delicate). A chain whose record is linked is built
+from the printed formula and says `derivedFrom: "formula"`; the printed text is in its JSON. The
+counts are now **118 formula, 11 control, 7 drawing, 9 rows**.
+
+**The nine that seemed to have no formula were the second fault.** Every record's printed formula is
+in `data/curves.json` (`formula.plain`, built by `app/src/lib/formula.js` as the exact integral of
+its rows); the chain builder had only been reading `workbench/picks-formulae.json`. Reading the
+record's own formula gave **127 formula chains and 0 rows chains**. And the claim that justified the
+whole alarm — "for all 40 the rows do not integrate to the printed formula" — is false: exact
+fractions give **37 of 40 equal**, with only `involute-fit`, `euler-fit` and `logspiral-fit` (decimal
+fits) differing. `redo.md` R7 is corrected in place, and the lesson is `AGENTS.md` THE SECOND RULE:
+a mathematical claim is computed before it is written down.
+
+**The page was the deep half of the fault.** Fixing the description generator changed nothing on
+`/plates` because the generated sentence had been **written into 212 database notes** in an earlier
+run, and the page printed the note. `app/scripts/clean-generated-notes.mjs` removed exactly that
+block (backup: `workbench/curve-notes.before-generated-clean.json`; no operator text was in it), and
+the plate now prints the curve's **formula**, computed exactly from the record's own data by
+`app/src/lib/formula.js` when the Note's `formula` slot is empty. `loadRegistry` also reads that slot.
+A generated sentence must never be written back into the operator's note: the note is their words,
+the description is generated on the page.
+
+**The warning is data, not prose.** Every record with a speed pair (220 of them) carries
+`speedNote`: "DO NOT USE FOR BEZIERS — these rows are the curve's derivative, not the curve…".
+`scripts/warn_speed_rows.ts` sets it and `--check` fails when a rows record loses it; the chain
+tests require every commercial chain's source and compare `state/CHAIN-SOURCES-int.md` with the
+files, so a chain built from the wrong object cannot appear quietly.
+
+**The rest of the chain work, recorded so it is not learned twice.**
+
+- A rational curve (the hybrid, its double, the walkers, the mobiles) is exported on the projective
+  chart `u = t/(1+t)`: one chart covers `t ∈ [0,∞]`, its mirror `[−∞,0]`, and the chart's control
+  points are the power coefficients divided by `C(n,k)`. Weights stay positive, so the projected
+  controls bound the drawing.
+- The cubic through a rational span takes its handle lengths from the weight ratio
+  (`n·w₁/w₀`), not `n`; otherwise a fit near a heavy control is slack.
+- There is **no control-net bound** for a rational span; the exported error is measured at 65
+  points per span and the split rule uses half the tolerance. The polynomial chains keep the
+  proven bound.
+- The SVG artboard is written in **millimetres** (`viewBox="0 0 w h"`). Store-grid coordinates
+  (10⁷) in a viewBox pushed the path about 45% above its own frame in the browser — the fault the
+  operator saw as "incorrect pictures" on the squiggles and the pringle. The exact store-grid
+  controls stay in the JSON.
+- The export list must read **both** registers: `Note.chosen` (catalogue curves) and
+  `FigureNote.chosen` (figures on other pages). The zeta walk was missed because only the first was
+  read.
+- On the ledger, no curve is drawn twice, and `[CZ]` means a **zoom** (a shorter interval or a
+  window), not an equal chain: `c-0001a` (own curve with offsets), `c-0057b` (full curve re-saved)
+  and Fig. 57 (same geometry, own speed pair) are not copies.
+- `/exp-survey/` stores a choice as one `FigureNote` row whose `source` is the candidate's roots
+  spec; `/exp/` rebuilds from it. A second store (`exp/starred.json`) is a fault, not a fallback.
+
+## 2026-12-16 — the vine desk: exact circles, growth warp anchored at the foot, fixed foliage, Born-style weights
+
+Settled for the `/vine/` branch (operator, 2026-12-14 to 2026-12-16):
+
+- **Circles only for now.** The vine is circular arcs and circles only, from one rational circle
+  point `t = 1/3 → (4/5, 3/5)` and its exact swaps/sign flips; rational turns are 3-4-5, 7-24-25
+  and quarter turns; the volute shrinks its radius by 4/5 each quarter turn. No ellipses, conic
+  sections or higher-degree polynomials in this branch yet.
+- **Black and white 2 pt lines; rectangles tall/wide/square**, bottom or side entry; no page
+  margin declared (the shell owns the half-inch rule).
+- **Growth warp must not reverse the vine.** The operator: the vine "is not reversed ... starts in
+  the same place" and "the expansion begins at the beginning of the vine and expands as it grows
+  ... if it is growing upward, the expansion occurs at the top". Presets put the Möbius pole on the
+  upward axis ahead of the top tip (`0 + 5000i`, `0 + 3000i`, `0 + 2000i`) and subtract the image
+  of the foot so the foot stays `(0,0)`; side poles that made it lopsided were rejected.
+- **Leaves and berries have fixed sizes for now; counts may grow with curves.** Every leaf is
+  54×18 (outline radius 90); every berry is a radius-8 2 pt circle at a volute end. Warping maps
+  the strokes and leaf base but rebuilds each leaf at fixed size along the local conformal tangent
+  rotation; berries keep fixed radius. Leaves and berries are independent toggles; berries were
+  restored after being lost in the black-and-white conversion.
+- **Harmony and variety.** Harmony is the shared alphabet (seed, rational turns, 4/5 volute law,
+  one leaf size, one berry size, 2 pt line); variety is the ordered choices (branch node, tangent
+  turn, arc, volute size/count/turn, warp, frame/entry). `/vine/` explains this in plain English
+  first, then technically, with diagrams H1/Q1 and T1–T4.
+- **Quantum-style weights are probabilities, not physics.** For each branch `q = cosθ + i sinθ`,
+  amplitude `ψ = 1 + q`, Born weight `|ψ|²/Σ|ψ|²` exact in Gaussian rationals; the five shares sum
+  to 1. They are a deterministic priority for extra curves/leaves/berries.
+- **Next session:** bifurcation, chaos and catastrophe code on this branch.
+
+## 2026-12-08 — the fitted three are quarantined, and their construction is a priority
+
+The operator, on learning that the involute, the Euler spiral and the log spiral are polynomial fits:
+"we spent days on those using pythagorean triangles chained to each other to approximate those.
+those numbers cant be right... take them out of this page, make a separate page just for those
+(euler-log-chains.html), and add to todo as a priority to recover all the calculations we made".
+
+**Settled.**
+
+- The three (`c-0015`, `c-0017`, `c-0018`) are **off `/cubic-chains/`** and have their own page,
+  `/euler-log-chains/`, which says what they are: a fit stands in the place of an exact chained
+  Pythagorean construction, and the chain follows the fit.
+- Their chains say `tier: "fitted"` and carry the note; `/cubic-chains/` links to the page where
+  they are carried (`CARRIED_ELSEWHERE` in `app/src/lib/cubic-exports.ts`).
+- **The recovery is a priority** in `TODO.md`: the construction — rational turns from p-triples
+  walked in sequence, rational miters, cubic seams (`pythagorean-spiral/`, `curve_lab/pyth_chain.py`,
+  `curve_lab/euler_polygon.py`, `curve_lab/spine.py`, `scripts/discrete_clothoid.py`) — becomes the
+  record's formula and the fit is kept only as a comparison, labelled a fit.
+- The reason the exposed evidence matters: these are the only three of 40 row curves whose rows do
+  not integrate to their printed formula, and that was the clue that the formula, not the rows, is
+  the object.
+
+## 2026-12-08 — the ledger groups by the formula, and only chosen curves are drawn
+
+The operator: "the formulae are exact, the beziers are fitted for all of them, right?" and "did i or
+did i not say to take Fig. 134 — mobile-k3-equal (c-0269) off? it is a sin function", then "move
+Fig. 133 — u-bowl-gothic (c-0008a) to the same one with the euler spiral and log".
+
+- **Two facts, kept apart.** The **formula** is exact for every chosen curve except the three fits;
+  the **cubic chain** is a fit for every curve whose degree is above 3, because four control points
+  cannot reproduce a degree-7 Bézier. The ledger's groups therefore name the _formula_ (polynomial,
+  rational, sampled/drawing), each with one sentence saying that the chain's error is on the card,
+  and a curve of degree three or less is the only case that reads 0.0000%.
+- **The data says it too.** Each export's JSON carries `formulaKind` (polynomial, rational, fit,
+  sampled, drawing) beside `tier` (the chain) and `derivedFrom`. A fit is decided by measurement:
+  the record's rows do not integrate to its printed formula (the three), never by a decimal in the
+  row or a `-fit` name.
+- **Only chosen curves are drawn.** The ledger listed every `c-` file on disk, so `c-0269` (the
+  two-vane mobile, a cos/sin formula) and `c-0008a` stayed after their choice was removed. The
+  groups now filter on `Note.chosen`; a file on disk is not a choice.
+- **The gothic arch is carried with the fitted three.** `/euler-log-chains/` holds the four curves
+  whose chains are not drawn from an exact one-object formula: the involute, the Euler spiral, the
+  log spiral (fits, to be replaced by the chained Pythagorean construction) and `c-0008a` (a cut
+  middle and a mirrored arm, whose chain follows the desk's drawing).
+
+## 2026-12-08 — the doubles and the gothic arch come from the formula too
+
+The operator: "the formulae are right there. just use the formulae."
+
+- **A double** is the named half of its hybrid, cut between the record's two `t` values, then that
+  half mirrored in `y = x`: `c-0289`, `c-0298`, `c-0303`, `c-0310`, `c-0312` are built that way again
+  (21–31 spans a side, 0.042–0.047% of the short side). Their stored paths were 1.8–9.7% of the
+  figure away from their own formula (up to 25% the other way), so the path was the fault; it is now
+  **re-drawn from the formula** by `scripts/redraw_double_paths.ts` (222 points each) and their
+  plates are re-rendered from the new paths. The plate, the figure and the chain show one curve.
+- **The gothic arch** `c-0008a` is one arm of its parent's printed formula on
+  `t ∈ [0, 0.5 − share/2]`, reflected in the vertical line through the apex (8 + 8 spans, 0.0000%):
+  the desk's drawing is no longer the chain's source.
+- **Only the zeta walk remains a drawing** among the exports: its stations are exact rational
+  points and the chain is the page's centripetal Catmull-Rom through them.
+
+## 2026-12-17 — one repository, two workflow tracks (no repository split)
+
+The operator: "consider if we should split the repo in 2 parts to avoid going over
+context... we wont split the repo actually but just divide the workflow so that
+context is not a problem... we reached 100% recently."
+
+- **Decision:** keep one repository, app, database and check surface. Assign every
+  `state/repo-status.json` area to one of two workflow tracks: `core` (engine,
+  shell, database/record, catalogue/book/finder, rotation, Chebyshev, desks, photo,
+  dormant legacy) or `variety` (variety main curves, variety vine, vine desk,
+  variety turtle, variety solver, path analysis, rejected shape/RNG history).
+- **Why not split the repository:** active areas share the exact core, shell,
+  database and variety maths (`exact-rational.ts`, `svg.ts`, `chaos.ts`,
+  `catastrophe.ts`, `mobius.ts`, `collision.ts`); pages link by URL and uid, not
+  imports. A split would duplicate/version those pieces and add a second push
+  and CI surface. The actual cost was the startup read load.
+- **Implementation:** `state/TRACKS-int.md` records the chooser, short opening and
+  session hygiene; `state/READING-core-int.md` and `state/READING-variety-int.md`
+  are each capped at 140 lines and checked by `scripts/check_repo_status.mjs`
+  (exactly two tracks, every area tracked, every area id named in its track list).
+  `state/READING-int.md` keeps the full Tier 0/Tier 1/Tier 2 index for memory,
+  plan, design and cross-track work; `/focus`, `/fhandon` and `/fstart` follow the
+  short opening instead of reading all Tier 0 files every session.
+- **Pruning:** `state/PRUNE-QUESTIONS-int.md` is the question list for labeling
+  unclassified or oversized files and folders active/dormant/archive/rejected/
+  external/local-generated; no deletion happens until the operator answers.
 
 
 <!-- source: state/REGRESSIONS-int.md -->
@@ -5596,6 +5962,8 @@ Rows are counted by `data_audit.py` (2026-11-17).
 | `curve-notes.json` | `curve-lab.curve-notes/1` | record | `/api/curve-notes` | the registry build |
 | `curve-analysis.json` | `curve-lab.curve-analysis/1` | record | `scripts/analyse_curves.ts` | `app/scripts/load-analysis.mjs`, `scripts/similar_curves.py` |
 | `curve-notes.backup.json` | `curve-lab.curve-notes/1` | backup | `/api/curve-notes`, on every write | the naming pass after a damaged read |
+| `figure-notes.json` | `curve-lab.figure-notes/1` | record | `/api/figure-notes` | the rating and pick on a figure that is not a curve row |
+| `figure-notes.backup.json` | `curve-lab.figure-notes/1` | backup | `/api/figure-notes`, on every write | a damaged mirror |
 | `naming-todo.json` | `curve-lab.naming-todo/1` | working | `scripts/curve_registry.py` | the naming page |
 | `finder.json` | `curve-lab.finder/1` | cache | `scripts/curve_finder.py` | the Astro `/finder` page |
 | `finder.backup.json` | `curve-lab.finder/1` | backup | the `/finder` page, on save | `readSaved()` repair, then the page |
@@ -5629,7 +5997,10 @@ Rows are counted by `data_audit.py` (2026-11-17).
 | `pm-reform.json` | `curve-lab.pm-reform/1` | cache | `scripts/pm_reform_probe.py` | the `/prime-mover` page |
 | `root-candidates.json` | `curve-lab.rootcandidates/1` | cache | `scripts/root_search.ts` | the root search report |
 | `operator-list.json` | `curve-lab.operator-list/1` | record | `scripts/operator_list.py` | the lab's seed list, `tests/test_operator_list.py` |
+| `degree-rule.json` | `curve-lab.degree-rule/1` | cache | `scripts/degree_rule.ts` | the span rule report: per chain, its degree, target, previous spans and error, and the rule's error |
+| `pick-formula-uids.json` | `curve-lab.pick-formula-uids/1` | record | `scripts/link_formula_uids.ts` | the 47 records linked to their printed formula, by exact name or by shape |
 | `picks-analysis.json` | `picks-analysis/1` | record | `scripts/picks_analysis.py` | the `/picks` page: the operator's ** marks measured exactly |
+| `triangle-list.json` | `curve-lab.triangle-list/1` | record | `app/scripts/make-triangle-tile.mjs` | the triangular tiles in `(a, b)` on the Eisenstein lattice |
 | `picks-formulae.json` | `curve-lab.picks-formulae/1` | record | `python -m curve_lab.split --write-page` | the `/picks` page and `scripts/record_formulae.py`: every picks curve's printed formula, its centred form and the offset |
 | `ph-11th-fitted-curves.json` | `curve-lab.ph-fitted/1` | cache | `scripts/ph_11th_sandbox2.py` | part 2 of the sandbox |
 | `ph-fitted-curves.json` | `curve-lab.ph-fitted/1` | cache | `scripts/ph_fit_showcase.py` | `scripts/ph_nth_sandbox2.py` |
@@ -5642,6 +6013,7 @@ Rows are counted by `data_audit.py` (2026-11-17).
 | `quintic-connect.json` | `curve-lab.connect/1` | record | `scripts/quintic-connect.ts` | the stations and spans with their measured joins |
 | `quintic-from-catalogue.json` | `curve-lab.quintic/1` | record | `scripts/catalogue_quintic.py` | the 40 chosen station curves as quintic spans, exact at their own degree |
 | `quintic-from-catalogue-report.json` | `curve-lab.catalogue-chains/1` | record | `scripts/catalogue_quintic.py` | the same curves at all four rungs: cuts, nodes, exactness and miss |
+| `lace-list.json` | `curve-lab.lace-list/1` | record | `scripts/lace_list.py` | the `/lace/` page: the nonic-able curves and their 1200 tiles |
 | `grade-set.json` | `curve-lab.grade-set/1` | record | `scripts/grade_set.py` | ten catalogued curves at degrees 5, 7 and 9 for the operator's eye |
 | `real-curves.json` | `real-curves/1` | record | `scripts/real_curves.mjs` | the lab, the book, `plate_math.js` |
 | `root-family.json` | `curve-lab.root-family/1` | cache | `scripts/ph_root_search.py` | `scripts/ph_root_search.py` |
