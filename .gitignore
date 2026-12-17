@@ -155,3 +155,5 @@ VID_*
 app/public/photo-public
 private/
 docs/*.odt
+
+docs/Optional Lectionary*

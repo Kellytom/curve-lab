@@ -1,8 +1,17 @@
-## 2026-12-16 — vine desk: bifurcation, chaos and catastrophe (next; operator)
+## 2026-12-16 — vine desk: standalone modules (spec review gate; operator)
+
+The operator's next-session spec (`state/SPEC-vine-int.md` §4) asks that chaos, catastrophe, Möbius
+and collision detection stand alone, with growth seasons and light-seeking field coverage to follow.
+**Do not start until the operator has reviewed and approved `state/SPEC-vine-int.md` §4.** First
+action after approval: extract the standalone modules and keep `/vine/` behaviour unchanged.
+
+Proves: `app/src/lib/chaos.ts`, `catastrophe.ts`, `mobius.ts` and `collision.ts` have no vine imports; `tests/js/chaos.test.ts`, `catastrophe.test.ts`, `mobius.test.ts`, `collision.test.ts` and `tests/js/vine.test.ts` pass; `node app/scripts/check-vine.mjs` and `node app/scripts/check-pages.mjs /vine/` pass.
+
+## 2026-12-16 — vine desk: bifurcation, chaos and catastrophe (landed `af80efa3`; variation `3d8aace2`)
 
 The operator: "the next session will include biforkation and chaos and catastrophy code..." Continue the `/vine/` branch: add bifurcation, chaos and catastrophe code and theory on top of the exact-circle/Gaussian-rational growth warp, fixed foliage, harmony/variety algorithm and Born weights.
 
-Proves: `/vine/` demonstrates at least one exact rational bifurcation, one labelled chaos experiment with a measured separation/attractor readout, and one catastrophe regime switch; `node --test tests/js/vine.test.ts`, `node app/scripts/check-vine.mjs` and `node app/scripts/check-pages.mjs /vine/` pass.
+Proves: `/vine/` demonstrates at least one exact rational bifurcation, one labelled chaos experiment with a measured separation/attractor readout, and one catastrophe regime switch; `node --test tests/js/vine.test.ts`, `node app/scripts/check-vine.mjs` and `node app/scripts/check-pages.mjs /vine/` pass. (Landed `af80efa3`; deterministic Halton variation and full spec followed in `3d8aace2`; v-focus in `a762405b`.)
 
 ## 2026-12-10 — the chain ledger and the simple page (landed)
 

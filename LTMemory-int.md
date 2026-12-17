@@ -632,6 +632,16 @@ page sections `app/src/components/VineHarmony.astro` and `VineTeaching.astro`; d
   triangular-basis 30° maps in `chain.ts`/`rotator-mixed`: they skew square-basis arcs. Store
   the seed in the desk JSON/localStorage; cycle with Previous/Next; keep branch/leaf/berry
   counts fixed and reject collisions.
+  **Updated 2026-12-16:** the operator rejected random-number generators for variety. Current
+  `/vine/` (commits `af80efa3`, `3d8aace2`) uses deterministic rotated Halton coordinates,
+  exact rational tables and a clear MAP-Elites gallery; the cycle varies spine curvature/arc
+  count, branch side/curl direction, leaf/berry locations and subbranches off interior branch
+  stations (leaves/berries follow subbranches), with fixed leaf/berry sizes. `state/SPEC-vine-int.md`
+  §4 holds the next-session proposal (standalone chaos/catastrophe/Möbius/collision modules,
+  growth seasons, light-seeking field coverage, pre-Möbius checks, ordering by variable or
+  chaos/catastrophe level, branch capacity near the foot); it is **not built** and waits for
+  operator review. `v-focus.md` is the vine-only opening checklist; twin: `/spec/vine.html`.
+  Faults fixed: `state/PROBLEMS-vine-int.md` (including #14 coarse clearance at leaves).
 
 ## Open
 

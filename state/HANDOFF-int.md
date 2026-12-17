@@ -5269,3 +5269,60 @@ reverse growth; replaced by growth poles on the upward axis ahead of the tip. Ra
 `w = 1/(z − p)` without scaling — shrank model gaps under the floor. Variable leaf sizes
 and warp-scaled foliage — replaced by fixed-size leaves/berries. Calling the Born weights
 physical quantum mechanics — they are exact probabilities/priority weights only.
+
+## 2026-12-16 — vine desk branch: variation, spec and v-focus
+
+**Current truth.** Local app on `:4321` → 200; `/vine/` → 200. Remote not probed (private
+URL; carried). HEAD is `a762405b` (`v-focus.md`); the action commits before it are
+`af80efa3` (bifurcation/chaos/catastrophe theory + deterministic Halton/MAP-Elites cycle)
+and `3d8aace2` (spine curvature/arc count, branch side/curl, leaf/berry locations,
+subbranches off interior branch stations, full vine spec and `/spec/vine.html` twin).
+Other sessions' uncommitted files remain untouched: `data/curves.json`,
+`data/manifest.json`, `workbench/curve-notes*.json`, `state/PONDER-ARCHIVE-int.md`,
+`app/src/theme/marginalia/ornaments.json`, and the untracked docs lock/Optional Lectionary
+files. The previous action **landed** (theory layer and seeded-cycle proof passed in
+`af80efa3`; variation and spec followed in `3d8aace2`).
+
+**Checks (2026-12-16).** `node --test tests/js/vine.test.ts`: 17/17 pass.
+`node app/scripts/check-vine.mjs`: ok. `node app/scripts/check-pages.mjs /vine/`: ok.
+`npm --prefix app test`: 107/107 pass. `node app/scripts/check-db.mjs`: 441/441 pass.
+`scripts/test.py --fast`: red only on `MemoryStalenessTest` carried (said rolls ages:
+main said refreshed 2026-12-16, deep2 newest 2026-12-04); `node --test
+tests/test_regressions.ts`: 45 tests, 43 pass, 2 fail carried (`SaidRollTest`: open said
+rows lack next steps; `MemoryStalenessTest` for deep2). `scripts/reading_counts.py` run.
+
+**Next move.** The operator's next-session spec is written (`state/SPEC-vine-int.md` §4)
+and awaits operator review: standalone `chaos.ts`, `catastrophe.ts`, `mobius.ts`,
+`collision.ts`; growth seasons; light-seeking `fieldCoverage`; checks before the Möbius
+warp; variable/intensity ordering; branch capacity near the foot. After the operator
+approves the spec, extract the standalone modules first (see `next-fhandoff-int.md`).
+`v-focus.md` is the vine-only opening checklist; twin `http://127.0.0.1:4321/spec/vine.html`.
+
+Tried and rejected: random-number generator (`seededRandom`) for variety — operator
+rejected generators in favour of equations/algorithms; broad branch-turn and leaf-axis
+tables — every candidate collided; coarse clearance-only repair — missed leaf gaps
+below the floor, fixed by the dense spacing-4 final pass (#14 in `PROBLEMS-vine-int.md`);
+stale Astro daemon on `:4321` — kill its pid and restart a fresh Node 24 server.
+
+## 2026-12-16 — vine desk branch: bifurcation, chaos, catastrophe and deterministic variety
+
+**Landed in commit `af80efa3`.** `/vine/` now carries the next theory layer:
+exact rational saddle-node bifurcation (`x ↦ x² + λ`, branches meet at `λ = 1/4`);
+pre-solved rational cusp manifold (`x = a`, `y = z³ − a z`, Möbius step `k`);
+labelled logistic chaos experiment with exact rational separation and separately
+labelled sampled attractor window (`r = 2, 7/2, 4`); cusp catastrophe regime switch
+(`D = 4a³ − 27b²`, branch vs curl, exact rational roots and potential); and a
+deterministic Halton low-discrepancy / MAP-Elites Previous/Next gallery with fixed
+7 strokes, 65 arcs, 6 leaves and 6 berries. Files: `app/src/lib/vine-dynamics.ts`,
+`vine-variety.ts`, `vine-gallery.ts`, `app/src/scripts/vine-theory.ts`,
+`app/src/components/VineTheory.astro`, plus edits to `vine.ts`, `vine-desk.ts`,
+`vine.astro`, `tests/js/vine.test.ts`, `app/scripts/check-vine.mjs`, and the vine
+spec/problems files. Checks: `node --test tests/js/vine.test.ts` 17/17 pass;
+`node app/scripts/check-vine.mjs` ok; `node app/scripts/check-pages.mjs /vine/` ok.
+The operator rejected random-number generators for variety: the gallery uses the
+deterministic Halton sequence and exact radius-offset tables only. Broad branch/leaf
+choice tables were tried and rejected because every candidate collided; the gallery
+now varies whole-number arc and volute radius offsets around the base choices and
+rejects any candidate below the clearance floor. A stale dev daemon held `:4321`;
+kill the pid and restart a fresh Node 24 server when a new component reports
+`FailedToLoadModuleSSR`.
