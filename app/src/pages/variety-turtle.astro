@@ -1,0 +1,203 @@
+---
+// /variety-turtle/ — sentence → numbered turtle code → one high-level curve
+// over the whole path + companion sides, stored in the database and available
+// as JSON. This page carries no rules: all geometry and SVG live in lib.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  TURTLE_EXAMPLE_SCRIPT,
+  TURTLE_EXAMPLE_SENTENCE,
+  TURTLE_SHALLOW_DEGREES,
+} from "../lib/turtle-commands.ts";
+import { buildTurtle } from "../lib/turtle-path.ts";
+import { turtleSvg } from "../lib/turtle-svg.ts";
+
+const initialResult = buildTurtle(TURTLE_EXAMPLE_SCRIPT);
+const initialSvg = turtleSvg(initialResult);
+const initialLines = TURTLE_EXAMPLE_SCRIPT.split("\n").map((_, index) => index + 1).join("\n");
+const initialStatus = initialResult.ok && initialResult.curve
+  ? `closed on x-axis · ${initialResult.curve.primitives.length} primitives · ${initialResult.curve.corners.length} internal corners · ${initialResult.curve.tier} · ${initialResult.problems.length} problem${initialResult.problems.length === 1 ? "" : "s"}`
+  : `errors: ${initialResult.errors.length}`;
+---
+
+<BaseLayout title="Variety turtle" pageTitle="Variety turtle — high-level curves and companions">
+  <h1>Variety turtle — high-level curves and companion sides</h1>
+
+  <p class="turtle-lede">
+    One high-level curve over the whole path, written as numbered turtle code or translated from a
+    short sentence. Internal corners stay on the same curve; the companion curves on both sides are
+    calculated from the whole path. Directions use rational circle points instead of sin/cos, so the
+    geometry stays exact rational fractions while requested degree labels are approximate. The
+    side curves and any geometric problems can each be shown or hidden.
+  </p>
+
+  <p class="turtle-links">
+    loosely coupled: <a href="/variety-curves/">variety curves</a> ·
+    <a href="/variety-vine/">variety vine</a> ·
+    <a href="/vine/">circle vine desk</a> ·
+    <a href="/exp/">curve survey</a> ·
+    <a href="/spec/variety-turtle.html">turtle spec</a>
+  </p>
+
+  <div class="turtle-layout">
+    <div class="turtle-main-panel">
+      <div class="turtle-toolbar">
+        <p class="turtle-status" id="turtle-status" role="status" aria-live="polite">{initialStatus}</p>
+        <div class="turtle-buttons">
+          <button type="button" id="turtle-toggle-sides" aria-pressed="true">hide side curves</button>
+          <button type="button" id="turtle-toggle-problems" aria-pressed="false">
+            show problems ({initialResult.problems.length})
+          </button>
+        </div>
+      </div>
+      <div id="turtle-figure" class="turtle-figure" set:html={initialSvg}></div>
+      <ul id="turtle-errors" class="turtle-errors" aria-live="polite" hidden></ul>
+      <div id="turtle-problems-panel" class="turtle-problems-panel" hidden>
+        <h2>Problems</h2>
+        <ul id="turtle-problems-list"></ul>
+      </div>
+      <div id="turtle-readout" class="turtle-readout" aria-live="polite"></div>
+    </div>
+
+    <div class="turtle-side-panel">
+      <section class="turtle-card">
+        <h2>Sentence → turtle code</h2>
+        <label class="turtle-field" for="turtle-sentence">plain description</label>
+        <textarea id="turtle-sentence" rows="4" spellcheck="false">{TURTLE_EXAMPLE_SENTENCE}</textarea>
+        <div class="turtle-buttons">
+          <button type="button" id="turtle-translate">translate sentence to turtle code</button>
+        </div>
+        <p class="turtle-note" id="turtle-translate-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="turtle-card">
+        <h2>Numbered turtle script</h2>
+        <div class="turtle-editor">
+          <pre id="turtle-line-numbers" aria-hidden="true">{initialLines}</pre>
+          <textarea id="turtle-script" rows="13" spellcheck="false" aria-label="Numbered turtle script">{TURTLE_EXAMPLE_SCRIPT}</textarea>
+        </div>
+        <div class="turtle-buttons">
+          <button type="button" id="turtle-draw">draw script</button>
+          <button type="button" id="turtle-lattice">apply lattice ×5 radii/moves</button>
+          <button type="button" id="turtle-reset">reset to example</button>
+        </div>
+        <p class="turtle-note" id="turtle-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="turtle-card">
+        <h2>Save and JSON</h2>
+        <label class="turtle-field" for="turtle-name">record name</label>
+        <input id="turtle-name" type="text" value="S-curve with drop and recovery" />
+        <div class="turtle-buttons">
+          <button type="button" id="turtle-save">save to database</button>
+        </div>
+        <label class="turtle-field" for="turtle-saved">saved records</label>
+        <select id="turtle-saved">
+          <option value="">loading…</option>
+        </select>
+        <div class="turtle-buttons">
+          <button type="button" id="turtle-load">load selected</button>
+        </div>
+        <details class="turtle-json-details">
+          <summary>JSON record</summary>
+          <pre id="turtle-json" class="turtle-json"></pre>
+        </details>
+      </section>
+
+      <section class="turtle-card turtle-help">
+        <h2>Commands</h2>
+        <p class="turtle-note">
+          <code>begin</code> · <code>forward &lt;length&gt; [heading]</code> (aliases
+          <code>straight</code>, <code>drop</code>) · <code>turn left|right to &lt;heading&gt; |
+          by &lt;angle&gt;</code> · <code>arc|curve left|right to &lt;heading&gt; | by
+          &lt;angle&gt; | gentle | shallow radius &lt;r&gt;</code> ·
+          <code>arc left|right to 0° on x-axis</code> · <code>gentle s|left|right curve
+          &lt;heading&gt; radius &lt;r&gt;</code> · <code>end</code>.
+        </p>
+        <p class="turtle-note">
+          Directions: <code>E = 0°</code>, <code>N = 90°</code>, <code>W = 180°</code>,
+          <code>S = 270°</code>; compass names and degrees are interchangeable. Radius presets:
+          <code>5, 10, 15, …</code>; NSEW straight moves are generally multiples of 5; fluid
+          rational values are accepted. Shallow sentence curves resolve through the
+          <code>15°</code> default ({TURTLE_SHALLOW_DEGREES}°); the <code>gentle</code> keyword uses
+          the rational <code>7-24-25</code> turn. Comments start with <code>#</code>.
+        </p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import "../scripts/variety-turtle-desk.ts";
+</script>
+
+<style is:global>
+  .turtle-lede { max-width: 96ch; line-height: 1.55; margin: 0 0 10px; }
+  .turtle-links { margin: 0 0 16px; font: 12px/1.7 ui-monospace, Menlo, monospace; color: #555; }
+  .turtle-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.85fr);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 1040px) { .turtle-layout { grid-template-columns: 1fr; } }
+  .turtle-main-panel { min-width: 0; }
+  .turtle-toolbar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin: 0 0 8px; }
+  .turtle-status { margin: 0; font: 12px/1.45 ui-monospace, Menlo, monospace; color: #222; }
+  .turtle-figure { background: #fff; border: 1px solid #d9d9d9; padding: 8px; min-width: 0; }
+  .turtle-figure svg { display: block; width: 100%; height: auto; }
+  .turtle-figure.hide-sides [data-role="turtle-companions"] { display: none; }
+  .turtle-figure.hide-problems [data-role="turtle-problems"] { display: none; }
+  .turtle-empty { margin: 0; padding: 42px 18px; text-align: center; color: #7a2c24; font: 14px/1.5 ui-monospace, Menlo, monospace; }
+  .turtle-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .turtle-buttons button {
+    padding: 5px 10px;
+    border: 1px solid #111;
+    background: #fff;
+    color: #111;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+  .turtle-buttons button[aria-pressed="true"] { background: #111; color: #fff; }
+  .turtle-errors { margin: 10px 0 0; padding: 10px 12px 10px 28px; border: 1px solid #b3261e; color: #8b1e16; background: #fff7f6; font: 12px/1.55 ui-monospace, Menlo, monospace; }
+  .turtle-problems-panel { margin-top: 10px; padding: 10px 12px; border: 1px solid #b3261e; background: #fff7f6; }
+  .turtle-problems-panel h2 { margin: 0 0 6px; font-size: 0.95rem; color: #8b1e16; }
+  .turtle-problems-panel ul { margin: 0; padding-left: 20px; font: 12px/1.55 ui-monospace, Menlo, monospace; color: #4c1b16; }
+  .turtle-readout { margin-top: 10px; padding: 10px 12px; border: 1px solid #d9d9d9; background: #fff; font-size: 0.82rem; line-height: 1.55; }
+  .turtle-readout p { margin: 3px 0; }
+  .turtle-side-panel { display: grid; gap: 12px; min-width: 0; }
+  .turtle-card { border: 1px solid #d9d9d9; background: #fff; padding: 10px 12px; }
+  .turtle-card h2 { margin: 0 0 6px; font-size: 0.98rem; }
+  .turtle-field { display: block; margin: 6px 0 3px; font-size: 0.78rem; font-weight: 600; color: #333; }
+  .turtle-card textarea, .turtle-card input[type="text"], .turtle-card select {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #cfcfcf;
+    background: #fff;
+    color: #111;
+    font: 12px/1.5 ui-monospace, Menlo, monospace;
+    padding: 6px 8px;
+  }
+  .turtle-editor { display: grid; grid-template-columns: auto minmax(0, 1fr); border: 1px solid #cfcfcf; background: #fff; }
+  .turtle-editor pre {
+    margin: 0;
+    padding: 6px 6px 6px 8px;
+    background: #f4f1ea;
+    color: #6a6257;
+    font: 12px/1.5 ui-monospace, Menlo, monospace;
+    text-align: right;
+    border-right: 1px solid #ded8cb;
+    overflow: hidden;
+    user-select: none;
+  }
+  .turtle-editor textarea {
+    border: 0;
+    resize: vertical;
+    padding: 6px 8px;
+    font: 12px/1.5 ui-monospace, Menlo, monospace;
+    outline: none;
+  }
+  .turtle-note { margin: 6px 0 0; font-size: 0.78rem; line-height: 1.5; color: #444; }
+  .turtle-json-details { margin-top: 8px; }
+  .turtle-json { max-height: 230px; overflow: auto; margin: 6px 0 0; padding: 8px; background: #f7f4ee; border: 1px solid #e2dccf; font: 11px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
+  .turtle-help code { font-size: 0.75rem; }
+</style>

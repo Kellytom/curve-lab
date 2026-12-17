@@ -286,6 +286,25 @@
       "coupling": "Independent archive pipeline; no shared curve geometry, linked only from the hub and navigation."
     },
     {
+      "id": "variety-turtle",
+      "title": "Variety turtle: sentence to numbered script, high-level curve and companion sides",
+      "status": "active",
+      "paths": [
+        "app/src/pages/variety-turtle.astro",
+        "app/src/scripts/variety-turtle-desk.ts",
+        "app/src/lib/turtle-commands.ts",
+        "app/src/lib/turtle-path.ts",
+        "app/src/lib/turtle-svg.ts",
+        "app/src/pages/api/turtle-curves.ts",
+        "app/prisma/schema.prisma"
+      ],
+      "specs": ["state/SPEC-variety-turtle-int.md"],
+      "problems": ["state/PROBLEMS-variety-turtle-int.md"],
+      "checks": ["app/scripts/check-variety-turtle.mjs"],
+      "tests": ["tests/js/turtle.test.ts"],
+      "coupling": "One high-level curve over the whole path with internal corners; companion sides from offset-band law with show/hide controls and problems panel. Exact rational circle points, no sin/cos. TurtleCurve rows store script, parsed lines, high-level and companion JSON; loose links to /variety-curves/, /variety-vine/, /vine/, /exp/ and /plates/ by URL."
+    },
+    {
       "id": "legacy-workbench",
       "title": "Legacy generated workbench pages and Python 8003 server",
       "status": "dormant",
@@ -351,7 +370,10 @@
           "app/src/lib/variety-curves.ts",
           "app/src/lib/variety-studies.ts",
           "app/src/lib/variety-outlier-svg.ts",
-          "app/src/lib/variety-study-vines.ts"
+          "app/src/lib/variety-study-vines.ts",
+          "app/src/lib/turtle-commands.ts",
+          "app/src/lib/turtle-path.ts",
+          "app/src/lib/turtle-svg.ts"
         ],
         "patterns": ["Math.random", "SplitMix64", "splitmix", "xoshiro", "PCG"]
       },

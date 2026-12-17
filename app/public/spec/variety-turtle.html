@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="11cabb3e226403ec">
+<meta name="spec-source-hash" content="ecf89f3fabe3066f">
 <title>SPEC — turtle-authored high-level curves and companion sides</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -41,11 +41,16 @@
 </header>
 <main id="main">
 <h1 id="spec-turtle-authored-high-level-curves-and-companion-sides">SPEC — turtle-authored high-level curves and companion sides</h1>
-<p><strong>Status, 2026-12-17 — proposed spec, not built.</strong> This describes how a short
-operator sentence becomes editable, line-numbered turtle code, stored in the
-database and as JSON; how that code defines one <strong>high-level curve over the
-whole path</strong>; and how the companion curves on either side are calculated from
-it. Turtle graphics is the authoring notation, not the whole module.</p>
+<p><strong>Status, 2026-12-17 — built and live at <code>/variety-turtle/</code>.</strong> The page,
+parser, rational-circle geometry, companion sides, database model/API and checks
+exist. Geometry uses exact rational fractions from the existing
+<code>rationalCircleDirections</code> table, never <code>Math.sin</code>/<code>cos</code>/<code>tan</code>; requested degree
+labels are approximate readouts. All decisions in §11 are confirmed: radius
+presets <code>5, 10, 15, …</code>, translated shallow default <code>15°</code>, <code>gentle</code> keyword from
+the rational <code>7-24-25</code> turn, closing arc <code>on x-axis</code>, corners as internal events,
+offset-band companion sides with show/hide buttons and a problems panel, and the
+signature/entry-flourish style at the lead-in and end. Database rows are in
+<code>app/prisma/schema.prisma</code> <code>TurtleCurve</code>, served by <code>/api/turtle-curves/</code>.</p>
 <h2 id="1-purpose-and-the-high-level-curve">1 · Purpose and the high-level curve</h2>
 <p>The operator wants to describe a curve in a sentence or two, then see readable
 turtle code they can edit line by line to fine-tune it. That code is the
@@ -387,30 +392,33 @@ draws nothing. Refused at minimum:</p>
 <li><code>end</code> with heading not <code>0° E</code> or y not on the x-axis;</li>
 <li>an unknown gesture/table version, or a gesture whose expansion fails.</li>
 </ul>
-<h3 id="63-exactness-tiers-and-the-preset-radii">6.3 Exactness tiers and the preset radii</h3>
+<h3 id="63-exactness-tiers-and-the-preset-radii-built-as-rational-circle-geometry">6.3 Exactness tiers and the preset radii (built as rational-circle geometry)</h3>
 <ul>
-<li><strong>Exact rational/integer tier:</strong> cardinal headings, straight moves with
-  rational lengths, and arc turns chosen from the cardinal or rational-circle
-  table with a rational radius. For <code>3-4-5</code> (<code>cos 4/5, sin 3/5</code>) radius <code>5</code>
-  gives integer radial steps; for <code>7-24-25</code> radius <code>25</code> gives integer radial
-  steps. Radius steps <code>5, 10, 15, …</code> keep ordinary cardinal moves on the
-  integer lattice; a fluid rational radius or a different triple still stays
-  exact rational when its denominator is carried exactly. The readout says
-  <code>exact rational</code> or <code>integer lattice</code> per primitive as applicable.</li>
-<li><strong>Sampled tier:</strong> general degree headings such as <code>80°</code>, <code>280°</code>, <code>15°</code> use
-  <code>sin</code>/<code>cos</code>, and every arc-length readout contains π. Those primitives are
-  labelled <code>sampled</code>; no integer-grid or exactness claim is made. A figure is
-  labelled <code>sampled</code> if any primitive is sampled.</li>
-<li><code>on x-axis</code> solved with general degrees is sampled; with cardinal/rational
-  turns and rational input it can remain exact rational.</li>
-<li>No <code>cos</code>/<code>sin</code> of a general angle enters an exact path; the cardinal and
-  rational-circle tables are kept separate from the sampled evaluator.</li>
+<li><strong>All geometry is exact rational fractions.</strong> No <code>Math.sin</code>/<code>cos</code>/<code>tan</code> is
+  called for any coordinate. A requested degree value is resolved through the
+  existing rational-circle direction table (<code>exact-sampling.ts</code>,
+  <code>rationalCircleDirections</code>); its rational unit vector is exact and the degree
+  label is marked approximate. <code>3-4-5</code> (<code>4/5, 3/5</code>) and <code>7-24-25</code> (<code>24/25,
+  7/25</code>) turns are exact rational rotations; radius <code>5</code> for <code>3-4-5</code> and radius
+  <code>25</code> for <code>7-24-25</code> give integer radial steps (<code>integer</code> tier). Other exact
+  fractions are labelled <code>rational</code>.</li>
+<li>Radius steps <code>5, 10, 15, …</code> are the preset vocabulary; NSEW lengths are
+  generally multiples of 5. The worked example uses compact <code>1, 2, 4</code> and the
+  page's <code>apply lattice ×5</code> button scales moves and radii by 5.</li>
+<li>The page readout labels <code>integer</code> or <code>exact rational fractions</code>, and says
+  <code>degree labels approximate</code> when a requested degree was resolved through the
+  rational table.</li>
+<li>No general-angle coordinate computation uses trigonometry; path sampling for
+  problem checking also draws from the rational direction table.</li>
 </ul>
-<h2 id="7-database-record-and-json">7 · Database record and JSON</h2>
+<h2 id="7-database-record-and-json-built">7 · Database record and JSON (built)</h2>
 <p>The turtle script and its resolved data live in the database as one record and
-are available as JSON. The proposed Prisma model is <code>TurtleCurve</code> (to be added
-with its migration; it is not a <code>Curve</code> row because it is not yet a catalogue
-formula record; an optional <code>studyUid</code> follows the loose Study-row convention):</p>
+are available as JSON through <code>GET/POST/DELETE /api/turtle-curves/</code>. The
+<code>TurtleCurve</code> model is in <code>app/prisma/schema.prisma</code> and pushed to SQLite. The
+build also exposes <code>data-role</code> groups in the SVG for main curve, companion
+sides, x-axis, start/end markers, lead-in/end flourishes and problem markers; the
+page's <code>show side curves</code> / <code>show problems</code> buttons toggle the side and problem
+groups without rebuilding the script.</p>
 <pre><code class="language-prisma">model TurtleCurve {
   uid             String   @id
   name            String
@@ -424,8 +432,9 @@ formula record; an optional <code>studyUid</code> follows the loose Study-row co
   updatedAt       DateTime @updatedAt
 }
 </code></pre>
-<p>The JSON returned by the API and exported to <code>data/turtle-curves.json</code>
-(<code>curve-lab.turtle-curve/1</code>) has this shape:</p>
+<p>The JSON returned by the API (<code>/api/turtle-curves/</code>) has this shape; writing the
+same rows to <code>data/turtle-curves.json</code> through the visible-record exporter is a
+follow-up step, while the database rows and API JSON are live now.</p>
 <pre><code class="language-json">{
   &quot;format&quot;: &quot;curve-lab.turtle-curve/1&quot;,
   &quot;uid&quot;: &quot;study-variety-turtle-0001&quot;,
@@ -621,50 +630,38 @@ then the registry is unchanged and the route is not built.</p>
   commit; add <code>data/turtle-curves.json</code> to the visible record checks and
   <code>check-db.mjs</code>/data export format list.</li>
 </ul>
-<h2 id="11-open-decisions-and-confirm-list">11 · Open decisions and CONFIRM list</h2>
+<h2 id="11-confirmed-decisions-2026-12-17-all-else-confirmed-go">11 · Confirmed decisions (2026-12-17, "all else confirmed. go")</h2>
 <ol>
-<li><strong>Route/page name:</strong> working name <code>/variety-turtle/</code> — confirm.</li>
-<li><strong>Radius preset series and scale:</strong> proposed <code>5, 10, 15, 20, 25, …</code> for
-   radii and NSEW moves; the worked example uses 1, 2, 4 for compactness and a
-   button scales it ×5. Confirm the base step and whether a non-preset fluid
-   value is allowed but marked <code>fluid</code>.</li>
-<li><strong>Radius vs arc length:</strong> the spec uses radius as the input (matching the
-   operator’s corrected example). Confirm no arc-length input is needed in the
-   first build; arc length is a readout.</li>
-<li><strong>Rational-circle turn table:</strong> proposed <code>quarter = 90°</code>,
-   <code>gentle = 16.26° (7-24-25)</code>, <code>mild = 36.87° (3-4-5)</code>; confirm the table and
-   which radius presets keep each exact (for example 5 multiples for 3-4-5,
-   25 multiples for 7-24-25).</li>
-<li><strong><code>gentle</code>/<code>shallow</code> defaults:</strong> confirm their resolved angles and radius
-   defaults for phrases like “gentle s curves N” and “gentle left curve
-   south”; confirm that the translator writes the resolved explicit values and
-   records the table version.</li>
-<li><strong>Closing arc:</strong> confirm <code>arc left|right to 0° on x-axis</code> as the explicit
-   constraint form, with solved radius printed; confirm no automatic closing
-   on omitted arguments elsewhere.</li>
-<li><strong>Corners:</strong> confirm <code>forward &lt;heading&gt;</code> and <code>turn</code> create internal corner
-   events on the same high-level curve (not new curves) and are allowed to
-   occur anywhere, including before/between arcs and after the drop.</li>
-<li><strong>Companion law(s):</strong> confirm whether the first build uses <code>offset-band</code>
-   around the whole high-level curve, <code>formula-variant</code> when a family formula
-   exists, or both. Confirm band width(s), join rule at corners (<code>round</code> vs
-   <code>miter</code> limit), and whether crossings are avoided by reducing width or
-   flagged with red markers.</li>
-<li><strong>High-level families:</strong> confirm the first family labels and parameters;
-   <code>catastrophic</code> is the named example. Decide whether family is only metadata
-   at first or supplies a formula for the main curve and companion variants.</li>
-<li><strong>Sentence translator and stored script:</strong> confirm that the original
-    sentence is provenance, the numbered turtle script is canonical, the
-    translator is deterministic per table version, and editing a line changes
-    the canonical script without mutating the sentence.</li>
-<li><strong>Database/export scope:</strong> confirm the proposed <code>TurtleCurve</code> Prisma model
-    and <code>curve-lab.turtle-curve/1</code> JSON/export file, or whether the first build
-    should reuse Study rows/notes. Confirm uid namespace
-    <code>study-variety-turtle-*</code> and whether saving needs auth/backups like the
-    other desks.</li>
-<li><strong>Worked-example lead-in:</strong> <code>forward 1 E</code> at the start is a flat run along
-    the x-axis. Confirm whether that is part of the curve or only a baseline
-    lead-in to draw separately (or remove).</li>
+<li><strong>Route/page name:</strong> <code>/variety-turtle/</code>.</li>
+<li><strong>Radius preset series and scale:</strong> <code>5, 10, 15, 20, 25, …</code> for radii and
+   NSEW moves; compact example 1/2/4 is shown with an <code>apply lattice ×5</code> button;
+   rational fluid values are allowed.</li>
+<li><strong>Radius vs arc length:</strong> radius is the input; arc length is a readout.</li>
+<li><strong>Rational-circle turn table:</strong> cardinal turns and exact rational-circle
+   <code>3-4-5</code> / <code>7-24-25</code> turns; no sin/cos anywhere in the geometry.</li>
+<li><strong><code>gentle</code>/<code>shallow</code> defaults:</strong> sentence translation writes <code>by 15°</code>; the
+   <code>gentle</code> keyword uses the exact rational <code>7-24-25</code> turn; the resolved value
+   is stored on the line and the table version is <code>turtle-tables/1</code>.</li>
+<li><strong>Closing arc:</strong> <code>arc left|right to 0° on x-axis</code> solves the positive radius
+   and prints it; no automatic closing elsewhere.</li>
+<li><strong>Corners:</strong> <code>forward &lt;heading&gt;</code> and <code>turn</code> record internal corner events on
+   the same high-level curve; the worked example's <code>turn right to S</code> is line 7.</li>
+<li><strong>Companion law:</strong> <code>offset-band</code> over the whole path, width ±1 by default;
+   outer corners use a round join, inner corners a bevel; crossings are
+   reported as problems and never hidden (the page has show/hide controls).</li>
+<li><strong>High-level families:</strong> <code>free-turtle</code> is the first family label; the
+   <code>family</code> slot is ready for <code>catastrophic</code> and others.</li>
+<li><strong>Sentence translator and stored script:</strong> original sentence provenance,
+    canonical line-numbered script, deterministic table version; line edits
+    replace the script line and re-render.</li>
+<li><strong>Database/export scope:</strong> <code>TurtleCurve</code> Prisma model and <code>/api/turtle-curves/</code>
+    JSON record; uid namespace <code>study-variety-turtle-*</code> when no uid is supplied.</li>
+<li><strong>Worked-example lead-in:</strong> <code>forward 1 E</code> is kept in the high-level curve
+    as the flat entry along the x-axis; entry and end are drawn with serif /
+    handwriting-like flourishes.</li>
+<li><strong>Show/hide controls:</strong> <code>hide side curves</code> / <code>show side curves</code> and
+    <code>show problems (N)</code> / <code>hide problems (N)</code> buttons; problem markers and the
+    problems panel start hidden and the side curves start visible.</li>
 </ol>
 <p class="note">Generated from <code>state/SPEC-variety-turtle-int.md</code> by <code>scripts/spec_page.py</code>. Edit the markdown, not this page.</p>
 </main>

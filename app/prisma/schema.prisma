@@ -136,6 +136,22 @@ model SandboxCurve {
   updatedAt DateTime @updatedAt
 }
 
+// A turtle-authored high-level curve: the source sentence, editable numbered
+// script and resolved high-level/companion payloads. Loose to the catalogue:
+// no Curve foreign key is required; a Study row can carry the same uid.
+model TurtleCurve {
+  uid            String   @id
+  name           String
+  sourceSentence String?
+  script         String
+  commands       String   // JSON: line-numbered parsed commands and resolved values
+  highLevel      String   // JSON: family, pose, primitives, corners, end check
+  companions     String   // JSON: companion law, width, sides, joins, problems
+  status         String   @default("in-progress")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
 // The inter-agent message bus. One row is one message; an unacked row is the
 // inbox, an acked row is the history. Ordering per (fromAgent, toAgent) is the
 // row id. The body is JSON text, validated before it is stored.

@@ -1,0 +1,234 @@
+// The variety-turtle page in a real browser: sentence translation, numbered
+// script editing, redraw, show/hide side curves and problems, error display and
+// save/load through the database API.
+//
+//   node app/scripts/check-variety-turtle.mjs
+//
+// The Astro server must be up on :4321.
+
+import { chromium } from "playwright-core";
+import { gotoStable } from "./lib/navigate.mjs";
+
+const EXE = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const URL = process.env.VARIETY_TURTLE_URL || "http://127.0.0.1:4321/variety-turtle/";
+
+const browser = await chromium.launch({ executablePath: EXE });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1100 } });
+const page = await context.newPage();
+const errors = [];
+page.on("pageerror", (error) => errors.push(`pageerror: ${error}`));
+page.on("console", (message) => {
+  if (message.type() === "error") errors.push(`console: ${message.text()}`);
+});
+
+const failures = [];
+const check = (ok, what) => {
+  if (!ok) failures.push(what);
+};
+
+await gotoStable(page, URL);
+await page.waitForSelector("#turtle-figure svg", { timeout: 20000 });
+
+check(
+  (await page
+    .locator('#turtle-figure [data-role="turtle-main-frame"], #turtle-figure [data-role="turtle-main"]')
+    .count()) === 1,
+  "the main high-level curve group exists",
+);
+check(
+  await page
+    .locator('#turtle-figure [data-role="turtle-main"]')
+    .evaluate((el) => el.getAttribute("stroke-width") === "2"),
+  "the main high-level curve is 2 pt",
+);
+check(
+  (await page.locator('#turtle-figure [data-role="turtle-companion-left"]').count()) === 1 &&
+    (await page.locator('#turtle-figure [data-role="turtle-companion-right"]').count()) === 1,
+  "both companion side curves exist",
+);
+check(
+  await page
+    .locator('#turtle-figure [data-role="turtle-companions"]')
+    .evaluate((el) => el.getAttribute("stroke-width") === "1"),
+  "companion side curves are 1 pt",
+);
+for (const role of [
+  "turtle-x-axis",
+  "turtle-lead-in-flourish",
+  "turtle-end-flourish",
+  "turtle-markers",
+  "turtle-problems",
+]) {
+  check((await page.locator(`#turtle-figure [data-role="${role}"]`).count()) >= 1, `${role} is drawn`);
+}
+check(
+  ((await page.locator("#turtle-line-numbers").textContent()) ?? "").split("\n").length === 11,
+  "the script editor shows numbered lines for all 11 example lines",
+);
+const statusText = (await page.locator("#turtle-status").textContent()) ?? "";
+check(/closed on x-axis/.test(statusText), "readout says the example is closed on x-axis");
+check(/internal corners?/.test(statusText), "readout names internal corners");
+const problemCount = await page.locator('#turtle-figure [data-role="turtle-problem"]').count();
+check(problemCount >= 1, `the example reports its geometric problems (${problemCount})`);
+check(
+  ((await page.locator("#turtle-toggle-problems").textContent()) ?? "").includes(
+    `show problems (${problemCount})`,
+  ),
+  "the problems button shows the problem count",
+);
+
+// Show/hide side curves
+check(
+  await page
+    .locator('#turtle-figure [data-role="turtle-companions"]')
+    .evaluate((el) => getComputedStyle(el).display !== "none"),
+  "side curves start visible",
+);
+await page.click("#turtle-toggle-sides");
+check(
+  await page
+    .locator('#turtle-figure [data-role="turtle-companions"]')
+    .evaluate((el) => getComputedStyle(el).display === "none"),
+  "the show/hide side curves button hides the companion curves",
+);
+check(
+  ((await page.locator("#turtle-toggle-sides").textContent()) ?? "").includes("show side curves"),
+  "the side button label updates",
+);
+await page.click("#turtle-toggle-sides");
+check(
+  await page
+    .locator('#turtle-figure [data-role="turtle-companions"]')
+    .evaluate((el) => getComputedStyle(el).display !== "none"),
+  "the side curves come back on the second click",
+);
+
+// Show/hide problems
+check(await page.locator("#turtle-problems-panel").isHidden(), "the problems panel starts hidden");
+check(
+  await page
+    .locator('#turtle-figure [data-role="turtle-problems"]')
+    .evaluate((el) => getComputedStyle(el).display === "none"),
+  "problem markers start hidden",
+);
+await page.click("#turtle-toggle-problems");
+check(await page.locator("#turtle-problems-panel").isVisible(), "the problems button shows the panel");
+check(
+  await page
+    .locator('#turtle-figure [data-role="turtle-problems"]')
+    .evaluate((el) => getComputedStyle(el).display !== "none"),
+  "the problems button shows the markers",
+);
+check((await page.locator("#turtle-problems-list li").count()) >= 1, "the problems panel lists the problems");
+await page.click("#turtle-toggle-problems");
+check(await page.locator("#turtle-problems-panel").isHidden(), "the problems panel hides again");
+
+// Sentence translation fills the numbered script deterministically
+await page.fill(
+  "#turtle-sentence",
+  "begin/forward 1 unit E, arc up to 80 degrees 1 unit, continue shallow curve left 2 units for s curve, continue 2 units shallow curve right, arc right to 0 degrees 2 units, sharp drop S 1 unit, continue shallow curve to around 280 degrees left 4 units, end with left arc to 0 degrees",
+);
+await page.click("#turtle-translate");
+await page.waitForFunction(
+  () => document.querySelector("#turtle-script")?.value?.includes("arc left to 80° radius 1"),
+  undefined,
+  { timeout: 10000 },
+);
+check(
+  ((await page.locator("#turtle-translate-status").textContent()) ?? "").includes("turtle-tables/1"),
+  "the translation names its table version",
+);
+const translated = await page.inputValue("#turtle-script");
+check(
+  translated.includes("curve left by 15° radius 2"),
+  "the sentence translation uses the resolved 15° shallow default",
+);
+check(
+  translated.includes("arc left to 0° on x-axis"),
+  "the sentence translation closes explicitly on x-axis",
+);
+
+// Edit the numbered script and see the path redraw
+const mainBefore = await page.locator('#turtle-figure [data-role="turtle-main-path"]').getAttribute("d");
+const edited = translated.replace("arc left to 80° radius 1", "arc left to 80° radius 5");
+await page.fill("#turtle-script", edited);
+await page.waitForFunction(
+  (old) => document.querySelector('#turtle-figure [data-role="turtle-main-path"]')?.getAttribute("d") !== old,
+  mainBefore,
+  { timeout: 10000 },
+);
+check(true, "editing a line redraws the high-level curve");
+
+// Bad command shows line-numbered errors and draws nothing
+await page.fill("#turtle-script", "begin\nforward 1 E\nbogus command\nend");
+await page.waitForFunction(() => document.querySelector("#turtle-errors")?.hidden === false, undefined, {
+  timeout: 10000,
+});
+check((await page.locator("#turtle-figure svg").count()) === 0, "an invalid script draws nothing");
+const errorText = (await page.locator("#turtle-errors").textContent()) ?? "";
+check(/line 3/.test(errorText), "the error names line 3");
+
+// Reset restores the example; lattice button scales it
+await page.click("#turtle-reset");
+await page.waitForSelector("#turtle-figure svg", { timeout: 10000 });
+check(
+  (await page.inputValue("#turtle-script")).includes("arc left to 80° radius 1"),
+  "reset restores the example script",
+);
+await page.click("#turtle-lattice");
+await page.waitForFunction(
+  () => document.querySelector("#turtle-script")?.value?.includes("radius 5"),
+  undefined,
+  { timeout: 10000 },
+);
+check(
+  (await page.inputValue("#turtle-script")).includes("forward 5 E"),
+  "the lattice button scales moves ×5",
+);
+
+// Save through the database API and load it back; clean the check row afterwards
+const recordName = `check turtle ${Date.now()}`;
+await page.fill("#turtle-name", recordName);
+await page.click("#turtle-save");
+await page.waitForFunction(
+  () => /saved study-variety-turtle-/.test(document.querySelector("#turtle-message")?.textContent ?? ""),
+  undefined,
+  { timeout: 10000 },
+);
+const savedMessage = (await page.locator("#turtle-message").textContent()) ?? "";
+const uidMatch = /saved (study-variety-turtle-[0-9]+)/.exec(savedMessage);
+check(Boolean(uidMatch), "the save returns a stable turtle record uid");
+const uid = uidMatch?.[1] ?? "";
+if (uid) {
+  const api = await page.evaluate(async (recordUid) => {
+    const response = await fetch("/api/turtle-curves/");
+    const data = await response.json();
+    return data.rows?.find((row) => row.uid === recordUid) ?? null;
+  }, uid);
+  check(api?.format === "curve-lab.turtle-curve/1", "the saved JSON record is available through the API");
+  check(Array.isArray(api?.lines) && api.lines.length >= 11, "the saved JSON carries line-numbered commands");
+  check(api?.highLevel?.end?.closed === true, "the saved JSON carries the closed high-level curve");
+  check(api?.companions?.law === "offset-band", "the saved JSON carries the companion data");
+  await page.selectOption("#turtle-saved", uid);
+  await page.fill("#turtle-script", "begin\nend");
+  await page.click("#turtle-load");
+  await page.waitForFunction(
+    (want) => document.querySelector("#turtle-script")?.value?.includes(want),
+    "forward 5 E",
+    { timeout: 10000 },
+  );
+  check(true, "loading a saved record restores its numbered script");
+  await page.evaluate(async (recordUid) => {
+    await fetch(`/api/turtle-curves/?uid=${encodeURIComponent(recordUid)}`, { method: "DELETE" });
+  }, uid);
+}
+
+for (const error of errors) failures.push(error);
+await browser.close();
+if (failures.length) {
+  console.error(failures.map((failure) => `FAIL - ${failure}`).join("\n"));
+  process.exit(1);
+}
+console.log(
+  "ok   variety-turtle: rational fractions, whole high-level curve, companion sides show/hide, problems show/hide, sentence translation, line errors, save/load/JSON",
+);

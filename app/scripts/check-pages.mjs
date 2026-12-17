@@ -70,6 +70,7 @@ const ALL_ROUTES = [
   "/vine/",
   "/variety-curves/",
   "/variety-vine/",
+  "/variety-turtle/",
 ];
 
 // Only the pages you name, or a short list for the loop; with no argument, every page.
