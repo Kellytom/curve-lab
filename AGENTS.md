@@ -746,6 +746,11 @@ tall, shorten or widen the opening, and say what the change cost or bought.
 
 ## Reading discipline
 
+- **Do not grep `scripts/board/data/ornaments-full.json`.** It is 1.0 MB with a
+  142 KB line; a grep hit dumps that line into the context and can force
+  compaction. `.ignore` already hides it from ripgrep; plain `grep -R` does not.
+  Use `rg` (which honours `.ignore`) or read it with a parser. Splitting it is
+  tracked in `TODO.md` (2026-12-16).
 - Probe once with a single shell call; grep to find the file, then read the
   sentence that matched. A match is not an answer: the same word often carries two
   meanings (`base files` is not `base curve`), and a hit whose word is incidental

@@ -1,0 +1,3 @@
+# Huge single encoded data file: reading or grepping it dumps one 142 KB line
+# into the context. Investigate splitting it (see TODO.md, 2026-12-16).
+scripts/board/data/ornaments-full.json

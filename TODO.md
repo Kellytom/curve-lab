@@ -109,6 +109,16 @@ calculations we made".
 - **Where to cut Fig. 19b** — the deferred row below has the measurement; the graph for choosing the
   line is `app/public/fig50c-graph.svg`.
 
+## Deferred — split `scripts/board/data/ornaments-full.json` — 2026-12-16
+
+A recursive grep over `scripts/` matched this 1.0 MB file and pulled a 142 KB line into the
+conversation, which pushed the request past the model's context limit and forced compaction. The
+file is flagged for non-grepping in `.ignore` (ripgrep skips it), but plain `grep -R` still reads it.
+First step: inspect who reads it (`scripts/board/build-board.mjs` and
+`scripts/board/extract-ornaments.mjs`), and decide whether to split it per section into smaller
+files, store one record per line, or move it out of the greppable tree. Then update both readers and
+the generators; keep the output deterministic and re-run `node scripts/board/build-board.mjs`.
+
 ## Deferred — Fig. 19b: the cut of Fig. 50c that fits in about 7 spans — 2026-12-09
 
 The operator: "make 'Fig. 19b — (page Fig. 50c)' and cut off the top of the curve since i dont want
