@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="75e882f7241ad5d8">
-<title>SPEC — turtle graphics as a variety-curve language</title>
+<meta name="spec-source-hash" content="11cabb3e226403ec">
+<title>SPEC — turtle-authored high-level curves and companion sides</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
 <link rel="stylesheet" href="/vendor/app-shell.css">
@@ -29,7 +29,7 @@
   <div class="title-row">
     <a class="brand" href="/">curve-lab</a>
     <span class="draft">draft A</span>
-    <span class="page-title">this page is <strong>SPEC — turtle graphics as a variety-curve language</strong></span>
+    <span class="page-title">this page is <strong>SPEC — turtle-authored high-level curves and companion sides</strong></span>
   </div>
   <div class="options">
     <span class="type-size" role="group" aria-label="Type size">
@@ -40,280 +40,464 @@
   </div>
 </header>
 <main id="main">
-<h1 id="spec-turtle-graphics-as-a-variety-curve-language">SPEC — turtle graphics as a variety-curve language</h1>
-<p><strong>Status, 2026-12-17 — proposed spec, not built.</strong> This describes a turtle
-language for writing variety curves as a short list of moves: straight runs,
-circular arcs, shallow curves, sharp direction changes, and a required return
-to the x-axis. The first design example is the operator's S-curve script with a
-drop and recovery. The syntax and the worked example are here so the page,
-parser, geometry and checks can be built against one description.</p>
+<h1 id="spec-turtle-authored-high-level-curves-and-companion-sides">SPEC — turtle-authored high-level curves and companion sides</h1>
+<p><strong>Status, 2026-12-17 — proposed spec, not built.</strong> This describes how a short
+operator sentence becomes editable, line-numbered turtle code, stored in the
+database and as JSON; how that code defines one <strong>high-level curve over the
+whole path</strong>; and how the companion curves on either side are calculated from
+it. Turtle graphics is the authoring notation, not the whole module.</p>
+<h2 id="1-purpose-and-the-high-level-curve">1 · Purpose and the high-level curve</h2>
+<p>The operator wants to describe a curve in a sentence or two, then see readable
+turtle code they can edit line by line to fine-tune it. That code is the
+<strong>high-level curve description</strong> for the whole path — for example a catastrophic
+profile with a sudden drop and recovery — and the renderer calculates the
+companion curves on either side from that one whole-path curve.</p>
 <p>The operator's words:</p>
 <blockquote>
-<p>“make a new spec for a turtle graphics implementation of variety curves. so for
-example, interchangeable directions NSEW and E=0 degrees, N=90 degrees, so curve
-begins and ends on x axis... "begin/forward 1 unit E, arc up to 80 degrees 1
-unit, continue shallow curve left 2 units for s curve, continue 2 units shallow
-curve right, arc right to 0 degrees 2 units, sharp drop S 1 unit, continue
-shallow curve to around 280 degrees left 4 units, end with left arc to 0
-degrees"” (2026-12-17)</p>
+<p>“the reason we are doing this is so we can define one high level curve over
+the whole path (catastrophic for example) and then calculate the companion
+curves on either side... it is not just turtle graphics. 2) corners are not an
+indication of the end of the "curve". 3) i would expect that i would give you
+a sentence or two and you would translate it into turtle code i could
+understand, like "begin
+forward 1 E
+arc left to 80° radius 1
+curve left by 15° radius 2
+curve right by 15° radius 2
+arc right to 0° radius 2
+turn right to S
+forward 1
+curve left to 280° radius 4
+arc left to 0° on x-axis
+end " which would be stored in the database and available as json. then it
+could be edited with line numbers to adjust or fine tune.... lets predefine
+the radii as 5 10 15 etc. to stay on the integer lattice, and so moves NSEW
+would generally be 5 10 etc. however the movements and adjustments are more
+fluid. For example the gentle s curves N or gentle left curve south are hard
+to define ahead of time... the turtle commands can be fixed or more open to
+interpretation as long as they produce the same figure each time...” (2026-12-17)</p>
 </blockquote>
-<h2 id="1-purpose">1 · Purpose</h2>
-<p>Let a curve be written as a readable turtle script rather than as a pair of
-formula rows. The turtle carries a position and a heading. Each command moves
-the turtle, turns it, or draws an arc; the resulting path is the curve. A path
-always starts on the x-axis at the origin facing east (0°) and must finish on
-the x-axis facing east (0°), so scripts describe curves that begin and end on a
-common baseline.</p>
-<p>The language is deterministic: the same script always makes the same path.
-There is no random-number generator and no hidden snapping. The page will show
-the script, the drawn path with its x-axis datum, a readout of the path and any
-error, and a worked-example script.</p>
-<h2 id="2-directions-angles-and-pose">2 · Directions, angles and pose</h2>
+<p><strong>A high-level curve</strong> is one object over the entire path:</p>
 <ul>
-<li><strong>Model coordinates:</strong> x right, y up, origin <code>(0, 0)</code>. Positive y is up in
-  the model; the single y-flip happens at SVG output.</li>
-<li><strong>Heading</strong> <code>θ</code> is an angle in degrees, reduced modulo 360. Degrees are signed
-  rational numbers; negative turns are allowed but resolve to the same heading
-  modulo 360.</li>
-<li><strong>Compass names and degrees are interchangeable synonyms:</strong></li>
+<li>it has one start, one end, one origin and one parameterisation by arc length
+  along the whole path;</li>
+<li>it is made of ordered primitives (straight runs, circular arcs, turns);</li>
+<li>a <strong>corner</strong> is an internal event of the high-level curve — a tangent break or
+  sharp direction change — not the end of the curve and not a split into
+  separate curves;</li>
+<li>the companion curves are generated from this whole object, so they run the
+  full length from the first point to the last point, including across corners;</li>
+<li>a <code>family</code> label such as <code>catastrophic</code> (or <code>two-phase drop</code>, <code>rational</code>,
+  <code>free-turtle</code>, …) and its parameters sit on the high-level curve object so the
+  formula and the companion law can be applied over the whole path. The family
+  is metadata and may supply parameters; the turtle commands remain the
+  readable whole-path description.</li>
 </ul>
+<p>The first build does not need to support every family; it needs the data model
+and companion contract to be general. A plain turtle path has the family
+<code>free-turtle</code>; a later family such as <code>catastrophic</code> can supply its own
+whole-path formula and companion law without changing the editor, parser or
+database shape.</p>
+<h2 id="2-two-layers-high-level-curve-and-companion-curves">2 · Two layers: high-level curve and companion curves</h2>
 <table>
 <thead>
 <tr>
-<th>direction</th>
-<th>degrees</th>
-<th>note</th>
+<th>layer</th>
+<th>what it is</th>
+<th>drawing</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>E</code></td>
-<td><code>0°</code></td>
-<td>east, along the positive x-axis</td>
+<td><strong>high-level curve</strong></td>
+<td>one whole-path path from the line-numbered turtle code, with optional family/parameters and internal corner events</td>
+<td>main curve, thicker (proposed 2 pt)</td>
 </tr>
 <tr>
-<td><code>N</code></td>
-<td><code>90°</code></td>
-<td>north, positive y</td>
-</tr>
-<tr>
-<td><code>W</code></td>
-<td><code>180°</code></td>
-<td>west, negative x</td>
-</tr>
-<tr>
-<td><code>S</code></td>
-<td><code>270°</code> (or <code>-90°</code>)</td>
-<td>south, negative y</td>
+<td><strong>companion curves</strong></td>
+<td>the left and right side curves computed from the high-level curve by a declared companion law</td>
+<td>two thinner curves (proposed 1 pt)</td>
 </tr>
 </tbody>
 </table>
-<p><code>forward 1 E</code> and <code>forward 1 0°</code> are the same move; <code>arc left to N 1</code> and
-  <code>arc left to 90° 1</code> are the same arc. Case is ignored for keywords and
-  compass names.
-- <strong>Turning:</strong> <code>left</code> adds to the heading (counterclockwise in +y-up); <code>right</code>
-  subtracts from it. Turning in place is allowed only at a declared corner or
-  a sharp direction change; a turn with no movement marks the next segment as
-  having a corner.
-- <strong>Turtle pose:</strong> <code>{ x, y, heading }</code>. <code>begin</code> sets the default pose
-  <code>(0, 0, 0° E)</code>, which is the origin on the x-axis. There is no automatic
-  translation or rotation of a script at draw time.</p>
-<h2 id="3-command-language">3 · Command language</h2>
-<p>A script is one command per line, case-insensitive, with <code>#</code> starting a
-comment and trailing whitespace ignored. A blank line is ignored. Numbers use
-the same decimal-or-fraction reader as the other variety pages; lengths must be
-positive.</p>
-<h3 id="31-begin">3.1 <code>begin</code></h3>
+<p>The companion law is a named object on the record, not hidden page logic. It
+computes both lines from the complete high-level curve, not segment by segment:</p>
+<ul>
+<li><strong><code>formula-variant</code></strong> (preferred when the family has a formula): evaluate the
+  same family formula with a small left/right variation of its parameters, as
+  in the existing variety outlier sides.</li>
+<li><strong><code>offset-band</code></strong> (for a free-turtle path with no closed formula): form the
+  left and right curves at a declared lateral distance from the whole-path
+  centreline. The distance is chosen from the preset radius/length vocabulary
+  or a rational width. At a corner the band needs one declared join rule
+  (<code>round</code> with radius equal to the band width, or a <code>miter</code> with a limit); the
+  join is part of the same companion curve, not a new curve.</li>
+<li><strong><code>none</code></strong> draws the high-level curve alone for debugging.</li>
+</ul>
+<p>Companion curves are checked against the high-level curve and against each
+other for intersections. The build reports the crossing count and points; a
+later control may shrink the width or flag crossings with red markers, exactly
+like the variety outlier page. A failure to avoid crossings is reported, never
+hidden. Every family or companion law must be deterministic and versioned so
+the same record produces the same figure.</p>
+<h2 id="3-directions-angles-pose-and-the-radius-vocabulary">3 · Directions, angles, pose and the radius vocabulary</h2>
+<ul>
+<li><strong>Model coordinates:</strong> x right, y up; positive y is up in the model and the
+  single SVG flip happens at output. Origin <code>(0, 0)</code> is on the x-axis.</li>
+<li><strong>Heading:</strong> degrees, signed rationals, reduced modulo 360.
+  <code>E = 0°</code>, <code>N = 90°</code>, <code>W = 180°</code>, <code>S = 270°</code> (equivalently <code>-90°</code>) are
+  interchangeable synonyms with numeric headings. <code>left</code> adds to the heading
+  (counterclockwise); <code>right</code> subtracts.</li>
+<li><strong>Pose:</strong> <code>{ x, y, heading }</code>. <code>begin</code> sets <code>(0, 0, 0° E)</code>, the origin on the
+  x-axis. No automatic translation or rotation; a display can centre or scale
+  the figure but prints the true pose.</li>
+<li><strong>Predefined radius and length vocabulary.</strong> To keep the ordinary path on
+  the integer lattice, radii are chosen from the preset series
+  <code>5, 10, 15, 20, 25, …</code> and NSEW straight moves are generally multiples of <code>5</code>.
+  The editor offers those presets and also accepts positive rational values for
+  fluid adjustment; a non-preset value is shown as <code>fluid</code> in the readout. The
+  worked example uses small numbers (<code>radius 1</code>, <code>2</code>, <code>4</code>, <code>forward 1</code>) so it
+  can be read on one line; the page’s lattice button applies the preset series
+  (for example ×5) and shows both.</li>
+<li><strong>Exact turns and rational-circle turns.</strong> <code>0°/90°/180°/270°</code> turns are exact
+  cardinal turns. For gentle or shallow exact turns, the module uses rational
+  circle directions from Pythagorean triples: a <code>3-4-5</code> turn is <code>36.87°</code>
+  (cos <code>4/5</code>, sin <code>3/5</code>), a <code>7-24-25</code> turn is <code>16.26°</code> (cos <code>24/25</code>, sin
+  <code>7/25</code>), etc. With a rational radius whose denominator divides the triple’s
+  hypotenuse (or radius from the preset series when it is a multiple), the
+  centre, endpoints and radial vectors remain exact rational/integer points.
+  The turn table is a named, versioned table — for example
+  <code>quarter = 90°</code>, <code>gentle = 16.26° (7-24-25)</code>, <code>mild = 36.87° (3-4-5)</code> — and
+  the operator confirms its values in §11.</li>
+<li><strong>Open phrases become fixed records.</strong> Words like <code>gentle</code>, <code>shallow</code>,
+  <code>around</code>, <code>up to</code> are not geometry by themselves. The translator resolves
+  them through the named defaults/table and writes explicit headings and
+  radii into the turtle lines. The original sentence is kept beside the
+  resolved code; the record is deterministic. Re-running the same sentence and
+  version produces the same figure; editing a resolved line edits the record.</li>
+</ul>
+<h2 id="4-command-language">4 · Command language</h2>
+<p>One command per line, case-insensitive, <code>#</code> starts a comment, blank lines are
+ignored. Every source line has a stable 1-based line number in the editor and
+JSON. Lengths, radii, angles and coordinates are positive rationals or signed
+rationals as appropriate; <code>begin</code> and <code>end</code> take no arguments.</p>
+<h3 id="41-begin">4.1 <code>begin</code></h3>
 <pre><code class="language-text">begin
 </code></pre>
-<p>Starts a path at <code>(0, 0)</code> with heading <code>0° E</code>. No other command may appear
-before <code>begin</code>. <code>begin</code> takes no arguments; a curve that needs a different
-starting x position can be translated for display only, never by silently
-moving the recorded pose.</p>
-<h3 id="32-forward-aliases-straight-drop">3.2 <code>forward</code> (aliases <code>straight</code>, <code>drop</code>)</h3>
+<p>Sets <code>(0, 0, 0° E)</code>. Required exactly once, first. The path begins on the
+x-axis with tangent east.</p>
+<h3 id="42-forward-aliases-straight-drop">4.2 <code>forward</code> (aliases <code>straight</code>, <code>drop</code>)</h3>
 <pre><code class="language-text">forward &lt;length&gt; [&lt;heading&gt;]
 </code></pre>
-<p>Moves in a straight line for <code>&lt;length&gt;</code> units. If the optional <code>&lt;heading&gt;</code> is
-given and differs from the current heading, the turtle turns in place by the
-shortest signed angle to that heading (a crisp direction change) and then
-moves; the corner angle is recorded in the readout. <code>&lt;heading&gt;</code> is any N/S/E/W
-name or degree value. The phrase “sharp drop S 1 unit” is written
-<code>forward 1 S</code> (or <code>drop 1 S</code>): from heading <code>0° E</code> the turtle turns right to
-<code>S</code> (<code>270°</code>) and goes straight down 1 unit.</p>
-<p>Examples:</p>
-<pre><code class="language-text">forward 1 E          # straight 1 unit east
-forward 2 90°        # turn to north (if needed), then straight 2 units
-drop 1 S             # alias: turn to south, straight 1 unit
+<p>Moves straight for <code>&lt;length&gt;</code> units. If the optional <code>&lt;heading&gt;</code> differs from
+the current heading, the turtle turns in place to that heading by the shortest
+signed angle and then moves; the resulting corner is recorded as an internal
+event of the high-level curve. <code>forward 1 S</code> or <code>drop 1 S</code> is a sharp drop from
+east to south; it is still part of the same curve (§2). NSEW lengths are
+generally multiples of 5 except in the compact worked example; fluid rational
+lengths are accepted.</p>
+<h3 id="43-turn">4.3 <code>turn</code></h3>
+<pre><code class="language-text">turn left|right (to &lt;heading&gt; | by &lt;angle&gt;)
 </code></pre>
-<h3 id="33-arc-alias-curve">3.3 <code>arc</code> (alias <code>curve</code>)</h3>
-<pre><code class="language-text">arc left|right (to &lt;heading&gt; | by &lt;angle&gt; | shallow) &lt;length&gt;
-curve left|right (to &lt;heading&gt; | by &lt;angle&gt; | shallow) &lt;length&gt;
+<p>Changes the heading in place with no movement. A non-zero turn followed by
+motion is a corner event on the curve; a turn before an arc sets the tangent at
+the arc’s start. A <code>to &lt;heading&gt;</code> target must resolve to a positive turn in the
+named direction; a target equal to the current heading is an error unless a
+full <code>360°</code> is written. <code>turn</code> does not create a separate curve.</p>
+<h3 id="44-arc-alias-curve">4.4 <code>arc</code> (alias <code>curve</code>)</h3>
+<pre><code class="language-text">arc left|right (to &lt;heading&gt; | by &lt;angle&gt; | shallow | gentle) radius &lt;r&gt;
+curve left|right (to &lt;heading&gt; | by &lt;angle&gt; | shallow | gentle) radius &lt;r&gt;
 </code></pre>
 <p>Draws a circular arc starting tangent to the current heading:</p>
 <ul>
-<li><code>left</code> means the heading increases (counterclockwise); <code>right</code> means it decreases.</li>
-<li><code>to &lt;heading&gt;</code> is an absolute target heading. The turn is the positive angle in
-  the named direction from the current heading to the target:</li>
-<li>left turn <code>Δ = ((φ − θ) mod 360)</code> in <code>(0, 360)</code>;</li>
-<li>right turn <code>Δ = ((θ − φ) mod 360)</code> in <code>(0, 360)</code>.
-    A target equal to the current heading is an error unless a full 360° turn is
-    explicitly written.</li>
-<li><code>by &lt;angle&gt;</code> is that many degrees in the named direction.</li>
-<li><code>shallow</code> is a named small-step shorthand: it turns by the configured shallow
-  angle in the named direction. Proposed default is <code>15°</code>; this is a <strong>CONFIRM</strong>
-  value in §10, not an invisible constant. The same word may describe the
-  intended look in prose, but the parser only accepts the keyword form.</li>
-<li><code>&lt;length&gt;</code> is the arc length along the curve in model units. It must be
-  positive. The radius is derived from the turn and the length:
-  <code>r = 180·L / (π·|Δ|)</code>. A zero-angle arc has no finite radius and is refused.</li>
-<li>The heading after the command is <code>θ + Δ</code> for left and <code>θ − Δ</code> for right,
-  reduced modulo 360.</li>
+<li><code>left</code> increases the heading; <code>right</code> decreases it.</li>
+<li><code>to &lt;heading&gt;</code> is an absolute target: left turn
+  <code>Δ = ((φ − θ) mod 360)</code> in <code>(0, 360)</code>, right turn
+  <code>Δ = ((θ − φ) mod 360)</code> in <code>(0, 360)</code>. A target equal to the current heading
+  is an error unless a full <code>360°</code> turn is written.</li>
+<li><code>by &lt;angle&gt;</code> is that signed magnitude in the named direction.</li>
+<li><code>shallow</code> and <code>gentle</code> are named turn-table words resolved to explicit angles
+  (proposed <code>gentle = 16.26°</code> from the 7-24-25 triple, <code>shallow</code> a named alias
+  of the same table entry unless the operator sets a separate value; §11).
+  The resolved angle is written into the record so the same phrase always
+  draws the same figure.</li>
+<li><code>radius &lt;r&gt;</code> is the circle radius in model units. <code>r</code> must be positive; <code>r</code>
+  zero or negative is refused. The preset series is <code>5, 10, 15, 20, 25, …</code>;
+  rational fluid values are accepted and labelled.</li>
+<li><code>arc</code> and <code>curve</code> are the same primitive; <code>curve</code> is the readable word for a
+  shallow/gentle arc. The arc’s arc length is a readout
+  (<code>r · |Δ| · π/180</code>), not an input.</li>
 </ul>
-<p><code>arc</code> and <code>curve</code> are the same primitive; <code>curve</code> is the readable word for a
-shallow or gently bending arc.</p>
-<h3 id="34-closing-arc-omitted-length">3.4 Closing arc: omitted length</h3>
-<p>The last arc before <code>end</code> may omit <code>&lt;length&gt;</code>:</p>
-<pre><code class="language-text">arc left to 0°
+<h3 id="45-closing-arc-on-the-x-axis">4.5 Closing arc on the x-axis</h3>
+<p>The final arc before <code>end</code> may name the closing constraint:</p>
+<pre><code class="language-text">arc left|right to 0° on x-axis
 </code></pre>
-<p>This is the <strong>closing arc</strong>. Its length (and radius) is solved so the arc ends
-on the x-axis (<code>y = 0</code>) with the requested heading <code>0°</code>. For a signed turn
-<code>s = +1</code> (left) or <code>-1</code> (right) from heading <code>θ</code> to target <code>φ</code>, the endpoint is</p>
-<pre><code class="language-text">p_end = p + s·r·(n(θ) − n(φ)),    where n(θ) = (−sin θ, cos θ)
+<p>If <code>on x-axis</code> is present, the radius is solved so the arc ends with heading
+<code>0° E</code> and <code>y = 0</code>. For signed turn <code>s = +1</code> (left) or <code>-1</code> (right) from
+heading <code>θ</code> to <code>φ = 0°</code>, the endpoint is</p>
+<pre><code class="language-text">p_end = p + s·r·(n(θ) − n(φ)),   n(θ) = (−sin θ, cos θ)
+y_end = y + s·r·(cos θ − cos 0°)
 </code></pre>
-<p>so its y-coordinate is <code>y_end = y + s·r·(cos θ − cos φ)</code>. Setting <code>y_end = 0</code>
-gives</p>
-<pre><code class="language-text">r = −y / (s·(cos θ − cos φ)).
+<p>so <code>y_end = 0</code> gives</p>
+<pre><code class="language-text">r = −y / (s·(cos θ − 1)).
 </code></pre>
-<p>The solver accepts the arc only when the denominator is nonzero and <code>r &gt; 0</code>;
-otherwise it reports that the closing arc cannot land on the x-axis from this
-pose. The derived length is <code>L = r·|Δ|·π/180</code>. Omitting <code>&lt;length&gt;</code> is legal only
-on the last arc before <code>end</code>; elsewhere it is an error. If an explicit length
-is supplied on the final arc, the script author is responsible for landing on
-the x-axis and <code>end</code> will check it.</p>
-<h3 id="35-end">3.5 <code>end</code></h3>
+<p>The arc is accepted only when the denominator is nonzero and <code>r &gt; 0</code>; the
+solved <code>r</code> and arc length are written into the readout. The constraint is only
+legal on the final arc before <code>end</code>. An explicit radius on the final arc is
+also legal; then <code>end</code> validates the landing. A final arc with neither radius
+nor <code>on x-axis</code> is an error. No automatic endpoint shift or snap is allowed.</p>
+<h3 id="46-high-level-gestures-macros">4.6 High-level gestures / macros</h3>
+<p>To keep sentences short without making the geometry ambiguous, a line may be a
+<strong>named gesture</strong> that expands through a deterministic table into explicit
+primitives. Examples of the intended vocabulary (values to confirm in §11):</p>
+<pre><code class="language-text">gentle s curve N radius 10      # expands to a left shallow arc then a right shallow arc, net heading N
+gentle left curve S radius 15   # expands to a left shallow arc turning toward S
+</code></pre>
+<p>The record keeps both the gesture line the operator wrote and the expanded
+primitive lines produced by the resolver, with a table version. Expansion is
+pure and deterministic: same phrase, same table version, same commands and same
+figure every time. The page can show the operator-facing line and the expanded
+lines; saving stores both. No random choice or hidden heuristic may change an
+expansion; changing the table version marks the record as needing re-resolve.</p>
+<h3 id="47-end">4.7 <code>end</code></h3>
 <pre><code class="language-text">end
 </code></pre>
-<p>Ends the script and validates the closing condition:</p>
-<ul>
-<li>the current heading must be <code>0° E</code> (modulo 360);</li>
-<li>the current y-coordinate must be <code>0</code> (on the x-axis) within the current
-  exact/sampled tolerance;</li>
-<li><code>end</code> is required exactly once and must be the last command.</li>
-</ul>
-<p>If both hold, the readout says <code>closed on x-axis</code> and gives the endpoint
-<code>(x_end, 0)</code>. If not, the page does not silently translate or snap the path: it
-reports <code>end off x-axis: heading …, baseline gap …</code> and marks the path unclosed.
-<code>begin</code> and <code>end</code> are therefore the two ends of every valid variety-curve turtle
-script.</p>
-<h2 id="4-worked-example-the-s-curve-with-a-drop-and-return">4 · Worked example — the S-curve with a drop and return</h2>
-<p>The operator's example, normalised to the grammar. The shallow angle is the
-proposed default <code>15°</code> (see §10); changing it changes the closing radius, and
-the solver still finds the final arc.</p>
-<pre><code class="language-text">begin                                # (0, 0), heading 0° E
-forward 1 E                          # straight 1 unit east along the x-axis
-arc left to 80° 1                    # arc length 1, heading 80°
-curve left shallow 2                 # S-curve first half: left 15° over length 2
-curve right shallow 2                # S-curve second half: right 15° back to 80°
-arc right to 0° 2                    # arc length 2, heading back to 0° E
-forward 1 S                          # sharp drop: corner to S (270°), straight 1 down
-curve left to 280° 4                 # shallow left from S to 280°, length 4
-arc left to 0°                       # closing arc: length solved so endpoint y = 0
-end                                  # requires heading 0° E and y = 0
+<p>Required exactly once, last. It validates that the current heading is <code>0° E</code>
+(modulo 360) and the current y-coordinate is <code>0</code> on the x-axis within the
+current tier’s tolerance. It reports <code>closed on x-axis</code> with <code>(x_end, 0)</code> or
+<code>end off x-axis: heading …, baseline gap …</code>. It never silently shifts the path.
+Corners inside the path are irrelevant to <code>end</code>: the whole high-level curve
+may have many corners and still close once at the x-axis.</p>
+<h2 id="5-worked-example">5 · Worked example</h2>
+<p>The operator’s example is the reference script. Small radii are used so the
+lines are compact; the preset lattice scale (×5 → radii 5, 10, 20 and moves 5)
+is one page button.</p>
+<pre><code class="language-text">begin
+forward 1 E
+arc left to 80° radius 1
+curve left by 15° radius 2
+curve right by 15° radius 2
+arc right to 0° radius 2
+turn right to S
+forward 1
+curve left to 280° radius 4
+arc left to 0° on x-axis
+end
 </code></pre>
-<p>Expected structural readout for this script:</p>
-<ul>
-<li>starts at <code>(0, 0)</code> heading <code>0° E</code>, starts on the x-axis;</li>
-<li>straight runs: <code>forward 1 E</code> and the <code>forward 1 S</code> drop;</li>
-<li>arcs/curves: the 80° arc, two 15° S-curve halves, the 80° return arc, the
-  10° shallow recovery to 280°, and the closing 80° left arc;</li>
-<li>one sharp corner at the drop (<code>E → S</code>, a right 90° turn);</li>
-<li>final heading <code>0° E</code> and <strong>closed on the x-axis</strong> at <code>(x_end, 0)</code> when the
-  closing arc solver succeeds;</li>
-<li>total path length is the sum of the straight lengths and arc lengths, with
-  the solved closing length named separately in the readout.</li>
-</ul>
-<p>The figure is drawn with the x-axis datum as a labelled horizontal line, the
-origin marked, the start and end points marked, and the curve as a smooth
-monoline path. Rules for figure labels, half-inch margins and one output y-flip
-are inherited from the page rules in §6.</p>
-<h2 id="5-geometry-errors-and-exactness">5 · Geometry, errors and exactness</h2>
-<h3 id="51-geometry">5.1 Geometry</h3>
-<p>For a straight move of length <code>L</code> at heading <code>θ</code>:</p>
+<p>The high-level curve is one object with these events:</p>
+<table>
+<thead>
+<tr>
+<th>line</th>
+<th>command</th>
+<th>role on the one high-level curve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>begin</code></td>
+<td>pose <code>(0, 0, 0° E)</code>, on the x-axis</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>forward 1 E</code></td>
+<td>flat entry along the x-axis (is this a lead-in or part of the curve? see §11)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>arc left to 80° radius 1</code></td>
+<td>rise; heading 0° → 80°</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>curve left by 15° radius 2</code></td>
+<td>S-curve first arm; heading 80° → 95°</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>curve right by 15° radius 2</code></td>
+<td>S-curve second arm; heading 95° → 80°</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>arc right to 0° radius 2</code></td>
+<td>crest and fall; heading 80° → 0°</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>turn right to S</code></td>
+<td>sharp direction event — internal corner, not a curve end</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>forward 1</code></td>
+<td>vertical drop; heading 270°</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>curve left to 280° radius 4</code></td>
+<td>gentle recovery; heading 270° → 280°</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>arc left to 0° on x-axis</code></td>
+<td>closing arc; radius solved to land on y = 0 at 0°</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>end</code></td>
+<td>validates heading 0° E and y = 0</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>gentle</code>/<code>shallow</code> table values are <strong>CONFIRM</strong> items in §11; the
+arithmetic of the curve is independent of the chosen table entry as long as
+the resolved angles/radii are written back.</p>
+<p>Expected readout: start <code>(0, 0, 0°)</code>; one corner at the <code>E → S</code> turn; closing
+heading <code>0° E</code>; baseline gap <code>0</code> when the closing solver succeeds; total path
+length and solved closing radius/length printed; exact-lattice status printed
+per primitive.</p>
+<h2 id="6-geometry-errors-and-exactness">6 · Geometry, errors and exactness</h2>
+<h3 id="61-geometry">6.1 Geometry</h3>
+<p>For a straight move <code>L</code> at heading <code>θ</code>:</p>
 <pre><code class="language-text">p' = p + L·(cos θ, sin θ)
 </code></pre>
-<p>For an arc with signed turn <code>Δ</code> degrees (positive left, negative right) and
-arc length <code>L</code>:</p>
-<pre><code class="language-text">r = 180·L / (π·|Δ|)
-center = p + sign(Δ)·r·n(θ),   n(θ) = (−sin θ, cos θ)
-p' = p + sign(Δ)·r·(n(θ) − n(θ + Δ))
+<p>For an arc with radius <code>r</code> and signed turn <code>Δ</code> degrees (positive left, negative
+right):</p>
+<pre><code class="language-text">p' = p + sign(Δ)·r·(n(θ) − n(θ + Δ)),   n(θ) = (−sin θ, cos θ)
 θ' = θ + Δ
+arc length = r·|Δ|·π/180
 </code></pre>
-<p>Every primitive records its start pose, end pose, signed turn and length; an
-arc also records its centre and radius, and a corner records its signed turn
-angle. The total path is the ordered list of primitives.</p>
-<h3 id="52-errors-and-refusals">5.2 Errors and refusals</h3>
-<p>Errors are reported with the line number and the offending token. The path
-is not drawn from a partially invalid script. At minimum these are refused:</p>
+<p>Each primitive stores its start/end pose, radius, signed turn, arc length
+readout, centre, and an <code>exact</code> or <code>sampled</code> tier flag. A corner is
+<code>{ at, fromHeading, toHeading, turnDeg }</code> inside the high-level curve’s event
+list and does not close or split the curve.</p>
+<h3 id="62-error-and-refusal-rules">6.2 Error and refusal rules</h3>
+<p>Errors carry the 1-based line number and the offending token; an invalid script
+draws nothing. Refused at minimum:</p>
 <ul>
-<li>no <code>begin</code>, duplicate <code>begin</code>, or any command before <code>begin</code>;</li>
-<li>unknown command, direction, or missing/extra argument;</li>
-<li>a heading value that cannot be read as a rational number of degrees or a
-  compass name;</li>
-<li>zero or negative length;</li>
-<li>an arc with zero turn (for example <code>arc left to 0°</code> while already at <code>0°</code>);</li>
-<li>an omitted length on any arc that is not the last arc before <code>end</code>;</li>
-<li>a closing arc with no positive-radius solution to the x-axis;</li>
-<li>no <code>end</code>, duplicate <code>end</code>, or a command after <code>end</code>;</li>
-<li><code>end</code> with heading not <code>0° E</code> or y not on the x-axis.</li>
+<li>no <code>begin</code>, duplicate <code>begin</code>, command before <code>begin</code>;</li>
+<li>no <code>end</code>, duplicate <code>end</code>, command after <code>end</code>;</li>
+<li>unknown command, direction, gesture, or missing/extra argument;</li>
+<li>non-positive or unreadable radius/length; a zero-angle arc;</li>
+<li><code>on x-axis</code> on a non-final arc, or a closing arc with no positive-radius
+  solution;</li>
+<li>a target heading equal to current heading without an explicit full <code>360°</code>;</li>
+<li><code>end</code> with heading not <code>0° E</code> or y not on the x-axis;</li>
+<li>an unknown gesture/table version, or a gesture whose expansion fails.</li>
 </ul>
-<p>A closing failure is an error, not a tiny shift: the page shows the gap and
-leaves the path unclosed.</p>
-<h3 id="53-exact-and-sampled-tiers">5.3 Exact and sampled tiers</h3>
-<p>The project rule is to say what is exact. The turtle language has two tiers:</p>
+<h3 id="63-exactness-tiers-and-the-preset-radii">6.3 Exactness tiers and the preset radii</h3>
 <ul>
-<li><strong>Exact tier (cardinal arithmetic):</strong> compass headings <code>E/N/S/W</code>, straight
-  runs with rational lengths, and cardinal headings carry exact rational
-  coordinates using the table <code>(cos 0, sin 0) = (1, 0)</code>,
-  <code>(cos 90, sin 90) = (0, 1)</code>, etc. No <code>sin</code>/<code>cos</code> call is used for these.</li>
-<li><strong>Sampled tier (general degrees and arc lengths):</strong> a non-cardinal heading
-  (for example <code>80°</code>, <code>280°</code>, <code>15°</code>) or a circular arc specified by an arc
-  length <code>L</code> uses <code>π</code> in its radius and trigonometric evaluation of its
-  coordinates. Even a 90° arc with arc length <code>L</code> has radius <code>2L/π</code>, so an arc
-  of given length is <strong>sampled</strong>, not an exact lattice curve. Such a figure is
-  labelled <code>sampled</code> in the readout and on the figure; no exact grid or
-  lattice claim is made.</li>
+<li><strong>Exact rational/integer tier:</strong> cardinal headings, straight moves with
+  rational lengths, and arc turns chosen from the cardinal or rational-circle
+  table with a rational radius. For <code>3-4-5</code> (<code>cos 4/5, sin 3/5</code>) radius <code>5</code>
+  gives integer radial steps; for <code>7-24-25</code> radius <code>25</code> gives integer radial
+  steps. Radius steps <code>5, 10, 15, …</code> keep ordinary cardinal moves on the
+  integer lattice; a fluid rational radius or a different triple still stays
+  exact rational when its denominator is carried exactly. The readout says
+  <code>exact rational</code> or <code>integer lattice</code> per primitive as applicable.</li>
+<li><strong>Sampled tier:</strong> general degree headings such as <code>80°</code>, <code>280°</code>, <code>15°</code> use
+  <code>sin</code>/<code>cos</code>, and every arc-length readout contains π. Those primitives are
+  labelled <code>sampled</code>; no integer-grid or exactness claim is made. A figure is
+  labelled <code>sampled</code> if any primitive is sampled.</li>
+<li><code>on x-axis</code> solved with general degrees is sampled; with cardinal/rational
+  turns and rational input it can remain exact rational.</li>
+<li>No <code>cos</code>/<code>sin</code> of a general angle enters an exact path; the cardinal and
+  rational-circle tables are kept separate from the sampled evaluator.</li>
 </ul>
-<p>If an exact arc mode is wanted later, it should add a <code>radius &lt;r&gt;</code> form with a
-rational radius and a rational-circle turn (a quarter turn or a p-triple turn)
-so the centres and endpoints stay exact rationals; its arc length is then an
-approximate π readout. That extra mode is an open decision (§10), not part of
-the first build.</p>
-<p>No <code>cos</code>/<code>sin</code> of a general angle may enter an exact path. The parser and unit
-tests must keep the cardinal table separate from the sampled evaluator.</p>
-<h2 id="6-inherited-page-invariants">6 · Inherited page invariants</h2>
-<p>When the page is built it inherits the active project rules:</p>
-<ul>
-<li><strong>Half-inch margin</strong> from <code>app/public/vendor/app-shell.css</code> on every side at
-  every type size; the page declares no margin of its own. The header carries
-  the A− / 100% / A+ controls and the page check waits for them.</li>
-<li><strong>Positive y up</strong> in model space; one SVG flip at output; directions and
-  headings follow the main-coordinate convention.</li>
-<li><strong>Page carries no rules:</strong> the parser, geometry and SVG writer live in
-  <code>app/src/lib/</code>, the page wiring in <code>app/src/scripts/</code>; the page imports one
-  script. New code is TypeScript.</li>
-<li><strong>Figures label themselves:</strong> number/title inside the figure, x and y axis
-  labels with units, the baseline datum named, start/end marks in a legend,
-  key coordinates printed, and a clear <code>sampled</code> note when the sampled tier is
-  used.</li>
-<li><strong>One output flip:</strong> model points are computed with +y up; the SVG writer
-  flips y once.</li>
-<li><strong>No random number generator:</strong> any variety comes from commands, deterministic
-  choices or rational parameters.</li>
-<li><strong>No silent corrections:</strong> a failed close, unknown command or impossible arc
-  is reported with its line number; no automatic snapping or invisible shift.</li>
-</ul>
-<h2 id="7-proposed-modules-and-coupling">7 · Proposed modules and coupling</h2>
-<p>Working names for the first build (route name is a <strong>CONFIRM</strong> decision in §10):</p>
+<h2 id="7-database-record-and-json">7 · Database record and JSON</h2>
+<p>The turtle script and its resolved data live in the database as one record and
+are available as JSON. The proposed Prisma model is <code>TurtleCurve</code> (to be added
+with its migration; it is not a <code>Curve</code> row because it is not yet a catalogue
+formula record; an optional <code>studyUid</code> follows the loose Study-row convention):</p>
+<pre><code class="language-prisma">model TurtleCurve {
+  uid             String   @id
+  name            String
+  sourceSentence  String?  // the operator's sentence or two
+  script          String   // canonical editable text, one command per line
+  commands        String   // JSON: lines, parsed commands, resolved radii/angles, expanded macros
+  highLevel       String   // JSON: family, parameters, phase/corners, start/end pose
+  companions      String   // JSON: law, widths, left/right geometry, crossings
+  status          String   @default(&quot;in-progress&quot;)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+</code></pre>
+<p>The JSON returned by the API and exported to <code>data/turtle-curves.json</code>
+(<code>curve-lab.turtle-curve/1</code>) has this shape:</p>
+<pre><code class="language-json">{
+  &quot;format&quot;: &quot;curve-lab.turtle-curve/1&quot;,
+  &quot;uid&quot;: &quot;study-variety-turtle-0001&quot;,
+  &quot;name&quot;: &quot;S-curve with drop and recovery&quot;,
+  &quot;sourceSentence&quot;: &quot;begin/forward 1 unit E, arc up to 80 degrees ...&quot;,
+  &quot;script&quot;: &quot;begin\nforward 1 E\n...&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;line&quot;: 1,
+      &quot;text&quot;: &quot;begin&quot;,
+      &quot;kind&quot;: &quot;begin&quot;,
+      &quot;resolved&quot;: { &quot;heading&quot;: &quot;0&quot;, &quot;x&quot;: &quot;0&quot;, &quot;y&quot;: &quot;0&quot; }
+    },
+    {
+      &quot;line&quot;: 10,
+      &quot;text&quot;: &quot;arc left to 0° on x-axis&quot;,
+      &quot;kind&quot;: &quot;arc&quot;,
+      &quot;resolved&quot;: { &quot;turn&quot;: &quot;80&quot;, &quot;radius&quot;: &quot;0.99&quot;, &quot;tier&quot;: &quot;sampled&quot; }
+    }
+  ],
+  &quot;highLevel&quot;: {
+    &quot;family&quot;: &quot;free-turtle&quot;,
+    &quot;parameters&quot;: {},
+    &quot;start&quot;: { &quot;x&quot;: &quot;0&quot;, &quot;y&quot;: &quot;0&quot;, &quot;heading&quot;: &quot;0&quot; },
+    &quot;end&quot;: { &quot;heading&quot;: &quot;0&quot;, &quot;y&quot;: &quot;0&quot;, &quot;closed&quot;: true },
+    &quot;corners&quot;: [{ &quot;line&quot;: 7, &quot;at&quot;: [&quot;...&quot;, &quot;...&quot;], &quot;turnDeg&quot;: &quot;-90&quot; }],
+    &quot;tier&quot;: &quot;sampled&quot;
+  },
+  &quot;companions&quot;: {
+    &quot;law&quot;: &quot;offset-band&quot;,
+    &quot;width&quot;: &quot;1&quot;,
+    &quot;left&quot;: [],
+    &quot;right&quot;: [],
+    &quot;intersections&quot;: 0,
+    &quot;flagged&quot;: false
+  },
+  &quot;errors&quot;: []
+}
+</code></pre>
+<p>Line numbers are zero-based only in internal arrays; the editor and text use
+1-based numbers. The canonical <code>script</code> is the editable source; parsed
+<code>commands</code> and resolved geometry are derived and stored so the record is
+readable without the TypeScript module. Editing a line re-parses and redraws;
+the database row is updated with whole-record versioning. A line-level edit is
+a replacement of that canonical line, not a change to the original sentence;
+the original sentence remains attached as provenance.</p>
+<h2 id="8-page-behaviour-and-inherited-rules">8 · Page behaviour and inherited rules</h2>
+<p>Proposed page <code>/variety-turtle/</code> (route name is a <strong>CONFIRM</strong> item):</p>
+<ol>
+<li><strong>Sentence box:</strong> the operator writes one or two sentences; a translate
+   action fills the numbered turtle editor using the translator rules and
+   shows the resolved table version.</li>
+<li><strong>Numbered script editor:</strong> line numbers visible, one command per line,
+   comments allowed; inline errors point at line and column; buttons <code>draw</code>,
+   <code>reset to example</code>, <code>apply lattice radii</code> (×5), <code>save</code>.</li>
+<li><strong>Figure panel:</strong> the high-level curve (2 pt main) and companion curves
+   (1 pt sides) on white with the x-axis datum, axes, origin, start/end and
+   corner marks, legend, figure number/title, and a visible <code>sampled</code> note when
+   any primitive is sampled.</li>
+<li><strong>Readout:</strong> start/end pose, closed status and baseline gap, corner list,
+   primitive count, radii/angles/tier per line, total path length and solved
+   closing arc, companion law and crossing count, and any error list.</li>
+<li><strong>Database list/JSON:</strong> saved records listed by name/uid; open, copy JSON,
+   or reload/restore line-numbered script; no silent overwrite of another
+   record.</li>
+</ol>
+<p>Inherited invariants: half-inch viewport margin from the shared shell (no page
+margin of its own), A− / 100% / A+ controls, positive y up with one SVG flip,
+page carries no rules (parser/geometry/SVG in <code>app/src/lib/</code>, wiring in
+<code>app/src/scripts/</code>), TypeScript for new code, no random-number generator, no
+silent corrections, and figure labels readable at full width.</p>
+<h2 id="9-proposed-modules-and-coupling">9 · Proposed modules and coupling</h2>
 <table>
 <thead>
 <tr>
@@ -324,49 +508,74 @@ tests must keep the cardinal table separate from the sampled evaluator.</p>
 </thead>
 <tbody>
 <tr>
-<td>clean spec</td>
+<td>spec</td>
 <td><code>state/SPEC-variety-turtle-int.md</code></td>
 <td>this file</td>
 </tr>
 <tr>
 <td>fault register</td>
 <td><code>state/PROBLEMS-variety-turtle-int.md</code></td>
-<td>created with the build</td>
+<td>created with build</td>
 </tr>
 <tr>
-<td>grammar and parser</td>
+<td>sentence→script translator</td>
+<td><code>app/src/lib/turtle-translate.ts</code></td>
+<td>deterministic phrase rules → explicit commands with resolved table version</td>
+</tr>
+<tr>
+<td>parser/command table</td>
 <td><code>app/src/lib/turtle-commands.ts</code></td>
-<td>tokenise lines, parse commands, line-number errors, normalise NSEW/degrees</td>
+<td>line-numbered parser, NSEW/degrees, radius presets, gestures, errors</td>
 </tr>
 <tr>
-<td>geometry</td>
+<td>geometry and high-level curve</td>
 <td><code>app/src/lib/turtle-path.ts</code></td>
-<td>pose state, straight/arc/closing-arc primitives, exact cardinal tier and sampled evaluator, end check</td>
+<td>pose, straight/arc/turn, rational-circle turn table, exact/sampled tiers, corners</td>
 </tr>
 <tr>
-<td>SVG writer</td>
+<td>companions</td>
+<td><code>app/src/lib/turtle-companions.ts</code></td>
+<td>whole-path companion law(s), corner join, intersection check/flag</td>
+</tr>
+<tr>
+<td>JSON format/validator</td>
+<td><code>app/src/lib/turtle-record.ts</code></td>
+<td>JSON serialise/validate, line numbers, table version, DB payload</td>
+</tr>
+<tr>
+<td>SVG/readout writer</td>
 <td><code>app/src/lib/turtle-svg.ts</code></td>
-<td>draw x-axis datum, path, start/end marks, labels, readout strip</td>
+<td>datum, high-level curve and sides, labels, readout strip</td>
 </tr>
 <tr>
 <td>page</td>
 <td><code>app/src/pages/variety-turtle.astro</code></td>
-<td>script editor, example preset, figure, readout, error list</td>
+<td>sentence + numbered editor + figure + readout + saved list</td>
 </tr>
 <tr>
-<td>desk wiring</td>
+<td>scripting</td>
 <td><code>app/src/scripts/variety-turtle-desk.ts</code></td>
-<td>input change → parse/build/SVG, no rules in the page</td>
+<td>wiring only; no rules</td>
 </tr>
 <tr>
-<td>unit test</td>
-<td><code>tests/js/turtle-path.test.ts</code></td>
-<td>grammar, NSEW equivalence, geometry, closing solver, refusals, exact/sampled labels</td>
+<td>database</td>
+<td><code>app/prisma/schema.prisma</code> + migration</td>
+<td><code>TurtleCurve</code> table</td>
+</tr>
+<tr>
+<td>export/API</td>
+<td><code>data/turtle-curves.json</code>, app API route</td>
+<td>visible JSON copy and save/load</td>
+</tr>
+<tr>
+<td>tests</td>
+<td><code>tests/js/turtle-*.test.ts</code></td>
+<td>parser, translator determinism, geometry, companions, JSON round-trip</td>
 </tr>
 <tr>
 <td>browser check</td>
 <td><code>app/scripts/check-variety-turtle.mjs</code></td>
-<td>edit the example script, redraw, readout, error display</td>
+<td>edit lines, sentence translate, redraw, errors, save/load</td>
 </tr>
 <tr>
 <td>page check</td>
@@ -375,91 +584,87 @@ tests must keep the cardinal table separate from the sampled evaluator.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Loose couplings.</strong> The turtle modules share <code>exact-rational.ts</code> for rational
-lengths/angles and <code>svg.ts</code> for path writing, and do not import the vine or
-outlier page modules. The page links loosely to <code>/variety-curves/</code>,
-<code>/variety-vine/</code>, <code>/vine/</code>, <code>/exp/</code>, <code>/plates/</code> and does not share page state
-with them. If turtle scripts later become saved studies, they will follow the
-same loose database rule as variety studies: a <code>study-variety-turtle-*</code> row in
-the <code>Study</code> table with page <code>/variety-turtle/</code> and a matching <code>data-study-uid</code>;
-no curve foreign key is needed. When implemented, add the new spec, check and
-test paths to <code>state/repo-status.json</code> as an active area; until then the route
-does not exist and the activity registry is unchanged.</p>
-<h2 id="8-what-the-page-will-show">8 · What the page will show</h2>
-<ol>
-<li><strong>Header:</strong> title “Variety turtle” and the shared shell/nav.</li>
-<li><strong>Script panel:</strong> a multiline text script (the worked example prefilled),
-   a button <code>draw script</code>, a <code>reset to example</code> button, and a short command
-   legend showing <code>N=90°</code>, <code>S=270°</code>, <code>E=0°</code>, <code>W=180°</code>, <code>left</code>/<code>right</code>,
-   <code>forward</code>/<code>drop</code>, <code>arc</code>/<code>curve</code>, <code>begin</code>, <code>end</code>.</li>
-<li><strong>Figure panel:</strong> the path on a white ground with the x-axis datum, labelled
-   axes, origin, start/end marks and figure title; sampled tier carries a
-   visible “sampled” note.</li>
-<li><strong>Readout:</strong> final pose, <code>closed on x-axis</code> or the baseline gap, counts of
-   straights/arcs/corners, total length (with solved closing arc named), bounds,
-   exact/sampled tier, and any error lines with line numbers.</li>
-<li><strong>Worked-example note:</strong> the operator's example wording with the normalised
-   script and the proposed <code>15°</code> shallow default marked as a decision.</li>
-</ol>
-<h2 id="9-checks-to-add-with-the-build">9 · Checks to add with the build</h2>
+<p><strong>Loose coupling:</strong> the turtle modules share <code>exact-rational.ts</code> and <code>svg.ts</code>
+with the active app and do not import vine/profile page scripts. The page
+links to <code>/variety-curves/</code>, <code>/variety-vine/</code>, <code>/vine/</code>, <code>/exp/</code> and <code>/plates/</code>
+by URL. Saved scripts can carry a <code>study-variety-turtle-*</code> Study row like the
+variety study rows, with no curve foreign key. Add the new area to
+<code>state/repo-status.json</code> as active only when the page and checks exist; until
+then the registry is unchanged and the route is not built.</p>
+<h2 id="10-checks-to-add-with-the-build">10 · Checks to add with the build</h2>
 <ul>
-<li><code>tests/js/turtle-path.test.ts</code>:</li>
-<li><code>E = 0°</code>, <code>N = 90°</code>, <code>W = 180°</code>, <code>S = 270°</code> parse to one heading set;</li>
-<li><code>begin</code> gives <code>(0, 0, 0°)</code>; <code>forward 1 E</code> ends at <code>(1, 0)</code> heading <code>0°</code>;</li>
-<li>a cardinal quarter-turn arc uses the cardinal exact table when tested in
-    cardinal mode, while a non-cardinal degrees/arc-length path is labelled
-    <code>sampled</code>;</li>
-<li>left/right arcs meet the stated endpoint heading and preserve length;</li>
-<li>the closing-arc formula solves <code>y_end = 0</code> for the worked example, refuses
-    a pose with no positive-radius solution, and is allowed only on the final
-    arc;</li>
-<li><code>end</code> accepts only heading <code>0° E</code> and y on the x-axis, and reports the
-    baseline gap otherwise; unknown commands, zero/negative lengths, zero-turn
-    arcs, duplicate <code>begin</code>/<code>end</code> and trailing commands are refused with line
-    numbers;</li>
-<li>no <code>Math.random</code>, no non-cardinal <code>sin</code>/<code>cos</code> on the exact cardinal path.</li>
-<li><code>node app/scripts/check-variety-turtle.mjs</code>: loads the page, draws the example,
-  checks the x-axis datum, start/end marks, readout text, edits a command and
-  sees the figure change, enters a bad command and sees a line-numbered error
-  with no broken SVG; checks the resource has no page errors.</li>
-<li><code>node app/scripts/check-pages.mjs /variety-turtle/</code>: half-inch margin, one
-  header, one main, draft mark, no self-link, A−/100%/A+ controls.</li>
-<li><code>node --test tests/js/turtle-path.test.ts</code> and <code>node
-  app/scripts/check-variety-turtle.mjs</code> are the finish-line checks for the
-  build; add <code>state/SPEC-variety-turtle-int.md</code>/its check to
-  <code>state/repo-status.json</code> in that commit.</li>
+<li><code>tests/js/turtle-translate.test.ts</code>: the same sentence and table version
+  produce identical commands; explicit phrase words (<code>gentle</code>, <code>around</code>,
+  <code>shallow</code>) resolve to declared table values; ambiguous/unsupported phrases
+  return a prompt instead of guessing.</li>
+<li><code>tests/js/turtle-path.test.ts</code>: NSEW/degrees equivalence; <code>begin</code> pose;
+  straight/arc endpoints; turn/corner events stay inside one high-level curve;
+  radius preset and rational-circle exact arithmetic; sampled general degrees
+  labelled; closing <code>on x-axis</code> solver formula, refusal and unique positive
+  radius; all error cases with line numbers; no random calls in exact path.</li>
+<li><code>tests/js/turtle-companions.test.ts</code>: both companion curves span the whole
+  high-level curve including across a corner; corner join remains on one side
+  curve; crossing count/flag/avoid matches the variety outlier contract;
+  formula-variant law uses one family formula varied per side.</li>
+<li><code>tests/js/turtle-record.test.ts</code>: JSON round-trip preserves script, line
+  numbers, resolved commands, high-level curve and companion data; database
+  payload validation refuses a bad uid or line; table/format version mismatch
+  is reported and never silently rewrites.</li>
+<li><code>node app/scripts/check-variety-turtle.mjs</code>: prefilled example draws main +
+  companions, edit line 3 radius changes figure, corrupt line shows numbered
+  error with no broken SVG, sentence box fills numbered code, save/load returns
+  the same line text and JSON shape; page errors/resources clean.</li>
+<li><code>node app/scripts/check-pages.mjs /variety-turtle/</code>: one header, one main,
+  half-inch margin rendered at 3.125vw, draft mark, no self-link, A−/100%/A+
+  controls.</li>
+<li>Add the new spec, check and tests to <code>state/repo-status.json</code> in the build
+  commit; add <code>data/turtle-curves.json</code> to the visible record checks and
+  <code>check-db.mjs</code>/data export format list.</li>
 </ul>
-<h2 id="10-open-decisions-and-confirm-list">10 · Open decisions and CONFIRM list</h2>
+<h2 id="11-open-decisions-and-confirm-list">11 · Open decisions and CONFIRM list</h2>
 <ol>
-<li><strong>Route/page name:</strong> working name <code>/variety-turtle/</code> — confirm or choose a
-   shorter name.</li>
-<li><strong>Shallow default angle:</strong> the spec uses <code>15°</code> for the word <code>shallow</code> in the
-   worked example. Confirm the default (and whether it is a page control).</li>
-<li><strong>Arc length versus radius:</strong> the first build treats <code>&lt;length&gt;</code> as arc length
-   in model units (hence sampled for arcs). Should an exact <code>radius &lt;r&gt;</code> form be
-   added in the same build, or kept as a later exact tier?</li>
-<li><strong>Closing arc form:</strong> the spec lets the last <code>arc ... to 0°</code> omit its length
-   and solves it to hit y=0. Confirm whether the operator prefers that automatic
-   solver or always gives the final length and lets <code>end</code> validate it.</li>
-<li><strong>Strictness of <code>end</code>:</strong> confirm that a path that misses the x-axis or ends
-   at another heading is an error with a reported gap, never silently shifted.</li>
-<li><strong>Sharp corners:</strong> the spec treats <code>forward &lt;length&gt; &lt;heading&gt;</code> (and <code>drop</code>)
-   as an in-place corner followed by a straight run, recorded and shown in the
-   readout. Confirm that a sharp drop is allowed this way, or whether the drop
-   should be its own primitive with a declared corner mark.</li>
-<li><strong>Command aliases:</strong> confirm the names <code>forward</code>/<code>straight</code>/<code>drop</code>,
-   <code>arc</code>/<code>curve</code>, <code>left</code>/<code>right</code>, <code>to</code>/<code>by</code>/<code>shallow</code>, <code>begin</code>, <code>end</code>, and that
-   comments use <code>#</code>.</li>
-<li><strong>Input shape:</strong> one command per line in a text box (with optional saved
-   JSON later) versus structured controls per primitive. The spec assumes the
-   text script first, because the operator's example is a sentence sequence.</li>
-<li><strong>Outlier sides:</strong> should a turtle path automatically get the 2 pt main /
-   1 pt outlier-side treatment by varying one command's length or angle ± a
-   small step, or stay a plain 2 pt monoline until a later spec?</li>
-<li><strong>Storage and coupling:</strong> whether scripts are typed only on the page or
-    saved as <code>Study</code> rows <code>study-variety-turtle-*</code> under <code>/variety-turtle/</code>.
-    Until built there is no database change and no row in the active registry;
-    when built the page joins <code>state/repo-status.json</code> as active.</li>
+<li><strong>Route/page name:</strong> working name <code>/variety-turtle/</code> — confirm.</li>
+<li><strong>Radius preset series and scale:</strong> proposed <code>5, 10, 15, 20, 25, …</code> for
+   radii and NSEW moves; the worked example uses 1, 2, 4 for compactness and a
+   button scales it ×5. Confirm the base step and whether a non-preset fluid
+   value is allowed but marked <code>fluid</code>.</li>
+<li><strong>Radius vs arc length:</strong> the spec uses radius as the input (matching the
+   operator’s corrected example). Confirm no arc-length input is needed in the
+   first build; arc length is a readout.</li>
+<li><strong>Rational-circle turn table:</strong> proposed <code>quarter = 90°</code>,
+   <code>gentle = 16.26° (7-24-25)</code>, <code>mild = 36.87° (3-4-5)</code>; confirm the table and
+   which radius presets keep each exact (for example 5 multiples for 3-4-5,
+   25 multiples for 7-24-25).</li>
+<li><strong><code>gentle</code>/<code>shallow</code> defaults:</strong> confirm their resolved angles and radius
+   defaults for phrases like “gentle s curves N” and “gentle left curve
+   south”; confirm that the translator writes the resolved explicit values and
+   records the table version.</li>
+<li><strong>Closing arc:</strong> confirm <code>arc left|right to 0° on x-axis</code> as the explicit
+   constraint form, with solved radius printed; confirm no automatic closing
+   on omitted arguments elsewhere.</li>
+<li><strong>Corners:</strong> confirm <code>forward &lt;heading&gt;</code> and <code>turn</code> create internal corner
+   events on the same high-level curve (not new curves) and are allowed to
+   occur anywhere, including before/between arcs and after the drop.</li>
+<li><strong>Companion law(s):</strong> confirm whether the first build uses <code>offset-band</code>
+   around the whole high-level curve, <code>formula-variant</code> when a family formula
+   exists, or both. Confirm band width(s), join rule at corners (<code>round</code> vs
+   <code>miter</code> limit), and whether crossings are avoided by reducing width or
+   flagged with red markers.</li>
+<li><strong>High-level families:</strong> confirm the first family labels and parameters;
+   <code>catastrophic</code> is the named example. Decide whether family is only metadata
+   at first or supplies a formula for the main curve and companion variants.</li>
+<li><strong>Sentence translator and stored script:</strong> confirm that the original
+    sentence is provenance, the numbered turtle script is canonical, the
+    translator is deterministic per table version, and editing a line changes
+    the canonical script without mutating the sentence.</li>
+<li><strong>Database/export scope:</strong> confirm the proposed <code>TurtleCurve</code> Prisma model
+    and <code>curve-lab.turtle-curve/1</code> JSON/export file, or whether the first build
+    should reuse Study rows/notes. Confirm uid namespace
+    <code>study-variety-turtle-*</code> and whether saving needs auth/backups like the
+    other desks.</li>
+<li><strong>Worked-example lead-in:</strong> <code>forward 1 E</code> at the start is a flat run along
+    the x-axis. Confirm whether that is part of the curve or only a baseline
+    lead-in to draw separately (or remove).</li>
 </ol>
 <p class="note">Generated from <code>state/SPEC-variety-turtle-int.md</code> by <code>scripts/spec_page.py</code>. Edit the markdown, not this page.</p>
 </main>
