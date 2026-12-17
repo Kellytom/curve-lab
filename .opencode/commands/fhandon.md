@@ -1,4 +1,5 @@
 ---
+
 agent: build
 description: Focused handon — read next-fhandoff-int.md and carry out its one action
 ---
@@ -35,15 +36,20 @@ Focused handon for curve-lab. Work in
    (`PATH="$HOME/node24/bin:$PATH" npm --prefix app exec astro dev stop`), start
    it again with the block above, and check the health line once.
 
-3. The reading belongs to `/focus` and was done there: the register
-   (`state/REGRESSIONS-int.md`), Tier 0 from `state/READING-int.md`, the page's
+3. The reading belongs to `/focus` and was done there: the short opening from
+   `state/READING-int.md` and `state/TRACKS-int.md` (`senior-dev.md`, the tail
+   of `state/HANDOFF-int.md`, `next-fhandoff-int.md`), the chosen track reading
+   file (`state/READING-core-int.md` or `state/READING-variety-int.md`), the
+   applicable `state/REGRESSIONS-int.md` rows, the page's
    `state/SPEC-<name>-int.md` and `state/PROBLEMS-<name>-int.md`, and the docs
-   the handoff's first line names. If this session did not open with `/focus`,
-   say so in one line and read them now — do not start a cold action.
+   the handoff's first line names. Do not load the full Tier 0 table or whole
+   `DESIGN-int.md`/`TODO.md`/`LTMemory-int.md` unless the action is cross-track
+   memory or plan work. If this session did not open with `/focus`, say so in one
+   line and read the short opening now — do not start a cold action.
 
 3b. Check the database against the registry: `node app/scripts/check-db.mjs`.
-   The counts it prints should agree; a mismatch is a defect to name before the
-   action, not a detail to discover later.
+The counts it prints should agree; a mismatch is a defect to name before the
+action, not a detail to discover later.
 
 4. Read `next-fhandoff-int.md`. Its second line is the single focused action. Do
    that action, and only that
@@ -60,27 +66,28 @@ Focused handon for curve-lab. Work in
    `/fhandoff`'s job. A finished action left uncommitted is the one thing a
    reboot, a crash or a `git checkout` can still destroy.
 7. Where a browser check or a screenshot is needed, run Node under the same
-    `~/node24` path, and use **Playwright** via
-    `node scripts/shot.mjs <url> <out.png> [w] [h] [full|viewport]`. It launches
-    its own browser, so nothing has to be running first. Do not use the Review
-    pane, Safari/safaridriver, or the old CDP-on-9223 daemon. An image may be
-    looked at when it is under 450 KB and 3000 px on the long side; check with
-    `sips -g pixelWidth -g pixelHeight` and `ls -l`, and downscale with
-    `sips -Z 2400` only when a limit is actually broken.
+   `~/node24` path, and use **Playwright** via
+   `node scripts/shot.mjs <url> <out.png> [w] [h] [full|viewport]`. It launches
+   its own browser, so nothing has to be running first. Do not use the Review
+   pane, Safari/safaridriver, or the old CDP-on-9223 daemon. An image may be
+   looked at when it is under 450 KB and 3000 px on the long side; check with
+   `sips -g pixelWidth -g pixelHeight` and `ls -l`, and downscale with
+   `sips -Z 2400` only when a limit is actually broken.
 8. Do the focused action to its `Proves:` line, commit it, and report in one
-    line. Then the session may take the next unlanded row of `state/PLAN-int.md`,
-    one action at a time, committing each — **how many is the operator's call.**
-    Stop when they say stop, when a row is blocked, or when a `Proves:` line needs
-    a decision nobody has made. The operator runs `/fhandoff` when they want the
-    focused handoff refreshed; it is not run automatically.
+   line. Then the session may take the next unlanded row of `state/PLAN-int.md`,
+   one action at a time, committing each — **how many is the operator's call.**
+   Stop when they say stop, when a row is blocked, or when a `Proves:` line needs
+   a decision nobody has made. The operator runs `/fhandoff` when they want the
+   focused handoff refreshed; it is not run automatically.
 
 If `next-fhandoff-int.md` is missing or empty, read `state/HANDOFF-int.md` and ask for the
 single focused action instead of inventing one.
 
-If a file you needed is not in `state/READING-int.md`, add the row when the
-action ends — the list is the only place the reading order is maintained.
-Never restate what a listed file says inside `READING-int.md`; it names files,
-it does not summarise them.
+If a file you needed is not in `state/READING-int.md` or the chosen track list
+(`state/READING-core-int.md`, `state/READING-variety-int.md`), add the row when
+the action ends — those lists are the only place the reading order is maintained.
+Never restate what a listed file says inside a reading list; it names files, it
+does not summarise them.
 
 This is the opening command. `/fhandoff` is its twin at the other end of the
 same session, but the two are not linked: `/fhandon` picks up the focused work

@@ -20,6 +20,12 @@ Rules:
 
 ---
 
+## 2026-12-17 · workflow tracks: /focus, /fhandon and /fstart read the short track opening — this change
+
+Operator: "we wont split the repo actually but just divide the workflow so that context is not a problem... we reached 100% recently." `/focus`, `/fhandon` and `/fstart` now follow the short opening plus one track reading list (`state/READING-core-int.md` or `state/READING-variety-int.md`) instead of reading the full Tier 0 table on every session; `state/TRACKS-int.md` records the decision and `scripts/check_repo_status.mjs` enforces the two tracks and the 140-line cap. No change to the memory/reflect/think commands themselves.
+
+---
+
 ## 2026-12-08 · logged late: the /focus change at 21aab7e2 — 21aab7e2
 
 Recorded on 2026-12-08 because the change landed on 2026-12-03 without its line here, and the

@@ -90,6 +90,14 @@ Every session opens by hand: `/focus` then `/handon`. The sidechat's pair is
 with /focus and /handon so remember that". The pair is neither automatic nor
 optional; `/fhandon` is the same opening for a focused `/fstart` session.
 
+- **Two workflow tracks, one repository (2026-12-17).** Operator: "we wont split
+  the repo actually but just divide the workflow so that context is not a problem".
+  `state/TRACKS-int.md` and `state/repo-status.json` assign every area to `core`
+  or `variety`; `/focus` reads the short opening in `state/READING-int.md` plus
+  only that track's short reading list (`state/READING-core-int.md` or
+  `state/READING-variety-int.md`), not the full Tier 0 table. Full Tier 0 is for
+  memory, plan, design and cross-track work only. `v-focus.md` is the vine-only
+  shortcut inside the variety track.
 - `/focus` moves the session to this repo and reads what is already fixed.
   `/handon` takes the one focused action from `next-fhandoff-int.md` and stops
   at its `Proves:` line.

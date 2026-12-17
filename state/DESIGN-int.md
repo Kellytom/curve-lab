@@ -2110,3 +2110,30 @@ The operator: "the formulae are right there. just use the formulae."
   the desk's drawing is no longer the chain's source.
 - **Only the zeta walk remains a drawing** among the exports: its stations are exact rational
   points and the chain is the page's centripetal Catmull-Rom through them.
+
+## 2026-12-17 — one repository, two workflow tracks (no repository split)
+
+The operator: "consider if we should split the repo in 2 parts to avoid going over
+context... we wont split the repo actually but just divide the workflow so that
+context is not a problem... we reached 100% recently."
+
+- **Decision:** keep one repository, app, database and check surface. Assign every
+  `state/repo-status.json` area to one of two workflow tracks: `core` (engine,
+  shell, database/record, catalogue/book/finder, rotation, Chebyshev, desks, photo,
+  dormant legacy) or `variety` (variety main curves, variety vine, vine desk,
+  variety turtle, variety solver, path analysis, rejected shape/RNG history).
+- **Why not split the repository:** active areas share the exact core, shell,
+  database and variety maths (`exact-rational.ts`, `svg.ts`, `chaos.ts`,
+  `catastrophe.ts`, `mobius.ts`, `collision.ts`); pages link by URL and uid, not
+  imports. A split would duplicate/version those pieces and add a second push
+  and CI surface. The actual cost was the startup read load.
+- **Implementation:** `state/TRACKS-int.md` records the chooser, short opening and
+  session hygiene; `state/READING-core-int.md` and `state/READING-variety-int.md`
+  are each capped at 140 lines and checked by `scripts/check_repo_status.mjs`
+  (exactly two tracks, every area tracked, every area id named in its track list).
+  `state/READING-int.md` keeps the full Tier 0/Tier 1/Tier 2 index for memory,
+  plan, design and cross-track work; `/focus`, `/fhandon` and `/fstart` follow the
+  short opening instead of reading all Tier 0 files every session.
+- **Pruning:** `state/PRUNE-QUESTIONS-int.md` is the question list for labeling
+  unclassified or oversized files and folders active/dormant/archive/rejected/
+  external/local-generated; no deletion happens until the operator answers.

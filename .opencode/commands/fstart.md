@@ -1,4 +1,5 @@
 ---
+
 agent: build
 description: Focused start — park the pending /fhandon direction, take the operator's direction, then run the /fhandon steps
 ---
@@ -25,14 +26,15 @@ guess a direction.
 - **`/fstart <direction>`**: before anything is overwritten, copy the current
   `next-fhandoff-int.md` into `state/parked-focus-int.md`:
 
-  ```text
+  ````text
   ## parked 2026-11-17T03:20Z — by /fstart
 
   ```text
   <the three-line block exactly as it was>
-  ```
+  ````
 
   Source: <its Source line, verbatim>
+
   ```
 
   Newest entry first. Never delete a parked entry except by `/fstart return`;
@@ -41,6 +43,7 @@ guess a direction.
   If `next-fhandoff-int.md` is missing or empty, there is nothing to park: say
   so and go on.
 
+  ```
 ## 2. Write the new direction as one action
 
 Write `next-fhandoff-int.md` at the repo root in the same three-line form the
@@ -65,8 +68,8 @@ Rules that still hold:
   so a later session can tell whether it was the same request.
 
 Before the commit, put the direction into the rolling queue: it becomes the top
-row of `state/PLAN-int.md` (marked *this session*), and the row it displaced is
-marked *parked by /fstart <date>* if the stack now holds its block. A direction
+row of `state/PLAN-int.md` (marked _this session_), and the row it displaced is
+marked _parked by /fstart <date>_ if the stack now holds its block. A direction
 that only lives in `next-fhandoff-int.md` is lost the moment the next handoff
 overwrites it.
 
@@ -85,10 +88,12 @@ If `TODO.md` now carries an item for the direction, tick or add it and regenerat
 Read `.opencode/commands/fhandon.md` and carry out its steps 1–12 exactly,
 treating the block you just wrote as the focused action: one sentence naming the
 action before any tool call; the server up and backgrounded; the register run and
-`state/REGRESSIONS-int.md` read; `state/READING-int.md` Tier 0 in its order, with
-Tier 1 when the action changes direction, adds a page or module, or claims a
-result; the action done to its `Proves:` line and no further; the action's own
-paths committed; `state/HANDOFF-int.md` kept current as you go.
+`state/REGRESSIONS-int.md` applicable rows read; the short opening from
+`state/READING-int.md` and the chosen track list (`state/READING-core-int.md` or
+`state/READING-variety-int.md`), with Tier 1 when the action changes direction,
+adds a page or module, or claims a result (do not read the full Tier 0 table);
+the action done to its `Proves:` line and no further; the action's own paths
+committed; `state/HANDOFF-int.md` kept current as you go.
 
 Do not restate the reading order here. `/fhandon` is the only copy of it.
 

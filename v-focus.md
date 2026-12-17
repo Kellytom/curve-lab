@@ -1,7 +1,9 @@
 # v-focus — the vine desk (`/vine/`)
 
-Use this instead of `/focus` when the next start is about the vine desk. Read it, do the
-stated reading, and **stop before editing** until the operator says go.
+Use this instead of `/focus` when the next start is about the vine desk. It is the
+vine-only shortcut inside the variety track; the general track opener is
+`state/READING-variety-int.md`. Read it, do the stated reading, and **stop before
+editing** until the operator says go.
 
 Work in `/Users/thomaskelly/developer/curve-lab`. If this session opened somewhere else,
 move the session there (do not only `cd` in a shell).

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="10e08fb3dadfa78e">
-<title>SPEC — repository status registry (active, dormant, rejected)</title>
+<meta name="spec-source-hash" content="267ca53cd41b6888">
+<title>SPEC — repository status registry (active, dormant, archive, rejected)</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
 <link rel="stylesheet" href="/vendor/app-shell.css">
@@ -29,7 +29,7 @@
   <div class="title-row">
     <a class="brand" href="/">curve-lab</a>
     <span class="draft">draft A</span>
-    <span class="page-title">this page is <strong>SPEC — repository status registry (active, dormant, rejected)</strong></span>
+    <span class="page-title">this page is <strong>SPEC — repository status registry (active, dormant, archive, rejected)</strong></span>
   </div>
   <div class="options">
     <span class="type-size" role="group" aria-label="Type size">
@@ -40,12 +40,12 @@
   </div>
 </header>
 <main id="main">
-<h1 id="spec-repository-status-registry-active-dormant-rejected">SPEC — repository status registry (active, dormant, rejected)</h1>
+<h1 id="spec-repository-status-registry-active-dormant-archive-rejected">SPEC — repository status registry (active, dormant, archive, rejected)</h1>
 <p><strong>Built 2026-12-17.</strong> One place says which parts of the repository are active,
 which are dormant, and which are rejected, plus the coupling rule for each. The
 machine-readable registry is <code>state/repo-status.json</code>; the check is
 <code>node scripts/check_repo_status.mjs</code>, also run by <code>tests/js/repo-status.test.ts</code>.</p>
-<h2 id="the-three-statuses">The three statuses</h2>
+<h2 id="the-four-statuses">The four statuses</h2>
 <table>
 <thead>
 <tr>
@@ -70,6 +70,11 @@ machine-readable registry is <code>state/repo-status.json</code>; the check is
 <td>Tried, illustrative or declined and deliberately not part of the active app.</td>
 <td>Must not appear in active routes, active study lists, active imports, generated diagrams or tests as a feature. Kept only as history or a warning. Reinstatement needs the operator's words and a new spec row.</td>
 </tr>
+<tr>
+<td><strong>archive</strong></td>
+<td>History only, kept to reconstruct what was tried.</td>
+<td>Never loaded, built, imported or used by active code or tests as a feature. Moving a path under <code>archive/</code> needs the operator's answer to its pruning question; deleting needs an explicit word.</td>
+</tr>
 </tbody>
 </table>
 <p>External inputs (<code>vendor/</code>, <code>reference/</code>, <code>node_modules/</code>, <code>app/node_modules/</code>)
@@ -77,7 +82,7 @@ are not classified: they are read-only third-party or reference material, and
 must not be edited from an active action. The book plates and generated
 reference boards are dormant unless a spec names them active.</p>
 <h2 id="areas">Areas</h2>
-<p>The registry currently has <strong>14 active</strong>, <strong>2 dormant</strong> and <strong>2 rejected</strong> areas:</p>
+<p>The registry currently has <strong>14 active</strong>, <strong>2 dormant</strong>, <strong>0 archive</strong> and <strong>2 rejected</strong> areas:</p>
 <table>
 <thead>
 <tr>
@@ -198,6 +203,50 @@ reference boards are dormant unless a spec names them active.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="workflow-tracks-why-the-repository-stays-one-2026-12-17">Workflow tracks — why the repository stays one (2026-12-17)</h2>
+<p>The operator asked whether to split the repository in two to avoid context
+pressure, then settled the answer: "we wont split the repo actually but just
+divide the workflow so that context is not a problem". The registry keeps one
+repository and assigns every area to one of <strong>two workflow tracks</strong>, each with a
+short opening reading list capped at 140 lines:</p>
+<table>
+<thead>
+<tr>
+<th>track</th>
+<th>reading list</th>
+<th>areas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core</code></td>
+<td><code>state/READING-core-int.md</code></td>
+<td><code>core-engine</code>, <code>app-shell-pages</code>, <code>database-and-visible-record</code>, <code>catalogue-book-finder</code>, <code>rotation-labs</code>, <code>chebyshev-chains-zeta</code>, <code>desks-and-export</code>, <code>photo-archive</code>, <code>legacy-workbench</code>, <code>legacy-docs</code></td>
+</tr>
+<tr>
+<td><code>variety</code></td>
+<td><code>state/READING-variety-int.md</code></td>
+<td><code>variety-main-curves</code>, <code>variety-vine</code>, <code>vine-desk</code>, <code>variety-turtle</code>, <code>variety-solver</code>, <code>path-analysis</code>, <code>shape-family-method</code>, <code>random-number-variety</code></td>
+</tr>
+</tbody>
+</table>
+<p>Why not split the repository: the active areas share the exact core, shell,
+database, exported record and variety maths (<code>exact-rational.ts</code>, <code>svg.ts</code>,
+<code>chaos.ts</code>, <code>catastrophe.ts</code>, <code>mobius.ts</code>, <code>collision.ts</code>); pages link by URL
+and uid rather than importing each other. A repository split would duplicate or
+version those pieces and add a second push/CI surface while the real cost was
+loading every Tier 0 memory file at startup. <code>state/TRACKS-int.md</code> records the
+decision, the track chooser, the short opening and the session hygiene rule.
+<code>state/READING-int.md</code> keeps the full Tier 0/Tier 1/Tier 2 index for memory,
+plan, design and cross-track work.</p>
+<h2 id="pruning-and-labels">Pruning and labels</h2>
+<p><code>state/PRUNE-QUESTIONS-int.md</code> is the operator question list for unclassified
+or oversized files and folders. Pruning labels a path <strong>active</strong>, <strong>dormant</strong>
+(kept, buildable/readable, no new active imports), <strong>archive</strong> (history only,
+never loaded or imported), <strong>rejected</strong>, <strong>external</strong> read-only or <strong>local
+generated</strong> (untracked and ignored); it never deletes a path without the
+operator's answer. Answers become <code>repo-status.json</code> entries and, where a path
+is cleared, a removal or archive move in its own commit.</p>
 <h2 id="coupling-rules-stated-once">Coupling rules, stated once</h2>
 <ol>
 <li><strong>Shared maths is active library code.</strong> <code>app/src/lib/</code> (TS) and the active
@@ -227,9 +276,12 @@ reference boards are dormant unless a spec names them active.</p>
 </ol>
 <h2 id="checks">Checks</h2>
 <ul>
-<li>Every status is one of <code>active</code>, <code>dormant</code>, <code>rejected</code>, and every named path
+<li>Every status is one of <code>active</code>, <code>dormant</code>, <code>archive</code>, <code>rejected</code>, and every named path
   in <code>paths</code>, <code>specs</code>, <code>problems</code>, <code>checks</code>, <code>tests</code>, <code>evidence</code> exists.</li>
 <li>Each area has a title and a coupling rule.</li>
+<li>There are exactly two tracks (<code>core</code>, <code>variety</code>); every area has a <code>track</code>,
+  every track names its reading file, each reading file is at most 140 lines,
+  and each area id appears in its track reading file.</li>
 <li>Every rejected area has evidence paths and, where given, forbidden patterns;
   the patterns must not be found in the named active files.</li>
 <li>The active variety study list from <code>buildVarietyStudies()</code> contains no rejected
@@ -239,7 +291,10 @@ reference boards are dormant unless a spec names them active.</p>
 </ul>
 <h2 id="related-files">Related files</h2>
 <ul>
-<li><code>state/repo-status.json</code> — the registry itself</li>
+<li><code>state/repo-status.json</code> — the registry itself (areas, statuses, coupling and tracks)</li>
+<li><code>state/TRACKS-int.md</code> — the two-track workflow decision, chooser and session hygiene</li>
+<li><code>state/READING-core-int.md</code>, <code>state/READING-variety-int.md</code> — the short track opening lists</li>
+<li><code>state/PRUNE-QUESTIONS-int.md</code> — the pruning label question list for files and folders</li>
 <li><code>scripts/check_repo_status.mjs</code> — the enforcement check</li>
 <li><code>tests/js/repo-status.test.ts</code> — the suite guard</li>
 <li><code>scripts/register_variety_studies.mjs</code> — Study row writer for the active

@@ -1,17 +1,18 @@
-# SPEC — repository status registry (active, dormant, rejected)
+# SPEC — repository status registry (active, dormant, archive, rejected)
 
 **Built 2026-12-17.** One place says which parts of the repository are active,
 which are dormant, and which are rejected, plus the coupling rule for each. The
 machine-readable registry is `state/repo-status.json`; the check is
 `node scripts/check_repo_status.mjs`, also run by `tests/js/repo-status.test.ts`.
 
-## The three statuses
+## The four statuses
 
 | status       | meaning                                                                                                             | coupling rule                                                                                                                                                                                                   |
 | ------------ | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **active**   | In the current working app or engine, covered by its spec/check/test, and part of the current focus or a kept page. | May import active shared libraries, database modules, and external read-only inputs. Changes go through its spec, problems register and checks.                                                                 |
 | **dormant**  | Kept and still buildable or readable, but outside the active front line.                                            | Active code must not depend on it; no new active imports. Reuse only after an operator decision. It may read active libraries.                                                                                  |
 | **rejected** | Tried, illustrative or declined and deliberately not part of the active app.                                        | Must not appear in active routes, active study lists, active imports, generated diagrams or tests as a feature. Kept only as history or a warning. Reinstatement needs the operator's words and a new spec row. |
+| **archive**  | History only, kept to reconstruct what was tried.                                                                   | Never loaded, built, imported or used by active code or tests as a feature. Moving a path under `archive/` needs the operator's answer to its pruning question; deleting needs an explicit word. |
 
 External inputs (`vendor/`, `reference/`, `node_modules/`, `app/node_modules/`)
 are not classified: they are read-only third-party or reference material, and
@@ -20,7 +21,7 @@ reference boards are dormant unless a spec names them active.
 
 ## Areas
 
-The registry currently has **14 active**, **2 dormant** and **2 rejected** areas:
+The registry currently has **14 active**, **2 dormant**, **0 archive** and **2 rejected** areas:
 
 | area id                       | status   | scope                                                                                                                    | loose coupling                                                                                                                                                                                                             |
 | ----------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,13 +36,46 @@ The registry currently has **14 active**, **2 dormant** and **2 rejected** areas
 | `chebyshev-chains-zeta`       | active   | `/chebyshev/`, `/chebyshev-search/`, `/zeta-spiral/`, `/cubic-chains/`, `/euler-log-chains/` and libs                    | formula-first JSON and libraries; no Python imports in pages                                                                                                                                                               |
 | `desks-and-export`            | active   | `/tune/`, `/trim/`, `/cut/`, `/gothic/`, `/hybrids/`, `/picks/`, `/quintic-lab/` and libs                                | own API routes write SQLite/JSON; share exact-rational and exporter                                                                                                                                                        |
 | `photo-archive`               | active   | `/photos/`, photo tags/rename/site/verify modules                                                                        | independent archive pipeline; linked from navigation only                                                                                                                                                                  |
-| `variety-turtle`              | active   | `/variety-turtle/`, `turtle-commands.ts`, `turtle-path.ts`, `turtle-svg.ts`, `api/turtle-curves.ts`                      | one high-level curve over the whole path, internal corners; rational-circle geometry (no sin/cos); companion sides with show/hide; problems show/hide; `TurtleCurve` rows and JSON API |
-| `variety-solver`              | active   | `app/src/lib/variety-solver.ts`                                                                                           | fits actual catastrophe/chaos family over the whole path; produces grey fitted formula and formula-varied left/right side curves; not a generic polynomial fit |
-| `path-analysis`               | active   | `app/src/lib/path-analysis.ts`, `turtle-edit.ts`                                                                          | pure generic shape analysis for points/tiny lines, cubics, mixed and compound paths; turtle adapter and Hershey-ready point strokes |
+| `variety-turtle`              | active   | `/variety-turtle/`, `turtle-commands.ts`, `turtle-path.ts`, `turtle-svg.ts`, `api/turtle-curves.ts`                      | one high-level curve over the whole path, internal corners; rational-circle geometry (no sin/cos); companion sides with show/hide; problems show/hide; `TurtleCurve` rows and JSON API                                     |
+| `variety-solver`              | active   | `app/src/lib/variety-solver.ts`                                                                                          | fits actual catastrophe/chaos family over the whole path; produces grey fitted formula and formula-varied left/right side curves; not a generic polynomial fit                                                             |
+| `path-analysis`               | active   | `app/src/lib/path-analysis.ts`, `turtle-edit.ts`                                                                         | pure generic shape analysis for points/tiny lines, cubics, mixed and compound paths; turtle adapter and Hershey-ready point strokes                                                                                        |
 | `legacy-workbench`            | dormant  | `workbench/` generated pages, `build-pages.py`, `hub.py`, `serve.py`, `web/server.py`                                    | still buildable on :8003 or `/workbench/<file>`; active pages must not import generated pages; `workbench/plate_math.js` and registry JSON are named shared inputs                                                         |
 | `legacy-docs`                 | dormant  | generated ornament-board and fleur-studies reference boards                                                              | regenerate from their generators if needed; never hand-edit or import                                                                                                                                                      |
 | `shape-family-method`         | rejected | former `method-shapes` U/V/W/M/N card                                                                                    | removed 2026-12-17: no parabola or line shapes unless built from an actual method formula; a future Y/rising-drop shape must come from a curve method (for example a rotated/mirrored logistic tree branch), not this card |
 | `random-number-variety`       | rejected | random-number generators for variety (`Math.random`, SplitMix64, xoshiro, PCG)                                           | variety comes from deterministic formulas, rational circle points and Halton coordinates; active variety/vine modules are scanned for these patterns                                                                       |
+
+## Workflow tracks — why the repository stays one (2026-12-17)
+
+The operator asked whether to split the repository in two to avoid context
+pressure, then settled the answer: "we wont split the repo actually but just
+divide the workflow so that context is not a problem". The registry keeps one
+repository and assigns every area to one of **two workflow tracks**, each with a
+short opening reading list capped at 140 lines:
+
+| track     | reading list                   | areas                                                                                                                                                                                                      |
+| --------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`    | `state/READING-core-int.md`    | `core-engine`, `app-shell-pages`, `database-and-visible-record`, `catalogue-book-finder`, `rotation-labs`, `chebyshev-chains-zeta`, `desks-and-export`, `photo-archive`, `legacy-workbench`, `legacy-docs` |
+| `variety` | `state/READING-variety-int.md` | `variety-main-curves`, `variety-vine`, `vine-desk`, `variety-turtle`, `variety-solver`, `path-analysis`, `shape-family-method`, `random-number-variety`                                                    |
+
+Why not split the repository: the active areas share the exact core, shell,
+database, exported record and variety maths (`exact-rational.ts`, `svg.ts`,
+`chaos.ts`, `catastrophe.ts`, `mobius.ts`, `collision.ts`); pages link by URL
+and uid rather than importing each other. A repository split would duplicate or
+version those pieces and add a second push/CI surface while the real cost was
+loading every Tier 0 memory file at startup. `state/TRACKS-int.md` records the
+decision, the track chooser, the short opening and the session hygiene rule.
+`state/READING-int.md` keeps the full Tier 0/Tier 1/Tier 2 index for memory,
+plan, design and cross-track work.
+
+## Pruning and labels
+
+`state/PRUNE-QUESTIONS-int.md` is the operator question list for unclassified
+or oversized files and folders. Pruning labels a path **active**, **dormant**
+(kept, buildable/readable, no new active imports), **archive** (history only,
+never loaded or imported), **rejected**, **external** read-only or **local
+generated** (untracked and ignored); it never deletes a path without the
+operator's answer. Answers become `repo-status.json` entries and, where a path
+is cleared, a removal or archive move in its own commit.
 
 ## Coupling rules, stated once
 
@@ -72,9 +106,12 @@ The registry currently has **14 active**, **2 dormant** and **2 rejected** areas
 
 ## Checks
 
-- Every status is one of `active`, `dormant`, `rejected`, and every named path
+- Every status is one of `active`, `dormant`, `archive`, `rejected`, and every named path
   in `paths`, `specs`, `problems`, `checks`, `tests`, `evidence` exists.
 - Each area has a title and a coupling rule.
+- There are exactly two tracks (`core`, `variety`); every area has a `track`,
+  every track names its reading file, each reading file is at most 140 lines,
+  and each area id appears in its track reading file.
 - Every rejected area has evidence paths and, where given, forbidden patterns;
   the patterns must not be found in the named active files.
 - The active variety study list from `buildVarietyStudies()` contains no rejected
@@ -84,7 +121,10 @@ The registry currently has **14 active**, **2 dormant** and **2 rejected** areas
 
 ## Related files
 
-- `state/repo-status.json` — the registry itself
+- `state/repo-status.json` — the registry itself (areas, statuses, coupling and tracks)
+- `state/TRACKS-int.md` — the two-track workflow decision, chooser and session hygiene
+- `state/READING-core-int.md`, `state/READING-variety-int.md` — the short track opening lists
+- `state/PRUNE-QUESTIONS-int.md` — the pruning label question list for files and folders
 - `scripts/check_repo_status.mjs` — the enforcement check
 - `tests/js/repo-status.test.ts` — the suite guard
 - `scripts/register_variety_studies.mjs` — Study row writer for the active

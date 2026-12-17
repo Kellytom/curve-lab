@@ -4,7 +4,20 @@
   "statuses": {
     "active": "In the current working app or engine, wired into the checks and allowed to import the active shared libraries.",
     "dormant": "Kept and buildable/referenceable, but outside the active front line. Active code must not depend on it; reuse only after an operator decision.",
-    "rejected": "Tried or illustrative and deliberately not active. It must not appear in active routes, active study lists, active imports or generated diagrams; kept only as history."
+    "rejected": "Tried or illustrative and deliberately not active. It must not appear in active routes, active study lists, active imports or generated diagrams; kept only as history.",
+    "archive": "History only: kept for reconstructing what was tried, never loaded, built, imported or used by active code or tests as a feature. A path may be moved under archive/ only after the operator confirms."
+  },
+  "tracks": {
+    "core": {
+      "title": "Core curves, catalogue, records and shared app",
+      "description": "Default track: Python exact core, app shell, database and visible record, catalogue/book/finder, rotation labs, Chebyshev chains, desks, photo archive and dormant legacy work.",
+      "reading": "state/READING-core-int.md"
+    },
+    "variety": {
+      "title": "Variety curves, vine, turtle, solver and path analysis",
+      "description": "Focused track: variety main-curves, variety vine, vine desk, variety turtle, variety curve solver and reusable path analysis; rejected former shapes/RNG stay history only.",
+      "reading": "state/READING-variety-int.md"
+    }
   },
   "external": [
     "vendor",
@@ -40,7 +53,8 @@
       "tests": [
         "tests/test_regressions.ts"
       ],
-      "coupling": "The Python engine and exact core are the reference layer; JavaScript libraries port only what a page must compute live, with one number and one definition."
+      "coupling": "The Python engine and exact core are the reference layer; JavaScript libraries port only what a page must compute live, with one number and one definition.",
+      "track": "core"
     },
     {
       "id": "app-shell-pages",
@@ -62,7 +76,8 @@
         "app/scripts/check-pages.mjs"
       ],
       "tests": [],
-      "coupling": "Every Astro page renders AppNav and owns no margin rules; the shared shell owns layout, type scale and the half-inch margin."
+      "coupling": "Every Astro page renders AppNav and owns no margin rules; the shared shell owns layout, type scale and the half-inch margin.",
+      "track": "core"
     },
     {
       "id": "database-and-visible-record",
@@ -92,7 +107,8 @@
       "tests": [
         "tests/test_data_export.py"
       ],
-      "coupling": "Curve rows are the catalogue; Study rows carry page-only studies. Loose links use stable uids (study-variety-* and DOM data-study-uid) with no foreign key required; JSON files are generated from SQLite and never hand-edited."
+      "coupling": "Curve rows are the catalogue; Study rows carry page-only studies. Loose links use stable uids (study-variety-* and DOM data-study-uid) with no foreign key required; JSON files are generated from SQLite and never hand-edited.",
+      "track": "core"
     },
     {
       "id": "variety-main-curves",
@@ -120,7 +136,8 @@
       "tests": [
         "tests/js/variety-curves.test.ts"
       ],
-      "coupling": "Nine active method studies, each with a Study row study-variety-* on /variety-curves/ and a data-study-uid in the page. Links loosely to /variety-vine/, /vine/, /exp/, /plates/; shares exact-rational.ts, svg.ts, chaos.ts and catastrophe.ts without sharing page state."
+      "coupling": "Nine active method studies, each with a Study row study-variety-* on /variety-curves/ and a data-study-uid in the page. Links loosely to /variety-vine/, /vine/, /exp/, /plates/; shares exact-rational.ts, svg.ts, chaos.ts and catastrophe.ts without sharing page state.",
+      "track": "variety"
     },
     {
       "id": "variety-vine",
@@ -143,7 +160,8 @@
       "tests": [
         "tests/js/variety-curves.test.ts"
       ],
-      "coupling": "Saved vine version of the same active study set; reads the same buildVarietyStudies() presets and links to /variety-curves/, /vine/ and /plates/."
+      "coupling": "Saved vine version of the same active study set; reads the same buildVarietyStudies() presets and links to /variety-curves/, /vine/ and /plates/.",
+      "track": "variety"
     },
     {
       "id": "vine-desk",
@@ -181,7 +199,8 @@
       "tests": [
         "tests/js/vine.test.ts"
       ],
-      "coupling": "Shares chaos.ts, catastrophe.ts, mobius.ts and collision.ts with the variety pages; those four modules stand alone without importing vine modules."
+      "coupling": "Shares chaos.ts, catastrophe.ts, mobius.ts and collision.ts with the variety pages; those four modules stand alone without importing vine modules.",
+      "track": "variety"
     },
     {
       "id": "catalogue-book-finder",
@@ -218,7 +237,8 @@
       "tests": [
         "scripts/check_book_plates.mjs"
       ],
-      "coupling": "Reads registry/notes/stars through the database and generated JSON; extra pages link by uid/name only, never by importing another page script."
+      "coupling": "Reads registry/notes/stars through the database and generated JSON; extra pages link by uid/name only, never by importing another page script.",
+      "track": "core"
     },
     {
       "id": "rotation-labs",
@@ -254,7 +274,8 @@
         "tests/js/rotator.test.ts",
         "tests/js/regularize.test.ts"
       ],
-      "coupling": "Integer rotation labs share chain/regularize primitives; matrices stay in their own modules."
+      "coupling": "Integer rotation labs share chain/regularize primitives; matrices stay in their own modules.",
+      "track": "core"
     },
     {
       "id": "chebyshev-chains-zeta",
@@ -294,7 +315,8 @@
         "tests/js/cubic-exports.test.ts",
         "tests/js/zeta-spiral.test.ts"
       ],
-      "coupling": "Formula-first exports and catalogue records feed the chain pages; pages import generated JSON and lib modules, not Python scripts."
+      "coupling": "Formula-first exports and catalogue records feed the chain pages; pages import generated JSON and lib modules, not Python scripts.",
+      "track": "core"
     },
     {
       "id": "desks-and-export",
@@ -346,7 +368,8 @@
         "tests/js/gothic.test.ts",
         "tests/js/picks-figures.test.ts"
       ],
-      "coupling": "Desks write through their own API routes into SQLite/JSON; they share exact-rational.ts and the data exporter."
+      "coupling": "Desks write through their own API routes into SQLite/JSON; they share exact-rational.ts and the data exporter.",
+      "track": "core"
     },
     {
       "id": "photo-archive",
@@ -368,7 +391,8 @@
         "tests/js/photo-site.test.ts",
         "tests/js/photo-name.test.ts"
       ],
-      "coupling": "Independent archive pipeline; no shared curve geometry, linked only from the hub and navigation."
+      "coupling": "Independent archive pipeline; no shared curve geometry, linked only from the hub and navigation.",
+      "track": "core"
     },
     {
       "id": "variety-turtle",
@@ -399,7 +423,8 @@
       "tests": [
         "tests/js/turtle.test.ts"
       ],
-      "coupling": "One high-level curve over the whole path with internal corners; companion sides from offset-band law with show/hide controls and problems panel. Exact rational circle points, no sin/cos. TurtleCurve rows store script, parsed lines, high-level and companion JSON; loose links to /variety-curves/, /variety-vine/, /vine/, /exp/ and /plates/ by URL."
+      "coupling": "One high-level curve over the whole path with internal corners; companion sides come from the same fitted catastrophe/chaos variety formula (catastrophe-cliff on the worked example) with separate left/right widths, show/hide controls and a problems panel. Exact rational circle points, no sin/cos. TurtleCurve rows store script, parsed lines, high-level and companion JSON; loose links to /variety-curves/, /variety-vine/, /vine/, /exp/ and /plates/ by URL.",
+      "track": "variety"
     },
     {
       "id": "variety-solver",
@@ -416,7 +441,8 @@
       "tests": [
         "tests/js/turtle.test.ts"
       ],
-      "coupling": "Pure number fit over a whole target path using actual variety families (catastrophe potentials/manifolds and chaotic maps), not generic polynomial fits. Returns grey fitted formula and left/right formula-varied side point sets; turtle page uses it with separate left/right widths and records fit summary."
+      "coupling": "Pure number fit over a whole target path using actual variety families (catastrophe potentials/manifolds and chaotic maps), not generic polynomial fits. Returns grey fitted formula and left/right formula-varied side point sets; turtle page uses it with separate left/right widths and records fit summary.",
+      "track": "variety"
     },
     {
       "id": "path-analysis",
@@ -434,7 +460,8 @@
       "tests": [
         "tests/js/turtle.test.ts"
       ],
-      "coupling": "Pure number-in/number-out module independent of turtle/variety/page layers. Accepts points/tiny lines (Hershey strokes), cubic/quadratic chains, mixed segments and compound paths; reuse crossingHits and cubicAt. Turtle adapter analyses its high-level curve and every page readout/JSON carries the analysis."
+      "coupling": "Pure number-in/number-out module independent of turtle/variety/page layers. Accepts points/tiny lines (Hershey strokes), cubic/quadratic chains, mixed segments and compound paths; reuse crossingHits and cubicAt. Turtle adapter analyses its high-level curve and every page readout/JSON carries the analysis.",
+      "track": "variety"
     },
     {
       "id": "legacy-workbench",
@@ -451,7 +478,8 @@
       "problems": [],
       "checks": [],
       "tests": [],
-      "coupling": "Still buildable and readable at :8003 or /workbench/<file>; no new Astro page may depend on a generated workbench page as a module. Active helpers used by the app (plate_math.js and registry JSON) are explicitly shared inputs."
+      "coupling": "Still buildable and readable at :8003 or /workbench/<file>; no new Astro page may depend on a generated workbench page as a module. Active helpers used by the app (plate_math.js and registry JSON) are explicitly shared inputs.",
+      "track": "core"
     },
     {
       "id": "legacy-docs",
@@ -465,7 +493,8 @@
       "problems": [],
       "checks": [],
       "tests": [],
-      "coupling": "Generated reference boards; regenerate from their board generators if needed, never hand-edit and never import into the app."
+      "coupling": "Generated reference boards; regenerate from their board generators if needed, never hand-edit and never import into the app.",
+      "track": "core"
     },
     {
       "id": "shape-family-method",
@@ -495,7 +524,8 @@
           "Shape family · U · V · W · M · N"
         ]
       },
-      "coupling": "Removed from the active study list on 2026-12-17 (operator: no parabola, no lines unless matched by a variety curve). A future Y or rising/drop-off shape must be built from an actual method formula (for example a rotated/mirrored part of the logistic bifurcation tree), never by adding the illustrative shape family back."
+      "coupling": "Removed from the active study list on 2026-12-17 (operator: no parabola, no lines unless matched by a variety curve). A future Y or rising/drop-off shape must be built from an actual method formula (for example a rotated/mirrored part of the logistic bifurcation tree), never by adding the illustrative shape family back.",
+      "track": "variety"
     },
     {
       "id": "random-number-variety",
@@ -529,7 +559,8 @@
           "PCG"
         ]
       },
-      "coupling": "Variety must come from deterministic formulae, rational circle directions, Pythagorean triples and Halton coordinates; active variety/vine modules must stay free of random-number generators."
+      "coupling": "Variety must come from deterministic formulae, rational circle directions, Pythagorean triples and Halton coordinates; active variety/vine modules must stay free of random-number generators.",
+      "track": "variety"
     }
   ]
 }
