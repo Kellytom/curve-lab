@@ -12,12 +12,17 @@
  *    a denser angular table; exact equal spacing is only possible for 2 and 4
  *    points, so the angles are a rational approximation.
  *
- * 2. Deterministic low-discrepancy and seeded integer sampling: van der Corput
- *    and Halton with a distinct prime base per decision dimension (even
- *    coverage), plus a SplitMix64 integer-only seeded pseudo-random stream.
- *    Sorting rational points by angle is a direction table, not a Halton or
- *    Sobol sequence: Halton/Sobol are indexed sequences whose successive points
- *    fill the unit cube evenly.
+ * 2. Deterministic low-discrepancy sampling: van der Corput and Halton with a
+ *    distinct prime base per decision dimension (even coverage). Sorting
+ *    rational points by angle is a direction table, not a Halton or Sobol
+ *    sequence: Halton/Sobol are indexed sequences whose successive points fill
+ *    the unit cube evenly.
+ *
+ * We prefer these geometric/rational methods — exact rational circle points and
+ * Halton's radical-inverse digits — over seeded bit-mixing PRNGs (such as
+ * SplitMix64, PCG or xoshiro). Every choice here is a point, direction or
+ * rational fraction that can be read off a circle; bit-mixing has no geometry
+ * to show and is deliberately not part of this module.
  *
  * No vine, DOM or SVG imports. This module depends only on `exact-rational.ts`.
  */
@@ -200,36 +205,4 @@ export function haltonDistinct(n: number, dims: number): number[] {
 export function haltonStream(count: number, dims: number, start = 0): number[][] {
   if (!Number.isInteger(count) || count < 0) throw new Error("count must be a non-negative integer");
   return Array.from({ length: count }, (_, index) => haltonDistinct(start + index, dims));
-}
-
-/* ------------------------------------------------------------------ */
-/* 3 · Seeded integer-only pseudo-random stream (SplitMix64)           */
-/* ------------------------------------------------------------------ */
-
-const MASK64 = (1n << 64n) - 1n;
-const GOLDEN_GAMMA = 0x9e3779b97f4a7c15n; // SplitMix64's standard Weyl increment
-const MIX_A = 0xbf58476d1ce4e5b9n;
-const MIX_B = 0x94d049bb133111ebn;
-
-/**
- * SplitMix64: a deterministic 64-bit integer stream. Whole-number constants
- * only (no trig, no irrational); the mix passes standard statistical tests and
- * is a common seeding stream for PCG/xoshiro. Same seed, same sequence.
- */
-export function splitmix64(seed: bigint | number = 0n): () => bigint {
-  let state = BigInt(seed) & MASK64;
-  return () => {
-    state = (state + GOLDEN_GAMMA) & MASK64;
-    let z = state;
-    z = ((z ^ (z >> 30n)) * MIX_A) & MASK64;
-    z = ((z ^ (z >> 27n)) * MIX_B) & MASK64;
-    return (z ^ (z >> 31n)) & MASK64;
-  };
-}
-
-/** a uniform-looking fraction in [0, 1) from the seeded integer stream */
-export function seededFractionStream(seed: bigint | number, count: number): number[] {
-  if (!Number.isInteger(count) || count < 0) throw new Error("count must be a non-negative integer");
-  const next = splitmix64(seed);
-  return Array.from({ length: count }, () => Number(next() >> 11n) / 2 ** 53);
 }

@@ -75,31 +75,31 @@ random-number generator.
 
 ## 2 · Current modules and files
 
-| file                                    | role                                                                                                                                                 |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app/src/pages/vine.astro`              | `/vine/` page: desk controls, save JSON, theory section, harmony and teaching components                                                             |
-| `app/src/lib/vine.ts`                   | exact circle vine builder: `circlePoint`, `reflect8`, `rationalDirections`, `arcTurn`, `curl`, `leaf`, `buildVine`, `buildVineFromVariant`           |
-| `app/src/lib/vine-variety.ts`           | deterministic Halton choices: `halton`, `haltonPoint`, `variantFor`, `BASE_VARIANT`, `LEAF_OPTIONS`, `LEAF_REPAIR_OPTIONS`, `summarizeVariant`       |
-| `app/src/lib/vine-gallery.ts`           | deterministic repair to clear variants, MAP-Elites gallery, `clearVariantFor`, `buildCycleVine`, `cycleVariant`, `getVineGallery`, `variantFeatures` |
-| `app/src/lib/vine-svg.ts`               | SVG writer, orientation, `FORMAT_PT`, `designBounds`, `arcPoint`                                                                                     |
-| `app/src/lib/vine-clearance.ts`         | sampled clearance measure `clearanceReport` (floor 8, default spacing 2.5, exclusion 14)                                                             |
-| `app/src/lib/vine-warp.ts`              | exact Gaussian-rational Möbius growth warp and `WARP_PRESETS`                                                                                        |
-| `app/src/lib/gaussian.ts`               | exact Gaussian rationals                                                                                                                             |
-| `app/src/lib/vine-dynamics.ts`          | compatibility re-export of `chaos.ts` and `catastrophe.ts`                                                                                           |
-| `app/src/lib/chaos.ts`                  | standalone exact bifurcation, logistic chaos and rational map families; no vine imports                                                              |
-| `app/src/lib/catastrophe.ts`            | standalone pre-solved cusp manifold, cusp discriminant/regime and potential SVG; no vine imports                                                     |
-| `app/src/lib/mobius.ts`                 | standalone exact Gaussian-rational Möbius point/arc/disk map and generic presets; no vine imports                                                    |
-| `app/src/lib/collision.ts`              | standalone circle-arc/disk clearance, exact incidence (`intersects`) and sampled `fieldCoverage`; no vine imports                                    |
-| `app/src/lib/exact-sampling.ts`         | reusable exact rational circle directions from coprime (p,q), Halton with distinct prime per dimension, SplitMix64 integer stream; no vine imports   |
-| `app/src/scripts/vine-desk.ts`          | desk wiring, localStorage, JSON save/load, previous/next variants                                                                                    |
-| `app/src/scripts/vine-theory.ts`        | controls for the theory section                                                                                                                      |
-| `app/src/components/VineHarmony.astro`  | harmony/variety algorithm, branch recipe table, Born weights, H1/Q1                                                                                  |
-| `app/src/components/VineTheory.astro`   | B1/B2/C1/K1/K2 theory figures, controls, MAP-Elites table                                                                                            |
-| `app/src/components/VineTeaching.astro` | teaching diagrams T1–T4                                                                                                                              |
-| `tests/js/vine.test.ts`                 | unit tests (17 tests)                                                                                                                                |
-| `app/scripts/check-vine.mjs`            | browser desk check                                                                                                                                   |
-| `app/scripts/check-pages.mjs`           | page shell/margin check for `/vine/`                                                                                                                 |
-| `scripts/export_vine.ts`                | static example export                                                                                                                                |
+| file                                    | role                                                                                                                                                                        |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/src/pages/vine.astro`              | `/vine/` page: desk controls, save JSON, theory section, harmony and teaching components                                                                                    |
+| `app/src/lib/vine.ts`                   | exact circle vine builder: `circlePoint`, `reflect8`, `rationalDirections`, `arcTurn`, `curl`, `leaf`, `buildVine`, `buildVineFromVariant`                                  |
+| `app/src/lib/vine-variety.ts`           | deterministic Halton choices: `halton`, `haltonPoint`, `variantFor`, `BASE_VARIANT`, `LEAF_OPTIONS`, `LEAF_REPAIR_OPTIONS`, `summarizeVariant`                              |
+| `app/src/lib/vine-gallery.ts`           | deterministic repair to clear variants, MAP-Elites gallery, `clearVariantFor`, `buildCycleVine`, `cycleVariant`, `getVineGallery`, `variantFeatures`                        |
+| `app/src/lib/vine-svg.ts`               | SVG writer, orientation, `FORMAT_PT`, `designBounds`, `arcPoint`                                                                                                            |
+| `app/src/lib/vine-clearance.ts`         | sampled clearance measure `clearanceReport` (floor 8, default spacing 2.5, exclusion 14)                                                                                    |
+| `app/src/lib/vine-warp.ts`              | exact Gaussian-rational Möbius growth warp and `WARP_PRESETS`                                                                                                               |
+| `app/src/lib/gaussian.ts`               | exact Gaussian rationals                                                                                                                                                    |
+| `app/src/lib/vine-dynamics.ts`          | compatibility re-export of `chaos.ts` and `catastrophe.ts`                                                                                                                  |
+| `app/src/lib/chaos.ts`                  | standalone exact bifurcation, logistic chaos and rational map families; no vine imports                                                                                     |
+| `app/src/lib/catastrophe.ts`            | standalone pre-solved cusp manifold, cusp discriminant/regime and potential SVG; no vine imports                                                                            |
+| `app/src/lib/mobius.ts`                 | standalone exact Gaussian-rational Möbius point/arc/disk map and generic presets; no vine imports                                                                           |
+| `app/src/lib/collision.ts`              | standalone circle-arc/disk clearance, exact incidence (`intersects`) and sampled `fieldCoverage`; no vine imports                                                           |
+| `app/src/lib/exact-sampling.ts`         | reusable exact rational circle directions from coprime (p,q) and Halton with distinct prime per dimension; geometric methods preferred, no bit-mixing PRNG; no vine imports |
+| `app/src/scripts/vine-desk.ts`          | desk wiring, localStorage, JSON save/load, previous/next variants                                                                                                           |
+| `app/src/scripts/vine-theory.ts`        | controls for the theory section                                                                                                                                             |
+| `app/src/components/VineHarmony.astro`  | harmony/variety algorithm, branch recipe table, Born weights, H1/Q1                                                                                                         |
+| `app/src/components/VineTheory.astro`   | B1/B2/C1/K1/K2 theory figures, controls, MAP-Elites table                                                                                                                   |
+| `app/src/components/VineTeaching.astro` | teaching diagrams T1–T4                                                                                                                                                     |
+| `tests/js/vine.test.ts`                 | unit tests (17 tests)                                                                                                                                                       |
+| `app/scripts/check-vine.mjs`            | browser desk check                                                                                                                                                          |
+| `app/scripts/check-pages.mjs`           | page shell/margin check for `/vine/`                                                                                                                                        |
+| `scripts/export_vine.ts`                | static example export                                                                                                                                                       |
 
 State and storage names: desk key `curve-lab.vine-desk/1`, file format
 `curve-lab.vine/1`, options fields `curlDetail`, `curlShrink`, `curlScale`,

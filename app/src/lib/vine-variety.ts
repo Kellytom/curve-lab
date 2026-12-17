@@ -12,6 +12,7 @@
  */
 
 import type { TurnName } from "./vine.ts";
+import { haltonDistinct, primeBases, radicalInverse } from "./exact-sampling.ts";
 
 export interface VariantStemStep {
   turnName: TurnName;
@@ -298,46 +299,12 @@ export const BASE_VARIANT: VineVariant = {
   summary: "iteration 0 · the original hand-set vine",
 };
 
-/** the first n prime numbers, used as the bases of the Halton sequence */
-function firstPrimes(n: number): number[] {
-  const primes: number[] = [];
-  let candidate = 2;
-  while (primes.length < n) {
-    let isPrime = true;
-    for (const p of primes) {
-      if (p * p > candidate) break;
-      if (candidate % p === 0) {
-        isPrime = false;
-        break;
-      }
-    }
-    if (isPrime) primes.push(candidate);
-    candidate += 1;
-  }
-  return primes;
-}
-
 /** the radical-inverse Halton coordinate in [0, 1) for index n and a prime base */
-export function halton(n: number, base: number): number {
-  if (!Number.isInteger(n) || n < 0) throw new Error("halton expects a non-negative integer index");
-  let f = 1;
-  let r = 0;
-  let i = n;
-  while (i > 0) {
-    f /= base;
-    r += f * (i % base);
-    i = Math.floor(i / base);
-  }
-  return r;
-}
+export { radicalInverse as halton };
 
-const PRIMES = firstPrimes(120);
-
-/** the d-dimensional Halton point in [0, 1)^d for deterministic iteration index n */
+/** the d-dimensional Halton point with a distinct prime base per dimension */
 export function haltonPoint(n: number, dims: number): number[] {
-  const bases = PRIMES.slice(0, dims);
-  if (bases.length < dims) throw new Error("haltonPoint needs more primes");
-  return bases.map((base) => halton(n, base));
+  return haltonDistinct(n, dims);
 }
 
 const choose = <T>(table: T[], value: number): T =>
@@ -460,7 +427,7 @@ export function variantFor(n: number): VineVariant {
   // takes a rational phase shift on a 24-step circle (15° per step), stepped by 7 steps
   // (105°) so consecutive decisions land on distinct rational offsets. No irrational
   // constant is used; the 24 steps are whole fractions 1/24, 2/24, … 23/24.
-  const smallBases = [2, 3, 5, 7, 11, 13, 17, 19];
+  const smallBases = primeBases(8);
   const phaseSteps = 24;
   const phaseStride = 7;
   const dims = Array.from({ length: 120 }, (_, index) => {
@@ -469,7 +436,7 @@ export function variantFor(n: number): VineVariant {
     // step the 15° circle by phaseStride each time; 7 and 24 are coprime, so the
     // first 15 slots of a base all get different rational shifts.
     const slot = Math.floor(index / smallBases.length);
-    const value = halton(iteration, base);
+    const value = radicalInverse(iteration, base);
     const shift = (((slot + 1) * phaseStride) % phaseSteps) / phaseSteps;
     return (value + shift) % 1;
   });

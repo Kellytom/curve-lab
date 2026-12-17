@@ -13,8 +13,6 @@ import {
   primeBases,
   radicalInverse,
   rationalCircleDirections,
-  seededFractionStream,
-  splitmix64,
 } from "../../app/src/lib/exact-sampling.ts";
 
 const source = readFileSync(
@@ -79,19 +77,9 @@ test("Halton uses a distinct prime per decision dimension", () => {
   assert.equal(new Set(firsts).size, 16, "first dimension spreads the 16 samples");
 });
 
-test("SplitMix64 is deterministic, integer-only and fills [0, 1)", () => {
-  const a = splitmix64(12345);
-  const b = splitmix64(12345);
-  const values = Array.from({ length: 8 }, () => a());
-  assert.deepEqual(
-    values,
-    Array.from({ length: 8 }, () => b()),
-  );
-  assert.ok(values.every((value) => value >= 0n && value < 1n << 64n));
-  assert.equal(new Set(values).size, 8);
-  const fractions = seededFractionStream(7, 500);
-  assert.ok(fractions.every((value) => value >= 0 && value < 1));
-  const mean = fractions.reduce((sum, value) => sum + value, 0) / fractions.length;
-  assert.ok(mean > 0.4 && mean < 0.6, `mean ${mean} near 1/2`);
-  assert.ok(!/Math\.(?:random|cos|sin|tan)\b/.test(source), "no trig or random in the sampler");
+test("the sampler prefers geometric methods and carries no bit-mixing PRNG", () => {
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
+  assert.ok(!/splitmix|SplitMix|xoshiro|PCG|Math\.random|Math\.(?:cos|sin|tan)\b/.test(code));
+  assert.match(source, /prefer these geometric\/rational methods/i);
+  assert.match(source, /deliberately not part of this module/i);
 });
