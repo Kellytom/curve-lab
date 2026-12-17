@@ -750,6 +750,16 @@ test("deterministic Halton variety: no random numbers, fixed counts, clear galle
     assert.ok(features.variety >= 0 && features.variety <= 1);
   }
 
+  const selectedIterations = new Set(gallery.entries.map((entry) => entry.iteration));
+  assert.ok(gallery.extras.length > 0, "some clear candidates fall outside the MAP-Elites selection");
+  for (const extra of gallery.extras) {
+    assert.ok(!selectedIterations.has(extra.iteration), "extra variant is not also a regular variant");
+    const variant = clearVariantFor(extra.iteration);
+    const design = buildCycleVine({ variant: extra.iteration });
+    assert.equal(design.strokes.length, 7 + variant.subBranches.length);
+    assert.equal(clearanceReport(design).collisions.length, 0, `extra iteration ${extra.iteration} is clear`);
+  }
+
   const next = cycleVariant(0, 1);
   assert.equal(next.count, gallery.entries.length);
   assert.notEqual(next.iteration, 0, "Next moves off the original vine");
