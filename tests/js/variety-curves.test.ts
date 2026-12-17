@@ -327,6 +327,39 @@ test("variety studies use distinct actual methods across families", () => {
   assert.ok(studies.some((study) => study.svg.includes("Shilnikov")));
 });
 
+test("all ten method studies carry a formula and a readout for the main selector", () => {
+  const studies = buildVarietyStudies();
+  assert.equal(studies.length, 10);
+  const ids = new Set(studies.map((study) => study.preset.id));
+  for (const study of studies) {
+    assert.ok(study.preset.formula.trim().length > 5, `${study.preset.id} states its formula`);
+    assert.ok(study.preset.readout.trim().length > 5, `${study.preset.id} states its readout`);
+    assert.notEqual(
+      study.preset.formula.trim(),
+      study.preset.readout.trim(),
+      `${study.preset.id} keeps formula and readout distinct`,
+    );
+  }
+  for (const id of [
+    "method-profile",
+    "method-logistic-tree",
+    "method-logistic-sweep",
+    "method-cusp-pitchfork",
+    "method-fold-a2",
+    "method-cusp-surface",
+    "method-bimodal-map",
+    "method-torus-map",
+    "method-shilnikov",
+    "method-shapes",
+  ]) {
+    assert.ok(ids.has(id), `the selector offers ${id}`);
+  }
+  const profile = studies.find((study) => study.preset.id === "method-profile");
+  assert.match(profile?.preset.readout ?? "", /cubic spans/);
+  assert.match(profile?.preset.readout ?? "", /circle arcs/);
+  assert.match(profile?.preset.readout ?? "", /smooth cubic Bézier spans/);
+});
+
 test("every preset combination keeps the fit within the 2% gate", () => {
   for (const riseSlope of VARIETY_RISE_SLOPES) {
     for (const crestWeight of VARIETY_CREST_WEIGHTS) {

@@ -15,7 +15,10 @@ import {
 import { varietyCurveSvg } from "../lib/variety-curves-svg.ts";
 import { buildArcVine, arcVineReadout, DEFAULT_FRAME } from "../lib/variety-arcs.ts";
 import { smoothBezierFromArcs, smoothBezierReadout } from "../lib/variety-bezier-chain.ts";
+import { buildVarietyStudies } from "../lib/variety-studies.ts";
 import { q, type Qa } from "../lib/exact-rational.ts";
+
+const studies = new Map(buildVarietyStudies().map((study) => [study.preset.id, study]));
 
 const parseQa = (text: string): Qa => {
   const trimmed = text.trim();
@@ -66,13 +69,48 @@ const render = (): void => {
   const smooth = smoothBezierFromArcs(arcs, curve.fitted.scale);
   const figure = document.querySelector<HTMLElement>("#variety-figure");
   const status = document.querySelector<HTMLElement>("#variety-status");
-  if (figure) figure.innerHTML = varietyCurveSvg(curve, arcs, smooth);
+  const info = document.querySelector<HTMLElement>("#variety-method-info");
+  const formula = document.querySelector<HTMLElement>("#variety-formula");
+  const readout = document.querySelector<HTMLElement>("#variety-readout");
+  const method = document.querySelector<HTMLSelectElement>("#variety-method")?.value ?? "desk";
+  const study = studies.get(method);
+  if (study) {
+    if (figure) {
+      figure.innerHTML = study.svg;
+      figure.dataset.method = study.preset.id;
+    }
+    if (status) {
+      status.textContent = `${study.preset.kind} · ${study.preset.name} — ${study.preset.caption}`;
+      status.dataset.method = study.preset.id;
+      delete status.dataset.fit;
+    }
+    if (formula) formula.textContent = study.preset.formula;
+    if (readout) readout.textContent = study.preset.readout;
+    if (info) {
+      info.hidden = false;
+      info.dataset.method = study.preset.id;
+    }
+    return;
+  }
+  if (figure) {
+    figure.innerHTML = varietyCurveSvg(curve, arcs, smooth);
+    figure.dataset.method = "desk";
+  }
   if (status) {
     status.textContent = `${varietyReadout(curve)} · ${arcVineReadout(arcs)} · ${smoothBezierReadout(smooth)}`;
     status.dataset.fit = curve.fitted.errorPercent <= 2 ? "within-2-percent" : "over-2-percent";
+    status.dataset.method = "desk";
+  }
+  if (formula) formula.textContent = "";
+  if (readout) readout.textContent = "";
+  if (info) {
+    info.hidden = true;
+    delete info.dataset.method;
   }
 };
 
+const methodSelect = document.querySelector<HTMLSelectElement>("#variety-method");
+methodSelect?.addEventListener("change", render);
 for (const id of ["#variety-rise", "#variety-crest", "#variety-fall", "#variety-recovery"]) {
   document.querySelector<HTMLSelectElement>(id)?.addEventListener("change", render);
 }
@@ -105,8 +143,14 @@ document.querySelector<HTMLButtonElement>("#variety-reset")?.addEventListener("c
     const input = document.querySelector<HTMLInputElement>(id);
     if (input) input.value = String(value);
   }
+  if (methodSelect) methodSelect.value = "desk";
   render();
 });
 
 const initial = document.querySelector<HTMLElement>("#variety-status");
-if (initial) initial.dataset.fit = "within-2-percent";
+if (initial) {
+  initial.dataset.fit = "within-2-percent";
+  initial.dataset.method = "desk";
+}
+const initialFigure = document.querySelector<HTMLElement>("#variety-figure");
+if (initialFigure) initialFigure.dataset.method = "desk";

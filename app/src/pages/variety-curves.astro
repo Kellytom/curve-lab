@@ -52,10 +52,22 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
         {initialReadout}
       </p>
       <div id="variety-figure" set:html={initialSvg}></div>
+      <div class="variety-method-info" id="variety-method-info" hidden>
+        <p><span class="variety-info-label">formula</span> <code id="variety-formula"></code></p>
+        <p><span class="variety-info-label">readout</span> <span id="variety-readout"></span></p>
+      </div>
     </div>
 
     <form class="variety-form" id="variety-form" aria-label="Variety curve controls">
       <div class="variety-fields">
+        <label class="variety-field">method family — main drawing
+          <select id="variety-method">
+            <option value="desk" selected>desk curve — rational elevation profile + arc weave</option>
+            {varietyStudies.map(({ preset }) => (
+              <option value={preset.id}>{preset.kind} · {preset.name}</option>
+            ))}
+          </select>
+        </label>
         <label class="variety-field">rise slope m<sub>rise</sub>
           <select id="variety-rise">
             {VARIETY_RISE_SLOPES.map((value) => (
@@ -193,6 +205,11 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
       dots, angle labels and frames are omitted here; sampled methods say so on the
       figure.
     </p>
+    <p class="variety-note">
+      Choose any of the ten clean method studies in the <strong>method family — main drawing</strong>
+      selector to show that study as the main clean drawing with its formula and readout; the
+      annotated arc weave returns when the desk curve is selected again.
+    </p>
     <div class="variety-study-grid">
       {varietyStudies.map(({ preset, svg }) => (
         <figure class="variety-study-card">
@@ -231,6 +248,23 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
     margin: 0 0 8px;
     font: 11.5px/1.45 ui-monospace, Menlo, monospace;
     color: #222;
+  }
+  .variety-method-info {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border: 1px solid #d9d9d9;
+    background: #fff;
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+  .variety-method-info p { margin: 3px 0; }
+  .variety-method-info code { font-size: 0.78rem; }
+  .variety-info-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #555;
   }
   .variety-form { min-width: 0; }
   .variety-fields { display: grid; gap: 10px; }

@@ -228,6 +228,54 @@ check(
   "reset restores the default curve",
 );
 
+const methodOptions = await page
+  .locator("#variety-method option")
+  .evaluateAll((els) => els.map((el) => el.value));
+const methodIds = methodOptions.filter((value) => value.startsWith("method-"));
+check(methodIds.length === 10, `method-family selector offers all ten studies (${methodIds.length})`);
+for (const id of methodIds) {
+  await page.selectOption("#variety-method", id);
+  await page.waitForFunction(
+    (methodId) => document.querySelector("#variety-figure")?.getAttribute("data-method") === methodId,
+    id,
+    { timeout: 10000 },
+  );
+  check((await page.locator("#variety-figure svg").count()) === 1, `${id} draws one main clean figure`);
+  check(
+    (await page.locator('#variety-figure [data-role="arc"]').count()) === 0,
+    `${id} main figure is clean (no pastel arcs or angle labels)`,
+  );
+  check(
+    (await page.locator("#variety-figure path, #variety-figure circle").count()) > 0,
+    `${id} main figure draws geometry`,
+  );
+  const formula = ((await page.locator("#variety-formula").textContent()) ?? "").trim();
+  const readout = ((await page.locator("#variety-readout").textContent()) ?? "").trim();
+  check(formula.length > 5, `${id} shows its formula`);
+  check(readout.length > 5, `${id} shows its readout`);
+  check(await page.locator("#variety-method-info").isVisible(), `${id} shows the formula/readout panel`);
+}
+await page.selectOption("#variety-method", "method-shapes");
+await page.waitForFunction(
+  () => document.querySelector("#variety-figure")?.getAttribute("data-method") === "method-shapes",
+  undefined,
+  { timeout: 10000 },
+);
+await page.click("#variety-reset");
+await page.waitForFunction(
+  () => document.querySelector("#variety-figure")?.getAttribute("data-method") === "desk",
+  undefined,
+  { timeout: 10000 },
+);
+check(
+  (await page.locator('#variety-figure [data-role="arc"]').count()) > 0,
+  "reset returns from a method study to the annotated desk curve",
+);
+check(
+  await page.locator("#variety-method-info").isHidden(),
+  "the method formula/readout panel hides again for the desk curve",
+);
+
 for (const error of errors) failures.push(error);
 await browser.close();
 if (failures.length) {

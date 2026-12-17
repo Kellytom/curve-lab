@@ -16,9 +16,14 @@
  * angles, no centres and no frame. Sampled figures say they are sampled.
  */
 
-import { DEFAULT_VARIETY_PARAMS, buildVarietyCurve, type VarietyCurveParams } from "./variety-curves.ts";
-import { DEFAULT_FRAME, buildArcVine } from "./variety-arcs.ts";
-import { smoothBezierFromArcs } from "./variety-bezier-chain.ts";
+import {
+  DEFAULT_VARIETY_PARAMS,
+  buildVarietyCurve,
+  varietyReadout,
+  type VarietyCurveParams,
+} from "./variety-curves.ts";
+import { DEFAULT_FRAME, buildArcVine, arcVineReadout } from "./variety-arcs.ts";
+import { smoothBezierFromArcs, smoothBezierReadout } from "./variety-bezier-chain.ts";
 import { varietyCurveSvg } from "./variety-curves-svg.ts";
 import { bimodalMap, torusCircleMap } from "./chaos.ts";
 import { q, num, rat, type Qa } from "./exact-rational.ts";
@@ -31,6 +36,10 @@ export interface VarietyStudyPreset {
   kind: VarietyKind;
   name: string;
   caption: string;
+  /** the stated equation or rule that the main drawing is computed from */
+  formula: string;
+  /** what was actually evaluated, sampled or fitted for the drawing */
+  readout: string;
 }
 
 export interface VarietyStudy {
@@ -108,6 +117,9 @@ const profileStudy = (): VarietyStudy => {
       kind: "profile",
       name: "rational elevation profile + arc weave",
       caption: "four rational cubic phases → circle arcs → smooth cubic chain",
+      formula:
+        "z(s) = [z_a(1−s)³ + 3w₁c₁s(1−s)² + 3w₂c₂s²(1−s) + z_b s³] / [(1−s)³ + 3w₁s(1−s)² + 3w₂s²(1−s) + s³], c₁ = z_a + m_aΔu/(3w₁), c₂ = z_b − m_bΔu/(3w₂)",
+      readout: `${varietyReadout(curve)} · ${arcVineReadout(arcs)} · ${smoothBezierReadout(smooth)}`,
     },
     svg: varietyCurveSvg(curve, arcs, smooth, {
       clean: true,
@@ -137,6 +149,8 @@ const logisticTreeStudy = (): VarietyStudy => {
       kind: "bifurcation",
       name: "logistic bifurcation tree",
       caption: "x ↦ r x(1−x), sampled attractor branches r = 2.5 … 4",
+      formula: "x ↦ r x(1 − x), r ∈ [2.5, 4]",
+      readout: "sampled doubles: 241 r values, 70 discarded + 12 kept iterates each, 2,892 plotted points",
     },
     svg: cleanPlotSvg(
       "Logistic bifurcation tree · x ↦ r x(1 − x)",
@@ -163,6 +177,8 @@ const logisticSweepStudy = (): VarietyStudy => {
       kind: "chaos",
       name: "logistic single-orbit sweep",
       caption: "r advanced while keeping xₙ; one continuous meandering sampled curve",
+      formula: "r_n = 2.6 + 1.4 n/520, x_{n+1} = r_n x_n(1 − x_n), x₀ = 0.2",
+      readout: "sampled doubles: 521 points, r from 2.6 to 4 in 1/520 steps, x₀ = 0.2 retained across steps",
     },
     svg: cleanPlotSvg(
       "Logistic single-orbit sweep · r(t), xₙ kept",
@@ -190,6 +206,8 @@ const cuspPitchforkStudy = (): VarietyStudy => {
       kind: "bifurcation",
       name: "cusp pitchfork slice",
       caption: "z³ − a z = 0: equilibrium branches 0 and ±√a for a ≥ 0",
+      formula: "z³ − a z = 0 ⇒ z = 0 and z = ±√a (a ≥ 0)",
+      readout: "81 stations over a ∈ [0, 4] on each of 3 branches (243 plotted points)",
     },
     svg: cleanPlotSvg(
       "Cusp pitchfork slice · z³ − a z = 0",
@@ -228,6 +246,8 @@ const cuspSurfaceStudy = (): VarietyStudy => {
       kind: "catastrophe",
       name: "cusp catastrophe surface A3",
       caption: "equilibrium sheet b = z³ − a z projected as a monoline wireframe",
+      formula: "b = z³ − a z; projection (a, z, b) ↦ (a + 0.52 b, z − 0.34 b)",
+      readout: "10 projected grid curves (5 a-slices × 61 + 5 z-slices × 41 = 510 points)",
     },
     svg: cleanPlotSvg(
       "Cusp catastrophe surface A3 · b = z³ − a z",
@@ -256,6 +276,8 @@ const bimodalStudy = (): VarietyStudy => {
       kind: "chaos",
       name: "bimodal crisis map",
       caption: "f_r(x) = r x(1−x)((x−c)²+d)/(1+b x²), r = 9/2, c = 1/2, d = 1/4, b = 1/5",
+      formula: "f_r(x) = r x(1 − x)((x − c)² + d)/(1 + b x²), r = 9/2, c = 1/2, d = 1/4, b = 1/5",
+      readout: "201 rational stations x = i/200 evaluated exactly as Qa fractions (sampled drawing)",
     },
     svg: cleanPlotSvg(
       "Bimodal crisis map · rational two-hump map",
@@ -280,6 +302,8 @@ const torusMapStudy = (): VarietyStudy => {
       kind: "chaos",
       name: "rational circle / torus map",
       caption: "u ↦ u + 1/3 − K u(1−u)(1−2u)/(1+4u(1−u)), K = 3/2",
+      formula: "u ↦ u + 1/3 − K u(1 − u)(1 − 2u)/(1 + 4u(1 − u)), K = 3/2",
+      readout: "241 rational stations u = i/240 with exact rational images plotted as a sampled drawing",
     },
     svg: cleanPlotSvg(
       "Rational circle map · torus return curve",
@@ -305,6 +329,8 @@ const foldStudy = (): VarietyStudy => {
       kind: "catastrophe",
       name: "fold catastrophe A2",
       caption: "x² + a = 0: two equilibrium branches ±√(−a) meet at a = 0",
+      formula: "x² + a = 0 ⇒ x = ±√(−a) (a ≤ 0)",
+      readout: "81 stations over a ∈ [−4, 0] on each of 2 branches (162 plotted points), meeting at a = 0",
     },
     svg: cleanPlotSvg(
       "Fold catastrophe A2 · x² + a = 0",
@@ -379,6 +405,9 @@ const shapeFamilyStudy = (): VarietyStudy => {
       kind: "shape",
       name: "elementary shape family",
       caption: "U parabola, V lines, W/M quartic polynomials, N uprights and diagonal",
+      formula:
+        "U: y = t²; V: two lines; W: y = t⁴ − 3/4 t² + 9/50; M: y = −t⁴ + 3/4 t² + 8/25; N: two uprights + diagonal",
+      readout: "8 paths, 173 stations placed at centres −2.2, −1.1, 0, 1.1, 2.2",
     },
     svg: cleanPlotSvg(
       "Shape family · U · V · W · M · N",
@@ -415,6 +444,10 @@ const shilnikovStudy = (): VarietyStudy => {
       kind: "chaos",
       name: "Shilnikov rational spiral-loop",
       caption: "stereographic spiral with rational radial envelope and elevated return",
+      formula:
+        "s(u) = k u/(1 − u²), R(u) = r₀(1 − u)/(1 − u + ε), (x, y) = R(1 − s², 2s)/(1 + s²), z(u) = H u^p (1 − u)^q/((1 − u)^q + 1/4)",
+      readout:
+        "sampled: 361 stations u ∈ [0, 0.93], k = 1.15, r₀ = 120, ε = 0.35, H = 110, p = 2, q = 3; projected (x + 0.5z, y + 0.32z)",
     },
     svg: cleanPlotSvg(
       "Shilnikov rational spiral-loop · 3D projected",

@@ -484,6 +484,27 @@ Bézier chains (operator mentions a 1–2% fit tolerance; reuse the existing cub
 chain fitter where possible). The exact rational profile/formula remains the
 source; fitted Béziers are labelled approximations.
 
+## 9.1 · Method-family selector (built 2026-12-16)
+
+The desk's form carries a `method family — main drawing` selector
+(`#variety-method`). Its default option `desk` shows the live annotated
+elevation-profile arc weave; the ten remaining options are the clean method
+studies from `buildVarietyStudies()` (`method-profile`, logistic tree, logistic
+sweep, cusp pitchfork, fold A2, cusp surface A3, bimodal crisis map, rational
+circle/torus map, Shilnikov spiral-loop, U/V/W/M/N shapes). Choosing a method
+study replaces the main `#variety-figure` with that study's clean monoline SVG
+(no pastel arcs, centres, angles, frame or guide), sets the status line to its
+family, name and caption, and reveals `#variety-method-info` with the study's
+`formula` and `readout`; `#variety-figure` and `#variety-status` carry
+`data-method` equal to the chosen option. Every study preset states both its
+formula and its measured evaluator readout in `app/src/lib/variety-studies.ts`.
+The existing desk controls keep the elevation-profile state live; reset returns
+the selector to `desk` and restores the annotated default curve. Guards:
+`tests/js/variety-curves.test.ts` requires all ten presets to carry distinct
+non-empty formula and readout strings; `app/scripts/check-variety-curves.mjs`
+selects every method option in the browser, checks one clean figure with geometry
+and visible formula/readout panel, and checks reset returns to the desk curve.
+
 ## 10 · Open decisions and CONFIRM list
 
 1. **Route/page name:** `/variety-curves/` (confirm).
