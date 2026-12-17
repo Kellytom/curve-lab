@@ -1,3 +1,20 @@
+## 2026-12-17 — variety-turtle: formula text below figure and a sharp catastrophic drop in the solver
+
+The variety curve solver landed in `612468ed` (fits actual catastrophe/chaos formulas, grey fitted
+path, formula-varied left/right sides with width variables). Operator correction still open on
+`/variety-turtle/`: "ok but put the formula below the illustration in text. with an explanation.
+those dont look catastrophic to me. there must be a sharp drop off. what did you actually do?" —
+place the fitted formula, parameters, residual, side formulas and a plain-English explanation in
+text directly below the illustration, and fix the solver so the selected variety formula on the
+turtle curve is genuinely catastrophic with a visible sharp drop, then recompute the grey fit and
+formula-varied side curves while keeping `path-analysis.ts` and the width controls working.
+
+Proves: `/variety-turtle/` shows fitted formula + parameters + residual + plain-English explanation
+below the figure; the selected variety family has a measured sharp-drop property (not the smooth
+cusp-potential arch) and the grey fit and side curves visibly show it; `tests/js/turtle.test.ts`,
+`node app/scripts/check-variety-turtle.mjs` and `node app/scripts/check-pages.mjs /variety-turtle/`
+pass.
+
 ## 2026-12-16 — variety-curves desk: interactive method-family chooser (operator, 2026-12-16)
 
 The `/variety-curves/` desk landed in `0284ea90` with the four-phase rational profile, exact arc

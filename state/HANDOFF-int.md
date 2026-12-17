@@ -5398,3 +5398,222 @@ no smooth joins — replaced by exact-rational circumcircles plus the dark-blue 
 branches attached to off-vine guide points — fixed by anchoring to actual main-arc stations; fixed
 `u` stations for the weave — arcs piled on the plateau, fixed by equal arc-length stations;
 `SplitMix64` bit-mixing PRNG — operator would not use what has no geometric explanation, removed.
+
+## 2026-12-16 — variety-curves desk: method-family selector
+
+**Built.** `/variety-curves/` now has a `method family — main drawing` selector
+(`#variety-method`): default `desk` shows the live annotated rational elevation-profile
+arc weave, and each of the ten clean method studies replaces `#variety-figure` with its
+clean monoline drawing, sets the status line to its family/name/caption, and reveals
+`#variety-method-info` with `#variety-formula` and `#variety-readout`. Each
+`VarietyStudyPreset` carries `formula` and `readout` strings; reset returns to `desk`.
+Checks: `node --test tests/js/variety-curves.test.ts` 7/7 pass;
+`node app/scripts/check-variety-curves.mjs` ok (all ten selected with clean geometry and
+visible formula/readout); `node app/scripts/check-pages.mjs /variety-curves/` ok.
+Spec updated (`state/SPEC-variety-curves-int.md` §9.1). Committed `3819c592`.
+
+## 2026-12-17 — variety-curves desk: study vines above the line, standard images below
+
+**Built.** The `Variety — clean studies by method` section now sits above the horizontal
+rule and draws each of the ten studies as a clean monoline vine following that method's
+hidden base curve (`studyVineSvg`, new `app/src/lib/variety-study-vines.ts`): equal-arc
+stations, exact-rational bowed circular arcs, G1 smooth cubic chain, small leaves, and the
+base guide kept only as `stroke="none"` `data-role="guide"`. The standard clean method
+drawings are copied unchanged as `standard-card`s below the rule (with the annotated
+educational figure). The logistic tree and sweep guides are rotated -90° on screen so the
+vines grow upward; the tree uses sorted rank branches `[0,2,4,5,7,9,11]` with a short
+moving average and 9 arcs per branch (all 12 raw ranks looked like a scribble and were
+rejected). The main selector now shows `study.vineSvg`. Operator clarified the U/V/W/M/N
+shape family was illustrative base curves with rising/drop-off points. Checks:
+`node --test tests/js/variety-curves.test.ts` 8/8 pass; `node
+app/scripts/check-variety-curves.mjs` ok (order, hidden guides, ten vine + ten standard
+cards, selector); `node app/scripts/check-pages.mjs /variety-curves/` ok. Spec §9.2 and
+READING row updated. Committed `f36c6dd4`.
+
+## 2026-12-17 — variety-vine saved; variety-curves shows main curves with outlier sides
+
+**Built.** Current vine page copied to `/variety-vine/` (`app/src/pages/variety-vine.astro`,
+`app/scripts/check-variety-vine.mjs`, spec `state/SPEC-variety-vine-int.md`).
+`/variety-curves/` rebuilt as the main-curve page: no vines, no arc-weave desk controls;
+above the rule ten study cards show each clean method with a 2 pt main curve and two 1 pt
+outlier sides from the same formula with small parameter/coefficient variations; below
+the rule ten plain standard base curves (profile plain rational profile curve). Selector
+`#variety-method` shows the selected study's outlier drawing + formula/readout. New
+`app/src/lib/variety-outlier-svg.ts` checks intersections (main vs plus/minus, plus vs
+minus per path; polyline segments; shared endpoints count), tries variations 5% → 0.3%
+and shrinks to avoid crossings, else flags red dots and records counts. All ten studies
+clear at ±5% with 0 intersections. Guards: `node --test tests/js/variety-curves.test.ts`
+10/10; `node app/scripts/check-variety-curves.mjs` ok; `node app/scripts/check-variety-vine.mjs`
+ok; `node app/scripts/check-pages.mjs /variety-curves/ /variety-vine/` ok. `astro check`
+still has the 3 carried unrelated errors in `chain-accept.ts`/`chosen.ts`. Specs
+`state/SPEC-variety-curves-int.md` §9.3 and `state/SPEC-variety-vine-int.md`; twins generated.
+Committed `360aeb92`.
+
+## 2026-12-17 — shapes retired, variety studies in SQLite, repo status registry
+
+**Shapes retired.** Operator: take out `Shape family · U · V · W · M · N` unless matched by a variety curve; no parabola or lines. Removed `method-shapes`/`shapeFamilyStudy` from `app/src/lib/variety-studies.ts`, the pages, both browser checks and the JS tests; active studies are now nine. A future Y or rising/drop shape must come from an actual method formula, e.g. a rotated/mirrored part of the logistic bifurcation tree. Recorded as rejected in `state/repo-status.json`.
+
+**Database integration.** `scripts/register_variety_studies.mjs --write` writes nine `Study` rows (`study-variety-*`, page `/variety-curves/`, status `in-progress`, note JSON with formula/readout). Each study carries a stable `studyUid`; pages/cards expose it as `data-study-uid` and the main figure sets it on selection. `scripts/check_page_curves.mjs` now verifies active variety Study rows and rejects stale `/variety-curves/` rows. Ran `--write` (9 inserted), `check_page_curves.mjs` ok (441 curves, 17 studies), `check-db.mjs` ok (441/441).
+
+**Loose coupling.** Added link lines on `/variety-curves/`, `/variety-vine/` and `/vine/` to each other and to `/exp/` and `/plates/`; no shared page state or imports between pages. Shared formulas stay in active libs (`chaos.ts`, `catastrophe.ts`, `exact-rational.ts`, `svg.ts`).
+
+**Repo status spec.** New `state/SPEC-REPO-STATUS-int.md` + machine registry `state/repo-status.json` classify 11 active, 2 dormant and 2 rejected areas with coupling rules; `scripts/check_repo_status.mjs` and `tests/js/repo-status.test.ts` enforce statuses, path existence, forbidden patterns (no `method-shapes`/shape-family strings; no RNGs), and active variety Study uids. Spec twins regenerated; `state/README.md` row added; READING row updated. Dev server had cached a stale page after edits; restarted on :4321 (`node v24.22.3`, astro 7.4.13).
+
+**Checks.** `node --test tests/js/variety-curves.test.ts tests/js/repo-status.test.ts` 12/12 pass; `node app/scripts/check-variety-curves.mjs` ok; `node app/scripts/check-variety-vine.mjs` ok; `node app/scripts/check-pages.mjs /variety-curves/ /variety-vine/ /vine/` ok; `node scripts/check_repo_status.mjs` ok. Committed `57256a89`.
+
+## 2026-12-17 — turtle graphics variety-curve spec (proposed, not built)
+
+**Written.** `state/SPEC-variety-turtle-int.md` defines the turtle language:
+`begin` at (0,0) heading 0° E on the x-axis; interchangeable `N/S/E/W` with E=0°,
+N=90°, W=180°, S=270°; `forward`/`straight`/`drop`; `arc`/`curve` with
+`left`/`right`, `to` heading / `by` angle / `shallow`; a closing arc before `end`
+that may omit its length and solve `y_end = 0`; and `end` requiring heading 0° E
+and y=0 (baseline gap reported, never snapped). Worked example normalises the
+operator's S-curve/drop/recovery script with a proposed `shallow = 15°`
+(CONFIRM in §10). Exactness: cardinal straight/cardinal headings exact rational;
+arcs of given length and non-cardinal degrees sampled (π in radius). Includes
+proposed modules, page/check/test plan, loose coupling links, inherited
+half-inch margin/positive-y rules and 10 CONFIRM decisions. Twin generated at
+`/spec/variety-turtle.html`; READING tier-2 row added. Committed `735e2386`.
+
+**Revised `bbedd1d4`.** `state/SPEC-variety-turtle-int.md` now centres the
+module on one **high-level curve over the whole path** plus computed **companion
+curves on either side**; corners are internal events, not curve ends. It covers
+sentence → deterministic numbered turtle code, preset radii `5,10,15…`, exact
+rational-circle turns (3-4-5, 7-24-25) versus sampled degrees, `turn` corners,
+`arc ... radius`, closing `arc ... on x-axis`, deterministic gestures/macros
+(`gentle s curve`, etc.), proposed `TurtleCurve` Prisma model + JSON
+`curve-lab.turtle-curve/1`, database/editor/save/load page, companion
+intersection check and 12 CONFIRM decisions. Twin regenerated; commit
+`bbedd1d4`.
+
+## 2026-12-17 — /variety-turtle/ built: rational fractions, companion sides, database and show/hide controls
+
+**Landed `dce09bc3`.** New active `/variety-turtle/` page implements the
+turtle-authored whole-path high-level curve and companion sides. Operator's
+override applied: geometry uses exact rational fractions via the existing
+`rationalCircleDirections` table (`exact-sampling.ts`); no `Math.sin`/`cos`/`tan`
+in `turtle-commands.ts`, `turtle-path.ts` or `turtle-svg.ts`; degree labels are
+approximate readouts. New modules: `turtle-commands.ts` (sentence translator,
+line-numbered parser, gestures, ×5 lattice scaler), `turtle-path.ts` (pose,
+turns/internal corners, straight/arc ops, `on x-axis` exact rational closing
+solver, companion offset-band law with round outer/bevel inner joins, collision
+problems via rational sampling), `turtle-svg.ts` (2 pt main, 1 pt side curves,
+x-axis datum, start/end, serif/handwriting lead-in/end flourishes, problem
+markers). Page: sentence box, numbered editor, draw/lattice×5/reset, show/hide
+side curves button, show/hide problems button with panel, readout, JSON preview,
+save/load via `/api/turtle-curves/`. Database: Prisma model `TurtleCurve` pushed
+to SQLite; seeded `study-variety-turtle-0001` ("S-curve with drop and recovery")
+with the operator's exact worked example. Verifier report: 4 problems on the
+default ±1 band (1 collapsed companion radius at line 3 and 3 main/companion
+crossings) listed behind the problems button.
+
+**Checks.** `node --test tests/js/turtle.test.ts` 8/8; `node
+app/scripts/check-variety-turtle.mjs` ok (translation, edit/redraw, side/problem
+toggles, line errors, save/load/API JSON); `node app/scripts/check-pages.mjs
+/variety-turtle/ /variety-curves/ /variety-vine/ /vine/` ok; `check_repo_status`
+12 active/2 dormant/2 rejected; `check_page_curves` and `check-db` ok. `astro
+check` still shows only the 3 carried unrelated errors in `chain-accept.ts` /
+`chosen.ts`. Spec updated to built at `state/SPEC-variety-turtle-int.md`
+(§11 decisions confirmed); README/READING/repo-status row updated. Follow-up:
+wire `data/turtle-curves.json` into the visible-record exporter; add a real
+`catastrophic` formula family behind the existing family slot.
+
+## 2026-12-17 — reusable path analysis and selectable/editable turtle points (`0a20555a`)
+
+**New reusable module** `app/src/lib/path-analysis.ts` (spec
+`state/SPEC-path-analysis-int.md`): analyses points / tiny-line strokes
+(Hershey), cubic and quadratic chains, mixed ordered pieces and compound
+multi-stroke paths with one API. Returns method (`polyline`/`sampled`), bounds,
+length, chord/bend, signed and absolute area + centroid, crossing pairs and
+meeting places (reusing `crossings.ts`), total/net turning, corners, curvature
+max/median, discontinuities and warnings. `analyseTurtleCurve` adapter in
+`turtle-path.ts` flattens turtle arcs by rational directions and every valid
+`buildTurtle` result now carries `analysis`; page readout and JSON record show
+it. Tests cover square, figure-eight, Hershey-like H glyph (3 tiny-line
+strokes), four-cubic circle, mixed line+cubic and the turtle example.
+
+**Selectable editable points** on `/variety-turtle/`: four hollow points per
+primitive (quarters, half, three-quarter, end) in `turtle-edit.ts`; click
+selects a point and highlights it. Arrow keys: line points move endpoint in x/y
+(1 unit, Shift 5; midpoints scale by 1/fraction); arc points ←/→ turn target
+heading ±2°, ↑/↓ make more/less curve (radius ×0.85 / ÷0.85). Selected-point
+panel has radius / more curve / less curve / direction of travel / turn side /
+straight length inputs and deselect; every change rewrites that numbered
+command line and rebuilds. Closing `on x-axis` arc points stay selectable but
+report that the solver fixes them. Added section 8.1/8.2 to turtle spec, new
+path-analysis spec twin, repo-status area `path-analysis` (13 active, 2
+dormant, 2 rejected), READING rows. Checks: `tests/js/turtle.test.ts` 10/10,
+`check-variety-turtle.mjs` ok (including click/arrow/radius/more edits),
+`check-pages.mjs` 4 pages ok, `check_repo_status.mjs` ok; `astro check` only
+carried 3 unrelated errors in `chain-accept.ts`/`chosen.ts`. Committed
+`0a20555a`.
+
+## 2026-12-17 — variety curve solver, formula sides, grey fit and settled term (`612468ed`)
+
+**Term settled in `AGENTS.md`:** variety curves = curves made by actual
+catastrophe/chaos formulas (catastrophe potentials/manifolds, logistic/bimodal/
+torus maps, Shilnikov/torus loops), never a generic high-degree polynomial or
+Bézier fit substituted for the shape; generic measurement belongs in the
+separate analysis module.
+
+**New solver `app/src/lib/variety-solver.ts`** (spec
+`state/SPEC-variety-solver-int.md`): fits one actual variety family over the
+whole target path by deterministic parameter-grid + arc-length-normalized bbox
+RMS (families: cusp catastrophe potential A3, cusp manifold, fold potential A2,
+bimodal crisis map, torus map, logistic map graph). Returns fitted family,
+formula with params, residual, reversed orientation, grey fitted points, and
+left/right companion points from the same formula with each side's parameter
+perturbation solved so average nearest distance from grey equals its width in
+model units. Exact-fit tests recover cusp `a=-1,b=0` and logistic `r=3.5`.
+
+**Turtle page (`/variety-turtle/`) integration:** every build attaches
+`varietyFit` and `companions.law = "variety-formula"`; SVG draws grey fitted
+formula (`data-role="turtle-variety-fit"`) behind companions/main; page has
+separate `left side width` / `right side width` inputs default 0.5 each, fit
+family/formula/residual readout, and JSON/API records include widths/params/fit.
+Example fits cusp catastrophe potential A3 (residual 0.1416) with 8 reported
+problems (crossings) behind the problems button. Edit-point clicks now pick the
+nearest point to the cursor (28 px) so closely spaced markers on short arcs stay
+selectable; seeded record `study-variety-turtle-0001` refreshed. Specs, twin
+HTML, repo-status (14 active/2 dormant/2 rejected), PROBLEMS row 2, READING row
+updated. Checks: `tests/js/turtle.test.ts` 11/11, `check-variety-turtle.mjs`
+ok, 4 page checks ok, `check_repo_status.mjs` ok, `check_page_curves` and
+`check-db` ok; `astro check` only carried 3 unrelated errors. Committed
+`612468ed`.
+
+## 2026-12-17 — current state and next move after operator feedback
+
+**Previous action landed:** `612468ed` built `/variety-turtle/` solver +
+grey fit + formula side widths; HEAD is `612468ed`, local `http://127.0.0.1:4321/`
+answers 200 (remote not probed). The session's checks passed at commit time
+(`tests/js/turtle.test.ts` 11/11, `check-variety-turtle.mjs`, 4 page checks,
+`check_repo_status`, `check_page_curves`, `check-db`; `astro check` carried 3
+unrelated errors in `chain-accept.ts`/`chosen.ts`); no code changed after that
+commit.
+
+**Operator correction, not yet built.** "ok but put the formula below the
+illustration in text. with an explanation. those dont look catastrophic to me.
+there must be a sharp drop off. what did you actually do?" — the current solver
+picks the smooth cusp A3 potential arch (residual 0.1416) because RMS fit prefers
+it; its grey fit has no sharp cliff, and the formula text sits in the side panel
+and tiny SVG subtitle, not below the illustration.
+
+**Next move.** On `/variety-turtle/`:
+
+1. add the fitted variety formula, its fitted parameters, residual, selected
+   side formulas and a plain-English explanation in text directly below the
+   figure (not only in the side panel/SVG subtitle);
+2. fix the solver to select a genuinely catastrophic sharp-drop variety formula
+   for the turtle curve (for example a cusp-equilibrium jump/cliff family or a
+   steep rational catastrophe fall), instead of the smooth quartic arch, and
+   recompute its grey fit and formula-derived left/right side curves; look at the
+   rendered page to confirm the sharp drop is visible;
+3. keep the separate `path-analysis.ts` module and left/right width variables
+   working; update tests/check for the new family, formula text below figure,
+   sharp-drop property and visual check.
+
+**Tried and rejected:** none in this handoff run (the smooth cusp-potential
+result is the problem to replace, not an accepted path). Note rejected earlier:
+illustrative U/V/W/M/N shape family (`method-shapes`) removed 2026-12-17; random
+variety generators rejected in favour of deterministic rational formulas.
