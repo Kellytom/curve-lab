@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="400cedd711dc00cc">
+<meta name="spec-source-hash" content="1d933eea0669adb3">
 <title>SPEC — the variety-curves desk (/variety-curves/)</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -248,7 +248,35 @@ the exact inequality on the final weights):</p>
 </code></pre>
 <p>The condition must be checked by a test on every preset before it is offered as
 a safe preset; the profile stays monotone without overshooting the trough.</p>
-<h3 id="44-single-equation-rational-blend-alternative">4.4 Single-equation rational blend (alternative)</h3>
+<h3 id="44-arc-chain-weave-rules-next-pass-operator-2026-12-16">4.4 Arc-chain weave rules (next pass; operator 2026-12-16)</h3>
+<p>The visible vine should read as a vine weaving around the doorway guide, not a
+trim line lying on it. The target is <strong>20–30 chained circular arcs along the
+main stem</strong>, alternating sides of the invisible guide so the vine crosses the
+guide roughly <strong>20–30 times</strong> (about 10–15 lobes per side); branches carry 2–3
+arcs each.</p>
+<ul>
+<li><strong>Minimum arc angle is a parameter, not a fixed constant.</strong> Each arc's turn
+  angle <code>θᵢ</code> may vary along the chain, but must be at least a chosen minimum
+  <code>θ_min</code>; the default minimum is <strong>30°</strong> (the nominal fraction <code>1/12</code> of a
+  turn). Values above the minimum can vary deterministically along the chain
+  (rational table or rational phase sequence), e.g. 30°–90°.</li>
+<li><strong>Exactness:</strong> 30° has irrational sine/cosine on a unit circle. Keep the
+  geometry exact-rational by expressing each turn through a rational circle
+  direction/Pythagorean turn (or a rational circumcircle from exact rational
+  points), and treat "30°" as the nominal label for the chosen rational
+  approximation; any angle printed from <code>Math.atan2</code> is labelled approximate.
+  Reuse <code>vine.ts</code>'s exact rational arc primitives (<code>arcTurn</code>, <code>TURN</code>,
+  <code>rationalDirections</code>, exact centres/radii) rather than a new floating-only
+  arc builder.</li>
+<li><strong>Offset / crossing:</strong> adjacent arcs alternate side of the guide with a
+  lateral bow of roughly 2–4% of the guide diagonal (about 8–15 model units on
+  the default 654-unit diagonal), so the curve visibly meanders and crosses the
+  guide at the joins instead of staying 0.08% from it.</li>
+<li><strong>Default schedule:</strong> one minimum-angle parameter (default 30°), a maximum or
+  range, and a deterministic side/angle sequence; no RNG or irrational
+  constants.</li>
+</ul>
+<h3 id="45-single-equation-rational-blend-alternative">4.5 Single-equation rational blend (alternative)</h3>
 <p>Instead of four pieces, a smooth analytic blend with explicit slopes
 <code>m1 = m_rise &gt; 0</code>, <code>m2 = m_fall &lt; 0</code>, <code>m3 = m_rec &gt; 0</code>:</p>
 <pre><code class="language-text">z(u) = m1·u

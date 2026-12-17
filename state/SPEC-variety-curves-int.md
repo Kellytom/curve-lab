@@ -176,7 +176,36 @@ the exact inequality on the final weights):
 The condition must be checked by a test on every preset before it is offered as
 a safe preset; the profile stays monotone without overshooting the trough.
 
-### 4.4 Single-equation rational blend (alternative)
+### 4.4 Arc-chain weave rules (next pass; operator 2026-12-16)
+
+The visible vine should read as a vine weaving around the doorway guide, not a
+trim line lying on it. The target is **20–30 chained circular arcs along the
+main stem**, alternating sides of the invisible guide so the vine crosses the
+guide roughly **20–30 times** (about 10–15 lobes per side); branches carry 2–3
+arcs each.
+
+- **Minimum arc angle is a parameter, not a fixed constant.** Each arc's turn
+  angle `θᵢ` may vary along the chain, but must be at least a chosen minimum
+  `θ_min`; the default minimum is **30°** (the nominal fraction `1/12` of a
+  turn). Values above the minimum can vary deterministically along the chain
+  (rational table or rational phase sequence), e.g. 30°–90°.
+- **Exactness:** 30° has irrational sine/cosine on a unit circle. Keep the
+  geometry exact-rational by expressing each turn through a rational circle
+  direction/Pythagorean turn (or a rational circumcircle from exact rational
+  points), and treat "30°" as the nominal label for the chosen rational
+  approximation; any angle printed from `Math.atan2` is labelled approximate.
+  Reuse `vine.ts`'s exact rational arc primitives (`arcTurn`, `TURN`,
+  `rationalDirections`, exact centres/radii) rather than a new floating-only
+  arc builder.
+- **Offset / crossing:** adjacent arcs alternate side of the guide with a
+  lateral bow of roughly 2–4% of the guide diagonal (about 8–15 model units on
+  the default 654-unit diagonal), so the curve visibly meanders and crosses the
+  guide at the joins instead of staying 0.08% from it.
+- **Default schedule:** one minimum-angle parameter (default 30°), a maximum or
+  range, and a deterministic side/angle sequence; no RNG or irrational
+  constants.
+
+### 4.5 Single-equation rational blend (alternative)
 
 Instead of four pieces, a smooth analytic blend with explicit slopes
 `m1 = m_rise > 0`, `m2 = m_fall < 0`, `m3 = m_rec > 0`:
