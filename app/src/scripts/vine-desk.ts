@@ -7,11 +7,11 @@
  * localStorage, and reads and writes the save file.
  */
 
-import { buildVine } from "../lib/vine.ts";
+import type { VineDesign } from "../lib/vine.ts";
 import { FORMAT_PT, vineSvg, type VineEntry, type VineFormat } from "../lib/vine-svg.ts";
 import { clearanceReport, type ClearanceReport } from "../lib/vine-clearance.ts";
 import { isWarpId } from "../lib/vine-warp.ts";
-import { cycleVariant, getVineGallery } from "../lib/vine-gallery.ts";
+import { buildCycleVine, cycleVariant, getVineGallery } from "../lib/vine-gallery.ts";
 import { initVineTheory } from "./vine-theory.ts";
 
 const $ = <T extends Element>(id: string): T => document.getElementById(id) as unknown as T;
@@ -101,7 +101,7 @@ let state: DeskState = structuredClone(DEFAULTS);
 let restoreOk = false;
 let drawTimer = 0;
 let measureTimer = 0;
-let currentDesign: ReturnType<typeof buildVine> = buildVine();
+let currentDesign: VineDesign = buildCycleVine();
 let currentArcs = 0;
 let lastReport: ClearanceReport | null = null;
 
@@ -230,7 +230,7 @@ function writeJson(): void {
 
 /** redraw the picture at once (fast: exact fractions and an SVG string) */
 function drawFigure(): void {
-  currentDesign = buildVine(state.options);
+  currentDesign = buildCycleVine(state.options);
   els.figure.innerHTML = vineSvg(currentDesign, { format: state.format, entry: state.entry });
   currentArcs = currentDesign.strokes.reduce((sum, s) => sum + s.arcs.length, 0);
   const fmt = FORMAT_PT[state.format];
@@ -382,7 +382,7 @@ els.loadFile.addEventListener("change", async () => {
 initVineTheory();
 readDesk();
 syncControls();
-currentDesign = buildVine(state.options);
+currentDesign = buildCycleVine(state.options);
 refreshNow();
 els.loadStatus.textContent = restoreOk ? "restored the desk from the last session" : "";
 

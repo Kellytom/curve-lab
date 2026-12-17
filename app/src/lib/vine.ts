@@ -17,7 +17,7 @@
 
 import { q, qadd, qsub, qmul, qdiv, qneg, rat, ZERO, ONE, type Qa } from "./exact-rational.ts";
 import { invertArc, invertPoint, isWarpId, poleVec, presetScale, warpPreset } from "./vine-warp.ts";
-import { normalizeVariant, variantFor } from "./vine-variety.ts";
+import { normalizeVariant, variantFor, type VineVariant } from "./vine-variety.ts";
 
 export interface Vec {
   x: Qa;
@@ -492,12 +492,12 @@ export interface StemStation {
   heading: Vec;
 }
 
-/** the stem stations and tangents, built once for branches and leaves */
-export function stemStations(): StemStation[] {
+/** the stem stations and tangents for one sequence of stem arcs */
+function stemStationsFor(steps: Array<{ turnName: TurnName; turn: 1 | -1; radius: number }>): StemStation[] {
   const out: StemStation[] = [{ point: { x: ZERO, y: ZERO }, heading: { x: ZERO, y: ONE } }];
   let point: Vec = { x: ZERO, y: ZERO };
   let heading: Vec = { x: ZERO, y: ONE };
-  for (const step of STEM) {
+  for (const step of steps) {
     const t = TURN[step.turnName];
     const res = arcTurn(point, heading, rat(step.radius), t.cos, t.sin, step.turn, "stem");
     point = res.end;
@@ -505,6 +505,11 @@ export function stemStations(): StemStation[] {
     out.push({ point, heading });
   }
   return out;
+}
+
+/** the original stem stations and tangents, kept for the reference vine */
+export function stemStations(): StemStation[] {
+  return stemStationsFor(STEM);
 }
 
 /** the twelve rational directions, keyed by their whole-degree readout (for recipes only) */
@@ -592,15 +597,37 @@ function stationTangent(stroke: Stroke, index: number): Vec {
   return arcTangent(stroke.arcs[stroke.arcs.length - 1], false);
 }
 
+const strokeStationInfo = (stroke: Stroke): StemStation[] =>
+  stroke.stations.map((point, index) => ({ point, heading: stationTangent(stroke, index) }));
+
+/** the exact rational direction pointing most nearly away from the foot (0, 0) */
+function outwardDirection(point: Vec): Vec {
+  let best = directionByDegrees(90);
+  let bestDot = vdot(point, best);
+  for (const degrees of [0, 37, 53, 90, 127, 143, 180, -143, -127, -90, -53, -37]) {
+    const candidate = directionByDegrees(degrees);
+    const dot = vdot(point, candidate);
+    if (qsign(qsub(dot, bestDot)) > 0) {
+      best = candidate;
+      bestDot = dot;
+    }
+  }
+  return best;
+}
+
 export function buildVine(options: VineOptions = {}): VineDesign {
   const opt = resolveOptions(options);
-  const variant = variantFor(opt.variant);
-  const st = stemStations();
+  return buildVineFromVariant(options, variantFor(opt.variant));
+}
+
+export function buildVineFromVariant(options: VineOptions, variant: VineVariant): VineDesign {
+  const opt = resolveOptions(options);
+  const st = stemStationsFor(variant.stem);
   const ratio = rat(opt.curlShrink[0], opt.curlShrink[1]);
   const stems: Stroke = { id: "stem", layer: "stem", arcs: [], stations: st.map((s) => s.point) };
   let point = st[0].point;
   let heading = st[0].heading;
-  for (const step of STEM) {
+  for (const step of variant.stem) {
     const t = TURN[step.turnName];
     const res = arcTurn(point, heading, rat(step.radius), t.cos, t.sin, step.turn, "stem");
     stems.arcs.push(res.arc);
@@ -610,50 +637,63 @@ export function buildVine(options: VineOptions = {}): VineDesign {
   const strokes: Stroke[] = [stems];
 
   // the crown: continues the stem's last right turn into a shrinking volute
-  const crownCount = Math.max(4, CROWN_ARCS + opt.curlDetail);
-  const crown = curl(point, heading, rat(150), ratio, crownCount, -1);
-  strokes.push({ id: "crown", layer: "curl", arcs: crown.arcs, stations: crown.stations });
-  const voluteEnds: Array<{ id: string; point: Vec }> = [{ id: "crown", point: crown.end }];
+  const crownCount = Math.max(4, variant.crownArcs + opt.curlDetail);
+  const crown = curl(point, heading, rat(variant.crownRadius), ratio, crownCount, -1);
+  const crownStroke: Stroke = { id: "crown", layer: "curl", arcs: crown.arcs, stations: crown.stations };
+  strokes.push(crownStroke);
+  const voluteIds: string[] = ["crown"];
 
-  // branch stations with their tangents, for leaves and branch bases
-  const stationInfo: Record<string, StemStation[]> = {};
-  {
-    const crownInfo: StemStation[] = [];
-    let cd = heading;
-    for (let k = 0; k < crown.arcs.length; k++) {
-      crownInfo.push({ point: crown.stations[k], heading: cd });
-      cd = turnDir(cd, "quarter", -1);
-    }
-    stationInfo.crown = crownInfo;
-  }
+  // exact station points and tangents for every stroke, for branches, leaves and berries
+  const stationInfo: Record<string, StemStation[]> = {
+    stem: st,
+    crown: strokeStationInfo(crownStroke),
+  };
 
   const scale = rat(opt.curlScale, 100);
-  BRANCHES.forEach((spec, index) => {
-    const choice = variant.branches[index];
-    const base = st[spec.node];
+  const addBranch = (
+    id: string,
+    base: StemStation,
+    choice: {
+      rotate: TurnName;
+      rotateTurn: 1 | -1;
+      arcTurn: TurnName;
+      arcTurnSign: 1 | -1;
+      arcRadius: number;
+      curlRadius: number;
+      curlCount: number;
+      curlTurn: 1 | -1;
+    },
+    layer: Layer,
+  ): void => {
     const dir = turnDir(base.heading, choice.rotate, choice.rotateTurn);
     const arcs: CircleArc[] = [];
     const own: StemStation[] = [{ point: base.point, heading: dir }];
-    let p = base.point;
-    let d = dir;
     const t = TURN[choice.arcTurn];
-    const res = arcTurn(p, d, rat(choice.arcRadius), t.cos, t.sin, choice.arcTurnSign, "branch");
+    const res = arcTurn(base.point, dir, rat(choice.arcRadius), t.cos, t.sin, choice.arcTurnSign, layer);
     arcs.push(res.arc);
-    p = res.end;
-    d = res.heading;
-    own.push({ point: p, heading: d });
-    const count = Math.max(4, spec.curlCount + opt.curlDetail);
-    const c = curl(p, d, qmul(rat(choice.curlRadius), scale), ratio, count, choice.curlTurn);
+    own.push({ point: res.end, heading: res.heading });
+    const count = Math.max(4, choice.curlCount + opt.curlDetail);
+    const c = curl(res.end, res.heading, qmul(rat(choice.curlRadius), scale), ratio, count, choice.curlTurn);
     const stroke: Stroke = {
-      id: spec.id,
-      layer: "branch",
+      id,
+      layer,
       arcs: [...arcs, ...c.arcs],
       stations: [...own.map((s) => s.point), ...c.stations.slice(1)],
     };
     strokes.push(stroke);
-    stationInfo[spec.id] = own;
-    voluteEnds.push({ id: spec.id, point: c.end });
-  });
+    stationInfo[id] = strokeStationInfo(stroke);
+    voluteIds.push(id);
+  };
+
+  for (const choice of variant.branches) {
+    addBranch(choice.id, st[Math.min(choice.node, st.length - 1)], choice, "branch");
+  }
+  for (const sub of variant.subBranches) {
+    const parentStations = stationInfo[sub.parent];
+    if (!parentStations) continue;
+    const base = parentStations[Math.min(sub.parentStation, parentStations.length - 1)];
+    addBranch(sub.id, base, sub, "branch");
+  }
 
   // the growth warp maps the strokes; leaves and berries keep their fixed size
   const baseFoot = strokes[0].stations[0];
@@ -677,37 +717,37 @@ export function buildVine(options: VineOptions = {}): VineDesign {
     }));
   }
 
-  // leaves: all share one fixed size and shape; the base follows the warp and the
-  // orientation turns with the local tangent's exact conformal angle
+  // leaves: all share one fixed size and shape; the location and rational axis vary
   const leaves: Leaf[] = [];
   if (opt.leaves) {
-    LEAVES.forEach((spec, index) => {
-      let baseBase: Vec;
-      let tangentBase: Vec;
-      if (spec.on === "stem") {
-        baseBase = st[spec.station].point;
-        tangentBase = st[spec.station].heading;
-      } else {
-        const list = stationInfo[spec.on];
-        baseBase = list[spec.station].point;
-        tangentBase = list[spec.station].heading;
-      }
-      const axisBase = directionByDegrees(variant.leafDirs[index]);
+    for (const spec of variant.leaves) {
+      const list = stationInfo[spec.on];
+      if (!list || !list.length) continue;
+      const station = Math.min(spec.station, list.length - 1);
+      const attach = list[station];
+      const baseBase = attach.point;
+      const tangentBase = attach.heading;
+      const axisBase = spec.dir !== undefined ? directionByDegrees(spec.dir) : outwardDirection(attach.point);
       let axisFinal = axisBase;
       if (preset) {
         const owner = warpedStrokes.find((stroke) => stroke.id === spec.on);
         if (owner) {
-          const tangentFinal = stationTangent(owner, spec.station);
+          const tangentFinal = stationTangent(owner, station);
           axisFinal = rotate(tangentFinal, vdot(tangentBase, axisBase), vcross(tangentBase, axisBase));
         }
       }
       leaves.push(leaf(mapPoint(baseBase), axisFinal, LEAF_HALF_LENGTH, LEAF_HALF_WIDTH, spec.on));
-    });
+    }
   }
 
-  // berries: one fixed-size circle at each volute end, in the same model units
+  // berries: one fixed-size circle on each volute, at a chosen station back from its end
   const berries: Berry[] = opt.berries
-    ? voluteEnds.map(({ id, point }) => ({ center: mapPoint(point), radius: BERRY_RADIUS, on: id }))
+    ? voluteIds.map((id) => {
+        const stroke = strokes.find((candidate) => candidate.id === id)!;
+        const back = Math.max(0, Math.min(variant.berryBack[id] ?? 0, stroke.stations.length - 1));
+        const station = stroke.stations[stroke.stations.length - 1 - back];
+        return { center: mapPoint(station), radius: BERRY_RADIUS, on: id };
+      })
     : [];
 
   return {

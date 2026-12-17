@@ -83,7 +83,13 @@ import {
   normalizeVariant,
   variantFor,
 } from "../../app/src/lib/vine-variety.ts";
-import { cycleVariant, getVineGallery, variantFeatures } from "../../app/src/lib/vine-gallery.ts";
+import {
+  buildCycleVine,
+  clearVariantFor,
+  cycleVariant,
+  getVineGallery,
+  variantFeatures,
+} from "../../app/src/lib/vine-gallery.ts";
 
 const sameQ = (a: Qa, b: Qa): boolean => a.n === b.n && a.d === b.d;
 const isUnit = (v: Vec): boolean => sameQ(vnorm2(v), ONE);
@@ -622,30 +628,62 @@ test("deterministic Halton variety: no random numbers, fixed counts, clear galle
   assert.equal(normalizeVariant(-3), 0);
   assert.equal(normalizeVariant("7"), 7);
 
+  const arcCounts = new Set<number>();
+  const spineCurvatures = new Set<string>();
+  let sawSubbranch = false;
+  let sawSideOrCurl = false;
+  let sawLeafOrBerryMove = false;
   for (const iteration of [1, 2, 3, 4, 5]) {
-    const design = buildVine({ variant: iteration });
-    assert.equal(design.strokes.length, 7, "stem, crown and five branches");
-    assert.equal(design.leaves.length, 6, "six fixed-size leaves");
-    assert.equal(design.berries.length, 6, "six fixed-size berries");
-    assert.equal(
-      design.strokes.reduce((sum, stroke) => sum + stroke.arcs.length, 0),
-      65,
-      "the arc count stays fixed",
-    );
+    const variant = clearVariantFor(iteration);
+    const design = buildCycleVine({ variant: iteration });
+    const subCount = variant.subBranches.length;
+    assert.equal(variant.branches.length, 5, "five main branches");
+    assert.equal(design.strokes.length, 7 + subCount, "stem, crown, five branches and subbranches");
+    assert.equal(design.leaves.length, 6 + subCount, "one leaf per non-stem curve and its subbranch");
+    assert.equal(design.berries.length, 6 + subCount, "one berry per volute");
+    assert.equal(design.leaves.length, design.berries.length);
+    assert.equal(variant.stem.length, 4);
+    spineCurvatures.add(variant.stem.map((step) => step.radius).join("/"));
+    const arcs = design.strokes.reduce((sum, stroke) => sum + stroke.arcs.length, 0);
+    arcCounts.add(arcs);
+    sawSubbranch ||= subCount > 0;
+    sawSideOrCurl ||= variant.branches.some((branch, index) => {
+      const base = BASE_VARIANT.branches[index];
+      return branch.rotateTurn !== base.rotateTurn || branch.curlTurn !== base.curlTurn;
+    });
+    sawLeafOrBerryMove ||=
+      variant.leaves.some((leaf, index) => leaf.station !== BASE_VARIANT.leaves[index]?.station) ||
+      Object.values(variant.berryBack).some((back) => back !== 0);
+    for (const sub of variant.subBranches) {
+      const parent =
+        variant.branches.find((branch) => branch.id === sub.parent) ??
+        variant.subBranches.find((candidate) => candidate.id === sub.parent);
+      assert.ok(parent, "a subbranch has a parent branch");
+      const parentCurlCount = "curlCount" in parent ? parent.curlCount : 0;
+      assert.ok(sub.parentStation >= 1, "a subbranch leaves an interior station, not the base");
+      assert.ok(sub.parentStation <= parentCurlCount, "a subbranch never attaches at the volute end");
+      assert.ok(sub.parent !== "stem" && sub.parent !== "crown", "all subbranches come off a branch");
+    }
   }
+  assert.ok(arcCounts.size > 1, `the number of curves varies (${[...arcCounts].join(", ")} arcs)`);
+  assert.ok(spineCurvatures.size > 1, "the central spine curvature varies");
+  assert.ok(sawSideOrCurl, "some variants change a branch side or curl direction");
+  assert.ok(sawLeafOrBerryMove, "some variants move a leaf or berry location");
+  assert.ok(
+    sawSubbranch ||
+      getVineGallery().entries.some((entry) => clearVariantFor(entry.iteration).subBranches.length > 0),
+  );
 
   const gallery = getVineGallery();
   assert.ok(gallery.entries.length >= 4, `gallery has several clear variants (${gallery.entries.length})`);
   assert.equal(gallery.entries[0].iteration, 0, "the original vine anchors the gallery");
   for (const entry of gallery.entries) {
-    const design = buildVine({ variant: entry.iteration });
-    assert.equal(design.strokes.length, 7, "stem, crown and five branches");
-    assert.equal(design.leaves.length, 6);
-    assert.equal(design.berries.length, 6);
-    assert.equal(
-      design.strokes.reduce((sum, stroke) => sum + stroke.arcs.length, 0),
-      65,
-    );
+    const variant = clearVariantFor(entry.iteration);
+    const design = buildCycleVine({ variant: entry.iteration });
+    assert.equal(variant.branches.length, 5);
+    assert.equal(design.strokes.length, 7 + variant.subBranches.length);
+    assert.equal(design.leaves.length, 6 + variant.subBranches.length);
+    assert.equal(design.berries.length, 6 + variant.subBranches.length);
     const report = clearanceReport(design);
     assert.equal(
       report.collisions.length,
@@ -663,8 +701,12 @@ test("deterministic Halton variety: no random numbers, fixed counts, clear galle
   assert.equal(cycleVariant(next.iteration, -1).iteration, 0, "Previous returns to the original vine");
   const prevFromBase = cycleVariant(0, -1);
   assert.equal(prevFromBase.position, gallery.entries.length - 1, "Previous wraps around the cycle");
-  const svgA = vineSvg(buildVine({ variant: next.iteration }));
-  const svgB = vineSvg(buildVine({ variant: next.iteration }));
+  const svgA = vineSvg(buildCycleVine({ variant: next.iteration }));
+  const svgB = vineSvg(buildCycleVine({ variant: next.iteration }));
   assert.equal(svgA, svgB, "a gallery variant is reproducible from its iteration number");
-  assert.notEqual(svgA, vineSvg(buildVine({ variant: 0 })), "a gallery variant is a different drawing");
+  assert.notEqual(svgA, vineSvg(buildCycleVine({ variant: 0 })), "a gallery variant is a different drawing");
+  assert.ok(
+    gallery.entries.some((entry) => clearVariantFor(entry.iteration).subBranches.length > 0),
+    "the cycle includes a subbranch variant",
+  );
 });

@@ -38,7 +38,6 @@ TEMPLATE = """<!doctype html>
 <link rel="stylesheet" href="/vendor/app-shell.css">
 <style>
   body {{ background: #fffdf7; color: #3b2d1c; }}
-  main {{ max-width: 78ch; margin: 0 auto; padding: 28px 20px 80px; }}
   h1 {{ font-size: 1.5rem; margin-bottom: 4px; }}
   h2 {{ font-size: 1.1rem; margin-top: 30px; border-bottom: 1px solid #e6dcc6; padding-bottom: 4px; }}
   p, li {{ line-height: 1.6; }}
@@ -53,10 +52,45 @@ TEMPLATE = """<!doctype html>
 </style>
 </head>
 <body>
-<main>
+<a class="skip-link" href="#main">skip to the content</a>
+<header class="site-header">
+  <div class="title-row">
+    <a class="brand" href="/">curve-lab</a>
+    <span class="draft">draft A</span>
+    <span class="page-title">this page is <strong>{title}</strong></span>
+  </div>
+  <div class="options">
+    <span class="type-size" role="group" aria-label="Type size">
+      <button type="button" data-type-step="-1" aria-label="smaller type">A−</button>
+      <button type="button" data-type-reset data-type-readout title="reset the type to 100%">100%</button>
+      <button type="button" data-type-step="1" aria-label="larger type">A+</button>
+    </span>
+  </div>
+</header>
+<main id="main">
 {body}
 <p class="note">Generated from <code>{source}</code> by <code>scripts/spec_page.py</code>. Edit the markdown, not this page.</p>
 </main>
+<script>
+  (function () {{
+    var steps = [0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2];
+    var key = "curve-lab:type-scale";
+    function read() {{ try {{ var v = Number(localStorage.getItem(key)); return Number.isFinite(v) && v >= 0.5 && v <= 2.5 ? v : 1; }} catch (e) {{ return 1; }} }}
+    function apply(s) {{
+      document.documentElement.style.setProperty("--type-scale", String(s));
+      for (var el of document.querySelectorAll("[data-type-readout]")) el.textContent = Math.round(s * 100) + "%";
+      try {{ localStorage.setItem(key, String(s)); }} catch (e) {{}}
+    }}
+    var scale = read(); apply(scale);
+    for (var b of document.querySelectorAll("[data-type-step]")) b.addEventListener("click", function () {{
+      var dir = Number(this.dataset.typeStep) || 1;
+      var list = dir > 0 ? steps : steps.slice().reverse();
+      var found = list.find(function (v) {{ return dir > 0 ? v > scale + 0.001 : v < scale - 0.001; }});
+      if (found) {{ scale = found; apply(scale); }}
+    }});
+    for (var r of document.querySelectorAll("[data-type-reset]")) r.addEventListener("click", function () {{ scale = 1; apply(scale); }});
+  }})();
+</script>
 </body>
 </html>
 """
@@ -88,8 +122,9 @@ def render(path: Path) -> Path:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = OUT_DIR / f"{slug(path)}.html"
     out.write_text(
-        TEMPLATE.format(title=title, body=body, source=str(path.relative_to(ROOT)),
-                        source_hash=source_hash),
+        TEMPLATE.format(
+            title=title, body=body, source=str(path.relative_to(ROOT)), source_hash=source_hash
+        ),
         encoding="utf-8",
     )
     return out
@@ -102,9 +137,11 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     if args.all:
-        paths = (sorted(SPEC_DIR.glob("SPEC-*.md"))
-                 + sorted(SPEC_DIR.glob("PROBLEMS-*.md"))
-                 + sorted(SPEC_DIR.glob("NOTES-*.md")))
+        paths = (
+            sorted(SPEC_DIR.glob("SPEC-*.md"))
+            + sorted(SPEC_DIR.glob("PROBLEMS-*.md"))
+            + sorted(SPEC_DIR.glob("NOTES-*.md"))
+        )
     else:
         paths = [Path(args.spec)]
     for path in paths:
@@ -112,7 +149,9 @@ def main(argv=None) -> int:
         if not full.exists():
             raise SystemExit(f"no such spec: {path}")
         out = render(full)
-        print(f"{full.relative_to(ROOT)} → {out.relative_to(ROOT)}  (http://127.0.0.1:4321/spec/{out.stem}.html)")
+        print(
+            f"{full.relative_to(ROOT)} → {out.relative_to(ROOT)}  (http://127.0.0.1:4321/spec/{out.stem}.html)"
+        )
     return 0
 
 

@@ -2,77 +2,208 @@
  * app/src/lib/vine-variety.ts — deterministic variety without a random-number generator.
  *
  * Variety is sampled from a fixed low-discrepancy Halton sequence: iteration `n`
- * always returns the same point in the rational choice cube, regardless of browser,
- * session or order. The point selects only discrete exact tables — whole-number
- * offsets for the branch arc radius and the volute radius — around the original
- * hand-set rational choices, so every geometry is still built from the exact circle
- * algebra in `vine.ts`. The branch, leaf and berry counts stay fixed.
+ * always returns the same point in the rational choice space, regardless of browser,
+ * session or order. The point proposes choices from exact rational tables: spine
+ * curvature radii, crown radius and arc count, branch stations/sides/arcs/curls,
+ * subbranch parents and interior stations, leaf stations/axes and berry positions.
  *
  * Iteration 0 is the original hand-set vine, kept untouched as the reference.
+ * The gallery repair pass accepts only clear proposals from these desired choices.
  */
 
 import type { TurnName } from "./vine.ts";
 
+export interface VariantStemStep {
+  turnName: TurnName;
+  turn: 1 | -1;
+  radius: number;
+}
+
 export interface VariantBranch {
-  /** the named rational turn from the stem tangent */
+  id: string;
+  /** index in the stem stations (0 = foot); 1..stem.length */
+  node: number;
   rotate: TurnName;
   rotateTurn: 1 | -1;
-  /** the short branch arc before the volute */
   arcTurn: TurnName;
   arcTurnSign: 1 | -1;
   arcRadius: number;
-  /** the volute radius and turn direction; its count is fixed by the branch */
   curlRadius: number;
+  curlCount: number;
   curlTurn: 1 | -1;
+}
+
+export interface VariantSubBranch {
+  id: string;
+  /** parent branch id (a main branch, or an earlier subbranch) */
+  parent: string;
+  /** interior station index on the parent, strictly before its volute end */
+  parentStation: number;
+  rotate: TurnName;
+  rotateTurn: 1 | -1;
+  arcTurn: TurnName;
+  arcTurnSign: 1 | -1;
+  arcRadius: number;
+  curlRadius: number;
+  curlCount: number;
+  curlTurn: 1 | -1;
+}
+
+export interface VariantLeafSpec {
+  /** "stem", "crown", a main branch id or a subbranch id */
+  on: string;
+  station: number;
+  /** absolute direction from the rational degree table */
+  dir?: number;
+  /** choose the rational direction pointing most nearly away from the foot */
+  outward?: boolean;
 }
 
 export interface VineVariant {
   /** deterministic Halton iteration number; 0 is the original hand-set vine */
   iteration: number;
+  stem: VariantStemStep[];
+  crownRadius: number;
+  crownArcs: number;
   branches: VariantBranch[];
-  leafDirs: number[];
+  subBranches: VariantSubBranch[];
+  leaves: VariantLeafSpec[];
+  /** how many stations back from the volute end each berry sits (0 = end) */
+  berryBack: Record<string, number>;
   /** short plain-text description for the desk readout */
   summary: string;
 }
 
-/** exact rational radius offsets applied around each original branch/volute radius */
-export const ARC_OFFSETS = [-20, -10, 0, 10, 20];
-export const CURL_OFFSETS = [-15, -10, -5, 0, 5, 10, 15];
+/** fixed ids of the five main branches, matching the labels in vine.ts */
+export const MAIN_BRANCH_IDS = [
+  "b-left-low",
+  "b-right-low",
+  "b-right-mid",
+  "b-left-mid",
+  "b-left-top",
+] as const;
+
+/** safe central-spine presets: the four base turns with six curvature radii sets */
+const STEM_RADIUS_SETS = [
+  [400, 260, 220, 340],
+  [450, 300, 240, 380],
+  [340, 220, 190, 290],
+  [420, 280, 200, 360],
+  [380, 280, 240, 320],
+  [420, 300, 200, 340],
+];
+const STEM_TURNS: Array<{ turnName: TurnName; turn: 1 | -1 }> = [
+  { turnName: "c", turn: -1 },
+  { turnName: "quarter", turn: 1 },
+  { turnName: "a", turn: 1 },
+  { turnName: "b", turn: -1 },
+];
+export const STEM_PRESETS: VariantStemStep[][] = STEM_RADIUS_SETS.map((radii) =>
+  radii.map((radius, index) => ({ ...STEM_TURNS[index], radius })),
+);
+export const CROWN_RADII = [130, 150, 170];
+export const CROWN_ARCS = [8, 9, 10, 11, 12];
+export const ROTATE_TABLE: TurnName[] = ["a", "b", "c", "b2"];
+export const ARC_OFFSETS = [-10, 0, 10];
+export const CURL_OFFSETS = [-10, 0, 10];
+export const CURL_COUNTS = [6, 7, 8, 9, 10];
+export const SUB_ARC_RADII = [50, 60, 70, 80];
+export const SUB_CURL_RADII = [35, 45, 55, 65];
+export const SUB_CURL_COUNTS = [4, 5, 6];
+export const BERRY_BACK = [0, 1];
 /** the twelve rational unit directions as whole-degree readouts */
 export const LEAF_DEGREES = [0, 37, 53, 90, 127, 143, 180, -143, -127, -90, -53, -37];
 
-/** the original vine's choices, indexed by the five BRANCHES entries in vine.ts */
-export const BASE_BRANCHES: VariantBranch[] = [
-  {
-    rotate: "b2",
-    rotateTurn: 1,
-    arcTurn: "c",
-    arcTurnSign: -1,
-    arcRadius: 130,
-    curlRadius: 110,
-    curlTurn: 1,
-  },
-  { rotate: "a", rotateTurn: -1, arcTurn: "c", arcTurnSign: -1, arcRadius: 90, curlRadius: 80, curlTurn: -1 },
-  {
-    rotate: "b",
-    rotateTurn: -1,
-    arcTurn: "a",
-    arcTurnSign: -1,
-    arcRadius: 130,
-    curlRadius: 100,
-    curlTurn: -1,
-  },
-  { rotate: "c", rotateTurn: 1, arcTurn: "b", arcTurnSign: -1, arcRadius: 90, curlRadius: 80, curlTurn: 1 },
-  { rotate: "c", rotateTurn: 1, arcTurn: "c", arcTurnSign: -1, arcRadius: 80, curlRadius: 65, curlTurn: 1 },
-];
-
-/** the original leaf axes, indexed by the six LEAVES entries in vine.ts */
-export const BASE_LEAF_DIRS = [90, 90, 37, 0, -143, 53];
-
+/** the original vine's choices, kept exactly as iteration 0 */
 export const BASE_VARIANT: VineVariant = {
   iteration: 0,
-  branches: BASE_BRANCHES,
-  leafDirs: BASE_LEAF_DIRS,
+  stem: [
+    { turnName: "c", turn: -1, radius: 400 },
+    { turnName: "quarter", turn: 1, radius: 260 },
+    { turnName: "a", turn: 1, radius: 220 },
+    { turnName: "b", turn: -1, radius: 340 },
+  ],
+  crownRadius: 150,
+  crownArcs: 10,
+  branches: [
+    {
+      id: MAIN_BRANCH_IDS[0],
+      node: 1,
+      rotate: "b2",
+      rotateTurn: 1,
+      arcTurn: "c",
+      arcTurnSign: -1,
+      arcRadius: 130,
+      curlRadius: 110,
+      curlCount: 10,
+      curlTurn: 1,
+    },
+    {
+      id: MAIN_BRANCH_IDS[1],
+      node: 1,
+      rotate: "a",
+      rotateTurn: -1,
+      arcTurn: "c",
+      arcTurnSign: -1,
+      arcRadius: 90,
+      curlRadius: 80,
+      curlCount: 9,
+      curlTurn: -1,
+    },
+    {
+      id: MAIN_BRANCH_IDS[2],
+      node: 2,
+      rotate: "b",
+      rotateTurn: -1,
+      arcTurn: "a",
+      arcTurnSign: -1,
+      arcRadius: 130,
+      curlRadius: 100,
+      curlCount: 10,
+      curlTurn: -1,
+    },
+    {
+      id: MAIN_BRANCH_IDS[3],
+      node: 3,
+      rotate: "c",
+      rotateTurn: 1,
+      arcTurn: "b",
+      arcTurnSign: -1,
+      arcRadius: 90,
+      curlRadius: 80,
+      curlCount: 9,
+      curlTurn: 1,
+    },
+    {
+      id: MAIN_BRANCH_IDS[4],
+      node: 4,
+      rotate: "c",
+      rotateTurn: 1,
+      arcTurn: "c",
+      arcTurnSign: -1,
+      arcRadius: 80,
+      curlRadius: 65,
+      curlCount: 8,
+      curlTurn: 1,
+    },
+  ],
+  subBranches: [],
+  leaves: [
+    { on: "crown", station: 1, dir: 90 },
+    { on: "b-right-mid", station: 1, dir: 90 },
+    { on: "b-right-low", station: 1, dir: 37 },
+    { on: "b-left-low", station: 1, dir: 0 },
+    { on: "stem", station: 2, dir: -143 },
+    { on: "stem", station: 3, dir: 53 },
+  ],
+  berryBack: {
+    crown: 0,
+    "b-left-low": 0,
+    "b-right-low": 0,
+    "b-right-mid": 0,
+    "b-left-mid": 0,
+    "b-left-top": 0,
+  },
   summary: "iteration 0 · the original hand-set vine",
 };
 
@@ -109,7 +240,7 @@ export function halton(n: number, base: number): number {
   return r;
 }
 
-const PRIMES = firstPrimes(41);
+const PRIMES = firstPrimes(120);
 
 /** the d-dimensional Halton point in [0, 1)^d for deterministic iteration index n */
 export function haltonPoint(n: number, dims: number): number[] {
@@ -121,41 +252,162 @@ export function haltonPoint(n: number, dims: number): number[] {
 const choose = <T>(table: T[], value: number): T =>
   table[Math.min(table.length - 1, Math.max(0, Math.floor(value * table.length)))];
 
+const sign = (value: number): 1 | -1 => (value < 0.5 ? -1 : 1);
+
 const turnText = (name: TurnName, s: 1 | -1): string => `${name}${s === 1 ? "+" : "−"}`;
 
-function branchSummary(branch: VariantBranch): string {
+function branchSummary(branch: {
+  rotate: TurnName;
+  rotateTurn: 1 | -1;
+  arcTurn: TurnName;
+  arcTurnSign: 1 | -1;
+  arcRadius: number;
+  curlRadius: number;
+  curlTurn: 1 | -1;
+}): string {
   return `${turnText(branch.rotate, branch.rotateTurn)}/${turnText(branch.arcTurn, branch.arcTurnSign)} r${branch.arcRadius} c${branch.curlRadius}${branch.curlTurn === 1 ? "L" : "R"}`;
 }
 
-/** the deterministic variant for iteration index n; n = 0 is the original vine */
+/** short description recomputed from any variant after repair */
+export function summarizeVariant(variant: VineVariant): string {
+  const totalArcs =
+    variant.stem.length +
+    variant.crownArcs +
+    variant.branches.reduce((sum, branch) => sum + 1 + branch.curlCount, 0) +
+    variant.subBranches.reduce((sum, sub) => sum + 1 + sub.curlCount, 0);
+  const volutes = 1 + variant.branches.length + variant.subBranches.length;
+  return (
+    `iteration ${variant.iteration} · ${totalArcs} arcs · stem ${variant.stem.length} · ` +
+    `branches ${variant.branches.length} · subbranches ${variant.subBranches.length} · ` +
+    `leaves ${variant.leaves.length} · berries ${volutes} · ` +
+    `${variant.branches.map(branchSummary).join(" · ")}`
+  );
+}
+
+/** safe leaf options chosen by the deterministic variant */
+export const LEAF_OPTIONS: VariantLeafSpec[][] = [
+  [
+    { on: "crown", station: 1, dir: 90 },
+    { on: "crown", station: 1, outward: true },
+    { on: "crown", station: 2, dir: 0 },
+  ],
+  [
+    { on: "b-right-mid", station: 1, dir: 90 },
+    { on: "b-right-mid", station: 2, dir: 0 },
+    { on: "b-right-mid", station: 3, dir: -90 },
+  ],
+  [
+    { on: "b-right-low", station: 1, dir: 37 },
+    { on: "b-right-low", station: 1, outward: true },
+  ],
+  [
+    { on: "b-left-low", station: 1, dir: 0 },
+    { on: "b-left-low", station: 2, dir: 90 },
+    { on: "b-left-low", station: 3, dir: 180 },
+  ],
+  [{ on: "stem", station: 2, dir: -143 }],
+  [{ on: "stem", station: 3, dir: 53 }],
+];
+
+/** every repair option for each leaf slot, used only when a close placement collides */
+export const LEAF_REPAIR_OPTIONS: VariantLeafSpec[][] = [
+  LEAF_OPTIONS[0],
+  [...LEAF_OPTIONS[1], { on: "b-right-mid", station: 2, outward: true }],
+  [
+    ...LEAF_OPTIONS[2],
+    { on: "b-right-low", station: 1, dir: 0 },
+    { on: "b-right-low", station: 2, dir: -90 },
+  ],
+  LEAF_OPTIONS[3],
+  [...LEAF_OPTIONS[4], { on: "stem", station: 2, dir: 180 }, { on: "stem", station: 3, dir: -90 }],
+  [...LEAF_OPTIONS[5], { on: "stem", station: 3, dir: -90 }, { on: "stem", station: 2, dir: 180 }],
+];
+
+/**
+ * The deterministic desired variant for iteration n; n = 0 is the original vine.
+ * The gallery's repair pass keeps only clear choices from this desired variant,
+ * so risky changes (node shifts, side flips, curl flips, subbranches) appear only
+ * when they still satisfy the clearance floor.
+ */
 export function variantFor(n: number): VineVariant {
   const iteration = Math.max(0, Math.round(Number.isFinite(n) ? n : 0));
   if (iteration === 0) return BASE_VARIANT;
-  const dims = haltonPoint(iteration, 10);
+  const golden = 0.6180339887498949;
+  const dims = haltonPoint(iteration, 120).map((value, index) => (value + (((index + 1) * golden) % 1)) % 1);
   let cursor = 0;
   const next = (): number => dims[cursor++ % dims.length];
-  const branches: VariantBranch[] = [];
-  for (let i = 0; i < BASE_BRANCHES.length; i++) {
-    const base = BASE_BRANCHES[i];
-    const arcRadius = Math.max(60, base.arcRadius + choose(ARC_OFFSETS, next()));
-    const curlRadius = Math.max(50, base.curlRadius + choose(CURL_OFFSETS, next()));
-    branches.push({
-      rotate: base.rotate,
-      rotateTurn: base.rotateTurn,
-      arcTurn: base.arcTurn,
-      arcTurnSign: base.arcTurnSign,
-      arcRadius,
-      curlRadius,
-      curlTurn: base.curlTurn,
+
+  // 1 · central spine: varied curvature radii; crown radius and curve count vary too
+  const stem = STEM_PRESETS[Math.floor(next() * STEM_PRESETS.length)].map((step) => ({ ...step }));
+  const crownRadius = choose(CROWN_RADII, next());
+  const crownArcs = choose(CROWN_ARCS, next());
+
+  // 2 · the five main branches: core arc/curl sizes vary; one branch each is offered
+  // a node shift, a side flip and a curl-direction flip (accepted only when clear)
+  // Branch choices are ordered by the measured safe moves: curl direction on the
+  // right branches 1/2, side on left-middle branch 3, station shifts on 0/1/2/4.
+  const nodeBranch = choose([4, 0, 1, 2], next());
+  const nodeShift = choose([-1, 1], next());
+  const sideBranch = 3;
+  const curlBranch = choose([1, 2], next());
+  const branches: VariantBranch[] = MAIN_BRANCH_IDS.map((id, index) => {
+    const base = BASE_VARIANT.branches[index];
+    const shiftedNode =
+      index === 4 && nodeBranch === 4 ? 1 : Math.max(1, Math.min(stem.length, base.node + nodeShift));
+    return {
+      ...base,
+      node: index === nodeBranch ? shiftedNode : Math.min(stem.length, base.node),
+      rotateTurn: index === sideBranch ? (base.rotateTurn === 1 ? -1 : 1) : base.rotateTurn,
+      arcRadius: Math.max(40, base.arcRadius + choose(ARC_OFFSETS, next())),
+      curlRadius: Math.max(40, base.curlRadius + choose(CURL_OFFSETS, next())),
+      curlCount: choose(CURL_COUNTS, next()),
+      curlTurn: index === curlBranch ? (base.curlTurn === 1 ? -1 : 1) : base.curlTurn,
+    };
+  });
+
+  // 3 · desired subbranch, leaving interior station 3 of the lower-left branch
+  const subCount = next() < 0.65 ? 1 : 0;
+  const subBranches: VariantSubBranch[] = [];
+  for (let i = 0; i < subCount; i++) {
+    const parent = branches[0];
+    subBranches.push({
+      id: `sub-${i + 1}`,
+      parent: parent.id,
+      parentStation: 3,
+      rotate: choose(["a", "b"], next()),
+      rotateTurn: -1,
+      arcTurn: parent.arcTurn,
+      arcTurnSign: -1,
+      arcRadius: choose([40, 50], next()),
+      curlRadius: choose([30, 40], next()),
+      curlCount: 4,
+      curlTurn: 1,
     });
   }
-  const leafDirs = [...BASE_LEAF_DIRS];
-  return {
+
+  // 4 · leaves: each of the six base slots picks a varied station/direction option
+  const leaves: VariantLeafSpec[] = LEAF_OPTIONS.map((options) => ({ ...choose(options, next()) }));
+  for (const sub of subBranches) leaves.push({ on: sub.id, station: 1, outward: true });
+
+  // 5 · berry location: 0 or 1 station back from each volute end
+  const berryBack: Record<string, number> = {};
+  for (const id of ["crown", ...branches.map((branch) => branch.id), ...subBranches.map((sub) => sub.id)]) {
+    berryBack[id] = choose(BERRY_BACK, next());
+  }
+
+  const variant: VineVariant = {
     iteration,
+    stem,
+    crownRadius,
+    crownArcs,
     branches,
-    leafDirs,
-    summary: `iteration ${iteration} · Halton point · ${branches.map(branchSummary).join(" · ")}`,
+    subBranches,
+    leaves,
+    berryBack,
+    summary: "",
   };
+  variant.summary = summarizeVariant(variant);
+  return variant;
 }
 
 /** clamp a stored variant index back to a non-negative integer */

@@ -147,3 +147,17 @@ markers, and `check-vine.mjs` timed out waiting for `[data-bif-preset="above"]`.
 so Astro escaped them. **Fix:** insert the marker strings with `set:html` inside an SVG
 group (`<g set:html={...}></g>`). **Guard:** `check-vine.mjs` reads the active marker
 attributes and the rendered page carries four bifurcation markers.
+
+## 14 — Coarse clearance passed leaves that were 6 units from a branch (2026-12-16)
+
+**Seen:** after adding varied leaf locations and branch curl flips, a coarse clearance
+check (spacing 12–14) accepted variants whose default `clearanceReport` found leaf
+pairs 5.4–6.8 units from a branch (below the 8-unit floor). **Cause:** sparse arc
+sampling misses the closest point of a small leaf arc against a branch arc; the
+default check samples every 2.5 units. **Fix:** `clearVariantFor` now runs a dense
+final pass (`spacing = 4`) and repairs a colliding leaf from its exact option list or
+resets that berry to its volute end; `LEAF_OPTIONS` was trimmed to options that clear
+the base vine, with the other exact options kept only as repair fallbacks. Gallery
+entries are checked with the default clearance before they are kept. **Guard:**
+`tests/js/vine.test.ts` checks every gallery entry with default `clearanceReport` has
+zero collisions, and `check-vine.mjs` requires the cycled variant status to be clear.

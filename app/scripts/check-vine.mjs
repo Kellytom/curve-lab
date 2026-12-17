@@ -274,7 +274,7 @@ check(
   "reset keeps the vine clear",
 );
 
-// Previous/Next deterministically cycles clear Halton variants with fixed counts
+// Previous/Next deterministically cycles clear Halton variants with varied shapes
 const baseVariantPath = await page.locator("#vine-figure svg path").first().getAttribute("d");
 const baseVariantD = await page.locator("#vine-figure svg path").nth(1).getAttribute("d");
 await page.click("#vine-variant-next");
@@ -289,17 +289,24 @@ check(
   /gallery \d+\/\d+/.test((await page.locator("#vine-variant-readout").textContent()) || ""),
   "the variant readout names its gallery position",
 );
+const stateText = (await page.locator("#vine-state").textContent()) || "";
+const leafBerryMatch = /leaves (\d+) · berries (\d+)/.exec(stateText);
 check(
-  /leaves 6 · berries 6/.test((await page.locator("#vine-state").textContent()) || ""),
-  "a cycled variant keeps six leaves and six berries",
+  Boolean(leafBerryMatch) && leafBerryMatch[1] === leafBerryMatch[2] && Number(leafBerryMatch[1]) >= 6,
+  `a cycled variant has matching leaf and berry counts (${stateText})`,
 );
+const berryCount = Number(leafBerryMatch?.[2] ?? 0);
 check(
   /clear: no collisions/.test((await page.locator("#vine-status").textContent()) || ""),
   "a cycled variant is clear",
 );
 check(
-  (await page.locator("#vine-figure svg circle").count()) === 6,
-  "a cycled variant still has one berry circle per volute",
+  (await page.locator("#vine-figure svg circle").count()) === berryCount,
+  "a cycled variant has one berry circle per volute",
+);
+check(
+  /2 pt lines/.test(stateText) && /variant [1-9]/.test(stateText),
+  "a cycled variant names its iteration",
 );
 const nextIteration = /Halton iteration (\d+)/.exec(
   (await page.locator("#vine-variant-readout").textContent()) || "",
