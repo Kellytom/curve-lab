@@ -21,16 +21,23 @@ directly: **5 branches × 2 arcs = 10 exact-rational branch arcs** at the double
 (600/900/1200/1500), crest weight (1/2, 1, 4, 8), fall slope
 (-400/-800/-1200/-1600), recovery slope (200/400/600/800), defaulting to
 1200/8/-1200/400; every dropdown redraws the arc vine (verified by
-`app/scripts/check-variety-curves.mjs`). Files:
-`app/src/lib/variety-curves.ts`, `app/src/lib/variety-arcs.ts`,
-`app/src/lib/variety-curves-svg.ts`, `app/src/scripts/variety-curves-desk.ts`,
-`app/src/pages/variety-curves.astro`, `tests/js/variety-curves.test.ts`,
-`app/scripts/check-variety-curves.mjs`. The figure is a pastel study: every
-circle arc (main and branches) has its own pastel colour, a centre dot, a faint
-spoke to the arc midpoint, and its angle in degrees beside it; the SVG `<title>`
-gives centre coordinates and angle. Operator notes collected; several formulas
-in the supplied notes were lost in formatting and are marked **CONFIRM** below.
-Open decisions stay in §10.
+`app/scripts/check-variety-curves.mjs`). A second **dark blue smooth cubic
+Bézier chain** is fitted over the arcs: shared arc stations are the knots, each
+knot takes the normalised sum of incoming and outgoing arc tangents (G1
+smoothness), and each arc interval solves a 2×2 linear least-squares system for
+the two handle lengths. On the default this gives 46 smooth cubic spans (36 main
+
+- 10 branch) with maximum arc-fit error 0.28% of the diagonal; the pastel arcs
+  stay visible underneath. Files:
+  `app/src/lib/variety-curves.ts`, `app/src/lib/variety-arcs.ts`,
+  `app/src/lib/variety-bezier-chain.ts`, `app/src/lib/variety-curves-svg.ts`,
+  `app/src/scripts/variety-curves-desk.ts`, `app/src/pages/variety-curves.astro`,
+  `tests/js/variety-curves.test.ts`, `app/scripts/check-variety-curves.mjs`. The
+  figure is a pastel study: every circle arc (main and branches) has its own
+  pastel colour, a centre dot, a faint spoke to the arc midpoint, and its angle in
+  degrees beside it; the SVG `<title>` gives centre coordinates and angle. Operator notes collected; several formulas
+  in the supplied notes were lost in formatting and are marked **CONFIRM** below.
+  Open decisions stay in §10.
 
 The operator's words for this branch:
 

@@ -19,12 +19,14 @@ import {
 } from "../lib/variety-curves.ts";
 import { varietyCurveSvg } from "../lib/variety-curves-svg.ts";
 import { buildArcVine, arcVineReadout } from "../lib/variety-arcs.ts";
+import { smoothBezierFromArcs, smoothBezierReadout } from "../lib/variety-bezier-chain.ts";
 import { qLabel } from "../lib/exact-rational.ts";
 
 const initialCurve = buildVarietyCurve(DEFAULT_VARIETY_PARAMS);
 const initialArcs = buildArcVine(initialCurve);
-const initialSvg = varietyCurveSvg(initialCurve, initialArcs);
-const initialReadout = `${varietyReadout(initialCurve)} · ${arcVineReadout(initialArcs)}`;
+const initialSmooth = smoothBezierFromArcs(initialArcs, initialCurve.fitted.scale);
+const initialSvg = varietyCurveSvg(initialCurve, initialArcs, initialSmooth);
+const initialReadout = `${varietyReadout(initialCurve)} · ${arcVineReadout(initialArcs)} · ${smoothBezierReadout(initialSmooth)}`;
 
 const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
 ---
@@ -115,6 +117,14 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
     directly with the vine desk's exact rational arc primitive (`arcTurn`, two
     exact-rational circle arcs per branch at the 73.74° rational turn, 10 branch arcs).
     Choosing a different slope or crest weight rebuilds the guide and the arc vine.
+  </p>
+  <p class="variety-note">
+    Each pastel arc is drawn with its circle centre marked by a dot, a faint spoke to the arc
+    midpoint, and its angle in degrees beside it; hovering shows the centre coordinates.
+    Because the circular arcs meet with small tangent jumps, a second <strong>dark blue cubic
+    Bézier chain</strong> is fitted over them: it takes the shared arc stations as knots and
+    averaged arc tangents at each knot as G1-smooth directions, then solves a small
+    least-squares system per arc for the two handle lengths.
   </p>
 
   <p class="variety-links">

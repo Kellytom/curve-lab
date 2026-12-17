@@ -11,12 +11,14 @@
 import { num } from "./exact-rational.ts";
 import type { VarietyCurve } from "./variety-curves.ts";
 import { buildArcVine, DEFAULT_ARC_WEAVE, type ArcVine, type CircleArc } from "./variety-arcs.ts";
+import { smoothBezierFromArcs, type SmoothArcVine, type SmoothBezierChain } from "./variety-bezier-chain.ts";
 
 const W = 648;
 const H = 432;
 const INK = "#111111";
 const MUTED = "#555555";
 const AXIS = "#9b8a6b";
+const SMOOTH = "#274690";
 
 const PASTELS = [
   "#d97b8a",
@@ -45,9 +47,14 @@ interface DrawArc {
   branch: boolean;
 }
 
-export function varietyCurveSvg(curve: VarietyCurve, arcsInput?: ArcVine): string {
+export function varietyCurveSvg(
+  curve: VarietyCurve,
+  arcsInput?: ArcVine,
+  smoothInput?: SmoothArcVine,
+): string {
   const { bounds, fitted } = curve;
   const arcs = arcsInput ?? buildArcVine(curve);
+  const smooth = smoothInput ?? smoothBezierFromArcs(arcs, fitted.scale);
   const drawMain: DrawArc[] = arcs.main.map((arc, index) => ({
     arc,
     color: PASTELS[index % PASTELS.length],
@@ -151,9 +158,23 @@ export function varietyCurveSvg(curve: VarietyCurve, arcsInput?: ArcVine): strin
   const mainMarkup = drawMain.map(arcMarkup).join("\n    ");
   const branchMarkup = drawBranches.map(arcMarkup).join("\n    ");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Fig. V1: pastel circle-arc vine with centres and angles">
+  const smoothPath = (chain: SmoothBezierChain): string => {
+    if (!chain.spans.length) return "";
+    let d = `M${pt(chain.spans[0].p0)}`;
+    for (const span of chain.spans) {
+      d += ` C${pt(span.c1)} ${pt(span.c2)} ${pt(span.p3)}`;
+    }
+    return d;
+  };
+  const smoothMainPath = smoothPath(smooth.main);
+  const smoothBranchPath = smooth.branches
+    .map((branch) => smoothPath(branch))
+    .filter(Boolean)
+    .join(" ");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Fig. V1: pastel circle-arc vine and smooth cubic Bézier chain">
   <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
-  <text x="${margin.left}" y="22" font-family="Georgia, serif" font-size="17" font-weight="600" fill="${INK}">Fig. V1 · Circle-arc vine: centres and arc angles</text>
+  <text x="${margin.left}" y="22" font-family="Georgia, serif" font-size="17" font-weight="600" fill="${INK}">Fig. V1 · Circle-arc vine and smooth cubic Bézier chain</text>
   <text x="${margin.left}" y="39" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${MUTED}">rise ${fmt(num(p.riseSlope))} · crest weight ${fmt(num(p.crestWeight))} · fall ${fmt(num(p.fallSlope))} · recovery ${fmt(num(p.recoverySlope))} · ${arcs.main.length} main + ${arcs.branchArcCount} branch arcs</text>
   <text x="${margin.left}" y="54" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="${MUTED}">angles ${arcs.minAngle.toFixed(0)}–${arcs.maxAngle.toFixed(0)}° (min ${DEFAULT_ARC_WEAVE.minAngleDegrees}°) · max bow ${arcs.deviationPercent.toFixed(2)}% · guide not drawn</text>
   <line x1="${fmt(axisX)}" y1="${fmt(axisY)}" x2="${fmt(W - margin.right)}" y2="${fmt(axisY)}" stroke="${AXIS}" stroke-width="1"/>
@@ -167,9 +188,13 @@ export function varietyCurveSvg(curve: VarietyCurve, arcsInput?: ArcVine): strin
   <g data-role="branch-arcs">
     ${branchMarkup}
   </g>
-  <g font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="${MUTED}">
-    <text x="${margin.left}" y="${H - 30}">pastel arc per colour · dot = arc centre · label = arc angle (degrees)</text>
-    <text x="${margin.left}" y="${H - 14}">guide: invisible fitted cubic spans (${fitted.spans.length}) · ${arcs.arcCount} exact-rational circle arcs · bow ${arcs.deviationPercent.toFixed(2)}%</text>
+  <g data-role="smooth-bezier" fill="none" stroke="${SMOOTH}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="${smoothMainPath}" data-role="smooth-main"/>
+    <path d="${smoothBranchPath}" data-role="smooth-branches"/>
+  </g>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="10" fill="${MUTED}">
+    <text x="${margin.left}" y="${H - 34}">pastel arcs: colour / dot centre / angle° · dark blue: smooth cubic Bézier chain (fit ${smooth.errorPercent.toFixed(2)}%)</text>
+    <text x="${margin.left}" y="${H - 18}">guide invisible (${fitted.spans.length} spans) · ${arcs.arcCount} exact-rational arcs · bow ${arcs.deviationPercent.toFixed(2)}%</text>
   </g>
 </svg>`;
 }

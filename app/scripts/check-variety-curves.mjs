@@ -98,6 +98,35 @@ const colours = await page
   .evaluateAll((els) => new Set(els.map((el) => el.getAttribute("stroke"))).size);
 check(colours >= 6, `pastel palette is used (${colours} colours)`);
 
+const smoothGroup = page.locator('#variety-figure [data-role="smooth-bezier"]');
+const smoothMain = page.locator('#variety-figure [data-role="smooth-main"]');
+const smoothBranches = page.locator('#variety-figure [data-role="smooth-branches"]');
+check((await smoothGroup.count()) === 1, "the second smooth cubic Bézier chain exists");
+check(
+  (await smoothMain.count()) === 1 && (await smoothBranches.count()) === 1,
+  "both smooth main and branch chains exist",
+);
+const smoothStroke = await smoothGroup.getAttribute("stroke");
+check(smoothStroke === "#274690", "the smooth cubic chain uses its distinct dark-blue colour");
+const smoothPull = (role) => page.locator(`#variety-figure [data-role="${role}"]`).getAttribute("d");
+const smoothMainD = (await smoothPull("smooth-main")) ?? "";
+const smoothBranchD = (await smoothPull("smooth-branches")) ?? "";
+check(
+  / C[0-9.]+ [0-9.]+ [0-9.]+ [0-9.]+ [0-9.]+ [0-9.]+/.test(smoothMainD),
+  "smooth main chain uses cubic Bézier commands",
+);
+check(!/ A/.test(smoothMainD), "smooth main chain uses no arc commands");
+check(
+  / C[0-9.]+ [0-9.]+ [0-9.]+ [0-9.]+ [0-9.]+ [0-9.]+/.test(smoothBranchD),
+  "smooth branches use cubic Bézier commands",
+);
+check(
+  ((await page.locator("#variety-status").textContent()) ?? "").includes(
+    "smooth cubic Bézier spans fitted to the arcs",
+  ),
+  "the status readout names the smooth cubic chain",
+);
+
 const statusBefore = (await page.locator("#variety-status").textContent()) ?? "";
 check(/circle arcs/.test(statusBefore), "the status readout names the circle arcs");
 check(
@@ -127,6 +156,11 @@ for (const [id, value] of [
   check((await arcDs("vine-arcs")) !== mainBefore, `${id} redraws the visible arc vine`);
   check((await arcDs("branch-arcs")) !== branchBefore, `${id} redraws the visible arc branches`);
 }
+check(((await smoothPull("smooth-main")) ?? "") !== smoothMainD, "controls redraw the smooth cubic chain");
+check(
+  ((await smoothPull("smooth-branches")) ?? "") !== smoothBranchD,
+  "controls redraw the smooth branch chain",
+);
 
 await page.click("#variety-reset");
 await page.waitForFunction(
@@ -152,4 +186,6 @@ if (failures.length) {
   console.error(failures.map((f) => `FAIL - ${f}`).join("\n"));
   process.exit(1);
 }
-console.log("ok   variety-curves: pastel arc centres and angles, invisible cubic guide, all controls redraw");
+console.log(
+  "ok   variety-curves: pastel arcs, smooth cubic chain, arc centres and angles, invisible guide, all controls redraw",
+);

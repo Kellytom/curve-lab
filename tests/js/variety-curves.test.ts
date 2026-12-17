@@ -22,6 +22,7 @@ import {
 } from "../../app/src/lib/variety-curves.ts";
 import { varietyCurveSvg } from "../../app/src/lib/variety-curves-svg.ts";
 import { arcVineReadout, buildArcVine } from "../../app/src/lib/variety-arcs.ts";
+import { smoothBezierFromArcs, smoothBezierReadout } from "../../app/src/lib/variety-bezier-chain.ts";
 
 const source = readFileSync(
   fileURLToPath(new URL("../../app/src/lib/variety-curves.ts", import.meta.url)),
@@ -181,6 +182,47 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
   assert.match(varietyReadout(curve), /monoline branches/);
   assert.match(arcVineReadout(arcs), /main circle arcs weaving the guide/);
   assert.match(arcVineReadout(arcs), /min default 60°/);
+
+  const smooth = smoothBezierFromArcs(arcs, curve.fitted.scale);
+  assert.equal(smooth.main.spans.length, arcs.main.length);
+  assert.equal(smooth.branches.length, arcs.branches.length);
+  assert.equal(smooth.branches.flatMap((branch) => branch.spans).length, arcs.branches.flat().length);
+  assert.ok(
+    smooth.errorPercent < 1,
+    `smooth cubic fit error ${smooth.errorPercent.toFixed(3)}% < 1% of diagonal`,
+  );
+  for (const span of smooth.main.spans) {
+    assert.ok(span.alpha >= 0 && span.beta >= 0);
+  }
+  // shared station and shared tangent line = G1 smooth join
+  const tangent = (a: [number, number], b: [number, number]): [number, number] => {
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy) || 1;
+    return [dx / len, dy / len];
+  };
+  for (let i = 1; i < smooth.main.spans.length; i++) {
+    const prev = smooth.main.spans[i - 1];
+    const next = smooth.main.spans[i];
+    assert.ok(Math.hypot(next.p0[0] - prev.p3[0], next.p0[1] - prev.p3[1]) < 1e-9);
+    const t1 = tangent(prev.c2, prev.p3);
+    const t2 = tangent(next.p0, next.c1);
+    const dot = Math.max(-1, Math.min(1, t1[0] * t2[0] + t1[1] * t2[1]));
+    assert.ok(Math.acos(dot) * (180 / Math.PI) < 0.01, "smooth chain joins share a tangent");
+  }
+  assert.match(smoothBezierReadout(smooth), /smooth cubic Bézier spans fitted to the arcs/);
+  const svgWithSmooth = varietyCurveSvg(curve, arcs, smooth);
+  assert.match(svgWithSmooth, /data-role="smooth-bezier"/);
+  assert.match(svgWithSmooth, /data-role="smooth-main"/);
+  assert.match(svgWithSmooth, /data-role="smooth-branches"/);
+  const smoothMain = svgWithSmooth.match(/<path d="([^"]+)" data-role="smooth-main"/);
+  assert.ok(smoothMain, "smooth main path exists");
+  assert.match(
+    smoothMain[1],
+    / C[0-9.]+ [0-9.]+ [0-9.]+ [0-9.]+ [0-9.]+ [0-9.]+/,
+    "smooth chain uses cubic commands",
+  );
+  assert.ok(!/ A/.test(smoothMain[1]), "smooth chain carries no circular arc commands");
 });
 
 test("every preset combination keeps the fit within the 2% gate", () => {

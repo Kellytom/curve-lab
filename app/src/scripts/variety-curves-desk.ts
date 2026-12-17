@@ -14,6 +14,7 @@ import {
 } from "../lib/variety-curves.ts";
 import { varietyCurveSvg } from "../lib/variety-curves-svg.ts";
 import { buildArcVine, arcVineReadout } from "../lib/variety-arcs.ts";
+import { smoothBezierFromArcs, smoothBezierReadout } from "../lib/variety-bezier-chain.ts";
 import { q, type Qa } from "../lib/exact-rational.ts";
 
 const parseQa = (text: string): Qa => {
@@ -40,11 +41,12 @@ const render = (): void => {
   const params = paramsFromForm();
   const curve = buildVarietyCurve(params);
   const arcs = buildArcVine(curve);
+  const smooth = smoothBezierFromArcs(arcs, curve.fitted.scale);
   const figure = document.querySelector<HTMLElement>("#variety-figure");
   const status = document.querySelector<HTMLElement>("#variety-status");
-  if (figure) figure.innerHTML = varietyCurveSvg(curve, arcs);
+  if (figure) figure.innerHTML = varietyCurveSvg(curve, arcs, smooth);
   if (status) {
-    status.textContent = `${varietyReadout(curve)} · ${arcVineReadout(arcs)}`;
+    status.textContent = `${varietyReadout(curve)} · ${arcVineReadout(arcs)} · ${smoothBezierReadout(smooth)}`;
     status.dataset.fit = curve.fitted.errorPercent <= 2 ? "within-2-percent" : "over-2-percent";
   }
 };
