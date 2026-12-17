@@ -1,0 +1,169 @@
+---
+// /variety-curves/ — monoline curves from rational equations.
+//
+// First slice: the four-phase exact rational elevation profile z(u) (rise,
+// rounded crest, catastrophe fall, recovery) fitted to cubic Bézier spans
+// within 1–2% of the curve diagonal, with monoline rational branches and no
+// leaves, berries, flowers or spirals. The maths lives in
+// app/src/lib/variety-curves.ts; the SVG writer in variety-curves-svg.ts; the
+// desk wiring in app/src/scripts/variety-curves-desk.ts. This page carries no rules.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  buildVarietyCurve,
+  varietyReadout,
+  DEFAULT_VARIETY_PARAMS,
+  VARIETY_RISE_SLOPES,
+  VARIETY_CREST_WEIGHTS,
+  VARIETY_FALL_SLOPES,
+  VARIETY_RECOVERY_SLOPES,
+} from "../lib/variety-curves.ts";
+import { varietyCurveSvg } from "../lib/variety-curves-svg.ts";
+import { qLabel } from "../lib/exact-rational.ts";
+
+const initialCurve = buildVarietyCurve(DEFAULT_VARIETY_PARAMS);
+const initialSvg = varietyCurveSvg(initialCurve);
+const initialReadout = varietyReadout(initialCurve);
+
+const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
+---
+
+<BaseLayout title="Variety curves" pageTitle="Variety curves — monoline elevation profile">
+  <h1>Variety curves — monoline elevation profile</h1>
+
+  <p class="variety-lede">
+    A first slice of the variety-curve desk: a vine-like trim that climbs, rounds over a
+    crest, drops through a catastrophe fall and recovers, formed as one monoline with
+    branches. The profile <code>z(u)</code> is built from four exact rational cubic Bézier
+    segments joined smoothly at rational thresholds; only the drawing is approximated, by
+    polynomial cubic Bézier spans kept within 2% of the curve's diagonal. No leaves,
+    berries, flowers or spirals yet.
+  </p>
+
+  <div class="variety-one">
+    <div class="variety-figure">
+      <p class="variety-status" id="variety-status" role="status" aria-live="polite">
+        {initialReadout}
+      </p>
+      <div id="variety-figure" set:html={initialSvg}></div>
+    </div>
+
+    <form class="variety-form" id="variety-form" aria-label="Variety curve controls">
+      <div class="variety-fields">
+        <label class="variety-field">rise slope m<sub>rise</sub>
+          <select id="variety-rise">
+            {VARIETY_RISE_SLOPES.map((value) => (
+              <option value={slopeLabel(value)} selected={value.n === DEFAULT_VARIETY_PARAMS.riseSlope.n && value.d === DEFAULT_VARIETY_PARAMS.riseSlope.d}>{slopeLabel(value)}</option>
+            ))}
+          </select>
+        </label>
+        <label class="variety-field">crest weight w<sub>crest</sub>
+          <select id="variety-crest">
+            {VARIETY_CREST_WEIGHTS.map((value) => (
+              <option value={slopeLabel(value)} selected={value.n === DEFAULT_VARIETY_PARAMS.crestWeight.n && value.d === DEFAULT_VARIETY_PARAMS.crestWeight.d}>{slopeLabel(value)}</option>
+            ))}
+          </select>
+        </label>
+        <label class="variety-field">fall slope m<sub>fall</sub>
+          <select id="variety-fall">
+            {VARIETY_FALL_SLOPES.map((value) => (
+              <option value={slopeLabel(value)} selected={value.n === DEFAULT_VARIETY_PARAMS.fallSlope.n && value.d === DEFAULT_VARIETY_PARAMS.fallSlope.d}>{slopeLabel(value)}</option>
+            ))}
+          </select>
+        </label>
+        <label class="variety-field">recovery slope m<sub>rec</sub>
+          <select id="variety-recovery">
+            {VARIETY_RECOVERY_SLOPES.map((value) => (
+              <option value={slopeLabel(value)} selected={value.n === DEFAULT_VARIETY_PARAMS.recoverySlope.n && value.d === DEFAULT_VARIETY_PARAMS.recoverySlope.d}>{slopeLabel(value)}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div class="variety-buttons">
+        <button type="button" id="variety-reset">reset to the first curve</button>
+      </div>
+      <p class="variety-note">
+        Thresholds are fixed for this slice: <code>u₁ = 1/4</code>, <code>u₂ = 1/2</code>,
+        <code>u₃ = 4/5</code>. Heights: start 60, crest reference 320, trough 90, finish 160
+        model units. Every slope and weight is an exact rational fraction; the fitted chain
+        is labelled sampled.
+      </p>
+    </form>
+  </div>
+
+  <h2>What the curve is</h2>
+  <p class="variety-note">
+    On a sub-interval <code>[u<sub>a</sub>, u<sub>b</sub>]</code> with
+    <code>Δu = u<sub>b</sub> − u<sub>a</sub></code> and
+    <code>s = (u − u<sub>a</sub>)/Δu</code>, the rational cubic is
+    <code>z(s) = [z<sub>a</sub>(1−s)³ + 3w₁c₁s(1−s)² + 3w₂c₂s²(1−s) + z<sub>b</sub>s³] /
+    [(1−s)³ + 3w₁s(1−s)² + 3w₂s²(1−s) + s³]</code>, with interior control heights
+    <code>c₁ = z<sub>a</sub> + m<sub>a</sub>Δu/(3w₁)</code> and
+    <code>c₂ = z<sub>b</sub> − m<sub>b</sub>Δu/(3w₂)</code>. The rounded crest changes the
+    slope from <code>m<sub>rise</sub></code> to <code>m<sub>fall</sub></code>; the weight
+    sets how broad or crisp the lip is.
+  </p>
+  <p class="variety-note">
+    Branches are monoline polynomial cubic Béziers attached at rational stations on the
+    exact profile, using rational Pythagorean directions. The main profile is fitted to
+    cubic Bézier spans by the house adaptive fitter; the measured maximum error is printed
+    above and must stay within 1–2% of the profile bounding-box diagonal.
+  </p>
+
+  <p class="variety-links">
+    the maths: <code>app/src/lib/variety-curves.ts</code> ·
+    the SVG writer: <code>app/src/lib/variety-curves-svg.ts</code> ·
+    the guard: <code>tests/js/variety-curves.test.ts</code> ·
+    the spec: <a href="/spec/variety-curves.html">variety-curves spec</a>
+  </p>
+</BaseLayout>
+
+<script>
+  import "../scripts/variety-curves-desk.ts";
+</script>
+
+<style is:global>
+  .variety-lede { max-width: 92ch; line-height: 1.55; margin: 0 0 14px; }
+  .variety-one {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+    align-items: start;
+    margin: 1.2rem 0 1.6rem;
+  }
+  @media (max-width: 940px) { .variety-one { grid-template-columns: 1fr; } }
+  .variety-figure {
+    background: #fff;
+    border: 1px solid #d9d9d9;
+    padding: 8px;
+    min-width: 0;
+  }
+  .variety-figure svg { display: block; width: 100%; height: auto; }
+  .variety-status {
+    margin: 0 0 8px;
+    font: 11.5px/1.45 ui-monospace, Menlo, monospace;
+    color: #222;
+  }
+  .variety-form { min-width: 0; }
+  .variety-fields { display: grid; gap: 10px; }
+  .variety-field { display: grid; gap: 3px; font-size: 0.84rem; font-weight: 600; color: #222; }
+  .variety-field select {
+    width: 100%;
+    padding: 4px 6px;
+    border: 1px solid #cfcfcf;
+    background: #fff;
+    color: #111;
+    font: 13px/1.4 ui-monospace, Menlo, monospace;
+  }
+  .variety-buttons { display: flex; gap: 8px; margin: 12px 0 5px; }
+  .variety-buttons button {
+    padding: 4px 10px;
+    border: 1px solid #111;
+    background: #fff;
+    color: #111;
+    cursor: pointer;
+    font-size: 0.82rem;
+  }
+  .variety-note { max-width: 88ch; font-size: 0.92rem; line-height: 1.6; color: #222; }
+  .variety-form .variety-note { font-size: 0.8rem; line-height: 1.45; color: #444; }
+  .variety-links { margin: 22px 0 0; font: 12px/1.7 ui-monospace, Menlo, monospace; color: #555; }
+</style>
