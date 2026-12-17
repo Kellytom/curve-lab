@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="60b196f17fedd3f4">
+<meta name="spec-source-hash" content="f28e24d662556922">
 <title>SPEC — the vine desk (/vine/)</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -271,7 +271,11 @@ source-text guard in each test checks these files import no vine module.</p>
 <li><strong><code>app/src/lib/chaos.ts</code></strong> — exact rational bifurcation and iterated maps:
   <code>bifurcationAt(lambda)</code>, <code>BIFURCATION_PRESETS</code>, <code>rationalSqrt(a)</code>,
   <code>bifurcationText(lambda)</code>, <code>CHAOS_R_PRESETS</code>, <code>logisticStep(r, x)</code>,
-  <code>exactLogisticOrbit(r, x0, steps)</code>, <code>chaosExperiment(r, steps)</code>, <code>chaosText(r)</code>,
+  <code>logisticFixedPoints(r)</code> (exact fixed points and multipliers, with <code>stable</code> /
+  <code>neutral</code> flags: r = 2 stable, r = 3 neutral at multiplier −1, r = 4 unstable),
+  <code>exactLogisticOrbit(r, x0, steps)</code>, <code>chaosExperiment(r, steps)</code> (exact rational
+  separation, plus labelled sampled-double attractor window and standard Lyapunov
+  exponent <code>λ = (1/N) Σ ln|r(1 − 2xᵢ)|</code>), <code>chaosText(r)</code>,
   <code>rationalSkewMap(r, a, x)</code>, <code>bimodalMap(r, c, d, b, x)</code>,
   <code>intermittencyMap(eps, a, b, x)</code>, <code>torusCircleMap(u, K)</code>,
   <code>shilnikovRational(u)</code>. The three extra rational families are pinned as:

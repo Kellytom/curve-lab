@@ -3,8 +3,10 @@
  *
  * 1. A rational saddle-node bifurcation: fixed points of x ↦ x² + λ solve
  *    x² − x + λ = 0, whose discriminant 1 − 4λ vanishes at λ = 1/4.
- * 2. The logistic map x ↦ r x (1 − x), iterated in exact rational fractions for
- *    the separation readout, with a separately labelled sampled attractor window.
+ * 2. The logistic map x ↦ r x (1 − x): exact rational fixed points and their
+ *    multipliers (stability), exact rational orbit separation, and a separately
+ *    labelled sampled attractor window and Lyapunov exponent (the log makes those
+ *    two measures floating-point samples by nature).
  * 3. Exact rational families beside the logistic map: a skew-denominator map, a
  *    bimodal map, an intermittency normal form, a rational circle map and a
  *    stereographic spiral with an elevated return.
@@ -149,6 +151,28 @@ export const CHAOS_R_PRESETS: ChaosPreset[] = [
 
 export const logisticStep = (r: Qa, x: Qa): Qa => qmul(qmul(r, x), qsub(ONE, x));
 
+export interface LogisticFixedPoint {
+  x: Qa;
+  /** f'(x) = r (1 − 2x), the exact multiplier */
+  multiplier: Qa;
+  stable: boolean;
+  /** |multiplier| = 1: the period-doubling or exchange boundary */
+  neutral: boolean;
+}
+
+/** fixed points of the logistic map and their exact stability multipliers */
+export function logisticFixedPoints(r: Qa): LogisticFixedPoint[] {
+  const classify = (x: Qa, multiplier: Qa): LogisticFixedPoint => {
+    const abs = qAbs(multiplier);
+    const cmp = qCompare(abs, ONE);
+    return { x, multiplier, stable: cmp < 0, neutral: cmp === 0 };
+  };
+  const origin = classify(ZERO, r);
+  if (r.n === 0n) return [origin];
+  // x* = 1 − 1/r has multiplier f'(x*) = r (1 − 2(1 − 1/r)) = 2 − r
+  return [origin, classify(qsub(ONE, qdiv(ONE, r)), qsub(q(2n), r))];
+}
+
 export function exactLogisticOrbit(r: Qa, x0: Qa, steps: number): Qa[] {
   const orbit: Qa[] = [x0];
   let x = x0;
@@ -178,6 +202,9 @@ export interface ChaosReadout {
   growth: Qa;
   grew: boolean;
   attractor: AttractorReadout;
+  /** sampled Lyapunov exponent (natural log base) from the kept double orbit */
+  lyapunov: number;
+  lyapunovLabel: string;
 }
 
 export function chaosExperiment(r: Qa, steps = CHAOS_STEPS): ChaosReadout {
@@ -196,11 +223,17 @@ export function chaosExperiment(r: Qa, steps = CHAOS_STEPS): ChaosReadout {
   for (let i = 0; i < CHAOS_DROP; i++) x = rn * x * (1 - x);
   let min = Infinity;
   let max = -Infinity;
+  let logSum = 0;
   for (let i = 0; i < CHAOS_KEEP; i++) {
+    // standard Lyapunov sum: average ln|f'(x)| = ln|r (1 − 2x)| along the orbit
+    const derivative = Math.abs(rn * (1 - 2 * x));
+    if (derivative > 0) logSum += Math.log(derivative);
+    else logSum = -Infinity;
     x = rn * x * (1 - x);
     if (x < min) min = x;
     if (x > max) max = x;
   }
+  const lyapunov = logSum / CHAOS_KEEP;
   return {
     r,
     steps,
@@ -218,6 +251,8 @@ export function chaosExperiment(r: Qa, steps = CHAOS_STEPS): ChaosReadout {
       samples: CHAOS_KEEP,
       label: `sampled doubles: ${CHAOS_DROP} discarded + ${CHAOS_KEEP} kept steps`,
     },
+    lyapunov,
+    lyapunovLabel: `sampled doubles: λ = (1/${CHAOS_KEEP}) Σ ln|r(1 − 2xᵢ)| after ${CHAOS_DROP} discarded steps`,
   };
 }
 
@@ -228,7 +263,9 @@ export function chaosText(r: Qa): string {
     `r = ${qLabel(r)} · exact orbit from x₀ = ${qLabel(ex.x0)} and twin ${qLabel(ex.twin0)} ` +
     `(initial separation ${qLabel(ex.initialSeparation)}) · after ${ex.steps} exact rational steps ` +
     `separation ${direction} to ${qDecimal(ex.separation, 6)} (×${qDecimal(ex.growth, 4)}) · ` +
-    `attractor window ${ex.attractor.min.toFixed(4)} … ${ex.attractor.max.toFixed(4)} (${ex.attractor.label})`
+    `attractor window ${ex.attractor.min.toFixed(4)} … ${ex.attractor.max.toFixed(4)} (${ex.attractor.label}) · ` +
+    `Lyapunov exponent λ = ${Number.isFinite(ex.lyapunov) ? ex.lyapunov.toFixed(4) : "−∞"} ` +
+    `(${ex.lyapunovLabel})`
   );
 }
 

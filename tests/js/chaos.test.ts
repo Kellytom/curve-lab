@@ -12,6 +12,7 @@ import {
   chaosExperiment,
   exactLogisticOrbit,
   intermittencyMap,
+  logisticFixedPoints,
   logisticStep,
   rationalSkewMap,
   rationalSqrt,
@@ -57,6 +58,27 @@ test("logistic orbit stays exact and the chaos readout separates r = 2 and r = 4
   assert.ok(growth.n > 100n * growth.d);
   assert.match(chaotic.attractor.label, /sampled doubles/);
   for (const preset of CHAOS_R_PRESETS) assert.equal(chaosExperiment(preset.r).steps, 8);
+});
+
+test("logistic fixed points and multipliers follow the standard stability rule", () => {
+  const r2 = logisticFixedPoints(rat(2));
+  assert.equal(r2.length, 2);
+  assert.ok(sameQ(r2[0].x, rat(0)) && sameQ(r2[0].multiplier, rat(2)) && !r2[0].stable);
+  assert.ok(sameQ(r2[1].x, rat(1, 2)) && sameQ(r2[1].multiplier, rat(0)) && r2[1].stable);
+  const r3 = logisticFixedPoints(rat(3));
+  assert.ok(sameQ(r3[1].x, rat(2, 3)) && sameQ(r3[1].multiplier, rat(-1)) && r3[1].neutral);
+  const r4 = logisticFixedPoints(rat(4));
+  assert.ok(sameQ(r4[1].x, rat(3, 4)) && sameQ(r4[1].multiplier, rat(-2)) && !r4[1].stable);
+});
+
+test("the sampled Lyapunov exponent separates stable, periodic and chaotic orbits", () => {
+  const calm = chaosExperiment(rat(2));
+  assert.ok(calm.lyapunov < 0, `r = 2 has a negative exponent (${calm.lyapunov})`);
+  const chaotic = chaosExperiment(rat(4));
+  assert.ok(Math.abs(chaotic.lyapunov - Math.LN2) < 0.05, `r = 4 exponent is ln 2 (${chaotic.lyapunov})`);
+  assert.match(chaotic.lyapunovLabel, /sampled doubles/);
+  const window = chaosExperiment(rat(7, 2));
+  assert.ok(window.lyapunov < 0, `r = 7/2 periodic window is not chaotic (${window.lyapunov})`);
 });
 
 test("rational adversarial maps are exact fractions", () => {

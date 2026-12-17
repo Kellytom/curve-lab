@@ -172,7 +172,11 @@ source-text guard in each test checks these files import no vine module.
 - **`app/src/lib/chaos.ts`** — exact rational bifurcation and iterated maps:
   `bifurcationAt(lambda)`, `BIFURCATION_PRESETS`, `rationalSqrt(a)`,
   `bifurcationText(lambda)`, `CHAOS_R_PRESETS`, `logisticStep(r, x)`,
-  `exactLogisticOrbit(r, x0, steps)`, `chaosExperiment(r, steps)`, `chaosText(r)`,
+  `logisticFixedPoints(r)` (exact fixed points and multipliers, with `stable` /
+  `neutral` flags: r = 2 stable, r = 3 neutral at multiplier −1, r = 4 unstable),
+  `exactLogisticOrbit(r, x0, steps)`, `chaosExperiment(r, steps)` (exact rational
+  separation, plus labelled sampled-double attractor window and standard Lyapunov
+  exponent `λ = (1/N) Σ ln|r(1 − 2xᵢ)|`), `chaosText(r)`,
   `rationalSkewMap(r, a, x)`, `bimodalMap(r, c, d, b, x)`,
   `intermittencyMap(eps, a, b, x)`, `torusCircleMap(u, K)`,
   `shilnikovRational(u)`. The three extra rational families are pinned as:
