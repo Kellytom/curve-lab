@@ -139,16 +139,59 @@ check(
     (await page.locator('#variety-reproduction-figure [data-role="arc"]').count()) === arcTotal,
   "the bottom educational figure reproduces the whole annotated SVG",
 );
+const sectionOrder = await page.evaluate(() => {
+  const studies = document.querySelector(".variety-studies");
+  const rule = document.querySelector(".variety-bottom-rule");
+  const standard = document.querySelector(".variety-standard");
+  if (!studies || !rule || !standard) return null;
+  return {
+    studiesBeforeRule: Boolean(studies.compareDocumentPosition(rule) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ruleBeforeStandard: Boolean(rule.compareDocumentPosition(standard) & Node.DOCUMENT_POSITION_FOLLOWING),
+  };
+});
+check(sectionOrder?.studiesBeforeRule === true, "the variety studies section sits above the horizontal line");
+check(sectionOrder?.ruleBeforeStandard === true, "the standard method images sit below the horizontal line");
+
 const studyCards = page.locator(".variety-study-card");
-check((await studyCards.count()) === 10, "ten method studies are shown");
+check((await studyCards.count()) === 10, "ten method studies are shown above the line");
 for (let i = 0; i < (await studyCards.count()); i++) {
   const card = studyCards.nth(i);
+  const id = (await card.getAttribute("data-study-id")) ?? "";
   const hasSvg = (await card.locator("svg").count()) === 1;
   const hasAngles = (await card.locator('[data-role="arc"]').count()) > 0;
   const hasGeometry = (await card.locator("svg path, svg circle").count()) > 0;
+  const hasVine = (await card.locator('[data-role="study-vine"], [data-role="clean-vine"]').count()) > 0;
+  const hasLeaves = (await card.locator('[data-role="leaves"]').count()) > 0;
   const text = (await card.textContent()) ?? "";
-  check(hasSvg && hasGeometry && !hasAngles, `study ${i + 1} is a clean curve figure`);
+  check(
+    hasSvg && hasGeometry && !hasAngles && hasVine && hasLeaves,
+    `study ${i + 1} above the line is a clean vine figure`,
+  );
   check(/(profile|bifurcation|catastrophe|chaos|shape)/.test(text), `study ${i + 1} names its family`);
+  if (id !== "method-profile") {
+    const guides = card.locator('path[data-role="guide"]');
+    const guideCount = await guides.count();
+    const hidden = await guides.evaluateAll((els) => els.every((el) => el.getAttribute("stroke") === "none"));
+    check(guideCount >= 1 && hidden, `study ${i + 1} keeps its base curve as a hidden guide underneath`);
+  }
+}
+
+const standardCards = page.locator(".variety-standard-card");
+check((await standardCards.count()) === 10, "ten standard method images are copied below the line");
+for (let i = 0; i < (await standardCards.count()); i++) {
+  const card = standardCards.nth(i);
+  const hasSvg = (await card.locator("svg").count()) === 1;
+  const hasGeometry = (await card.locator("svg path, svg circle").count()) > 0;
+  const hasAngles = (await card.locator('[data-role="arc"]').count()) > 0;
+  const text = (await card.textContent()) ?? "";
+  check(
+    hasSvg && hasGeometry && !hasAngles,
+    `standard study ${i + 1} below the line is a clean method figure`,
+  );
+  check(
+    /(profile|bifurcation|catastrophe|chaos|shape)/.test(text),
+    `standard study ${i + 1} names its family`,
+  );
 }
 check(
   ((await page.locator("#variety-status").textContent()) ?? "").includes("frame x [-30, 630]"),

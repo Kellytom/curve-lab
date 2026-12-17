@@ -76,7 +76,7 @@ const render = (): void => {
   const study = studies.get(method);
   if (study) {
     if (figure) {
-      figure.innerHTML = study.svg;
+      figure.innerHTML = study.vineSvg;
       figure.dataset.method = study.preset.id;
     }
     if (status) {

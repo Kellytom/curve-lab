@@ -178,6 +178,36 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
     the spec: <a href="/spec/variety-curves.html">variety-curves spec</a>
   </p>
 
+  <section class="variety-studies" aria-label="Variety studies as vines">
+    <h2>Variety — clean studies by method</h2>
+    <p class="variety-note">
+      Each drawing is a clean monoline vine following that method's hidden base curve.
+      The curve underneath is not drawn: it is the invisible guide, and a chain of exact-rational
+      circular arcs weaves around it, fitted by a smooth cubic Bézier chain with small leaves.
+      The four-phase elevation profile is the first example; the same construction is applied to
+      the logistic bifurcation tree and single-orbit sweep (with their hidden guides rotated
+      -90° so the vines grow upward), the cusp pitchfork slice, fold A2 and projected A3
+      catastrophe surface, the bimodal crisis map, the rational circle map, the Shilnikov
+      rational spiral-loop, and the illustrative U/V/W/M/N shape family. Pastel arcs, centre
+      dots, angle labels and frames are omitted here; sampled methods say so on the figure.
+    </p>
+    <p class="variety-note">
+      Choose any of the ten clean method studies in the <strong>method family — main drawing</strong>
+      selector to show that study's vine as the main clean drawing with its formula and readout;
+      the annotated arc weave returns when the desk curve is selected again.
+    </p>
+    <div class="variety-study-grid">
+      {varietyStudies.map(({ preset, vineSvg }) => (
+        <figure class="variety-study-card" data-study-id={preset.id}>
+          <div class="variety-study-svg" set:html={vineSvg}></div>
+          <figcaption>
+            <strong>{preset.kind}</strong> · {preset.name} — {preset.caption}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
   <hr class="variety-bottom-rule" />
 
   <section class="variety-reproduction" aria-label="Educational annotated figure">
@@ -194,25 +224,15 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
     ></div>
   </section>
 
-  <section class="variety-studies" aria-label="Variety studies">
-    <h2>Variety — clean studies by method</h2>
+  <section class="variety-standard" aria-label="Standard method images">
+    <h2>Standard method images</h2>
     <p class="variety-note">
-      Clean monoline versions generated from the actual methods rather than parameter
-      tweaks of one curve: the four-phase elevation profile, the logistic bifurcation tree
-      and single-orbit sweep, the cusp pitchfork slice, fold A2 and projected A3
-      catastrophe surface, the bimodal crisis map, the rational circle map, the Shilnikov
-      rational spiral-loop, and an elementary U/V/W/M/N shape family. Pastel arcs, centre
-      dots, angle labels and frames are omitted here; sampled methods say so on the
-      figure.
+      The original clean method drawings copied below the line: these are the base figures the
+      vines above follow as hidden guides, drawn plainly as dots, lines and curves.
     </p>
-    <p class="variety-note">
-      Choose any of the ten clean method studies in the <strong>method family — main drawing</strong>
-      selector to show that study as the main clean drawing with its formula and readout; the
-      annotated arc weave returns when the desk curve is selected again.
-    </p>
-    <div class="variety-study-grid">
+    <div class="variety-study-grid variety-standard-grid">
       {varietyStudies.map(({ preset, svg }) => (
-        <figure class="variety-study-card">
+        <figure class="variety-standard-card" data-study-id={preset.id}>
           <div class="variety-study-svg" set:html={svg}></div>
           <figcaption>
             <strong>{preset.kind}</strong> · {preset.name} — {preset.caption}
@@ -316,17 +336,20 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
     margin-top: 14px;
   }
   @media (max-width: 760px) { .variety-study-grid { grid-template-columns: 1fr; } }
-  .variety-study-card {
+  .variety-study-card,
+  .variety-standard-card {
     margin: 0;
     padding: 8px;
     border: 1px solid #d9d9d9;
     background: #fff;
   }
   .variety-study-svg svg { display: block; width: 100%; height: auto; }
-  .variety-study-card figcaption {
+  .variety-study-card figcaption,
+  .variety-standard-card figcaption {
     margin-top: 6px;
     font-size: 0.82rem;
     line-height: 1.4;
     color: #333;
   }
+  .variety-standard { margin: 0 0 2rem; }
 </style>

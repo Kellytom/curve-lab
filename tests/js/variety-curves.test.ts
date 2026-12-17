@@ -360,6 +360,31 @@ test("all ten method studies carry a formula and a readout for the main selector
   assert.match(profile?.preset.readout ?? "", /smooth cubic Bézier spans/);
 });
 
+test("every method study carries a clean vine over its hidden base guide", () => {
+  const studies = buildVarietyStudies();
+  assert.equal(studies.length, 10);
+  for (const study of studies) {
+    const svg = study.vineSvg;
+    assert.match(svg, /<svg /);
+    assert.match(svg, /fill="#ffffff"/);
+    assert.ok(!/data-role="arc"/.test(svg), `${study.preset.id}: vine omits pastel arcs`);
+    assert.ok(!/°<\/text>/.test(svg), `${study.preset.id}: vine omits angle labels`);
+    assert.ok(
+      /data-role="study-vine"|data-role="clean-vine"/.test(svg),
+      `${study.preset.id}: vine draws a clean monoline`,
+    );
+    assert.ok(/data-role="leaves"/.test(svg), `${study.preset.id}: vine carries leaf decorations`);
+    if (study.preset.id !== "method-profile") {
+      assert.match(
+        svg,
+        /stroke="none" data-role="guide"/,
+        `${study.preset.id}: base curve is hidden with stroke none`,
+      );
+    }
+    assert.ok(svg.length < 600000, `${study.preset.id}: vine figure stays lightweight`);
+  }
+});
+
 test("every preset combination keeps the fit within the 2% gate", () => {
   for (const riseSlope of VARIETY_RISE_SLOPES) {
     for (const crestWeight of VARIETY_CREST_WEIGHTS) {

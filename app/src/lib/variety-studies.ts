@@ -28,6 +28,7 @@ import { varietyCurveSvg } from "./variety-curves-svg.ts";
 import { bimodalMap, torusCircleMap } from "./chaos.ts";
 import { q, num, rat, type Qa } from "./exact-rational.ts";
 import { catmullRomD } from "./svg.ts";
+import { studyVineSvg } from "./variety-study-vines.ts";
 
 export type VarietyKind = "profile" | "bifurcation" | "catastrophe" | "chaos" | "shape";
 
@@ -44,7 +45,10 @@ export interface VarietyStudyPreset {
 
 export interface VarietyStudy {
   preset: VarietyStudyPreset;
+  /** standard clean method drawing (copied below the line) */
   svg: string;
+  /** clean vine drawing following the method's hidden base curve (above the line) */
+  vineSvg: string;
 }
 
 export type FitPoint = [number, number];
@@ -111,6 +115,11 @@ const profileStudy = (): VarietyStudy => {
   const curve = buildVarietyCurve(DEFAULT_VARIETY_PARAMS);
   const arcs = buildArcVine(curve, { frame: DEFAULT_FRAME });
   const smooth = smoothBezierFromArcs(arcs, curve.fitted.scale);
+  const svg = varietyCurveSvg(curve, arcs, smooth, {
+    clean: true,
+    title: "Rational elevation profile + arc weave",
+    subtitle: "four-phase rational profile → 36 circle arcs → smooth cubic Bézier chain",
+  });
   return {
     preset: {
       id: "method-profile",
@@ -121,28 +130,48 @@ const profileStudy = (): VarietyStudy => {
         "z(s) = [z_a(1−s)³ + 3w₁c₁s(1−s)² + 3w₂c₂s²(1−s) + z_b s³] / [(1−s)³ + 3w₁s(1−s)² + 3w₂s²(1−s) + s³], c₁ = z_a + m_aΔu/(3w₁), c₂ = z_b − m_bΔu/(3w₂)",
       readout: `${varietyReadout(curve)} · ${arcVineReadout(arcs)} · ${smoothBezierReadout(smooth)}`,
     },
-    svg: varietyCurveSvg(curve, arcs, smooth, {
-      clean: true,
-      title: "Rational elevation profile + arc weave",
-      subtitle: "four-phase rational profile → 36 circle arcs → smooth cubic Bézier chain",
-    }),
+    svg,
+    vineSvg: svg,
   };
 };
 
 /* 2 · logistic bifurcation tree (sampled) */
 const logisticTreeStudy = (): VarietyStudy => {
   const dots: FitPoint[] = [];
+  const branches: FitPoint[][] = Array.from({ length: 12 }, () => []);
   const rMin = 2.5;
   const rMax = 4;
   for (let i = 0; i <= 240; i++) {
     const r = rMin + ((rMax - rMin) * i) / 240;
     let x = 0.35;
     for (let k = 0; k < 70; k++) x = r * x * (1 - x);
+    const xs: number[] = [];
     for (let k = 0; k < 12; k++) {
       dots.push([r, x]);
+      xs.push(x);
       x = r * x * (1 - x);
     }
+    xs.sort((a, b) => a - b);
+    xs.forEach((value, rank) => branches[rank].push([r, value]));
   }
+  const title = "Logistic bifurcation tree · x ↦ r x(1 − x)";
+  const subtitle = "sampled doubles: r 2.5–4, 70 discarded + 12 kept steps; period doubling into chaos";
+  // Rotate the hidden guide -90° on screen so the tree grows upward. Sorted
+  // attractor ranks give the tree's branches; a short moving average removes
+  // finite-sample jitter so the visible vine follows the branches cleanly.
+  const smoothBranch = (branch: FitPoint[]): FitPoint[] =>
+    branch.map((point, index) => {
+      let sum = 0;
+      let count = 0;
+      for (let k = Math.max(0, index - 4); k <= Math.min(branch.length - 1, index + 4); k++) {
+        sum += branch[k][1];
+        count += 1;
+      }
+      return [point[0], sum / count];
+    });
+  const guide = [0, 2, 4, 5, 7, 9, 11].map((rank) =>
+    smoothBranch(branches[rank]).map(([r, x]) => [-x, r] as FitPoint),
+  );
   return {
     preset: {
       id: "method-logistic-tree",
@@ -152,12 +181,8 @@ const logisticTreeStudy = (): VarietyStudy => {
       formula: "x ↦ r x(1 − x), r ∈ [2.5, 4]",
       readout: "sampled doubles: 241 r values, 70 discarded + 12 kept iterates each, 2,892 plotted points",
     },
-    svg: cleanPlotSvg(
-      "Logistic bifurcation tree · x ↦ r x(1 − x)",
-      "sampled doubles: r 2.5–4, 70 discarded + 12 kept steps; period doubling into chaos",
-      [],
-      { dots },
-    ),
+    svg: cleanPlotSvg(title, subtitle, [], { dots }),
+    vineSvg: studyVineSvg(guide, { title, subtitle, arcs: 9 }),
   };
 };
 
@@ -171,6 +196,9 @@ const logisticSweepStudy = (): VarietyStudy => {
     x = r * x * (1 - x);
     pts.push([r, x]);
   }
+  const title = "Logistic single-orbit sweep · r(t), xₙ kept";
+  const subtitle = "sampled doubles: one step per r increment from 2.6 to 4, initial x₀ = 0.2";
+  const guide = [pts.map(([r, value]) => [-value, r] as FitPoint)];
   return {
     preset: {
       id: "method-logistic-sweep",
@@ -180,11 +208,8 @@ const logisticSweepStudy = (): VarietyStudy => {
       formula: "r_n = 2.6 + 1.4 n/520, x_{n+1} = r_n x_n(1 − x_n), x₀ = 0.2",
       readout: "sampled doubles: 521 points, r from 2.6 to 4 in 1/520 steps, x₀ = 0.2 retained across steps",
     },
-    svg: cleanPlotSvg(
-      "Logistic single-orbit sweep · r(t), xₙ kept",
-      "sampled doubles: one step per r increment from 2.6 to 4, initial x₀ = 0.2",
-      [pts],
-    ),
+    svg: cleanPlotSvg(title, subtitle, [pts]),
+    vineSvg: studyVineSvg(guide, { title, subtitle }),
   };
 };
 
@@ -200,6 +225,8 @@ const cuspPitchforkStudy = (): VarietyStudy => {
     lower.push([a, -z]);
     zero.push([a, 0]);
   }
+  const title = "Cusp pitchfork slice · z³ − a z = 0";
+  const subtitle = "three equilibrium branches: z = 0 and z = ±√a (sampled algebraic plot)";
   return {
     preset: {
       id: "method-cusp-pitchfork",
@@ -209,11 +236,8 @@ const cuspPitchforkStudy = (): VarietyStudy => {
       formula: "z³ − a z = 0 ⇒ z = 0 and z = ±√a (a ≥ 0)",
       readout: "81 stations over a ∈ [0, 4] on each of 3 branches (243 plotted points)",
     },
-    svg: cleanPlotSvg(
-      "Cusp pitchfork slice · z³ − a z = 0",
-      "three equilibrium branches: z = 0 and z = ±√a (sampled algebraic plot)",
-      [zero, upper, lower],
-    ),
+    svg: cleanPlotSvg(title, subtitle, [zero, upper, lower]),
+    vineSvg: studyVineSvg([zero, upper, lower], { title, subtitle }),
   };
 };
 
@@ -240,6 +264,8 @@ const cuspSurfaceStudy = (): VarietyStudy => {
     }
     paths.push(pts);
   }
+  const title = "Cusp catastrophe surface A3 · b = z³ − a z";
+  const subtitle = "projected wireframe of the equilibrium sheet (a, z, b); sampled grid curves";
   return {
     preset: {
       id: "method-cusp-surface",
@@ -249,12 +275,8 @@ const cuspSurfaceStudy = (): VarietyStudy => {
       formula: "b = z³ − a z; projection (a, z, b) ↦ (a + 0.52 b, z − 0.34 b)",
       readout: "10 projected grid curves (5 a-slices × 61 + 5 z-slices × 41 = 510 points)",
     },
-    svg: cleanPlotSvg(
-      "Cusp catastrophe surface A3 · b = z³ − a z",
-      "projected wireframe of the equilibrium sheet (a, z, b); sampled grid curves",
-      paths,
-      { strokeWidth: 1.4 },
-    ),
+    svg: cleanPlotSvg(title, subtitle, paths, { strokeWidth: 1.4 }),
+    vineSvg: studyVineSvg(paths, { title, subtitle }),
   };
 };
 
@@ -270,6 +292,9 @@ const bimodalStudy = (): VarietyStudy => {
     const y = bimodalMap(r, c, d, b, x);
     pts.push([num(x), num(y)]);
   }
+  const title = "Bimodal crisis map · rational two-hump map";
+  const subtitle =
+    "f_r(x) = r x(1−x)((x−c)²+d)/(1+b x²) · r=9/2, c=1/2, d=1/4, b=1/5 · sampled exact rational formula";
   return {
     preset: {
       id: "method-bimodal-map",
@@ -279,11 +304,8 @@ const bimodalStudy = (): VarietyStudy => {
       formula: "f_r(x) = r x(1 − x)((x − c)² + d)/(1 + b x²), r = 9/2, c = 1/2, d = 1/4, b = 1/5",
       readout: "201 rational stations x = i/200 evaluated exactly as Qa fractions (sampled drawing)",
     },
-    svg: cleanPlotSvg(
-      "Bimodal crisis map · rational two-hump map",
-      "f_r(x) = r x(1−x)((x−c)²+d)/(1+b x²) · r=9/2, c=1/2, d=1/4, b=1/5 · sampled exact rational formula",
-      [pts],
-    ),
+    svg: cleanPlotSvg(title, subtitle, [pts]),
+    vineSvg: studyVineSvg([pts], { title, subtitle }),
   };
 };
 
@@ -296,6 +318,8 @@ const torusMapStudy = (): VarietyStudy => {
     const v = torusCircleMap(u, K);
     pts.push([num(u), num(v)]);
   }
+  const title = "Rational circle map · torus return curve";
+  const subtitle = "u ↦ u + 1/3 − K u(1−u)(1−2u)/(1+4u(1−u)) · K = 3/2 · sampled rational formula";
   return {
     preset: {
       id: "method-torus-map",
@@ -305,11 +329,8 @@ const torusMapStudy = (): VarietyStudy => {
       formula: "u ↦ u + 1/3 − K u(1 − u)(1 − 2u)/(1 + 4u(1 − u)), K = 3/2",
       readout: "241 rational stations u = i/240 with exact rational images plotted as a sampled drawing",
     },
-    svg: cleanPlotSvg(
-      "Rational circle map · torus return curve",
-      "u ↦ u + 1/3 − K u(1−u)(1−2u)/(1+4u(1−u)) · K = 3/2 · sampled rational formula",
-      [pts],
-    ),
+    svg: cleanPlotSvg(title, subtitle, [pts]),
+    vineSvg: studyVineSvg([pts], { title, subtitle }),
   };
 };
 
@@ -323,6 +344,8 @@ const foldStudy = (): VarietyStudy => {
     upper.push([a, x]);
     lower.push([a, -x]);
   }
+  const title = "Fold catastrophe A2 · x² + a = 0";
+  const subtitle = "two equilibrium branches x = ±√(−a) for a ≤ 0, merging at the fold a = 0";
   return {
     preset: {
       id: "method-fold-a2",
@@ -332,11 +355,8 @@ const foldStudy = (): VarietyStudy => {
       formula: "x² + a = 0 ⇒ x = ±√(−a) (a ≤ 0)",
       readout: "81 stations over a ∈ [−4, 0] on each of 2 branches (162 plotted points), meeting at a = 0",
     },
-    svg: cleanPlotSvg(
-      "Fold catastrophe A2 · x² + a = 0",
-      "two equilibrium branches x = ±√(−a) for a ≤ 0, merging at the fold a = 0",
-      [upper, lower],
-    ),
+    svg: cleanPlotSvg(title, subtitle, [upper, lower]),
+    vineSvg: studyVineSvg([upper, lower], { title, subtitle }),
   };
 };
 
@@ -399,6 +419,9 @@ const shapeFamilyStudy = (): VarietyStudy => {
       [0.6, 1.8],
     ].map((p) => place(centers[4], p as FitPoint)),
   );
+  const title = "Shape family · U · V · W · M · N";
+  const subtitle =
+    "normalized polynomial and line shapes: U = t², W = t⁴ − 3/4 t² + 9/50, M mirror, V and N lines";
   return {
     preset: {
       id: "method-shapes",
@@ -409,12 +432,8 @@ const shapeFamilyStudy = (): VarietyStudy => {
         "U: y = t²; V: two lines; W: y = t⁴ − 3/4 t² + 9/50; M: y = −t⁴ + 3/4 t² + 8/25; N: two uprights + diagonal",
       readout: "8 paths, 173 stations placed at centres −2.2, −1.1, 0, 1.1, 2.2",
     },
-    svg: cleanPlotSvg(
-      "Shape family · U · V · W · M · N",
-      "normalized polynomial and line shapes: U = t², W = t⁴ − 3/4 t² + 9/50, M mirror, V and N lines",
-      paths,
-      { strokeWidth: 1.6 },
-    ),
+    svg: cleanPlotSvg(title, subtitle, paths, { strokeWidth: 1.6 }),
+    vineSvg: studyVineSvg(paths, { title, subtitle }),
   };
 };
 
@@ -438,6 +457,9 @@ const shilnikovStudy = (): VarietyStudy => {
     // oblique projection of the 3D rational spiral-loop into the 2D figure
     pts.push([x + 0.5 * z, y + 0.32 * z]);
   }
+  const title = "Shilnikov rational spiral-loop · 3D projected";
+  const subtitle =
+    "s(u) = k u/(1−u²), R(u) = r₀(1−u)/(1−u+ε), stereographic (x,y) + elevated z(u); projected to 2D";
   return {
     preset: {
       id: "method-shilnikov",
@@ -449,11 +471,8 @@ const shilnikovStudy = (): VarietyStudy => {
       readout:
         "sampled: 361 stations u ∈ [0, 0.93], k = 1.15, r₀ = 120, ε = 0.35, H = 110, p = 2, q = 3; projected (x + 0.5z, y + 0.32z)",
     },
-    svg: cleanPlotSvg(
-      "Shilnikov rational spiral-loop · 3D projected",
-      "s(u) = k u/(1−u²), R(u) = r₀(1−u)/(1−u+ε), stereographic (x,y) + elevated z(u); projected to 2D",
-      [pts],
-    ),
+    svg: cleanPlotSvg(title, subtitle, [pts]),
+    vineSvg: studyVineSvg([pts], { title, subtitle }),
   };
 };
 

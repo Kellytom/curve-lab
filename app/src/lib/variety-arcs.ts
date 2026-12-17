@@ -215,7 +215,7 @@ const centralAngleDegrees = (
 };
 
 /** exact circular arc through three exact rational points */
-function exactArcThrough(a: Vec, b: Vec, c: Vec): CircleArc | null {
+export function exactArcThrough(a: Vec, b: Vec, c: Vec): CircleArc | null {
   const circle = circumcircleExact(a, b, c);
   if (!circle) return null;
   const center = pair(circle.center);
@@ -250,7 +250,7 @@ const RATIONAL_DIRECTIONS = rationalCircleDirections({ maxHypotenuse: 400 }).map
   angleDeg: Math.atan2(num(point.y), num(point.x)) * (180 / Math.PI),
 }));
 
-const nearestRationalDirection = (targetDeg: number): Vec => {
+export const nearestRationalDirection = (targetDeg: number): Vec => {
   let best = RATIONAL_DIRECTIONS[0];
   let bestError = Infinity;
   for (const candidate of RATIONAL_DIRECTIONS) {

@@ -3,7 +3,7 @@
 **Status, 2026-12-16 — FIRST SLICE BUILT with doorway plateau and arc weave.**
 `/variety-curves/` draws a monoline vine made of **exact-rational circular
 arcs** weaving around the invisible fitted cubic Bézier guide, with monoline arc
-branches and no leaves, berries, flowers or spirals. The profile is exact
+branches and small branch-tip leaves (no berries, flowers or spirals). The profile is exact
 rational (four C1 cubic segments) shaped as a doorway/plateau: rise at
 `u1 = 1/8`, long top plateau/rounded crest to `u2 = 5/8`, steep fall to
 `u3 = 7/8`, gentle recovery to 1 (heights `50 → 320 → 70 → 130`). It is fitted
@@ -25,14 +25,17 @@ inside. Each branch root is anchored to the nearest actual main-arc station (not
 the off-vine guide), and a small exact-rational leaf (half length 9, half width
 3, radius 15) decorates each branch tip. On the default this gives 17 branch
 arcs, total 53 arcs; maximum bow 1.69% of the diagonal; the dashed frame is
-drawn. Below the desk a horizontal rule introduces the bottom study sections:
-the complete annotated SVG (all centres and angles) is reproduced for education,
-then ten clean monoline variety studies from actual methods, not parameter
-copies: the four-phase elevation profile; logistic bifurcation tree and
-single-orbit sweep; cusp pitchfork slice; fold A2; projected cusp catastrophe
-surface A3; bimodal crisis map; rational circle map; Shilnikov rational
-spiral-loop; and an elementary U/V/W/M/N shape family. They omit pastel arcs,
-centres, angles, frame and guide; sampled methods say so on the figure. Controls: rise slope
+drawn. Below the desk, the ten clean monoline variety studies sit above the
+horizontal rule, each drawn as a vine following that method's hidden base curve;
+below the rule are the educational annotated SVG (all centres and angles) and the
+ten standard clean method drawings copied as they were. The ten methods are: the
+four-phase elevation profile; logistic bifurcation tree and single-orbit sweep
+(their hidden guides rotated -90° so the vines grow upward); cusp pitchfork
+slice; fold A2; projected cusp catastrophe surface A3; bimodal crisis map;
+rational circle map; Shilnikov rational spiral-loop; and the illustrative
+U/V/W/M/N shape family (base curves showing rising and drop-off shapes). The
+clean figures omit pastel arcs, centres, angles and frames; sampled methods say
+so on the figure. Controls: rise slope
 (600/900/1200/1500), crest weight (1/2, 1, 4, 8), fall slope
 (-400/-800/-1200/-1600), recovery slope (200/400/600/800), defaulting to
 1200/8/-1200/400; every dropdown redraws the arc vine (verified by
@@ -492,8 +495,9 @@ elevation-profile arc weave; the ten remaining options are the clean method
 studies from `buildVarietyStudies()` (`method-profile`, logistic tree, logistic
 sweep, cusp pitchfork, fold A2, cusp surface A3, bimodal crisis map, rational
 circle/torus map, Shilnikov spiral-loop, U/V/W/M/N shapes). Choosing a method
-study replaces the main `#variety-figure` with that study's clean monoline SVG
-(no pastel arcs, centres, angles, frame or guide), sets the status line to its
+study replaces the main `#variety-figure` with that study's clean monoline vine
+SVG (`study.vineSvg`, following its hidden base guide; no pastel arcs, centres,
+angles, frame or visible guide), sets the status line to its
 family, name and caption, and reveals `#variety-method-info` with the study's
 `formula` and `readout`; `#variety-figure` and `#variety-status` carry
 `data-method` equal to the chosen option. Every study preset states both its
@@ -504,6 +508,28 @@ the selector to `desk` and restores the annotated default curve. Guards:
 non-empty formula and readout strings; `app/scripts/check-variety-curves.mjs`
 selects every method option in the browser, checks one clean figure with geometry
 and visible formula/readout panel, and checks reset returns to the desk curve.
+
+## 9.2 · Study vines over hidden base curves (built 2026-12-17)
+
+Every study's standard drawing provides the base curve geometry; for the card
+above the horizontal rule (`study.vineSvg`) that base curve is kept only as an
+invisible guide (`stroke="none"`, `data-role="guide"`), and a clean monoline vine
+is built on top: equal-arc-length stations along each guide path, alternating
+rational circular arcs through a bowed middle point (exact rational circumcircle,
+angles cycling 60–140°), a G1 smooth cubic Bézier chain fitted to those arc
+stations, and small exact-rational leaves at path ends (plus side leaves on
+longer paths when there are at most three paths). The logistic bifurcation tree's
+twelve sorted attractor branches and the single-orbit sweep are rotated -90° on
+screen so the vine grows upward; other guides keep their standard orientation.
+The profile card uses the desk's own exact arc vine. Every card also carries its
+standard clean method drawing (`study.svg`) in the standard section below the
+rule, copied unchanged (dots for the bifurcation tree, plain curves for the
+other methods, and the U/V/W/M/N shapes as illustrative rising/drop shapes).
+`app/src/lib/variety-study-vines.ts` holds the generic guide-to-vine builder.
+Guards: `tests/js/variety-curves.test.ts` requires every `vineSvg` to be clean,
+carry leaves, and keep its base guide hidden with `stroke="none"`;
+`app/scripts/check-variety-curves.mjs` checks the section order (studies above the
+rule, standard copies below), the ten vine cards and the ten standard cards.
 
 ## 10 · Open decisions and CONFIRM list
 
