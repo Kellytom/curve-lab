@@ -6,7 +6,7 @@ files and folders for pruning... push what we have, etc. make sure github is hap
 workflow tracks (`core`/`variety`) with short reading lists capped at 140 lines and checked by
 `scripts/check_repo_status.mjs`; `/focus`, `/fhandon`, `/fstart` read the short opening + track list;
 added the `archive` status and `state/PRUNE-QUESTIONS-int.md` (Q1–Q29, no file moved/deleted); fixed
-the doc/check gate twins; pushed `main` to `origin/main` `24c76368`. Next: operator answers Q1–Q29,
+the doc/check gate twins; pushed `main` to `origin/main` `c6ac1e40`. Next: operator answers Q1–Q29,
 then apply the labels in `repo-status.json` and the track reading lists.
 
 Proves: `node scripts/check_repo_status.mjs` reports 18 areas and 2 tracks; `node --test

@@ -5675,9 +5675,10 @@ tests when a Python module fails. The carried uncommitted working tree files fro
 session (`data/*`, `workbench/curve-notes*`, `state/PONDER-ARCHIVE-int.md`,
 `workbench/ph-nth-sandbox.html`, `opencode/`) were left untouched.
 
-**GitHub:** pushed `main` from `0c99cc79` to `24c76368` (`origin/main` matches HEAD; push
-reported 6 pre-existing Dependabot vulnerabilities on the default branch). No automatic
-CI runs on push; the only workflow is the manual `native` workflow.
+**GitHub:** pushed `main` from `0c99cc79` through `c6ac1e40` (`origin/main` matches HEAD;
+GitHub reports 7 pre-existing Dependabot vulnerabilities in `app/package-lock.json`, one
+critical `cross-spawn`). No automatic CI runs on push; the only workflow is the manual
+`native` workflow.
 
 **Next move:** operator answers the `state/PRUNE-QUESTIONS-int.md` rows (Q1–Q29); then
 apply the chosen active/dormant/archive labels in `repo-status.json` and track lists.
