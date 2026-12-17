@@ -109,15 +109,23 @@ calculations we made".
 - **Where to cut Fig. 19b** — the deferred row below has the measurement; the graph for choosing the
   line is `app/public/fig50c-graph.svg`.
 
-## Deferred — split `scripts/board/data/ornaments-full.json` — 2026-12-16
+## Deferred — investigate retiring `scripts/board/data/ornaments-full.json` — 2026-12-16
 
-A recursive grep over `scripts/` matched this 1.0 MB file and pulled a 142 KB line into the
-conversation, which pushed the request past the model's context limit and forced compaction. The
-file is flagged for non-grepping in `.ignore` (ripgrep skips it), but plain `grep -R` still reads it.
-First step: inspect who reads it (`scripts/board/build-board.mjs` and
-`scripts/board/extract-ornaments.mjs`), and decide whether to split it per section into smaller
-files, store one record per line, or move it out of the greppable tree. Then update both readers and
-the generators; keep the output deterministic and re-run `node scripts/board/build-board.mjs`.
+The operator: "i dont think ornaments full json is actually central to the codebase, since that
+kind of info should be in sqlite."
+
+The file is not central: it is a gitignored derived scrape (45 entries, ~1.0 MB, almost all of it
+embedded SVG) produced by `scripts/board/extract-ornaments.mjs` from the separate `ornaments`
+repository's `ornaments.html` pages. Only `scripts/board/build-board.mjs` reads it, to generate
+`docs/ornament-board.html` and `docs/fleur-studies.html`. There is no ornament table in
+`app/prisma/schema.prisma`; the relevant store for curve records is SQLite.
+
+It is flagged for non-grepping in `.ignore` after a grep hit on its 142 KB line forced compaction;
+plain `grep -R` still reads it. First step: decide whether the board generator should read the
+ornaments source directly or from a database/structured store instead of a local JSON scrape, or
+whether the file just needs one-record-per-line output. Then update the extractor and
+`build-board.mjs`; keep both generated pages byte-stable and re-run
+`node scripts/board/build-board.mjs`.
 
 ## Deferred — Fig. 19b: the cut of Fig. 50c that fits in about 7 spans — 2026-12-09
 
