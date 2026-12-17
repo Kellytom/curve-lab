@@ -1,17 +1,21 @@
 /**
- * app/src/lib/variety-curves-svg.ts — SVG writer for the pastel arc study.
+ * app/src/lib/variety-curves-svg.ts — SVG writer for the variety-curves desk.
  *
- * The fitted cubic Bézier chain is an invisible guide only. Every visible circle
- * arc (main weave and branch arcs) gets its own pastel colour, its circle
- * centre marked with a dot, a thin spoke to its midpoint, and its arc angle in
- * degrees beside the arc. Black guide is not drawn; model +z is up and the one
- * y-flip happens here. Every label sits inside the figure.
+ * Two modes:
+ * - annotated pastel study (default): every visible circle arc has its own
+ *   pastel colour, centre dot, spoke and angle label; the smooth dark-blue cubic
+ *   Bézier chain runs over them; small dark-blue leaves decorate branch ends;
+ *   the frame is dashed.
+ * - clean study (`clean: true`): only the smooth monoline cubic Bézier vine,
+ *   branches and leaves in black on white — no angles, centres, pastel arcs,
+ *   frame or guide. Used for the variety gallery.
  */
 
 import { num } from "./exact-rational.ts";
 import type { VarietyCurve } from "./variety-curves.ts";
 import { buildArcVine, DEFAULT_ARC_WEAVE, type ArcVine, type CircleArc } from "./variety-arcs.ts";
 import { smoothBezierFromArcs, type SmoothArcVine, type SmoothBezierChain } from "./variety-bezier-chain.ts";
+import type { Vec } from "./vine.ts";
 
 const W = 648;
 const H = 432;
@@ -40,6 +44,13 @@ const fmt = (value: number, places = 2): string => {
   return s.replace(/\.?0+$/, "") || "0";
 };
 
+export interface VarietySvgOptions {
+  /** clean monoline study: no pastel arcs, angles, centres, frame or guide */
+  clean?: boolean;
+  title?: string;
+  subtitle?: string;
+}
+
 interface DrawArc {
   arc: CircleArc;
   color: string;
@@ -51,7 +62,9 @@ export function varietyCurveSvg(
   curve: VarietyCurve,
   arcsInput?: ArcVine,
   smoothInput?: SmoothArcVine,
+  options: VarietySvgOptions = {},
 ): string {
+  const clean = options.clean ?? false;
   const { bounds, fitted } = curve;
   const arcs = arcsInput ?? buildArcVine(curve);
   const smooth = smoothInput ?? smoothBezierFromArcs(arcs, fitted.scale);
@@ -76,7 +89,9 @@ export function varietyCurveSvg(
   }
   const allDraw = [...drawMain, ...drawBranches];
 
-  const margin = { left: 58, right: 28, top: 78, bottom: 62 };
+  const margin = clean
+    ? { left: 26, right: 26, top: 58, bottom: 24 }
+    : { left: 58, right: 28, top: 78, bottom: 62 };
   const plotW = W - margin.left - margin.right;
   const plotH = H - margin.top - margin.bottom;
   const baseX = bounds.maxX - bounds.minX || 1;
@@ -85,20 +100,34 @@ export function varietyCurveSvg(
   let maxX = bounds.maxX + baseX * 0.05;
   let minZ = bounds.minZ - baseZ * 0.05;
   let maxZ = bounds.maxZ + baseZ * 0.05;
-  // include arc centres so every centre dot and angle label is inside the frame
   for (const draw of allDraw) {
-    for (const pt of [draw.arc.start, draw.arc.end, draw.arc.center]) {
+    for (const pt of [draw.arc.start, draw.arc.end]) {
       minX = Math.min(minX, pt[0]);
       maxX = Math.max(maxX, pt[0]);
       minZ = Math.min(minZ, pt[1]);
       maxZ = Math.max(maxZ, pt[1]);
     }
+    if (!clean) {
+      minX = Math.min(minX, draw.arc.center[0]);
+      maxX = Math.max(maxX, draw.arc.center[0]);
+      minZ = Math.min(minZ, draw.arc.center[1]);
+      maxZ = Math.max(maxZ, draw.arc.center[1]);
+    }
   }
-  // include the frame rectangle so its bounds are visible
-  minX = Math.min(minX, arcs.frame.minX);
-  maxX = Math.max(maxX, arcs.frame.maxX);
-  minZ = Math.min(minZ, arcs.frame.minZ);
-  maxZ = Math.max(maxZ, arcs.frame.maxZ);
+  for (const leafDeco of arcs.leaves) {
+    const a = [num(leafDeco.base.x), num(leafDeco.base.y)];
+    const b = [num(leafDeco.tip.x), num(leafDeco.tip.y)];
+    minX = Math.min(minX, a[0], b[0]);
+    maxX = Math.max(maxX, a[0], b[0]);
+    minZ = Math.min(minZ, a[1], b[1]);
+    maxZ = Math.max(maxZ, a[1], b[1]);
+  }
+  if (!clean) {
+    minX = Math.min(minX, arcs.frame.minX);
+    maxX = Math.max(maxX, arcs.frame.maxX);
+    minZ = Math.min(minZ, arcs.frame.minZ);
+    maxZ = Math.max(maxZ, arcs.frame.maxZ);
+  }
   const spanX = maxX - minX || 1;
   const spanZ = maxZ - minZ || 1;
   const scale = Math.min(plotW / spanX, plotH / spanZ);
@@ -107,8 +136,55 @@ export function varietyCurveSvg(
   const px = (x: number): number => offsetX + (x - minX) * scale;
   const py = (z: number): number => offsetY + (maxZ - z) * scale;
   const pt = (p: [number, number]): string => `${fmt(px(p[0]))} ${fmt(py(p[1]))}`;
+  const vecPt = (v: Vec): [number, number] => [num(v.x), num(v.y)];
 
-  // invisible guide: the fitted polynomial cubic Bézier chain
+  const smoothPath = (chain: SmoothBezierChain): string => {
+    if (!chain.spans.length) return "";
+    let d = `M${pt(chain.spans[0].p0)}`;
+    for (const span of chain.spans) {
+      d += ` C${pt(span.c1)} ${pt(span.c2)} ${pt(span.p3)}`;
+    }
+    return d;
+  };
+  const smoothMainPath = smoothPath(smooth.main);
+  const smoothBranchPath =
+    smooth.branches
+      .map((branch) => smoothPath(branch))
+      .filter(Boolean)
+      .join(" ") || "M0 0";
+
+  const leafMarkup = (stroke: string, width: number): string => {
+    const paths = arcs.leaves
+      .map((leafDeco) => {
+        const base = leafDeco.base;
+        const tip = leafDeco.tip;
+        const basePt = pt(vecPt(base));
+        const tipPt = pt(vecPt(tip));
+        const r = fmt(num(leafDeco.radius) * scale);
+        const sweeps = leafDeco.arcs.map((arc) => (arc.ccw === 1 ? 0 : 1));
+        return (
+          `M${basePt} A${r} ${r} 0 0 ${sweeps[0]} ${tipPt} ` +
+          `M${basePt} A${r} ${r} 0 0 ${sweeps[1]} ${tipPt}`
+        );
+      })
+      .join(" ");
+    return `<g data-role="leaves" data-leaf-count="${arcs.leaves.length}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths}"/></g>`;
+  };
+
+  if (clean) {
+    const title = options.title ?? "Variety curve study";
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${title}">
+  <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
+  <text x="${margin.left}" y="28" font-family="Georgia, serif" font-size="15" font-weight="600" fill="${INK}">${title}</text>
+  ${options.subtitle ? `<text x="${margin.left}" y="45" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="${MUTED}">${options.subtitle}</text>` : ""}
+  <g data-role="clean-vine" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="${smoothMainPath}" data-role="clean-main"/>
+    <path d="${smoothBranchPath}" data-role="clean-branches"/>
+  </g>
+  ${leafMarkup(INK, 1.6)}
+</svg>`;
+  }
+
   const guidePath = fitted.spans
     .map((span) => {
       const p0 = pt(span.p0);
@@ -122,7 +198,6 @@ export function varietyCurveSvg(
   const arcPath = (arc: CircleArc): string =>
     `M${pt(arc.start)} A${fmt(arc.radius * scale)} ${fmt(arc.radius * scale)} 0 ${arc.large} ${arc.sweep} ${pt(arc.end)}`;
 
-  /** screen-space arc midpoint: rotate the start radius halfway along the sweep */
   const arcMidpoint = (arc: CircleArc): [number, number] => {
     const cx = px(arc.center[0]);
     const cy = py(arc.center[1]);
@@ -157,26 +232,11 @@ export function varietyCurveSvg(
     </g>`;
   };
 
+  const mainMarkup = drawMain.map(arcMarkup).join("\n    ");
+  const branchMarkup = drawBranches.map(arcMarkup).join("\n    ");
   const p = curve.profile.params;
   const axisY = py(minZ + spanZ * 0.02);
   const axisX = px(minX + spanX * 0.01);
-  const mainMarkup = drawMain.map(arcMarkup).join("\n    ");
-  const branchMarkup = drawBranches.map(arcMarkup).join("\n    ");
-
-  const smoothPath = (chain: SmoothBezierChain): string => {
-    if (!chain.spans.length) return "";
-    let d = `M${pt(chain.spans[0].p0)}`;
-    for (const span of chain.spans) {
-      d += ` C${pt(span.c1)} ${pt(span.c2)} ${pt(span.p3)}`;
-    }
-    return d;
-  };
-  const smoothMainPath = smoothPath(smooth.main);
-  const smoothBranchPath =
-    smooth.branches
-      .map((branch) => smoothPath(branch))
-      .filter(Boolean)
-      .join(" ") || "M0 0";
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Fig. V1: pastel circle-arc vine and smooth cubic Bézier chain">
   <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
@@ -200,9 +260,11 @@ export function varietyCurveSvg(
     <path d="${smoothMainPath}" data-role="smooth-main"/>
     <path d="${smoothBranchPath}" data-role="smooth-branches"/>
   </g>
-  <g font-family="ui-monospace, Menlo, monospace" font-size="10" fill="${MUTED}">
-    <text x="${margin.left}" y="${H - 34}">pastel arcs: colour / dot centre / angle° · dark blue: smooth cubic Bézier chain (fit ${smooth.errorPercent.toFixed(2)}%)</text>
-    <text x="${margin.left}" y="${H - 18}">guide invisible (${fitted.spans.length} spans) · ${arcs.arcCount} exact-rational arcs · bow ${arcs.deviationPercent.toFixed(2)}%</text>
+  ${leafMarkup(SMOOTH, 1.8)}
+  <g font-family="ui-monospace, Menlo, monospace" font-size="9.5" fill="${MUTED}">
+    <text x="${margin.left}" y="${H - 38}">pastel arcs: colour / dot centre / angle° · dark blue: smooth cubic chain (fit ${smooth.errorPercent.toFixed(2)}%)</text>
+    <text x="${margin.left}" y="${H - 24}">guide invisible (${fitted.spans.length} spans) · ${arcs.arcCount} exact-rational arcs · bow ${arcs.deviationPercent.toFixed(2)}%</text>
+    <text x="${margin.left}" y="${H - 10}">small leaf at each branch tip · arc centres and angles are educational overlays</text>
   </g>
 </svg>`;
 }

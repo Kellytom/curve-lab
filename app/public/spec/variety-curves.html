@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="7e8e139d17075650">
+<meta name="spec-source-hash" content="e77cbf9e0a72f10b">
 <title>SPEC — the variety-curves desk (/variety-curves/)</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -72,15 +72,16 @@ Bézier chain</strong> is fitted over the arcs: shared arc stations are the knot
 knot takes the normalised sum of incoming and outgoing arc tangents (G1
 smoothness), and each arc interval solves a 2×2 linear least-squares system for
 the two handle lengths. On the default this gives 53 smooth cubic spans (36 main + 17 branch) with maximum arc-fit error 0.28% of the diagonal; the pastel arcs stay visible underneath. Files:
-  <code>app/src/lib/variety-curves.ts</code>, <code>app/src/lib/variety-arcs.ts</code>,
-  <code>app/src/lib/variety-bezier-chain.ts</code>, <code>app/src/lib/variety-curves-svg.ts</code>,
-  <code>app/src/scripts/variety-curves-desk.ts</code>, <code>app/src/pages/variety-curves.astro</code>,
-  <code>tests/js/variety-curves.test.ts</code>, <code>app/scripts/check-variety-curves.mjs</code>. The
-  figure is a pastel study: every circle arc (main and branches) has its own
-  pastel colour, a centre dot, a faint spoke to the arc midpoint, and its angle in
-  degrees beside it; the SVG <code>&lt;title&gt;</code> gives centre coordinates and angle. Operator notes collected; several formulas
-  in the supplied notes were lost in formatting and are marked <strong>CONFIRM</strong> below.
-  Open decisions stay in §10.</p>
+<code>app/src/lib/variety-curves.ts</code>, <code>app/src/lib/variety-arcs.ts</code>,
+<code>app/src/lib/variety-bezier-chain.ts</code>, <code>app/src/lib/variety-studies.ts</code>,
+<code>app/src/lib/variety-curves-svg.ts</code>,
+<code>app/src/scripts/variety-curves-desk.ts</code>, <code>app/src/pages/variety-curves.astro</code>,
+<code>tests/js/variety-curves.test.ts</code>, <code>app/scripts/check-variety-curves.mjs</code>. The
+figure is a pastel study: every circle arc (main and branches) has its own
+pastel colour, a centre dot, a faint spoke to the arc midpoint, and its angle in
+degrees beside it; the SVG <code>&lt;title&gt;</code> gives centre coordinates and angle. Operator notes collected; several formulas
+in the supplied notes were lost in formatting and are marked <strong>CONFIRM</strong> below.
+Open decisions stay in §10.</p>
 <p>The operator's words for this branch:</p>
 <blockquote>
 <p>“An example of the kind of curve i am considering is a vine that is traveling

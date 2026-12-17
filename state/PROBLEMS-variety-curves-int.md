@@ -5,6 +5,19 @@ Fault register for the new `/variety-curves/` desk. The clean spec is
 operator's words, what was wrong, the fix and the guard, goes here. Never put
 faults in the clean spec.
 
+## 3 — Branches were not anchored to the visible vine (2026-12-16)
+
+**Seen:** the operator took a screenshot and saw "the branches are not anchored
+to the vine." **Cause:** branch roots used exact profile stations at fixed `u`,
+while the visible main vine is the arclength-spaced circular-arc weave; those
+points do not match, so the dark-blue chain and pastel arcs passed beside the
+branch roots. **Fix:** each branch now chooses the nearest actual main-arc
+station as its root (exact shared station with the main arcs and smooth cubic
+chain knot), and measures its forward 30–60° divergence from the stem tangent
+at that station. **Guard:** `tests/js/variety-curves.test.ts` checks every
+branch's exact first point equals an actual main-arc station; the smooth chain
+and SVG share the same knots.
+
 ## 2 — Arc sweep flags drew the long way round (2026-12-16)
 
 **Seen:** the operator asked "did you check the result of your new code in variety

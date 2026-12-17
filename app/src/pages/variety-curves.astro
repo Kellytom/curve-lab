@@ -20,6 +20,7 @@ import {
 import { varietyCurveSvg } from "../lib/variety-curves-svg.ts";
 import { buildArcVine, arcVineReadout, DEFAULT_FRAME } from "../lib/variety-arcs.ts";
 import { smoothBezierFromArcs, smoothBezierReadout } from "../lib/variety-bezier-chain.ts";
+import { buildVarietyStudies } from "../lib/variety-studies.ts";
 import { qLabel } from "../lib/exact-rational.ts";
 
 const initialCurve = buildVarietyCurve(DEFAULT_VARIETY_PARAMS);
@@ -27,6 +28,14 @@ const initialArcs = buildArcVine(initialCurve, { frame: DEFAULT_FRAME });
 const initialSmooth = smoothBezierFromArcs(initialArcs, initialCurve.fitted.scale);
 const initialSvg = varietyCurveSvg(initialCurve, initialArcs, initialSmooth);
 const initialReadout = `${varietyReadout(initialCurve)} · ${arcVineReadout(initialArcs)} · ${smoothBezierReadout(initialSmooth)}`;
+const varietyStudies = buildVarietyStudies().map((study) => ({
+  preset: study.preset,
+  svg: varietyCurveSvg(study.curve, study.arcs, study.smooth, {
+    clean: true,
+    title: `${study.preset.kind} · ${study.preset.name}`,
+    subtitle: study.preset.caption,
+  }),
+}));
 
 const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
 ---
@@ -163,6 +172,42 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
     the guard: <code>tests/js/variety-curves.test.ts</code> ·
     the spec: <a href="/spec/variety-curves.html">variety-curves spec</a>
   </p>
+
+  <hr class="variety-bottom-rule" />
+
+  <section class="variety-reproduction" aria-label="Educational annotated figure">
+    <h2>Educational figure — all arc centres and angles</h2>
+    <p class="variety-note">
+      The complete annotated SVG from the desk, reproduced here at the bottom of the page
+      for study: pastel circle arcs, centre dots, angle labels, frame limits, branch leaves
+      and the dark-blue smooth cubic Bézier chain.
+    </p>
+    <div
+      class="variety-repro-figure"
+      id="variety-reproduction-figure"
+      set:html={initialSvg}
+    ></div>
+  </section>
+
+  <section class="variety-studies" aria-label="Variety studies">
+    <h2>Variety — clean studies by family</h2>
+    <p class="variety-note">
+      Clean monoline versions for comparing families: the pastel arc colours, centre dots,
+      angle labels and frame are omitted here; each figure keeps only the smooth cubic
+      Bézier vine, branches and tip leaves. Two studies each show a bifurcating, a
+      catastrophic and a chaotic-like parameter region of the same rational construction.
+    </p>
+    <div class="variety-study-grid">
+      {varietyStudies.map(({ preset, svg }) => (
+        <figure class="variety-study-card">
+          <div class="variety-study-svg" set:html={svg}></div>
+          <figcaption>
+            <strong>{preset.kind}</strong> · {preset.name} — {preset.caption}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
 </BaseLayout>
 
 <script>
@@ -224,4 +269,34 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
   .variety-note { max-width: 88ch; font-size: 0.92rem; line-height: 1.6; color: #222; }
   .variety-form .variety-note { font-size: 0.8rem; line-height: 1.45; color: #444; }
   .variety-links { margin: 22px 0 0; font: 12px/1.7 ui-monospace, Menlo, monospace; color: #555; }
+  .variety-bottom-rule { margin: 2.6rem 0 1.4rem; border: 0; border-top: 1px solid #999; }
+  .variety-reproduction { margin: 0 0 2rem; }
+  .variety-repro-figure {
+    max-width: 900px;
+    background: #fff;
+    border: 1px solid #d9d9d9;
+    padding: 8px;
+  }
+  .variety-repro-figure svg { display: block; width: 100%; height: auto; }
+  .variety-studies { margin: 0 0 2rem; }
+  .variety-study-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 14px;
+  }
+  @media (max-width: 760px) { .variety-study-grid { grid-template-columns: 1fr; } }
+  .variety-study-card {
+    margin: 0;
+    padding: 8px;
+    border: 1px solid #d9d9d9;
+    background: #fff;
+  }
+  .variety-study-svg svg { display: block; width: 100%; height: auto; }
+  .variety-study-card figcaption {
+    margin-top: 6px;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: #333;
+  }
 </style>

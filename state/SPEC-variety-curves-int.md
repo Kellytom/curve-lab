@@ -31,15 +31,16 @@ Bézier chain** is fitted over the arcs: shared arc stations are the knots, each
 knot takes the normalised sum of incoming and outgoing arc tangents (G1
 smoothness), and each arc interval solves a 2×2 linear least-squares system for
 the two handle lengths. On the default this gives 53 smooth cubic spans (36 main + 17 branch) with maximum arc-fit error 0.28% of the diagonal; the pastel arcs stay visible underneath. Files:
-  `app/src/lib/variety-curves.ts`, `app/src/lib/variety-arcs.ts`,
-  `app/src/lib/variety-bezier-chain.ts`, `app/src/lib/variety-curves-svg.ts`,
-  `app/src/scripts/variety-curves-desk.ts`, `app/src/pages/variety-curves.astro`,
-  `tests/js/variety-curves.test.ts`, `app/scripts/check-variety-curves.mjs`. The
-  figure is a pastel study: every circle arc (main and branches) has its own
-  pastel colour, a centre dot, a faint spoke to the arc midpoint, and its angle in
-  degrees beside it; the SVG `<title>` gives centre coordinates and angle. Operator notes collected; several formulas
-  in the supplied notes were lost in formatting and are marked **CONFIRM** below.
-  Open decisions stay in §10.
+`app/src/lib/variety-curves.ts`, `app/src/lib/variety-arcs.ts`,
+`app/src/lib/variety-bezier-chain.ts`, `app/src/lib/variety-studies.ts`,
+`app/src/lib/variety-curves-svg.ts`,
+`app/src/scripts/variety-curves-desk.ts`, `app/src/pages/variety-curves.astro`,
+`tests/js/variety-curves.test.ts`, `app/scripts/check-variety-curves.mjs`. The
+figure is a pastel study: every circle arc (main and branches) has its own
+pastel colour, a centre dot, a faint spoke to the arc midpoint, and its angle in
+degrees beside it; the SVG `<title>` gives centre coordinates and angle. Operator notes collected; several formulas
+in the supplied notes were lost in formatting and are marked **CONFIRM** below.
+Open decisions stay in §10.
 
 The operator's words for this branch:
 

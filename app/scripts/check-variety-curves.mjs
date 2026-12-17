@@ -131,6 +131,25 @@ check(
   "the frame rectangle is drawn",
 );
 check(
+  (await page.locator('#variety-figure [data-role="leaves"]').getAttribute("data-leaf-count")) === "5",
+  "each branch has a leaf decoration",
+);
+check(
+  (await page.locator("#variety-reproduction-figure svg").count()) === 1 &&
+    (await page.locator('#variety-reproduction-figure [data-role="arc"]').count()) === arcTotal,
+  "the bottom educational figure reproduces the whole annotated SVG",
+);
+const studyCards = page.locator(".variety-study-card");
+check((await studyCards.count()) === 6, "six clean variety studies are shown");
+for (let i = 0; i < (await studyCards.count()); i++) {
+  const card = studyCards.nth(i);
+  const hasClean = (await card.locator('[data-role="clean-vine"]').count()) === 1;
+  const hasAngles = (await card.locator('[data-role="arc"]').count()) > 0;
+  const text = (await card.textContent()) ?? "";
+  check(hasClean && !hasAngles, `study ${i + 1} is clean (no angle/pastel overlays)`);
+  check(/(bifurcation|catastrophe|chaos)/.test(text), `study ${i + 1} names its family`);
+}
+check(
   ((await page.locator("#variety-status").textContent()) ?? "").includes("frame x [-30, 630]"),
   "the status readout names the frame limits",
 );

@@ -23,6 +23,7 @@ import {
 import { varietyCurveSvg } from "../../app/src/lib/variety-curves-svg.ts";
 import { arcVineReadout, buildArcVine } from "../../app/src/lib/variety-arcs.ts";
 import { smoothBezierFromArcs, smoothBezierReadout } from "../../app/src/lib/variety-bezier-chain.ts";
+import { buildVarietyStudies } from "../../app/src/lib/variety-studies.ts";
 
 const source = readFileSync(
   fileURLToPath(new URL("../../app/src/lib/variety-curves.ts", import.meta.url)),
@@ -115,9 +116,28 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
   assert.equal(arcs.branches.length, 5, "one arc chain per branch");
   assert.ok(arcs.branches.every((chain) => chain.length >= 2 && chain.length <= 7));
   const widthNum = num(curve.profile.params.width);
-  for (const chain of arcs.branches) {
+  const mainStationsExact = arcs.main.flatMap((arc) => [arc.exact!.start, arc.exact!.end]);
+  assert.equal(arcs.leaves.length, 5, "one leaf decoration at each branch end");
+  for (const leafDeco of arcs.leaves) {
+    assert.ok(sameQ(leafDeco.radius.n, leafDeco.radius.d) || leafDeco.radius.n > 0n);
+    assert.ok(leafDeco.arcs.every((arc) => arc.radius.n > 0n));
+  }
+  for (let b = 0; b < arcs.branches.length; b++) {
+    const chain = arcs.branches[b];
     const first = chain[0];
     assert.ok(first.exact, "branch starts on an exact station");
+    assert.ok(
+      mainStationsExact.some(
+        (station) => sameQ(station.x, first.exact!.start.x) && sameQ(station.y, first.exact!.start.y),
+      ),
+      "branch root is anchored to an actual main-vine station",
+    );
+    const leafDeco = arcs.leaves[b];
+    const last = chain[chain.length - 1];
+    assert.ok(
+      sameQ(leafDeco.base.x, last.exact!.end.x) && sameQ(leafDeco.base.y, last.exact!.end.y),
+      "leaf sits on the branch tip",
+    );
     // compare first branch tangent to the forward profile tangent at its station
     const uFromX = first.start[0] / widthNum;
     const slope = profileSlopeExact(curve.profile, rat(Math.round(uFromX * 10000), 10000));
@@ -219,8 +239,21 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
   }
   assert.equal((svg.match(/data-role="arc"/g) ?? []).length, arcs.arcCount);
   assert.equal((svg.match(/°<\/text>/g) ?? []).length, arcs.arcCount, "every arc has an angle label");
+  assert.match(svg, /data-role="leaves" data-leaf-count="5"/);
+  const cleanSvg = varietyCurveSvg(curve, arcs, smoothBezierFromArcs(arcs, curve.fitted.scale), {
+    clean: true,
+    title: "clean study",
+    subtitle: "no labels",
+  });
+  assert.match(cleanSvg, /data-role="clean-vine"/);
+  assert.match(cleanSvg, /data-role="leaves"/);
+  assert.ok(!/data-role="arc"/.test(cleanSvg), "clean figure omits pastel arc sections");
+  assert.ok(!/°<\/text>/.test(cleanSvg), "clean figure omits angle labels");
+  assert.ok(!/data-role="frame"/.test(cleanSvg), "clean figure omits the frame");
+  assert.ok(!/data-role="guide"/.test(cleanSvg), "clean figure omits the guide");
   assert.ok(/fill="#[0-9a-f]{6}"/.test(svg), "pastel colours are present");
-  assert.ok(!/<ellipse|spiral|leaf|berry/i.test(svg), "no foliage or spirals");
+  assert.ok(!/<ellipse|spiral|berry/i.test(svg), "only the small branch-tip leaves decorate the vine");
+  assert.match(svg, /data-role="leaves" data-leaf-count="5"/);
   assert.match(varietyReadout(curve), /cubic spans/);
   assert.match(varietyReadout(curve), /monoline branches/);
   assert.match(arcVineReadout(arcs), /main circle arcs weaving the guide/);
@@ -266,6 +299,31 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
     "smooth chain uses cubic commands",
   );
   assert.ok(!/ A/.test(smoothMain[1]), "smooth chain carries no circular arc commands");
+});
+
+test("variety studies cover bifurcation, catastrophe and chaos with clean figures", () => {
+  const studies = buildVarietyStudies();
+  assert.equal(studies.length, 6);
+  for (const kind of ["bifurcation", "catastrophe", "chaos"]) {
+    assert.equal(studies.filter((study) => study.preset.kind === kind).length, 2, `two ${kind} studies`);
+  }
+  for (const study of studies) {
+    assert.ok(
+      study.curve.fitted.errorPercent <= 2,
+      `${study.preset.id}: guide fit ${study.curve.fitted.errorPercent.toFixed(2)}% ≤ 2%`,
+    );
+    assert.ok(
+      study.smooth.errorPercent < 1,
+      `${study.preset.id}: smooth fit ${study.smooth.errorPercent.toFixed(2)}% < 1%`,
+    );
+    const svg = varietyCurveSvg(study.curve, study.arcs, study.smooth, {
+      clean: true,
+      title: `${study.preset.kind} · ${study.preset.name}`,
+      subtitle: study.preset.caption,
+    });
+    assert.ok(!/data-role="arc"/.test(svg));
+    assert.ok(!/°<\/text>/.test(svg));
+  }
 });
 
 test("every preset combination keeps the fit within the 2% gate", () => {

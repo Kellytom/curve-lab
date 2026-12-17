@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="bd3009c8cd4cb1b1">
+<meta name="spec-source-hash" content="7c73e331287a88cb">
 <title>PROBLEMS — the variety-curves desk</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -45,6 +45,17 @@
 <code>state/SPEC-variety-curves-int.md</code>; every fault that this desk has, with the
 operator's words, what was wrong, the fix and the guard, goes here. Never put
 faults in the clean spec.</p>
+<h2 id="3-branches-were-not-anchored-to-the-visible-vine-2026-12-16">3 — Branches were not anchored to the visible vine (2026-12-16)</h2>
+<p><strong>Seen:</strong> the operator took a screenshot and saw "the branches are not anchored
+to the vine." <strong>Cause:</strong> branch roots used exact profile stations at fixed <code>u</code>,
+while the visible main vine is the arclength-spaced circular-arc weave; those
+points do not match, so the dark-blue chain and pastel arcs passed beside the
+branch roots. <strong>Fix:</strong> each branch now chooses the nearest actual main-arc
+station as its root (exact shared station with the main arcs and smooth cubic
+chain knot), and measures its forward 30–60° divergence from the stem tangent
+at that station. <strong>Guard:</strong> <code>tests/js/variety-curves.test.ts</code> checks every
+branch's exact first point equals an actual main-arc station; the smooth chain
+and SVG share the same knots.</p>
 <h2 id="2-arc-sweep-flags-drew-the-long-way-round-2026-12-16">2 — Arc sweep flags drew the long way round (2026-12-16)</h2>
 <p><strong>Seen:</strong> the operator asked "did you check the result of your new code in variety
 curves?" The existing check passed because it only tested that the path changed

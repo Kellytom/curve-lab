@@ -21,6 +21,7 @@
 import { q, qadd, qsub, qmul, qdiv, qneg, rat, num, type Qa } from "./exact-rational.ts";
 import {
   arcTurn,
+  leaf,
   TURN,
   vadd,
   vsub,
@@ -29,6 +30,7 @@ import {
   vnorm2,
   vdot,
   type CircleArc as VineCircleArc,
+  type Leaf,
   type TurnName,
   type Vec,
 } from "./vine.ts";
@@ -72,6 +74,8 @@ export interface CircleArc {
 export interface ArcVine {
   main: CircleArc[];
   branches: CircleArc[][];
+  /** small exact-rational leaf decorations at every branch end */
+  leaves: Leaf[];
   /** rectangular frame the branches are confined to */
   frame: FrameLimits;
   /** turn angle of each main arc, measured in degrees (double readout) */
@@ -418,9 +422,28 @@ export function buildArcVine(curve: VarietyCurve, options: ArcWeaveOptions = {})
 
   const frame = opt.frame ?? DEFAULT_FRAME;
   const branches: CircleArc[][] = [];
+  const leaves: Leaf[] = [];
+  const mainStations: Vec[] = [
+    main[0]?.exact?.start ?? profileVec(curve, rat(0)),
+    ...main.map((arc) => arc.exact?.end ?? profileVec(curve, rat(0))),
+  ];
   for (const spec of BRANCH_ARC_SPECS) {
-    let point = profileVec(curve, spec.u);
-    const stemAngle = forwardStemAngle(curve, spec.u);
+    // anchor the branch on the nearest actual main-vine station, not the guide
+    const desired = profileVec(curve, spec.u);
+    let anchor = mainStations[0];
+    let anchorDist = Infinity;
+    for (const station of mainStations) {
+      const dx = num(station.x) - num(desired.x);
+      const dz = num(station.y) - num(desired.y);
+      const dist = Math.hypot(dx, dz);
+      if (dist < anchorDist) {
+        anchor = station;
+        anchorDist = dist;
+      }
+    }
+    let point = anchor;
+    const anchorU = qdiv(anchor.x, curve.profile.params.width);
+    const stemAngle = forwardStemAngle(curve, anchorU);
     let heading = nearestRationalDirection(stemAngle + spec.side * spec.divergenceDegrees);
     const norm = vdot(heading, heading);
     if (norm.n !== norm.d) throw new Error(`branch ${spec.id} heading must be rational unit`);
@@ -465,6 +488,18 @@ export function buildArcVine(curve: VarietyCurve, options: ArcWeaveOptions = {})
       if (turned) break;
     }
     branches.push(chain);
+    if (chain.length) {
+      // small leaf at the branch tip; exact rational arcs, turned to stay in frame
+      const leafLength = rat(18);
+      let axis: Vec = heading;
+      const tipA = vadd(point, vscale(leafLength, axis));
+      const tx = num(tipA.x);
+      const tz = num(tipA.y);
+      if (tx < frame.minX + 1 || tx > frame.maxX - 1 || tz < frame.minZ + 1 || tz > frame.maxZ - 1) {
+        axis = { x: qneg(heading.x), y: qneg(heading.y) };
+      }
+      leaves.push(leaf(point, axis, rat(9), rat(3), spec.id));
+    }
   }
 
   const branchArcCount = branches.reduce((sum, chain) => sum + chain.length, 0);
@@ -472,6 +507,7 @@ export function buildArcVine(curve: VarietyCurve, options: ArcWeaveOptions = {})
   return {
     main,
     branches,
+    leaves,
     frame,
     angles,
     minAngle: angles.length ? Math.min(...angles) : 0,
