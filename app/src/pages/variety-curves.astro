@@ -1,49 +1,33 @@
 ---
-// /variety-curves/ — monoline curves from rational equations.
+// /variety-curves/ — main method curves with outlier sides.
 //
-// First slice: the four-phase exact rational elevation profile z(u) (rise,
-// rounded crest, catastrophe fall, recovery) fitted to cubic Bézier spans
-// within 1–2% of the curve diagonal, with monoline rational branches and no
-// leaves, berries, flowers or spirals. The maths lives in
-// app/src/lib/variety-curves.ts; the SVG writer in variety-curves-svg.ts; the
-// desk wiring in app/src/scripts/variety-curves-desk.ts. This page carries no rules.
+// Each clean method drawing is a main curve at 2 pt with two thin 1 pt outlier
+// curves on either side, derived from the same formula with a small variation.
+// The renderer checks for crossings and shrinks the variation or flags any
+// remaining crossing. The saved vine version of this work lives at /variety-vine/.
+// This page carries no rules.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import {
-  buildVarietyCurve,
-  varietyReadout,
-  DEFAULT_VARIETY_PARAMS,
-  VARIETY_RISE_SLOPES,
-  VARIETY_CREST_WEIGHTS,
-  VARIETY_FALL_SLOPES,
-  VARIETY_RECOVERY_SLOPES,
-} from "../lib/variety-curves.ts";
-import { varietyCurveSvg } from "../lib/variety-curves-svg.ts";
-import { buildArcVine, arcVineReadout, DEFAULT_FRAME } from "../lib/variety-arcs.ts";
-import { smoothBezierFromArcs, smoothBezierReadout } from "../lib/variety-bezier-chain.ts";
 import { buildVarietyStudies } from "../lib/variety-studies.ts";
-import { qLabel } from "../lib/exact-rational.ts";
 
-const initialCurve = buildVarietyCurve(DEFAULT_VARIETY_PARAMS);
-const initialArcs = buildArcVine(initialCurve, { frame: DEFAULT_FRAME });
-const initialSmooth = smoothBezierFromArcs(initialArcs, initialCurve.fitted.scale);
-const initialSvg = varietyCurveSvg(initialCurve, initialArcs, initialSmooth);
-const initialReadout = `${varietyReadout(initialCurve)} · ${arcVineReadout(initialArcs)} · ${smoothBezierReadout(initialSmooth)}`;
-const varietyStudies = buildVarietyStudies();
-
-const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
+const studies = buildVarietyStudies();
+const initial = studies[0];
+const initialReadout = `${initial.preset.kind} · ${initial.preset.name}`;
+const sideNote = (deltaPercent: number, intersections: number): string =>
+  `main curve 2 pt · outlier sides 1 pt (±${deltaPercent.toFixed(1)}%) · ${
+    intersections ? `flagged ${intersections} intersection${intersections === 1 ? "" : "s"}` : "no side/main intersections"
+  }`;
 ---
 
-<BaseLayout title="Variety curves" pageTitle="Variety curves — monoline elevation profile">
-  <h1>Variety curves — monoline elevation profile</h1>
+<BaseLayout title="Variety curves" pageTitle="Variety curves — main curves and outlier sides">
+  <h1>Variety curves — main curves and outlier sides</h1>
 
   <p class="variety-lede">
-    A first slice of the variety-curve desk: a vine-like trim that climbs, rounds over a
-    crest, drops through a catastrophe fall and recovers, formed as one monoline with
-    branches. The profile <code>z(u)</code> is built from four exact rational cubic Bézier
-    segments joined smoothly at rational thresholds. That profile is fitted to polynomial
-    cubic Bézier spans, and those spans are used only as an <strong>invisible guide</strong>:
-    the visible vine is a chain of circular arcs following the guide, with circular-arc
-    branches. No leaves, berries, flowers or spirals yet.
+    Clean monoline method curves drawn as a thicker <strong>main curve at 2 pt</strong> with two
+    thinner <strong>1 pt outlier curves on either side</strong>. The outlier sides are computed from
+    the same formula as the main curve, with a small parameter or coefficient variation so they give
+    a sense of width. The renderer checks every side curve against its main curve and opposite side:
+    it tries the widest variation first, shrinks it until no crossings remain, or marks any remaining
+    intersections with red dots and says so in the figure note.
   </p>
 
   <div class="variety-one">
@@ -51,155 +35,54 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
       <p class="variety-status" id="variety-status" role="status" aria-live="polite">
         {initialReadout}
       </p>
-      <div id="variety-figure" set:html={initialSvg}></div>
-      <div class="variety-method-info" id="variety-method-info" hidden>
-        <p><span class="variety-info-label">formula</span> <code id="variety-formula"></code></p>
-        <p><span class="variety-info-label">readout</span> <span id="variety-readout"></span></p>
+      <div id="variety-figure" data-method={initial.preset.id} set:html={initial.outlierSvg}></div>
+      <div class="variety-method-info" id="variety-method-info" data-method={initial.preset.id}>
+        <p>
+          <span class="variety-info-label">formula</span>
+          <code id="variety-formula">{initial.preset.formula}</code>
+        </p>
+        <p>
+          <span class="variety-info-label">readout</span>
+          <span id="variety-readout">
+            {initial.outlierReadout} · {sideNote(initial.outlierDeltaPercent, initial.outlierIntersections)}
+          </span>
+        </p>
       </div>
     </div>
 
     <form class="variety-form" id="variety-form" aria-label="Variety curve controls">
       <div class="variety-fields">
-        <label class="variety-field">method family — main drawing
+        <label class="variety-field">method family — main curve
           <select id="variety-method">
-            <option value="desk" selected>desk curve — rational elevation profile + arc weave</option>
-            {varietyStudies.map(({ preset }) => (
-              <option value={preset.id}>{preset.kind} · {preset.name}</option>
+            {studies.map(({ preset }, index) => (
+              <option value={preset.id} selected={index === 0}>
+                {preset.kind} · {preset.name}
+              </option>
             ))}
           </select>
         </label>
-        <label class="variety-field">rise slope m<sub>rise</sub>
-          <select id="variety-rise">
-            {VARIETY_RISE_SLOPES.map((value) => (
-              <option value={slopeLabel(value)} selected={value.n === DEFAULT_VARIETY_PARAMS.riseSlope.n && value.d === DEFAULT_VARIETY_PARAMS.riseSlope.d}>{slopeLabel(value)}</option>
-            ))}
-          </select>
-        </label>
-        <label class="variety-field">crest weight w<sub>crest</sub>
-          <select id="variety-crest">
-            {VARIETY_CREST_WEIGHTS.map((value) => (
-              <option value={slopeLabel(value)} selected={value.n === DEFAULT_VARIETY_PARAMS.crestWeight.n && value.d === DEFAULT_VARIETY_PARAMS.crestWeight.d}>{slopeLabel(value)}</option>
-            ))}
-          </select>
-        </label>
-        <label class="variety-field">fall slope m<sub>fall</sub>
-          <select id="variety-fall">
-            {VARIETY_FALL_SLOPES.map((value) => (
-              <option value={slopeLabel(value)} selected={value.n === DEFAULT_VARIETY_PARAMS.fallSlope.n && value.d === DEFAULT_VARIETY_PARAMS.fallSlope.d}>{slopeLabel(value)}</option>
-            ))}
-          </select>
-        </label>
-        <label class="variety-field">recovery slope m<sub>rec</sub>
-          <select id="variety-recovery">
-            {VARIETY_RECOVERY_SLOPES.map((value) => (
-              <option value={slopeLabel(value)} selected={value.n === DEFAULT_VARIETY_PARAMS.recoverySlope.n && value.d === DEFAULT_VARIETY_PARAMS.recoverySlope.d}>{slopeLabel(value)}</option>
-            ))}
-          </select>
-        </label>
+        <p class="variety-note">
+          Choosing a method family shows its main curve with outlier sides as the main drawing,
+          with the study's formula and readout. The saved vine version of the page is at
+          <a href="/variety-vine/">/variety-vine/</a>.
+        </p>
       </div>
-      <fieldset class="variety-frame-fields">
-        <legend>frame limits (branches turn at the edge)</legend>
-        <label class="variety-field">left x min
-          <input id="variety-frame-left" type="range" min="-150" max="300" step="10" value={DEFAULT_FRAME.minX} />
-          <output id="variety-frame-left-out">{DEFAULT_FRAME.minX}</output>
-        </label>
-        <label class="variety-field">right x max
-          <input id="variety-frame-right" type="range" min="300" max="750" step="10" value={DEFAULT_FRAME.maxX} />
-          <output id="variety-frame-right-out">{DEFAULT_FRAME.maxX}</output>
-        </label>
-        <label class="variety-field">bottom z min
-          <input id="variety-frame-bottom" type="range" min="-150" max="250" step="10" value={DEFAULT_FRAME.minZ} />
-          <output id="variety-frame-bottom-out">{DEFAULT_FRAME.minZ}</output>
-        </label>
-        <label class="variety-field">top z max
-          <input id="variety-frame-top" type="range" min="250" max="600" step="10" value={DEFAULT_FRAME.maxZ} />
-          <output id="variety-frame-top-out">{DEFAULT_FRAME.maxZ}</output>
-        </label>
-      </fieldset>
-      <div class="variety-buttons">
-        <button type="button" id="variety-reset">reset to the first curve</button>
-      </div>
-      <p class="variety-note">
-        Thresholds are fixed for this slice: <code>u₁ = 1/8</code>, <code>u₂ = 5/8</code>,
-        <code>u₃ = 7/8</code>. Heights: start 50, plateau 320, trough 70, finish 130 model
-        units. Every slope and weight is an exact rational fraction; the fitted chain is
-        labelled sampled.
-      </p>
     </form>
   </div>
 
-  <h2>What the curve is</h2>
-  <p class="variety-note">
-    The branches diverge forward from the stem by 30–60°, alternate their turn direction
-    for an S-shaped serpentine run, and stay inside the frame rectangle (default
-    <code>x [−30, 630]</code>, <code>z [0, 390]</code>). At a frame edge the branch turns
-    along or back inside the boundary rather than piercing it; the frame sliders adjust
-    those limits live.
-  </p>
-  <p class="variety-note">
-    On a sub-interval <code>[u<sub>a</sub>, u<sub>b</sub>]</code> with
-    <code>Δu = u<sub>b</sub> − u<sub>a</sub></code> and
-    <code>s = (u − u<sub>a</sub>)/Δu</code>, the rational cubic is
-    <code>z(s) = [z<sub>a</sub>(1−s)³ + 3w₁c₁s(1−s)² + 3w₂c₂s²(1−s) + z<sub>b</sub>s³] /
-    [(1−s)³ + 3w₁s(1−s)² + 3w₂s²(1−s) + s³]</code>, with interior control heights
-    <code>c₁ = z<sub>a</sub> + m<sub>a</sub>Δu/(3w₁)</code> and
-    <code>c₂ = z<sub>b</sub> − m<sub>b</sub>Δu/(3w₂)</code>. The rounded crest changes the
-    slope from <code>m<sub>rise</sub></code> to <code>m<sub>fall</sub></code>; the weight
-    sets how broad or crisp the lip is.
-  </p>
-  <p class="variety-note">
-    The exact profile is fitted to polynomial cubic Bézier spans within 2% of the profile
-    bounding-box diagonal; that chain is the invisible guide and is not drawn. The visible
-    vine is a chain of 36 exact-rational circular arcs at rational profile stations, each
-    arc's middle bowed alternately to either side so the vine wraps around the guide and
-    crosses it repeatedly. Arc turn angles are roughly doubled (60–165° measured on the
-    default, declared minimum 60°, target cycle 60/90/120/150°). Branches are monoline
-    exact-rational arcs built with the vine desk's `arcTurn`/`TURN` primitive: each leaves
-    a rational station forward by 30–60° from the stem tangent, snakes as a serpentine S
-    with alternating ±36.87° turns, and is confined to the dashed frame rectangle; when an
-    arc would cross the frame edge the branch takes a turning arc that stays inside instead
-    of crossing. Use the four frame-limit sliders to resize the area and see the branches
-    turn. Choosing a different slope or crest weight rebuilds the guide and the vine.
-  </p>
-  <p class="variety-note">
-    Each pastel arc is drawn with its circle centre marked by a dot, a faint spoke to the arc
-    midpoint, and its angle in degrees beside it; hovering shows the centre coordinates.
-    Because the circular arcs meet with small tangent jumps, a second <strong>dark blue cubic
-    Bézier chain</strong> is fitted over them: it takes the shared arc stations as knots and
-    averaged arc tangents at each knot as G1-smooth directions, then solves a small
-    least-squares system per arc for the two handle lengths.
-  </p>
-
-  <p class="variety-links">
-    the maths: <code>app/src/lib/variety-curves.ts</code> ·
-    the arc vine: <code>app/src/lib/variety-arcs.ts</code> ·
-    the SVG writer: <code>app/src/lib/variety-curves-svg.ts</code> ·
-    the guard: <code>tests/js/variety-curves.test.ts</code> ·
-    the spec: <a href="/spec/variety-curves.html">variety-curves spec</a>
-  </p>
-
-  <section class="variety-studies" aria-label="Variety studies as vines">
+  <section class="variety-studies" aria-label="Variety studies with outlier sides">
     <h2>Variety — clean studies by method</h2>
     <p class="variety-note">
-      Each drawing is a clean monoline vine following that method's hidden base curve.
-      The curve underneath is not drawn: it is the invisible guide, and a chain of exact-rational
-      circular arcs weaves around it, fitted by a smooth cubic Bézier chain with small leaves.
-      The four-phase elevation profile is the first example; the same construction is applied to
-      the logistic bifurcation tree and single-orbit sweep (with their hidden guides rotated
-      -90° so the vines grow upward), the cusp pitchfork slice, fold A2 and projected A3
-      catastrophe surface, the bimodal crisis map, the rational circle map, the Shilnikov
-      rational spiral-loop, and the illustrative U/V/W/M/N shape family. Pastel arcs, centre
-      dots, angle labels and frames are omitted here; sampled methods say so on the figure.
-    </p>
-    <p class="variety-note">
-      Choose any of the ten clean method studies in the <strong>method family — main drawing</strong>
-      selector to show that study's vine as the main clean drawing with its formula and readout;
-      the annotated arc weave returns when the desk curve is selected again.
+      Each drawing is a clean monoline main curve at 2 pt with two 1 pt outlier curves built from the
+      same formula with a small variation. Side curves that would cross the main curve or each other
+      are avoided by reducing the variation, or flagged with red markers if no clear variation remains.
+      These are the main curves; the saved vine version that follows hidden guides lives at
+      <a href="/variety-vine/">/variety-vine/</a>.
     </p>
     <div class="variety-study-grid">
-      {varietyStudies.map(({ preset, vineSvg }) => (
+      {studies.map(({ preset, outlierSvg }) => (
         <figure class="variety-study-card" data-study-id={preset.id}>
-          <div class="variety-study-svg" set:html={vineSvg}></div>
+          <div class="variety-study-svg" set:html={outlierSvg}></div>
           <figcaption>
             <strong>{preset.kind}</strong> · {preset.name} — {preset.caption}
           </figcaption>
@@ -210,30 +93,16 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
 
   <hr class="variety-bottom-rule" />
 
-  <section class="variety-reproduction" aria-label="Educational annotated figure">
-    <h2>Educational figure — all arc centres and angles</h2>
-    <p class="variety-note">
-      The complete annotated SVG from the desk, reproduced here at the bottom of the page
-      for study: pastel circle arcs, centre dots, angle labels, frame limits, branch leaves
-      and the dark-blue smooth cubic Bézier chain.
-    </p>
-    <div
-      class="variety-repro-figure"
-      id="variety-reproduction-figure"
-      set:html={initialSvg}
-    ></div>
-  </section>
-
   <section class="variety-standard" aria-label="Standard method images">
     <h2>Standard method images</h2>
     <p class="variety-note">
-      The original clean method drawings copied below the line: these are the base figures the
-      vines above follow as hidden guides, drawn plainly as dots, lines and curves.
+      The plain base curves copied below the line: the clean method drawings without outlier sides,
+      used as the references for the main curves above.
     </p>
     <div class="variety-study-grid variety-standard-grid">
-      {varietyStudies.map(({ preset, svg }) => (
+      {studies.map(({ preset, plainSvg }) => (
         <figure class="variety-standard-card" data-study-id={preset.id}>
-          <div class="variety-study-svg" set:html={svg}></div>
+          <div class="variety-study-svg" set:html={plainSvg}></div>
           <figcaption>
             <strong>{preset.kind}</strong> · {preset.name} — {preset.caption}
           </figcaption>
@@ -244,7 +113,7 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
 </BaseLayout>
 
 <script>
-  import "../scripts/variety-curves-desk.ts";
+  import "../scripts/variety-main-desk.ts";
 </script>
 
 <style is:global>
@@ -288,16 +157,6 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
   }
   .variety-form { min-width: 0; }
   .variety-fields { display: grid; gap: 10px; }
-  .variety-frame-fields {
-    display: grid;
-    gap: 8px;
-    margin: 14px 0 0;
-    padding: 10px 12px;
-    border: 1px solid #d9d9d9;
-  }
-  .variety-frame-fields legend { font-size: 0.82rem; font-weight: 600; color: #222; padding: 0 4px; }
-  .variety-field input[type="range"] { width: 100%; }
-  .variety-field output { font: 12px/1.3 ui-monospace, Menlo, monospace; }
   .variety-field { display: grid; gap: 3px; font-size: 0.84rem; font-weight: 600; color: #222; }
   .variety-field select {
     width: 100%;
@@ -307,27 +166,9 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
     color: #111;
     font: 13px/1.4 ui-monospace, Menlo, monospace;
   }
-  .variety-buttons { display: flex; gap: 8px; margin: 12px 0 5px; }
-  .variety-buttons button {
-    padding: 4px 10px;
-    border: 1px solid #111;
-    background: #fff;
-    color: #111;
-    cursor: pointer;
-    font-size: 0.82rem;
-  }
   .variety-note { max-width: 88ch; font-size: 0.92rem; line-height: 1.6; color: #222; }
   .variety-form .variety-note { font-size: 0.8rem; line-height: 1.45; color: #444; }
-  .variety-links { margin: 22px 0 0; font: 12px/1.7 ui-monospace, Menlo, monospace; color: #555; }
   .variety-bottom-rule { margin: 2.6rem 0 1.4rem; border: 0; border-top: 1px solid #999; }
-  .variety-reproduction { margin: 0 0 2rem; }
-  .variety-repro-figure {
-    max-width: 900px;
-    background: #fff;
-    border: 1px solid #d9d9d9;
-    padding: 8px;
-  }
-  .variety-repro-figure svg { display: block; width: 100%; height: auto; }
   .variety-studies { margin: 0 0 2rem; }
   .variety-study-grid {
     display: grid;

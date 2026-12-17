@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="spec-source-hash" content="67f3740c8c7d204b">
+<title>PROBLEMS — the variety-vine page</title>
+<link rel="stylesheet" href="/vendor/pico.min.css">
+<link rel="stylesheet" href="/vendor/curve-lab-theme.css">
+<link rel="stylesheet" href="/vendor/app-shell.css">
+<style>
+  body { background: #fffdf7; color: #3b2d1c; }
+  h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  h2 { font-size: 1.1rem; margin-top: 30px; border-bottom: 1px solid #e6dcc6; padding-bottom: 4px; }
+  p, li { line-height: 1.6; }
+  code { font: 12.5px/1.5 ui-monospace, Menlo, monospace; background: #f7f1e3; padding: 1px 5px; border-radius: 2px; }
+  table { font: 12.5px/1.5 ui-monospace, Menlo, monospace; border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid #efe4c9; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { color: #8c6a21; font-weight: 400; }
+  blockquote { border-left: 3px solid #c9a441; margin-left: 0; padding-left: 14px; color: #5a4a32; }
+  .note { margin-top: 34px; padding-top: 12px; border-top: 1px solid #efe4c9; font-size: 12px; color: #8a7a5e; }
+  li input[type="checkbox"] { margin-right: 0.5rem; }
+  li:has(> input[type="checkbox"]) { list-style: none; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">skip to the content</a>
+<header class="site-header">
+  <div class="title-row">
+    <a class="brand" href="/">curve-lab</a>
+    <span class="draft">draft A</span>
+    <span class="page-title">this page is <strong>PROBLEMS — the variety-vine page</strong></span>
+  </div>
+  <div class="options">
+    <span class="type-size" role="group" aria-label="Type size">
+      <button type="button" data-type-step="-1" aria-label="smaller type">A−</button>
+      <button type="button" data-type-reset data-type-readout title="reset the type to 100%">100%</button>
+      <button type="button" data-type-step="1" aria-label="larger type">A+</button>
+    </span>
+  </div>
+</header>
+<main id="main">
+<h1 id="problems-the-variety-vine-page">PROBLEMS — the variety-vine page</h1>
+<p>This page preserves the earlier <code>/variety-curves/</code> vine slice. Its pre-split
+faults are recorded in <code>state/PROBLEMS-variety-curves-int.md</code>:</p>
+<ol>
+<li>dropdown slopes barely changed the drawing / visible line was cubic, not arcs;</li>
+<li>arc sweep flags drew the long way round;</li>
+<li>branches were not anchored to the visible vine.</li>
+</ol>
+<p>No new fault has been recorded on <code>/variety-vine/</code> since it was saved on
+2026-12-17.</p>
+<p class="note">Generated from <code>state/PROBLEMS-variety-vine-int.md</code> by <code>scripts/spec_page.py</code>. Edit the markdown, not this page.</p>
+</main>
+<script>
+  (function () {
+    var steps = [0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2];
+    var key = "curve-lab:type-scale";
+    function read() { try { var v = Number(localStorage.getItem(key)); return Number.isFinite(v) && v >= 0.5 && v <= 2.5 ? v : 1; } catch (e) { return 1; } }
+    function apply(s) {
+      document.documentElement.style.setProperty("--type-scale", String(s));
+      for (var el of document.querySelectorAll("[data-type-readout]")) el.textContent = Math.round(s * 100) + "%";
+      try { localStorage.setItem(key, String(s)); } catch (e) {}
+    }
+    var scale = read(); apply(scale);
+    for (var b of document.querySelectorAll("[data-type-step]")) b.addEventListener("click", function () {
+      var dir = Number(this.dataset.typeStep) || 1;
+      var list = dir > 0 ? steps : steps.slice().reverse();
+      var found = list.find(function (v) { return dir > 0 ? v > scale + 0.001 : v < scale - 0.001; });
+      if (found) { scale = found; apply(scale); }
+    });
+    for (var r of document.querySelectorAll("[data-type-reset]")) r.addEventListener("click", function () { scale = 1; apply(scale); });
+  })();
+</script>
+</body>
+</html>

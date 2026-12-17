@@ -1,7 +1,15 @@
-# SPEC — the variety-curves desk (`/variety-curves/`)
+# SPEC — the variety-curves desk and its saved vine page
+
+**Status, 2026-12-17 — route split.** `/variety-vine/` preserves the vine desk
+(`app/src/pages/variety-vine.astro`, same arm weave, controls, study vines above
+the line and standard images below). `/variety-curves/` is now the main-curve
+page: ten clean method curves drawn with a **2 pt main curve and two 1 pt
+formula-varied outlier sides**, intersection-checked, with the standard plain
+curves below the line. See §9.3 for both routes and the outlier rules; the
+history of the original vine slice remains below.
 
 **Status, 2026-12-16 — FIRST SLICE BUILT with doorway plateau and arc weave.**
-`/variety-curves/` draws a monoline vine made of **exact-rational circular
+`/variety-curves/` drew a monoline vine (now saved at `/variety-vine/`) made of **exact-rational circular
 arcs** weaving around the invisible fitted cubic Bézier guide, with monoline arc
 branches and small branch-tip leaves (no berries, flowers or spirals). The profile is exact
 rational (four C1 cubic segments) shaped as a doorway/plateau: rise at
@@ -530,6 +538,54 @@ Guards: `tests/js/variety-curves.test.ts` requires every `vineSvg` to be clean,
 carry leaves, and keep its base guide hidden with `stroke="none"`;
 `app/scripts/check-variety-curves.mjs` checks the section order (studies above the
 rule, standard copies below), the ten vine cards and the ten standard cards.
+
+## 9.3 · Main curves with outlier sides, and the saved vine route (built 2026-12-17)
+
+**Two routes.** `/variety-vine/` (`app/src/pages/variety-vine.astro`, checked by
+`app/scripts/check-variety-vine.mjs`) preserves the current vine desk: annotated
+arc weave with frame/slope/crest controls, study vines above the line, standard
+method images below the rule, and the ten-card selector. Its own clean spec is
+`state/SPEC-variety-vine-int.md`.
+
+**`/variety-curves/` is now the main-curve page**
+(`app/src/pages/variety-curves.astro`, wired by
+`app/src/scripts/variety-main-desk.ts`). It contains no vine drawing, no arc
+weave reproduction, and no frame/slope desk controls. Its top panel selects one
+of the ten studies (`#variety-method`, default `method-profile`) and shows that
+study's `outlierSvg` in `#variety-figure`, the status line `#variety-status`,
+the study formula in `#variety-formula` and its readout plus outlier note in
+`#variety-readout`. Above the horizontal rule, the section **Variety — clean
+studies by method** carries ten `.variety-study-card`s using `outlierSvg`;
+below the rule, **Standard method images** carries ten `.variety-standard-card`s
+using `plainSvg` (the plain base curve: for the profile the rational profile
+curve, for the other nine the standard clean method drawing).
+
+**Outlier rule.** `app/src/lib/variety-outlier-svg.ts` builds each outlier
+drawing from a per-method `variants(delta)` function in
+`app/src/lib/variety-studies.ts`. The main curve is stroked at 2 pt
+(`data-role="main-curve"`); the plus and minus outlier curves are stroked at
+1 pt (`data-role="outlier-curve"`). Each side curve is the same method formula
+with a small parameter/coefficient variation: profile scales its heights and
+slopes; logistic tree and orbit sweep scale the attractor/orbit amplitude;
+pitchfork varies the root scale plus height offset; fold varies root scale plus
+horizontal offset; cusp surface shifts the sheet term `b`; bimodal map varies
+`r` plus a small vertical bias; torus map shifts the rational phase `1/3`;
+Shilnikov varies the radial envelope `r₀`; U/V/W/M/N shapes vary their local
+scale or offset. The writer tries `delta = 5%`, then narrower steps to `0.3%`,
+counting intersections between main and plus, main and minus, and plus and minus
+on each corresponding path (polyline segment intersections; shared endpoints
+count). It keeps the widest crossing-free variation. If none is clear, it keeps
+the one with the fewest crossings and flags every point with a red
+`data-role="intersection"` dot, `data-flagged="true"`, `data-intersections` and
+a note in the figure. On 2026-12-17 all ten studies are clear at the widest
+`±5%` variation with **0 intersections**. The figure note always states
+`main curve 2 pt · outlier sides 1 pt (±X%) · no side/main intersections` or
+`flagged N intersection(s)`. Guards: `tests/js/variety-curves.test.ts` checks
+line weights, side counts, the hidden absence of vines in plain/outlier images,
+and both the crossing-flag and variation-shrink paths of the detector;
+`app/scripts/check-variety-curves.mjs` checks the selector, all ten cards, the
+standard cards, section order, and that every flagged marker count matches the
+recorded count.
 
 ## 10 · Open decisions and CONFIRM list
 

@@ -68,6 +68,8 @@ const ALL_ROUTES = [
   "/euler-log-chains/",
   "/zeta-spiral/",
   "/vine/",
+  "/variety-curves/",
+  "/variety-vine/",
 ];
 
 // Only the pages you name, or a short list for the loop; with no argument, every page.

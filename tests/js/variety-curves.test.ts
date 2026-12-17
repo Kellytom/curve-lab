@@ -24,6 +24,11 @@ import { varietyCurveSvg } from "../../app/src/lib/variety-curves-svg.ts";
 import { arcVineReadout, buildArcVine } from "../../app/src/lib/variety-arcs.ts";
 import { smoothBezierFromArcs, smoothBezierReadout } from "../../app/src/lib/variety-bezier-chain.ts";
 import { buildVarietyStudies } from "../../app/src/lib/variety-studies.ts";
+import {
+  buildOutlierStudySvg,
+  countBandIntersections,
+  segmentIntersection,
+} from "../../app/src/lib/variety-outlier-svg.ts";
 
 const source = readFileSync(
   fileURLToPath(new URL("../../app/src/lib/variety-curves.ts", import.meta.url)),
@@ -383,6 +388,98 @@ test("every method study carries a clean vine over its hidden base guide", () =>
     }
     assert.ok(svg.length < 600000, `${study.preset.id}: vine figure stays lightweight`);
   }
+});
+
+test("every method study draws a 2 pt main curve with 1 pt formula outlier sides and no crossings", () => {
+  const studies = buildVarietyStudies();
+  assert.equal(studies.length, 10);
+  for (const study of studies) {
+    const svg = study.outlierSvg;
+    assert.match(svg, /data-role="outlier-figure"/);
+    const mainCount = (svg.match(/data-role="main-curve"/g) ?? []).length;
+    const sideCount = (svg.match(/data-role="outlier-curve"/g) ?? []).length;
+    assert.ok(mainCount >= 1, `${study.preset.id}: draws a main curve`);
+    assert.ok(sideCount >= mainCount * 2, `${study.preset.id}: draws two outlier sides per main curve`);
+    assert.match(
+      svg,
+      /stroke-width="2"[^>]*data-role="main-curve"|data-role="main-curve"[^>]*stroke-width="2"/,
+    );
+    assert.match(svg, /data-role="outlier-curve"/);
+    assert.ok(
+      (svg.match(/stroke-width="1"[^>]*data-role="outlier-curve"/g) ?? []).length === sideCount,
+      `${study.preset.id}: outlier sides are 1 pt`,
+    );
+    assert.ok(
+      (svg.match(/stroke-width="2"[^>]*data-role="main-curve"/g) ?? []).length === mainCount,
+      `${study.preset.id}: main curve is 2 pt`,
+    );
+    assert.match(svg, /data-intersections="0"/, `${study.preset.id}: no unflagged crossings`);
+    assert.match(svg, /data-flagged="false"/, `${study.preset.id}: no intersection flags`);
+    assert.ok(!/data-role="intersection"/.test(svg), `${study.preset.id}: no red marker when clear`);
+    assert.ok(study.outlierDeltaPercent > 0, `${study.preset.id}: a visible variation is kept`);
+    assert.match(study.plainSvg, /<svg /);
+    assert.ok(
+      !/data-role="vine-arcs"|data-role="clean-vine"/.test(study.plainSvg),
+      `${study.preset.id}: plain image has no vine`,
+    );
+    assert.ok(study.outlierSvg.length < 400000, `${study.preset.id}: outlier figure stays lightweight`);
+  }
+});
+
+test("outlier intersection checks flag a crossing and shrink variation to avoid one", () => {
+  const a: [number, number] = [0, 0];
+  const b: [number, number] = [1, 0];
+  const c: [number, number] = [0.5, -1];
+  const d: [number, number] = [0.5, 1];
+  assert.ok(segmentIntersection(a, b, c, d), "crossing segments intersect");
+  const crossingVariants = () => ({
+    main: [[a, b] as [number, number][]],
+    plus: [[c, d] as [number, number][]],
+    minus: [
+      [
+        [0, -2],
+        [1, -2],
+      ] as [number, number][],
+    ],
+  });
+  assert.equal(countBandIntersections(crossingVariants()).count, 1);
+  const flagged = buildOutlierStudySvg(crossingVariants, {
+    title: "crossing test",
+    subtitle: "one flagged crossing",
+    deltas: [0.05],
+  });
+  assert.equal(flagged.flagged, true);
+  assert.equal(flagged.intersections, 1);
+  assert.match(flagged.svg, /data-flagged="true"/);
+  assert.match(flagged.svg, /data-role="intersection"/);
+
+  const safeVariants = (delta: number) => {
+    const y = delta >= 0.04 ? 0 : -0.1;
+    return {
+      main: [[a, b] as [number, number][]],
+      plus: [
+        [
+          [0.5, y - 1],
+          [0.5, y + 0.01],
+        ] as [number, number][],
+      ],
+      minus: [
+        [
+          [0, -2],
+          [1, -2],
+        ] as [number, number][],
+      ],
+    };
+  };
+  const avoided = buildOutlierStudySvg(safeVariants, {
+    title: "avoidance test",
+    subtitle: "shrinks the variation",
+    deltas: [0.05, 0.03],
+  });
+  assert.equal(avoided.flagged, false);
+  assert.equal(avoided.intersections, 0);
+  assert.equal(avoided.delta, 0.03);
+  assert.match(avoided.svg, /data-intersections="0"/);
 });
 
 test("every preset combination keeps the fit within the 2% gate", () => {
