@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="f28e24d662556922">
+<meta name="spec-source-hash" content="25a7a967aa067897">
 <title>SPEC — the vine desk (/vine/)</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -165,6 +165,10 @@ random-number generator.</p>
 <tr>
 <td><code>app/src/lib/collision.ts</code></td>
 <td>standalone circle-arc/disk clearance, exact incidence (<code>intersects</code>) and sampled <code>fieldCoverage</code>; no vine imports</td>
+</tr>
+<tr>
+<td><code>app/src/lib/exact-sampling.ts</code></td>
+<td>reusable exact rational circle directions from coprime (p,q), Halton with distinct prime per dimension, SplitMix64 integer stream; no vine imports</td>
 </tr>
 <tr>
 <td><code>app/src/scripts/vine-desk.ts</code></td>

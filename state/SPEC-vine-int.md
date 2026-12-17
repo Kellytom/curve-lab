@@ -90,6 +90,7 @@ random-number generator.
 | `app/src/lib/catastrophe.ts`            | standalone pre-solved cusp manifold, cusp discriminant/regime and potential SVG; no vine imports                                                     |
 | `app/src/lib/mobius.ts`                 | standalone exact Gaussian-rational Möbius point/arc/disk map and generic presets; no vine imports                                                    |
 | `app/src/lib/collision.ts`              | standalone circle-arc/disk clearance, exact incidence (`intersects`) and sampled `fieldCoverage`; no vine imports                                    |
+| `app/src/lib/exact-sampling.ts`         | reusable exact rational circle directions from coprime (p,q), Halton with distinct prime per dimension, SplitMix64 integer stream; no vine imports   |
 | `app/src/scripts/vine-desk.ts`          | desk wiring, localStorage, JSON save/load, previous/next variants                                                                                    |
 | `app/src/scripts/vine-theory.ts`        | controls for the theory section                                                                                                                      |
 | `app/src/components/VineHarmony.astro`  | harmony/variety algorithm, branch recipe table, Born weights, H1/Q1                                                                                  |
