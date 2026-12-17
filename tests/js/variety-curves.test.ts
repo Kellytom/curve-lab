@@ -301,29 +301,30 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
   assert.ok(!/ A/.test(smoothMain[1]), "smooth chain carries no circular arc commands");
 });
 
-test("variety studies cover bifurcation, catastrophe and chaos with clean figures", () => {
+test("variety studies use distinct actual methods across families", () => {
   const studies = buildVarietyStudies();
-  assert.equal(studies.length, 6);
+  assert.equal(studies.length, 10);
+  const ids = new Set(studies.map((study) => study.preset.id));
+  assert.equal(ids.size, 10, "each method study is distinct");
   for (const kind of ["bifurcation", "catastrophe", "chaos"]) {
-    assert.equal(studies.filter((study) => study.preset.kind === kind).length, 2, `two ${kind} studies`);
+    assert.ok(
+      studies.filter((study) => study.preset.kind === kind).length >= 2,
+      `at least two ${kind} studies`,
+    );
   }
+  assert.equal(studies.filter((study) => study.preset.kind === "profile").length, 1);
   for (const study of studies) {
-    assert.ok(
-      study.curve.fitted.errorPercent <= 2,
-      `${study.preset.id}: guide fit ${study.curve.fitted.errorPercent.toFixed(2)}% ≤ 2%`,
-    );
-    assert.ok(
-      study.smooth.errorPercent < 1,
-      `${study.preset.id}: smooth fit ${study.smooth.errorPercent.toFixed(2)}% < 1%`,
-    );
-    const svg = varietyCurveSvg(study.curve, study.arcs, study.smooth, {
-      clean: true,
-      title: `${study.preset.kind} · ${study.preset.name}`,
-      subtitle: study.preset.caption,
-    });
-    assert.ok(!/data-role="arc"/.test(svg));
-    assert.ok(!/°<\/text>/.test(svg));
+    const svg = study.svg;
+    assert.match(svg, /<svg /);
+    assert.match(svg, /fill="#ffffff"/);
+    assert.ok(!/data-role="arc"/.test(svg), `${study.preset.id}: clean (no pastel arcs)`);
+    assert.ok(!/°<\/text>/.test(svg), `${study.preset.id}: clean (no angle labels)`);
+    assert.ok(/<path |<circle /.test(svg), `${study.preset.id}: draws actual curve geometry`);
+    assert.ok(svg.length < 400000, `${study.preset.id}: figure stays lightweight`);
   }
+  assert.ok(studies.some((study) => study.svg.includes("Logistic bifurcation tree")));
+  assert.ok(studies.some((study) => study.svg.includes("Cusp catastrophe surface")));
+  assert.ok(studies.some((study) => study.svg.includes("Shilnikov")));
 });
 
 test("every preset combination keeps the fit within the 2% gate", () => {

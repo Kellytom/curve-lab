@@ -28,14 +28,7 @@ const initialArcs = buildArcVine(initialCurve, { frame: DEFAULT_FRAME });
 const initialSmooth = smoothBezierFromArcs(initialArcs, initialCurve.fitted.scale);
 const initialSvg = varietyCurveSvg(initialCurve, initialArcs, initialSmooth);
 const initialReadout = `${varietyReadout(initialCurve)} · ${arcVineReadout(initialArcs)} · ${smoothBezierReadout(initialSmooth)}`;
-const varietyStudies = buildVarietyStudies().map((study) => ({
-  preset: study.preset,
-  svg: varietyCurveSvg(study.curve, study.arcs, study.smooth, {
-    clean: true,
-    title: `${study.preset.kind} · ${study.preset.name}`,
-    subtitle: study.preset.caption,
-  }),
-}));
+const varietyStudies = buildVarietyStudies();
 
 const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
 ---
@@ -190,12 +183,15 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
   </section>
 
   <section class="variety-studies" aria-label="Variety studies">
-    <h2>Variety — clean studies by family</h2>
+    <h2>Variety — clean studies by method</h2>
     <p class="variety-note">
-      Clean monoline versions for comparing families: the pastel arc colours, centre dots,
-      angle labels and frame are omitted here; each figure keeps only the smooth cubic
-      Bézier vine, branches and tip leaves. Two studies each show a bifurcating, a
-      catastrophic and a chaotic-like parameter region of the same rational construction.
+      Clean monoline versions generated from the actual methods rather than parameter
+      tweaks of one curve: the four-phase elevation profile, the logistic bifurcation tree
+      and single-orbit sweep, the cusp pitchfork slice, fold A2 and projected A3
+      catastrophe surface, the bimodal crisis map, the rational circle map, the Shilnikov
+      rational spiral-loop, and an elementary U/V/W/M/N shape family. Pastel arcs, centre
+      dots, angle labels and frames are omitted here; sampled methods say so on the
+      figure.
     </p>
     <div class="variety-study-grid">
       {varietyStudies.map(({ preset, svg }) => (

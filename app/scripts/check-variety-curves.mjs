@@ -140,14 +140,15 @@ check(
   "the bottom educational figure reproduces the whole annotated SVG",
 );
 const studyCards = page.locator(".variety-study-card");
-check((await studyCards.count()) === 6, "six clean variety studies are shown");
+check((await studyCards.count()) === 10, "ten method studies are shown");
 for (let i = 0; i < (await studyCards.count()); i++) {
   const card = studyCards.nth(i);
-  const hasClean = (await card.locator('[data-role="clean-vine"]').count()) === 1;
+  const hasSvg = (await card.locator("svg").count()) === 1;
   const hasAngles = (await card.locator('[data-role="arc"]').count()) > 0;
+  const hasGeometry = (await card.locator("svg path, svg circle").count()) > 0;
   const text = (await card.textContent()) ?? "";
-  check(hasClean && !hasAngles, `study ${i + 1} is clean (no angle/pastel overlays)`);
-  check(/(bifurcation|catastrophe|chaos)/.test(text), `study ${i + 1} names its family`);
+  check(hasSvg && hasGeometry && !hasAngles, `study ${i + 1} is a clean curve figure`);
+  check(/(profile|bifurcation|catastrophe|chaos|shape)/.test(text), `study ${i + 1} names its family`);
 }
 check(
   ((await page.locator("#variety-status").textContent()) ?? "").includes("frame x [-30, 630]"),

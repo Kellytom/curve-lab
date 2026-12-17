@@ -27,9 +27,12 @@ the off-vine guide), and a small exact-rational leaf (half length 9, half width
 arcs, total 53 arcs; maximum bow 1.69% of the diagonal; the dashed frame is
 drawn. Below the desk a horizontal rule introduces the bottom study sections:
 the complete annotated SVG (all centres and angles) is reproduced for education,
-then six clean monoline variety studies (two each bifurcation, catastrophe and
-chaos-like parameter regions) omit pastel arcs, centres, angles, frame and guide
-and keep only the smooth black cubic chain, branches and tip leaves. Controls: rise slope
+then ten clean monoline variety studies from actual methods, not parameter
+copies: the four-phase elevation profile; logistic bifurcation tree and
+single-orbit sweep; cusp pitchfork slice; fold A2; projected cusp catastrophe
+surface A3; bimodal crisis map; rational circle map; Shilnikov rational
+spiral-loop; and an elementary U/V/W/M/N shape family. They omit pastel arcs,
+centres, angles, frame and guide; sampled methods say so on the figure. Controls: rise slope
 (600/900/1200/1500), crest weight (1/2, 1, 4, 8), fall slope
 (-400/-800/-1200/-1600), recovery slope (200/400/600/800), defaulting to
 1200/8/-1200/400; every dropdown redraws the arc vine (verified by
