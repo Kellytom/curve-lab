@@ -17,10 +17,22 @@ import {
 } from "../lib/turtle-path.ts";
 import { turtleSvg } from "../lib/turtle-svg.ts";
 import { qLabel } from "../lib/exact-rational.ts";
+import {
+  moveTurtleEditPoint,
+  nudgeTurtleCurve,
+  setTurtlePointHeading,
+  setTurtlePointLength,
+  setTurtlePointRadius,
+  setTurtlePointSide,
+  turtleEditPoints,
+  type TurtleEditPoint,
+  type TurtleEditOutcome,
+} from "../lib/turtle-edit.ts";
 
 const state = {
   sidesVisible: true,
   problemsVisible: false,
+  selectedPointId: null as string | null,
   sourceSentence: TURTLE_EXAMPLE_SENTENCE,
   result: null as TurtleBuildResult | null,
   savedRows: [] as Array<Record<string, unknown>>,
@@ -71,6 +83,10 @@ function readoutMarkup(result: TurtleBuildResult): string {
     (sum, primitive) => sum + (typeof primitive.length === "number" ? primitive.length : 0),
     0,
   );
+  const analysis = result.analysis;
+  const analysisText = analysis
+    ? `<p><strong>curve analysis:</strong> ${analysis.method} · length ${analysis.length.toFixed(3)} · chord ${analysis.chord.toFixed(3)} · bend ${analysis.bend.toFixed(3)} · area ${analysis.area.toFixed(3)} · self-crossings ${analysis.selfIntersections} (${analysis.meetingPoints} place${analysis.meetingPoints === 1 ? "" : "s"}) · total turn ${analysis.totalTurningDeg.toFixed(1)}° · corners ${analysis.corners} · curvature max ${analysis.curvatureMax === null ? "cusp" : analysis.curvatureMax.toFixed(3)} / median ${analysis.curvatureMedian.toFixed(3)} · bbox ${analysis.bounds.width.toFixed(2)} × ${analysis.bounds.height.toFixed(2)}</p>`
+    : "";
   const cornerText = curve.corners.length
     ? curve.corners
         .map(
@@ -85,7 +101,8 @@ function readoutMarkup(result: TurtleBuildResult): string {
     <p><strong>primitives:</strong> ${curve.primitives.length} (${curve.primitives.filter((p) => p.kind === "arc").length} arcs, ${curve.primitives.filter((p) => p.kind === "line").length} straights) · total length ${totalLength.toFixed(3)}</p>
     <p><strong>internal corners:</strong> ${cornerText}</p>
     <p><strong>tier:</strong> ${curve.tier === "integer" ? "integer lattice" : "exact rational fractions"}${curve.approxAngles ? " · degree labels approximated using rational circle points" : ""}</p>
-    <p><strong>companions:</strong> ${comp.law}, width ±${qLabel(comp.width)} · left ${comp.left.length} ops · right ${comp.right.length} ops · ${comp.intersections} crossing${comp.intersections === 1 ? "" : "s"} · joins: ${comp.joins.map((join) => `${join.side} ${join.kind}`).join(", ") || "none"}</p>`;
+    <p><strong>companions:</strong> ${comp.law}, width ±${qLabel(comp.width)} · left ${comp.left.length} ops · right ${comp.right.length} ops · ${comp.intersections} crossing${comp.intersections === 1 ? "" : "s"} · joins: ${comp.joins.map((join) => `${join.side} ${join.kind}`).join(", ") || "none"}</p>
+    ${analysisText}`;
 }
 
 function problemsMarkup(result: TurtleBuildResult): string {
@@ -150,11 +167,173 @@ function render(): void {
     );
   }
   applyVisibility();
+  syncPointSelection();
 }
 
-function setScript(script: string): void {
+function selectedEditPoint(): { point: TurtleEditPoint; primitiveText: string } | null {
+  if (!state.selectedPointId || !state.result?.ok || !state.result.curve) return null;
+  const points = turtleEditPoints(state.result.curve);
+  const point = points.find((candidate) => candidate.id === state.selectedPointId);
+  if (!point) return null;
+  const primitive = state.result.curve.primitives[point.primitiveIndex];
+  return { point, primitiveText: primitive?.text ?? "" };
+}
+
+function syncPointSelection(): void {
+  const figure = $("turtle-figure");
+  if (figure) {
+    const circles = figure.querySelectorAll<SVGCircleElement>('[data-role="turtle-point"]');
+    circles.forEach((circle) => {
+      const selected = circle.getAttribute("data-point-id") === state.selectedPointId;
+      if (selected) circle.setAttribute("data-selected", "true");
+      else circle.removeAttribute("data-selected");
+      circle.setAttribute("r", selected ? "5" : "3.2");
+    });
+  }
+  const info = $("turtle-point-info");
+  const radiusInput = $<HTMLInputElement>("turtle-point-radius");
+  const headingInput = $<HTMLInputElement>("turtle-point-heading");
+  const sideSelect = $<HTMLSelectElement>("turtle-point-side");
+  const lengthInput = $<HTMLInputElement>("turtle-point-length");
+  const moreButton = $<HTMLButtonElement>("turtle-point-more");
+  const lessButton = $<HTMLButtonElement>("turtle-point-less");
+  const applyButton = $<HTMLButtonElement>("turtle-point-apply");
+  const selected = selectedEditPoint();
+  if (!selected) {
+    state.selectedPointId = null;
+    if (info) {
+      info.textContent =
+        "Click any hollow point on the curve. Arrow keys move a selected point; the input boxes rewrite its line in the numbered script.";
+    }
+    for (const element of [
+      radiusInput,
+      headingInput,
+      sideSelect,
+      lengthInput,
+      moreButton,
+      lessButton,
+      applyButton,
+    ]) {
+      if (element) element.disabled = true;
+    }
+    if (radiusInput) radiusInput.value = "";
+    if (headingInput) headingInput.value = "";
+    if (lengthInput) lengthInput.value = "";
+    return;
+  }
+  const { point, primitiveText } = selected;
+  if (info) {
+    info.textContent = `selected line ${point.line} (${primitiveText}) · ${point.kind} ${point.role} point · (${point.x.toFixed(
+      2,
+    )}, ${point.y.toFixed(2)})${point.movable ? "" : ` — ${point.reason ?? "not movable"}`}`;
+  }
+  const enabled = point.movable;
+  const isArc = point.kind === "arc";
+  if (radiusInput) {
+    radiusInput.disabled = !enabled || !isArc;
+    radiusInput.value =
+      isArc && point.radius !== undefined ? String(Math.round(point.radius * 1000) / 1000) : "";
+  }
+  if (headingInput) {
+    headingInput.disabled = !enabled;
+    headingInput.value = String(Math.round(point.headingDeg * 100) / 100);
+  }
+  if (sideSelect) {
+    sideSelect.disabled = !enabled || !isArc;
+    sideSelect.value = point.side ?? "left";
+  }
+  if (lengthInput) {
+    lengthInput.disabled = !enabled || isArc;
+    lengthInput.value =
+      !isArc && point.length !== undefined ? String(Math.round(point.length * 1000) / 1000) : "";
+  }
+  for (const button of [moreButton, lessButton, applyButton]) {
+    if (button) button.disabled = !enabled;
+  }
+  if (moreButton) moreButton.disabled = !enabled || !isArc;
+  if (lessButton) lessButton.disabled = !enabled || !isArc;
+}
+
+function setPointMessage(message: string): void {
+  const element = $("turtle-point-message");
+  if (element) element.textContent = message;
+}
+
+function applyPointEdit(outcome: TurtleEditOutcome, what: string): void {
+  if (!outcome.ok) {
+    setPointMessage(`edit refused: ${outcome.message ?? "not possible"}`);
+    return;
+  }
+  setPointMessage(`${what} — line updated`);
+  setScript(outcome.script, true);
+}
+
+function runPointEdit(edit: (script: string, pointId: string) => TurtleEditOutcome, what: string): void {
+  const area = $<HTMLTextAreaElement>("turtle-script");
+  if (!area || !state.selectedPointId) {
+    setPointMessage("select a point first");
+    return;
+  }
+  applyPointEdit(edit(area.value, state.selectedPointId), what);
+}
+
+function applyPointInputs(): void {
+  const area = $<HTMLTextAreaElement>("turtle-script");
+  const selected = selectedEditPoint();
+  if (!area || !selected) {
+    setPointMessage("select a point first");
+    return;
+  }
+  if (!selected.point.movable) {
+    setPointMessage(selected.point.reason ?? "this point is not movable");
+    return;
+  }
+  let script = area.value;
+  const pointId = selected.point.id;
+  const isArc = selected.point.kind === "arc";
+  let outcome: TurtleEditOutcome = { ok: true, script, message: "no change" };
+  if (isArc) {
+    const radius = Number($<HTMLInputElement>("turtle-point-radius")?.value);
+    const heading = Number($<HTMLInputElement>("turtle-point-heading")?.value);
+    const side = ($<HTMLSelectElement>("turtle-point-side")?.value ?? "left") as "left" | "right";
+    if (Number.isFinite(radius) && radius > 0) {
+      outcome = setTurtlePointRadius(script, pointId, radius);
+      if (!outcome.ok) return applyPointEdit(outcome, "radius");
+      script = outcome.script;
+    }
+    if (Number.isFinite(heading)) {
+      outcome = setTurtlePointHeading(script, pointId, heading);
+      if (!outcome.ok) return applyPointEdit(outcome, "heading");
+      script = outcome.script;
+    }
+    outcome = setTurtlePointSide(script, pointId, side);
+    if (!outcome.ok) return applyPointEdit(outcome, "turn side");
+    script = outcome.script;
+  } else {
+    const heading = Number($<HTMLInputElement>("turtle-point-heading")?.value);
+    const length = Number($<HTMLInputElement>("turtle-point-length")?.value);
+    if (Number.isFinite(heading)) {
+      outcome = setTurtlePointHeading(script, pointId, heading);
+      if (!outcome.ok) return applyPointEdit(outcome, "heading");
+      script = outcome.script;
+    }
+    if (Number.isFinite(length) && length > 0) {
+      outcome = setTurtlePointLength(script, pointId, length);
+      if (!outcome.ok) return applyPointEdit(outcome, "length");
+      script = outcome.script;
+    }
+  }
+  setPointMessage("element inputs applied — line updated");
+  setScript(script, true);
+}
+
+function setScript(script: string, preserveSelection = false): void {
   const area = $<HTMLTextAreaElement>("turtle-script");
   if (area) area.value = script;
+  if (!preserveSelection) {
+    state.selectedPointId = null;
+    setPointMessage("");
+  }
   render();
 }
 
@@ -189,6 +368,59 @@ function scriptListeners(): void {
   area?.addEventListener("input", render);
   area?.addEventListener("scroll", () => updateLineNumbers(area.value));
 
+  $("turtle-figure")?.addEventListener("click", (event) => {
+    const target = event.target as Element | null;
+    const circle = target?.closest?.('[data-role="turtle-point"]');
+    if (!circle) return;
+    const id = circle.getAttribute("data-point-id");
+    if (!id) return;
+    state.selectedPointId = id;
+    setPointMessage("");
+    syncPointSelection();
+  });
+  $("turtle-point-more")?.addEventListener("click", () =>
+    runPointEdit((script, pointId) => nudgeTurtleCurve(script, pointId, "more"), "more curve"),
+  );
+  $("turtle-point-less")?.addEventListener("click", () =>
+    runPointEdit((script, pointId) => nudgeTurtleCurve(script, pointId, "less"), "less curve"),
+  );
+  $("turtle-point-apply")?.addEventListener("click", applyPointInputs);
+  $("turtle-point-deselect")?.addEventListener("click", () => {
+    state.selectedPointId = null;
+    syncPointSelection();
+  });
+  for (const id of [
+    "turtle-point-radius",
+    "turtle-point-heading",
+    "turtle-point-side",
+    "turtle-point-length",
+  ]) {
+    $(id)?.addEventListener("change", applyPointInputs);
+  }
+  window.addEventListener("keydown", (event) => {
+    if (!state.selectedPointId) return;
+    const target = event.target as HTMLElement | null;
+    if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+    const steps: Record<string, [number, number]> = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, 1],
+      ArrowDown: [0, -1],
+    };
+    const delta = steps[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    const scriptArea = $<HTMLTextAreaElement>("turtle-script");
+    if (!scriptArea) return;
+    const step = event.shiftKey ? 5 : 1;
+    const outcome = moveTurtleEditPoint(
+      scriptArea.value,
+      state.selectedPointId,
+      delta[0] * step,
+      delta[1] * step,
+    );
+    applyPointEdit(outcome, `arrow ${event.key}`);
+  });
   $("turtle-draw")?.addEventListener("click", render);
   $("turtle-reset")?.addEventListener("click", () => {
     state.sourceSentence = TURTLE_EXAMPLE_SENTENCE;

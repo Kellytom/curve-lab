@@ -442,8 +442,6 @@ the original sentence remains attached as provenance.
 
 ## 8 · Page behaviour and inherited rules
 
-Proposed page `/variety-turtle/` (route name is a **CONFIRM** item):
-
 1. **Sentence box:** the operator writes one or two sentences; a translate
    action fills the numbered turtle editor using the translator rules and
    shows the resolved table version.
@@ -461,6 +459,37 @@ Proposed page `/variety-turtle/` (route name is a **CONFIRM** item):
    or reload/restore line-numbered script; no silent overwrite of another
    record.
 
+### 8.1 · Selectable curve points and element editing (built)
+
+Four hollow points are drawn per primitive at fractions `1/4, 1/2, 3/4, 1`
+(`turtle-edit.ts` `turtleEditPoints`); every point is clickable and selected
+with a highlighted circle. The selected-point panel shows line, primitive,
+role and coordinates, plus the elemental action inputs:
+
+- **Arc/curve point:** radius (smaller = more curve), `more curve`/`less curve`
+  buttons (×0.85 / ÷0.85), direction of travel (target heading in degrees), turn
+  side left/right. Arrow keys: left/right turn target heading by ±2°, up/down
+  make more/less curve.
+- **Straight point:** length and direction of travel; arrow keys move the
+  endpoint in x/y (1 model unit, Shift = 5; midpoint edits scale the endpoint
+  delta by `1/fraction` so the selected point moves by the step).
+- **Closing arc points** are shown but not movable: the `on x-axis` constraint
+  solves their radius; the panel gives the reason.
+- Every edit rewrites the corresponding numbered command line and re-renders;
+  an edit that makes an invalid script is refused and the original script stays.
+  The script text remains the editable source of truth.
+
+### 8.2 · Reusable curve analysis (built)
+
+The generic module `app/src/lib/path-analysis.ts` (spec
+`state/SPEC-path-analysis-int.md`) takes points/polylines (Hershey strokes),
+cubic/quadratic chains, mixed pieces and compound multi-stroke paths. The turtle
+adapter `analyseTurtleCurve` flattens arcs by rational directions and returns
+`analysis` on every valid `buildTurtle` result; the page readout and saved JSON
+show method, length, chord/bend, area, crossings, turning, corners, curvature
+and bounds. The module is independent of turtle/page layers and will take
+Hershey tiny-line strokes directly as point arrays or compound paths.
+
 Inherited invariants: half-inch viewport margin from the shared shell (no page
 margin of its own), A− / 100% / A+ controls, positive y up with one SVG flip,
 page carries no rules (parser/geometry/SVG in `app/src/lib/`, wiring in
@@ -469,23 +498,25 @@ silent corrections, and figure labels readable at full width.
 
 ## 9 · Proposed modules and coupling
 
-| piece                         | proposed path                                       | role                                                                              |
-| ----------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------- |
-| spec                          | `state/SPEC-variety-turtle-int.md`                  | this file                                                                         |
-| fault register                | `state/PROBLEMS-variety-turtle-int.md`              | created with build                                                                |
-| sentence→script translator    | `app/src/lib/turtle-translate.ts`                   | deterministic phrase rules → explicit commands with resolved table version        |
-| parser/command table          | `app/src/lib/turtle-commands.ts`                    | line-numbered parser, NSEW/degrees, radius presets, gestures, errors              |
-| geometry and high-level curve | `app/src/lib/turtle-path.ts`                        | pose, straight/arc/turn, rational-circle turn table, exact/sampled tiers, corners |
-| companions                    | `app/src/lib/turtle-companions.ts`                  | whole-path companion law(s), corner join, intersection check/flag                 |
-| JSON format/validator         | `app/src/lib/turtle-record.ts`                      | JSON serialise/validate, line numbers, table version, DB payload                  |
-| SVG/readout writer            | `app/src/lib/turtle-svg.ts`                         | datum, high-level curve and sides, labels, readout strip                          |
-| page                          | `app/src/pages/variety-turtle.astro`                | sentence + numbered editor + figure + readout + saved list                        |
-| scripting                     | `app/src/scripts/variety-turtle-desk.ts`            | wiring only; no rules                                                             |
-| database                      | `app/prisma/schema.prisma` + migration              | `TurtleCurve` table                                                               |
-| export/API                    | `/api/turtle-curves/` route (data export follow-up) | JSON save/load and list                                                           |
-| tests                         | `tests/js/turtle-*.test.ts`                         | parser, translator determinism, geometry, companions, JSON round-trip             |
-| browser check                 | `app/scripts/check-variety-turtle.mjs`              | edit lines, sentence translate, redraw, errors, save/load                         |
-| page check                    | `app/scripts/check-pages.mjs /variety-turtle/`      | shell invariants                                                                  |
+| piece                         | proposed path                                             | role                                                                              |
+| ----------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| spec                          | `state/SPEC-variety-turtle-int.md`                        | this file                                                                         |
+| fault register                | `state/PROBLEMS-variety-turtle-int.md`                    | created with build                                                                |
+| sentence→script translator    | `app/src/lib/turtle-translate.ts`                         | deterministic phrase rules → explicit commands with resolved table version        |
+| parser/command table          | `app/src/lib/turtle-commands.ts`                          | line-numbered parser, NSEW/degrees, radius presets, gestures, errors              |
+| geometry and high-level curve | `app/src/lib/turtle-path.ts`                              | pose, straight/arc/turn, rational-circle turn table, exact/sampled tiers, corners |
+| companions                    | `app/src/lib/turtle-companions.ts`                        | whole-path companion law(s), corner join, intersection check/flag                 |
+| JSON format/validator         | `app/src/lib/turtle-record.ts`                            | JSON serialise/validate, line numbers, table version, DB payload                  |
+| SVG/readout writer            | `app/src/lib/turtle-svg.ts`                               | datum, high-level curve and sides, labels, readout strip                          |
+| page                          | `app/src/pages/variety-turtle.astro`                      | sentence + numbered editor + figure + readout + saved list                        |
+| scripting                     | `app/src/scripts/variety-turtle-desk.ts`                  | wiring only; no rules                                                             |
+| database                      | `app/prisma/schema.prisma` + migration                    | `TurtleCurve` table                                                               |
+| export/API                    | `/api/turtle-curves/` route (data export follow-up)       | JSON save/load and list                                                           |
+| point editor        | `app/src/lib/turtle-edit.ts`                              | selectable curve points, arrow moves, line-rewriting radius/heading/side/length   |
+| reusable curve analysis       | `app/src/lib/path-analysis.ts`                            | generic points/cubics/mixed/compound shape analysis (`SPEC-path-analysis-int`)    |
+| tests                         | `tests/js/turtle.test.ts`, `tests/js/repo-status.test.ts` | parser, geometry, points/edit, path-analysis, companions, JSON, registry          |
+| browser check                 | `app/scripts/check-variety-turtle.mjs`                    | edit lines, sentence translate, redraw, errors, save/load                         |
+| page check                    | `app/scripts/check-pages.mjs /variety-turtle/`            | shell invariants                                                                  |
 
 **Loose coupling:** the turtle modules share `exact-rational.ts` and `svg.ts`
 with the active app and do not import vine/profile page scripts. The page

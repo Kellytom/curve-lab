@@ -13,6 +13,7 @@ import {
   pathOpPolyline,
 } from "./turtle-path.ts";
 import type { CurvePoint } from "./variety-outlier-svg.ts";
+import { turtleEditPoints } from "./turtle-edit.ts";
 
 const W = 900;
 const H = 560;
@@ -166,6 +167,13 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
       return `<circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="3.4" fill="#ffffff" stroke="${INK}" stroke-width="1.4" data-role="turtle-corner"/>`;
     })
     .join("\n    ");
+  const editPointMarkup = turtleEditPoints(curve)
+    .map((point) => {
+      const cx = m.px(point.x);
+      const cy = m.py(point.y);
+      return `<circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="3.2" fill="#ffffff" stroke="${INK}" stroke-width="1.2" data-role="turtle-point" data-point-id="${point.id}" data-line="${point.line}" data-point-kind="${point.kind}" data-point-role="${point.role}" data-movable="${point.movable}"><title>line ${point.line} ${point.kind} ${point.role} point — click to select, arrow keys to move</title></circle>`;
+    })
+    .join("\n    ");
   const problemMarkup = result.problems
     .filter((problem) => problem.point)
     .map((problem) => {
@@ -197,6 +205,9 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
     <circle cx="${fmt(endPt.x)}" cy="${fmt(endPt.y)}" r="4.2" fill="#ffffff" stroke="${INK}" stroke-width="1.8"/>
     <text x="${fmt(endPt.x + 10)}" y="${fmt(endPt.y + 17)}" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${INK}">end (${num(curve.end.x).toFixed(3)}, ${num(curve.end.y).toFixed(3)}) heading E 0°</text>
     ${cornerMarkup}
+  </g>
+  <g data-role="turtle-edit-points">
+    ${editPointMarkup}
   </g>
   <g data-role="turtle-problems" fill="${FLAG}">
     ${problemMarkup}

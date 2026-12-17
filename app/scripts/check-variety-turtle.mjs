@@ -123,6 +123,74 @@ check((await page.locator("#turtle-problems-list li").count()) >= 1, "the proble
 await page.click("#turtle-toggle-problems");
 check(await page.locator("#turtle-problems-panel").isHidden(), "the problems panel hides again");
 
+check(
+  (await page.locator('#turtle-figure [data-role="turtle-point"]').count()) >= 20,
+  "many selectable points are drawn on the curve",
+);
+const linePoint = page.locator(
+  '#turtle-figure [data-role="turtle-point"][data-line="2"][data-point-role="end"]',
+);
+await linePoint.click();
+check((await linePoint.getAttribute("data-selected")) === "true", "clicking a point selects it");
+check(
+  ((await page.locator("#turtle-point-info").textContent()) ?? "").includes("selected line 2"),
+  "the selected point editor names line 2",
+);
+await page.keyboard.press("ArrowRight");
+await page.waitForFunction(
+  () => document.querySelector("#turtle-script")?.value?.split("\n")[1] === "forward 2 E",
+  undefined,
+  { timeout: 10000 },
+);
+check(true, "ArrowRight moves the selected line point and rewrites line 2");
+
+const arcPoint = page.locator(
+  '#turtle-figure [data-role="turtle-point"][data-line="4"][data-point-id$="-f50"]',
+);
+await arcPoint.click();
+check((await arcPoint.getAttribute("data-selected")) === "true", "an arc midpoint is selectable");
+const radiusBefore = await page.inputValue("#turtle-point-radius");
+await page.keyboard.press("ArrowUp");
+await page.waitForFunction(
+  (old) => {
+    const input = document.querySelector("#turtle-point-radius");
+    return Boolean(input && Number(input.value) > 0 && input.value !== old);
+  },
+  radiusBefore,
+  { timeout: 10000 },
+);
+check(
+  Number(await page.inputValue("#turtle-point-radius")) < Number(radiusBefore),
+  "ArrowUp on an arc point makes more curve (smaller radius)",
+);
+const scriptBeforeRadius = await page.inputValue("#turtle-script");
+await page.fill("#turtle-point-radius", "5");
+await page.locator("#turtle-point-radius").press("Tab");
+await page.waitForFunction(
+  () => document.querySelector("#turtle-script")?.value?.split("\n")[3]?.includes("radius 5"),
+  undefined,
+  { timeout: 10000 },
+);
+check(
+  scriptBeforeRadius !== (await page.inputValue("#turtle-script")),
+  "the radius input box rewrites the numbered command line",
+);
+const scriptBeforeMore = await page.inputValue("#turtle-script");
+await page.click("#turtle-point-more");
+await page.waitForFunction(
+  (old) => document.querySelector("#turtle-script")?.value !== old,
+  scriptBeforeMore,
+  { timeout: 10000 },
+);
+check(true, "more curve rewrites the command line");
+
+await page.click("#turtle-reset");
+await page.waitForSelector("#turtle-figure svg", { timeout: 10000 });
+check(
+  (await page.locator('#turtle-figure [data-role="turtle-point"][data-selected="true"]').count()) === 0,
+  "reset clears the selected point",
+);
+
 // Sentence translation fills the numbered script deterministically
 await page.fill(
   "#turtle-sentence",

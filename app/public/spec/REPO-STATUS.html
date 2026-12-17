@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="e4bd5908e464b634">
+<meta name="spec-source-hash" content="8a0ca72932d09d7d">
 <title>SPEC — repository status registry (active, dormant, rejected)</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -77,7 +77,7 @@ are not classified: they are read-only third-party or reference material, and
 must not be edited from an active action. The book plates and generated
 reference boards are dormant unless a spec names them active.</p>
 <h2 id="areas">Areas</h2>
-<p>The registry currently has <strong>12 active</strong>, <strong>2 dormant</strong> and <strong>2 rejected</strong> areas:</p>
+<p>The registry currently has <strong>13 active</strong>, <strong>2 dormant</strong> and <strong>2 rejected</strong> areas:</p>
 <table>
 <thead>
 <tr>
@@ -159,6 +159,12 @@ reference boards are dormant unless a spec names them active.</p>
 <td>active</td>
 <td><code>/variety-turtle/</code>, <code>turtle-commands.ts</code>, <code>turtle-path.ts</code>, <code>turtle-svg.ts</code>, <code>api/turtle-curves.ts</code></td>
 <td>one high-level curve over the whole path, internal corners; rational-circle geometry (no sin/cos); companion sides with show/hide; problems show/hide; <code>TurtleCurve</code> rows and JSON API</td>
+</tr>
+<tr>
+<td><code>path-analysis</code></td>
+<td>active</td>
+<td><code>app/src/lib/path-analysis.ts</code>, <code>turtle-edit.ts</code></td>
+<td>pure generic shape analysis for points/tiny lines, cubics, mixed and compound paths; turtle adapter and Hershey-ready point strokes</td>
 </tr>
 <tr>
 <td><code>legacy-workbench</code></td>

@@ -60,6 +60,39 @@ const initialStatus = initialResult.ok && initialResult.curve
 
     <div class="turtle-side-panel">
       <section class="turtle-card">
+        <h2>Selected point — element actions</h2>
+        <p class="turtle-note" id="turtle-point-info">
+          Click any point on the curve. Arrow keys move a selected point; the input boxes rewrite its line in the numbered script.
+        </p>
+        <div class="turtle-point-grid">
+          <label class="turtle-field" for="turtle-point-radius">curve radius (smaller = more curve)
+            <input id="turtle-point-radius" type="number" step="0.25" min="0.01" />
+          </label>
+          <div class="turtle-buttons">
+            <button type="button" id="turtle-point-more">more curve</button>
+            <button type="button" id="turtle-point-less">less curve</button>
+          </div>
+          <label class="turtle-field" for="turtle-point-heading">direction of travel (°)
+            <input id="turtle-point-heading" type="number" step="1" />
+          </label>
+          <label class="turtle-field" for="turtle-point-side">turn side
+            <select id="turtle-point-side">
+              <option value="left">left</option>
+              <option value="right">right</option>
+            </select>
+          </label>
+          <label class="turtle-field" for="turtle-point-length">straight length
+            <input id="turtle-point-length" type="number" step="0.25" min="0.01" />
+          </label>
+          <div class="turtle-buttons">
+            <button type="button" id="turtle-point-apply">apply edits</button>
+            <button type="button" id="turtle-point-deselect">deselect</button>
+          </div>
+        </div>
+        <p class="turtle-note" id="turtle-point-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="turtle-card">
         <h2>Sentence → turtle code</h2>
         <label class="turtle-field" for="turtle-sentence">plain description</label>
         <textarea id="turtle-sentence" rows="4" spellcheck="false">{TURTLE_EXAMPLE_SENTENCE}</textarea>
@@ -121,6 +154,13 @@ const initialStatus = initialResult.ok && initialResult.curve
           <code>15°</code> default ({TURTLE_SHALLOW_DEGREES}°); the <code>gentle</code> keyword uses
           the rational <code>7-24-25</code> turn. Comments start with <code>#</code>.
         </p>
+        <p class="turtle-note">
+          The hollow circles on the curve are selectable points (four per primitive). Click one to
+          select it. Arrow keys move a selected line point; on an arc the left/right arrows turn its
+          target heading and the up/down arrows make more/less curve (smaller/larger radius). The
+          input boxes rewrite the command line and redraw; the numbered script stays the editable
+          source of truth.
+        </p>
       </section>
     </div>
   </div>
@@ -158,6 +198,10 @@ const initialStatus = initialResult.ok && initialResult.curve
     font-size: 0.8rem;
   }
   .turtle-buttons button[aria-pressed="true"] { background: #111; color: #fff; }
+  .turtle-point-grid { display: grid; gap: 6px; }
+  .turtle-point-grid input:disabled, .turtle-point-grid select:disabled, .turtle-point-grid button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .turtle-figure [data-role="turtle-point"] { cursor: pointer; }
+  .turtle-figure [data-role="turtle-point"][data-selected="true"] { fill: #e59a22; stroke: #111111; stroke-width: 1.8; }
   .turtle-errors { margin: 10px 0 0; padding: 10px 12px 10px 28px; border: 1px solid #b3261e; color: #8b1e16; background: #fff7f6; font: 12px/1.55 ui-monospace, Menlo, monospace; }
   .turtle-problems-panel { margin-top: 10px; padding: 10px 12px; border: 1px solid #b3261e; background: #fff7f6; }
   .turtle-problems-panel h2 { margin: 0 0 6px; font-size: 0.95rem; color: #8b1e16; }

@@ -15,6 +15,12 @@ import { q, qadd, qsub, qmul, qdiv, qneg, num, rat, qLabel, type Qa } from "./ex
 import { rationalCircleDirections, type RationalCirclePoint } from "./exact-sampling.ts";
 import { pathIntersections, type CurvePoint } from "./variety-outlier-svg.ts";
 import {
+  analyseSegments,
+  type PathAnalysis,
+  type PathAnalysisOptions,
+  type PathPiece,
+} from "./path-analysis.ts";
+import {
   TURTLE_TABLE_VERSION,
   parseTurtleScript,
   translateTurtleSentence,
@@ -135,6 +141,7 @@ export interface TurtleBuildResult {
   curve?: HighLevelCurve;
   companions?: Companions;
   problems: TurtleProblem[];
+  analysis?: PathAnalysis;
   tableVersion: string;
 }
 
@@ -675,6 +682,7 @@ export function buildTurtle(
     bounds,
   };
   const companions = buildCompanions(curve, options.width ?? TURTLE_COMPANION_WIDTH);
+  const analysis = analyseTurtleCurve(curve);
   return {
     ok: true,
     errors: [],
@@ -682,8 +690,36 @@ export function buildTurtle(
     curve,
     companions,
     problems: companions.problems,
+    analysis,
     tableVersion: TURTLE_TABLE_VERSION,
   };
+}
+
+/** pieces of the main high-level curve for the generic curve-shape analyser */
+export function turtleCurvePieces(curve: HighLevelCurve): PathPiece[] {
+  return curve.primitives.map((primitive): PathPiece => {
+    if (primitive.kind === "line") {
+      return {
+        kind: "line",
+        start: [num(primitive.start.x), num(primitive.start.y)],
+        end: [num(primitive.end.x), num(primitive.end.y)],
+      };
+    }
+    return {
+      kind: "points",
+      points: pathOpPolyline(primitive.op, 24),
+    };
+  });
+}
+
+/** reusable geometry analysis of a turtle high-level curve (arcs flattened by rational directions) */
+export function analyseTurtleCurve(curve: HighLevelCurve, options: PathAnalysisOptions = {}): PathAnalysis {
+  const sampledArc = curve.primitives.some((primitive) => primitive.kind === "arc");
+  return analyseSegments(turtleCurvePieces(curve), {
+    label: "turtle high-level curve",
+    ...options,
+    sampled: options.sampled ?? sampledArc,
+  });
 }
 
 function primitiveIsInteger(primitive: TurtlePrimitive): boolean {
@@ -954,6 +990,7 @@ export function turtleRecordPayload(result: TurtleBuildResult, extra: Record<str
           problems: result.companions.problems,
         }
       : null,
+    analysis: result.analysis ?? null,
     errors: result.errors,
     ...extra,
   };

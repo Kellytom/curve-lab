@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="ecf89f3fabe3066f">
+<meta name="spec-source-hash" content="ecb153638c9eab88">
 <title>SPEC — turtle-authored high-level curves and companion sides</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -482,7 +482,6 @@ the database row is updated with whole-record versioning. A line-level edit is
 a replacement of that canonical line, not a change to the original sentence;
 the original sentence remains attached as provenance.</p>
 <h2 id="8-page-behaviour-and-inherited-rules">8 · Page behaviour and inherited rules</h2>
-<p>Proposed page <code>/variety-turtle/</code> (route name is a <strong>CONFIRM</strong> item):</p>
 <ol>
 <li><strong>Sentence box:</strong> the operator writes one or two sentences; a translate
    action fills the numbered turtle editor using the translator rules and
@@ -501,6 +500,34 @@ the original sentence remains attached as provenance.</p>
    or reload/restore line-numbered script; no silent overwrite of another
    record.</li>
 </ol>
+<h3 id="81-selectable-curve-points-and-element-editing-built">8.1 · Selectable curve points and element editing (built)</h3>
+<p>Four hollow points are drawn per primitive at fractions <code>1/4, 1/2, 3/4, 1</code>
+(<code>turtle-edit.ts</code> <code>turtleEditPoints</code>); every point is clickable and selected
+with a highlighted circle. The selected-point panel shows line, primitive,
+role and coordinates, plus the elemental action inputs:</p>
+<ul>
+<li><strong>Arc/curve point:</strong> radius (smaller = more curve), <code>more curve</code>/<code>less curve</code>
+  buttons (×0.85 / ÷0.85), direction of travel (target heading in degrees), turn
+  side left/right. Arrow keys: left/right turn target heading by ±2°, up/down
+  make more/less curve.</li>
+<li><strong>Straight point:</strong> length and direction of travel; arrow keys move the
+  endpoint in x/y (1 model unit, Shift = 5; midpoint edits scale the endpoint
+  delta by <code>1/fraction</code> so the selected point moves by the step).</li>
+<li><strong>Closing arc points</strong> are shown but not movable: the <code>on x-axis</code> constraint
+  solves their radius; the panel gives the reason.</li>
+<li>Every edit rewrites the corresponding numbered command line and re-renders;
+  an edit that makes an invalid script is refused and the original script stays.
+  The script text remains the editable source of truth.</li>
+</ul>
+<h3 id="82-reusable-curve-analysis-built">8.2 · Reusable curve analysis (built)</h3>
+<p>The generic module <code>app/src/lib/path-analysis.ts</code> (spec
+<code>state/SPEC-path-analysis-int.md</code>) takes points/polylines (Hershey strokes),
+cubic/quadratic chains, mixed pieces and compound multi-stroke paths. The turtle
+adapter <code>analyseTurtleCurve</code> flattens arcs by rational directions and returns
+<code>analysis</code> on every valid <code>buildTurtle</code> result; the page readout and saved JSON
+show method, length, chord/bend, area, crossings, turning, corners, curvature
+and bounds. The module is independent of turtle/page layers and will take
+Hershey tiny-line strokes directly as point arrays or compound paths.</p>
 <p>Inherited invariants: half-inch viewport margin from the shared shell (no page
 margin of its own), A− / 100% / A+ controls, positive y up with one SVG flip,
 page carries no rules (parser/geometry/SVG in <code>app/src/lib/</code>, wiring in
@@ -573,13 +600,23 @@ silent corrections, and figure labels readable at full width.</p>
 </tr>
 <tr>
 <td>export/API</td>
-<td><code>data/turtle-curves.json</code>, app API route</td>
-<td>visible JSON copy and save/load</td>
+<td><code>/api/turtle-curves/</code> route (data export follow-up)</td>
+<td>JSON save/load and list</td>
+</tr>
+<tr>
+<td>point editor</td>
+<td><code>app/src/lib/turtle-edit.ts</code></td>
+<td>selectable curve points, arrow moves, line-rewriting radius/heading/side/length</td>
+</tr>
+<tr>
+<td>reusable curve analysis</td>
+<td><code>app/src/lib/path-analysis.ts</code></td>
+<td>generic points/cubics/mixed/compound shape analysis (<code>SPEC-path-analysis-int</code>)</td>
 </tr>
 <tr>
 <td>tests</td>
-<td><code>tests/js/turtle-*.test.ts</code></td>
-<td>parser, translator determinism, geometry, companions, JSON round-trip</td>
+<td><code>tests/js/turtle.test.ts</code>, <code>tests/js/repo-status.test.ts</code></td>
+<td>parser, geometry, points/edit, path-analysis, companions, JSON, registry</td>
 </tr>
 <tr>
 <td>browser check</td>
@@ -627,8 +664,8 @@ then the registry is unchanged and the route is not built.</p>
   half-inch margin rendered at 3.125vw, draft mark, no self-link, A−/100%/A+
   controls.</li>
 <li>Add the new spec, check and tests to <code>state/repo-status.json</code> in the build
-  commit; add <code>data/turtle-curves.json</code> to the visible record checks and
-  <code>check-db.mjs</code>/data export format list.</li>
+  commit; add the turtle-curves table to the visible-record exporter when that
+  follow-up is taken (the DB rows and API JSON are already live).</li>
 </ul>
 <h2 id="11-confirmed-decisions-2026-12-17-all-else-confirmed-go">11 · Confirmed decisions (2026-12-17, "all else confirmed. go")</h2>
 <ol>

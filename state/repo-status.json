@@ -6,7 +6,12 @@
     "dormant": "Kept and buildable/referenceable, but outside the active front line. Active code must not depend on it; reuse only after an operator decision.",
     "rejected": "Tried or illustrative and deliberately not active. It must not appear in active routes, active study lists, active imports or generated diagrams; kept only as history."
   },
-  "external": ["vendor", "reference", "node_modules", "app/node_modules"],
+  "external": [
+    "vendor",
+    "reference",
+    "node_modules",
+    "app/node_modules"
+  ],
   "areas": [
     {
       "id": "core-engine",
@@ -23,9 +28,18 @@
         "senior-dev.md",
         "AGENTS.md"
       ],
-      "specs": ["state/READING-int.md", "state/DESIGN-int.md", "state/REGRESSIONS-int.md"],
-      "checks": ["scripts/check_asks.py", "scripts/check_command_log.py"],
-      "tests": ["tests/test_regressions.ts"],
+      "specs": [
+        "state/READING-int.md",
+        "state/DESIGN-int.md",
+        "state/REGRESSIONS-int.md"
+      ],
+      "checks": [
+        "scripts/check_asks.py",
+        "scripts/check_command_log.py"
+      ],
+      "tests": [
+        "tests/test_regressions.ts"
+      ],
       "coupling": "The Python engine and exact core are the reference layer; JavaScript libraries port only what a page must compute live, with one number and one definition."
     },
     {
@@ -38,9 +52,15 @@
         "app/public/vendor/app-shell.css",
         "app/public/vendor/curve-lab-theme.css"
       ],
-      "specs": ["state/SPEC-css-int.md"],
-      "problems": ["state/PROBLEMS-css-int.md"],
-      "checks": ["app/scripts/check-pages.mjs"],
+      "specs": [
+        "state/SPEC-css-int.md"
+      ],
+      "problems": [
+        "state/PROBLEMS-css-int.md"
+      ],
+      "checks": [
+        "app/scripts/check-pages.mjs"
+      ],
       "tests": [],
       "coupling": "Every Astro page renders AppNav and owns no margin rules; the shared shell owns layout, type scale and the half-inch margin."
     },
@@ -61,9 +81,17 @@
         "data/manifest.json",
         "workbench/curve-registry.json"
       ],
-      "specs": ["data/README.md"],
-      "checks": ["app/scripts/check-db.mjs", "scripts/check_page_curves.mjs", "scripts/export-data.mjs"],
-      "tests": ["tests/test_data_export.py"],
+      "specs": [
+        "data/README.md"
+      ],
+      "checks": [
+        "app/scripts/check-db.mjs",
+        "scripts/check_page_curves.mjs",
+        "scripts/export-data.mjs"
+      ],
+      "tests": [
+        "tests/test_data_export.py"
+      ],
       "coupling": "Curve rows are the catalogue; Study rows carry page-only studies. Loose links use stable uids (study-variety-* and DOM data-study-uid) with no foreign key required; JSON files are generated from SQLite and never hand-edited."
     },
     {
@@ -80,10 +108,18 @@
         "app/src/lib/variety-arcs.ts",
         "app/src/lib/variety-bezier-chain.ts"
       ],
-      "specs": ["state/SPEC-variety-curves-int.md"],
-      "problems": ["state/PROBLEMS-variety-curves-int.md"],
-      "checks": ["app/scripts/check-variety-curves.mjs"],
-      "tests": ["tests/js/variety-curves.test.ts"],
+      "specs": [
+        "state/SPEC-variety-curves-int.md"
+      ],
+      "problems": [
+        "state/PROBLEMS-variety-curves-int.md"
+      ],
+      "checks": [
+        "app/scripts/check-variety-curves.mjs"
+      ],
+      "tests": [
+        "tests/js/variety-curves.test.ts"
+      ],
       "coupling": "Nine active method studies, each with a Study row study-variety-* on /variety-curves/ and a data-study-uid in the page. Links loosely to /variety-vine/, /vine/, /exp/, /plates/; shares exact-rational.ts, svg.ts, chaos.ts and catastrophe.ts without sharing page state."
     },
     {
@@ -95,10 +131,18 @@
         "app/src/scripts/variety-curves-desk.ts",
         "app/src/lib/variety-study-vines.ts"
       ],
-      "specs": ["state/SPEC-variety-vine-int.md"],
-      "problems": ["state/PROBLEMS-variety-vine-int.md"],
-      "checks": ["app/scripts/check-variety-vine.mjs"],
-      "tests": ["tests/js/variety-curves.test.ts"],
+      "specs": [
+        "state/SPEC-variety-vine-int.md"
+      ],
+      "problems": [
+        "state/PROBLEMS-variety-vine-int.md"
+      ],
+      "checks": [
+        "app/scripts/check-variety-vine.mjs"
+      ],
+      "tests": [
+        "tests/js/variety-curves.test.ts"
+      ],
       "coupling": "Saved vine version of the same active study set; reads the same buildVarietyStudies() presets and links to /variety-curves/, /vine/ and /plates/."
     },
     {
@@ -125,10 +169,18 @@
         "app/src/scripts/vine-desk.ts",
         "app/src/scripts/vine-theory.ts"
       ],
-      "specs": ["state/SPEC-vine-int.md"],
-      "problems": ["state/PROBLEMS-vine-int.md"],
-      "checks": ["app/scripts/check-vine.mjs"],
-      "tests": ["tests/js/vine.test.ts"],
+      "specs": [
+        "state/SPEC-vine-int.md"
+      ],
+      "problems": [
+        "state/PROBLEMS-vine-int.md"
+      ],
+      "checks": [
+        "app/scripts/check-vine.mjs"
+      ],
+      "tests": [
+        "tests/js/vine.test.ts"
+      ],
       "coupling": "Shares chaos.ts, catastrophe.ts, mobius.ts and collision.ts with the variety pages; those four modules stand alone without importing vine modules."
     },
     {
@@ -163,7 +215,9 @@
         "app/scripts/check-names.mjs",
         "app/scripts/check-review.mjs"
       ],
-      "tests": ["scripts/check_book_plates.mjs"],
+      "tests": [
+        "scripts/check_book_plates.mjs"
+      ],
       "coupling": "Reads registry/notes/stars through the database and generated JSON; extra pages link by uid/name only, never by importing another page script."
     },
     {
@@ -184,10 +238,22 @@
         "app/src/lib/matrix-rotate.ts",
         "app/src/lib/matrix-rotate-figure.ts"
       ],
-      "specs": ["state/SPEC-rotator-lab-int.md", "state/SPEC-rotator-mixed-int.md"],
-      "problems": ["state/PROBLEMS-rotator-lab-int.md", "state/PROBLEMS-rotator-mixed-int.md"],
-      "checks": ["app/scripts/check-rotator-lab.mjs", "app/scripts/check-rotator-mixed.mjs"],
-      "tests": ["tests/js/rotator.test.ts", "tests/js/regularize.test.ts"],
+      "specs": [
+        "state/SPEC-rotator-lab-int.md",
+        "state/SPEC-rotator-mixed-int.md"
+      ],
+      "problems": [
+        "state/PROBLEMS-rotator-lab-int.md",
+        "state/PROBLEMS-rotator-mixed-int.md"
+      ],
+      "checks": [
+        "app/scripts/check-rotator-lab.mjs",
+        "app/scripts/check-rotator-mixed.mjs"
+      ],
+      "tests": [
+        "tests/js/rotator.test.ts",
+        "tests/js/regularize.test.ts"
+      ],
       "coupling": "Integer rotation labs share chain/regularize primitives; matrices stay in their own modules."
     },
     {
@@ -211,9 +277,17 @@
         "app/src/lib/simplify-formula.ts",
         "app/src/lib/zeta-spiral.ts"
       ],
-      "specs": ["state/SPEC-chebyshev-int.md", "state/SPEC-cubic-chains-int.md"],
-      "problems": ["state/PROBLEMS-chebyshev-int.md", "state/PROBLEMS-cubic-chains-int.md"],
-      "checks": ["scripts/check-ph-page.mjs"],
+      "specs": [
+        "state/SPEC-chebyshev-int.md",
+        "state/SPEC-cubic-chains-int.md"
+      ],
+      "problems": [
+        "state/PROBLEMS-chebyshev-int.md",
+        "state/PROBLEMS-cubic-chains-int.md"
+      ],
+      "checks": [
+        "scripts/check-ph-page.mjs"
+      ],
       "tests": [
         "tests/js/chebyshev-joins.test.ts",
         "tests/js/chebyshev-catalogue.test.ts",
@@ -264,8 +338,14 @@
         "state/PROBLEMS-picks-int.md",
         "state/PROBLEMS-quintic-lab-int.md"
       ],
-      "checks": ["app/scripts/check-review.mjs"],
-      "tests": ["app/tests/desk-tune.test.mjs", "tests/js/gothic.test.ts", "tests/js/picks-figures.test.ts"],
+      "checks": [
+        "app/scripts/check-review.mjs"
+      ],
+      "tests": [
+        "app/tests/desk-tune.test.mjs",
+        "tests/js/gothic.test.ts",
+        "tests/js/picks-figures.test.ts"
+      ],
       "coupling": "Desks write through their own API routes into SQLite/JSON; they share exact-rational.ts and the data exporter."
     },
     {
@@ -279,10 +359,15 @@
         "scripts/photo-site.ts",
         "scripts/verify-photos.ts"
       ],
-      "specs": ["state/SPEC-photo-reduction-int.md"],
+      "specs": [
+        "state/SPEC-photo-reduction-int.md"
+      ],
       "problems": [],
       "checks": [],
-      "tests": ["tests/js/photo-site.test.ts", "tests/js/photo-name.test.ts"],
+      "tests": [
+        "tests/js/photo-site.test.ts",
+        "tests/js/photo-name.test.ts"
+      ],
       "coupling": "Independent archive pipeline; no shared curve geometry, linked only from the hub and navigation."
     },
     {
@@ -296,19 +381,53 @@
         "app/src/lib/turtle-path.ts",
         "app/src/lib/turtle-svg.ts",
         "app/src/pages/api/turtle-curves.ts",
-        "app/prisma/schema.prisma"
+        "app/prisma/schema.prisma",
+        "app/src/lib/turtle-edit.ts",
+        "app/src/lib/path-analysis.ts"
       ],
-      "specs": ["state/SPEC-variety-turtle-int.md"],
-      "problems": ["state/PROBLEMS-variety-turtle-int.md"],
-      "checks": ["app/scripts/check-variety-turtle.mjs"],
-      "tests": ["tests/js/turtle.test.ts"],
+      "specs": [
+        "state/SPEC-variety-turtle-int.md"
+      ],
+      "problems": [
+        "state/PROBLEMS-variety-turtle-int.md"
+      ],
+      "checks": [
+        "app/scripts/check-variety-turtle.mjs"
+      ],
+      "tests": [
+        "tests/js/turtle.test.ts"
+      ],
       "coupling": "One high-level curve over the whole path with internal corners; companion sides from offset-band law with show/hide controls and problems panel. Exact rational circle points, no sin/cos. TurtleCurve rows store script, parsed lines, high-level and companion JSON; loose links to /variety-curves/, /variety-vine/, /vine/, /exp/ and /plates/ by URL."
+    },
+    {
+      "id": "path-analysis",
+      "title": "Reusable path and curve-shape analysis",
+      "status": "active",
+      "paths": [
+        "app/src/lib/path-analysis.ts",
+        "app/src/lib/turtle-edit.ts"
+      ],
+      "specs": [
+        "state/SPEC-path-analysis-int.md"
+      ],
+      "problems": [],
+      "checks": [],
+      "tests": [
+        "tests/js/turtle.test.ts"
+      ],
+      "coupling": "Pure number-in/number-out module independent of turtle/variety/page layers. Accepts points/tiny lines (Hershey strokes), cubic/quadratic chains, mixed segments and compound paths; reuse crossingHits and cubicAt. Turtle adapter analyses its high-level curve and every page readout/JSON carries the analysis."
     },
     {
       "id": "legacy-workbench",
       "title": "Legacy generated workbench pages and Python 8003 server",
       "status": "dormant",
-      "paths": ["workbench", "scripts/build-pages.py", "scripts/hub.py", "scripts/serve.py", "web/server.py"],
+      "paths": [
+        "workbench",
+        "scripts/build-pages.py",
+        "scripts/hub.py",
+        "scripts/serve.py",
+        "web/server.py"
+      ],
       "specs": [],
       "problems": [],
       "checks": [],
@@ -319,7 +438,10 @@
       "id": "legacy-docs",
       "title": "Generated docs HTML reference pages",
       "status": "dormant",
-      "paths": ["workbench/ornament-board.html", "workbench/fleur-studies.html"],
+      "paths": [
+        "workbench/ornament-board.html",
+        "workbench/fleur-studies.html"
+      ],
       "specs": [],
       "problems": [],
       "checks": [],
@@ -336,7 +458,9 @@
         "state/HANDOFF-int.md",
         "state/SPEC-variety-curves-int.md"
       ],
-      "checks": ["scripts/check_repo_status.mjs"],
+      "checks": [
+        "scripts/check_repo_status.mjs"
+      ],
       "forbidden": {
         "in": [
           "app/src/lib/variety-studies.ts",
@@ -347,7 +471,10 @@
           "app/scripts/check-variety-vine.mjs",
           "tests/js/variety-curves.test.ts"
         ],
-        "patterns": ["method-shapes", "Shape family · U · V · W · M · N"]
+        "patterns": [
+          "method-shapes",
+          "Shape family · U · V · W · M · N"
+        ]
       },
       "coupling": "Removed from the active study list on 2026-12-17 (operator: no parabola, no lines unless matched by a variety curve). A future Y or rising/drop-off shape must be built from an actual method formula (for example a rotated/mirrored part of the logistic bifurcation tree), never by adding the illustrative shape family back."
     },
@@ -375,7 +502,13 @@
           "app/src/lib/turtle-path.ts",
           "app/src/lib/turtle-svg.ts"
         ],
-        "patterns": ["Math.random", "SplitMix64", "splitmix", "xoshiro", "PCG"]
+        "patterns": [
+          "Math.random",
+          "SplitMix64",
+          "splitmix",
+          "xoshiro",
+          "PCG"
+        ]
       },
       "coupling": "Variety must come from deterministic formulae, rational circle directions, Pythagorean triples and Halton coordinates; active variety/vine modules must stay free of random-number generators."
     }

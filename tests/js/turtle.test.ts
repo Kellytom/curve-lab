@@ -21,11 +21,29 @@ import {
   turtleRecordPayload,
 } from "../../app/src/lib/turtle-path.ts";
 import { turtleSvg } from "../../app/src/lib/turtle-svg.ts";
+import {
+  analyseCompound,
+  analyseCubicChain,
+  analysePath,
+  analysePolyline,
+  type CubicSpan,
+  type Point,
+} from "../../app/src/lib/path-analysis.ts";
+import {
+  moveTurtleEditPoint,
+  nudgeTurtleCurve,
+  setTurtlePointHeading,
+  setTurtlePointRadius,
+  setTurtlePointSide,
+  turtleEditPoints,
+} from "../../app/src/lib/turtle-edit.ts";
 
 const sources = [
   "../../app/src/lib/turtle-commands.ts",
   "../../app/src/lib/turtle-path.ts",
   "../../app/src/lib/turtle-svg.ts",
+  "../../app/src/lib/turtle-edit.ts",
+  "../../app/src/lib/path-analysis.ts",
 ].map((path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8"));
 
 test("turtle geometry uses rational circle points, not sin/cos/tan or random numbers", () => {
@@ -162,6 +180,148 @@ test("parser and builder report line-numbered errors for bad scripts", () => {
   assert.ok(offAxis.errors.some((error) => error.message.includes("baseline gap")));
 });
 
+test("curve analysis works on points, tiny-line strokes, cubic chains and turtle curves", () => {
+  // Polyline square (Hershey-style tiny lines)
+  const square: Point[] = [
+    [0, 0],
+    [2, 0],
+    [2, 2],
+    [0, 2],
+    [0, 0],
+  ];
+  const squareAnalysis = analysePolyline(square);
+  assert.equal(squareAnalysis.method, "polyline");
+  assert.equal(squareAnalysis.closed, true);
+  assert.equal(squareAnalysis.length, 8);
+  assert.equal(squareAnalysis.area, 4);
+  assert.equal(squareAnalysis.selfIntersections, 0);
+  assert.ok(Math.abs(squareAnalysis.totalTurningDeg - 360) < 1e-6);
+  assert.ok(Math.abs(squareAnalysis.netTurningDeg - 360) < 1e-6);
+  assert.equal(squareAnalysis.corners, 4);
+
+  // A figure eight has one crossing pair
+  const eight: Point[] = [
+    [-1, -1],
+    [1, 1],
+    [1, -1],
+    [-1, 1],
+    [-1, -1],
+  ];
+  assert.equal(analysePolyline(eight).selfIntersections, 1);
+
+  // Hershey-like font glyph: multiple strokes of tiny lines, open paths
+  const glyph = analyseCompound([
+    {
+      label: "H-left",
+      points: [
+        [0, 10],
+        [0, 8],
+        [0, 6],
+        [0, 4],
+        [0, 2],
+        [0, 0],
+      ],
+    },
+    {
+      label: "H-right",
+      points: [
+        [6, 10],
+        [6, 8],
+        [6, 6],
+        [6, 4],
+        [6, 2],
+        [6, 0],
+      ],
+    },
+    {
+      label: "H-bar",
+      points: [
+        [0, 5],
+        [2, 5],
+        [4, 5],
+        [6, 5],
+      ],
+    },
+  ]);
+  assert.equal(glyph.pathCount, 3);
+  assert.equal(glyph.closedPaths, 0);
+  assert.equal(glyph.method, "polyline");
+  assert.equal(glyph.bounds.width, 6);
+  assert.equal(glyph.bounds.height, 10);
+  assert.equal(glyph.totalLength, 26);
+  assert.equal(glyph.selfIntersections, 0);
+
+  // Cubic Bézier closed circle approximation: sampled; area positive; length about circumference
+  const k = 0.5522847498;
+  const circle: CubicSpan[] = [
+    { p0: [1, 0], c1: [1, k], c2: [k, 1], p3: [0, 1] },
+    { p0: [0, 1], c1: [-k, 1], c2: [-1, k], p3: [-1, 0] },
+    { p0: [-1, 0], c1: [-1, -k], c2: [-k, -1], p3: [0, -1] },
+    { p0: [0, -1], c1: [k, -1], c2: [1, -k], p3: [1, 0] },
+  ];
+  const cubicCircle = analyseCubicChain(circle, { closed: true });
+  assert.equal(cubicCircle.method, "sampled");
+  assert.equal(cubicCircle.sourceKind, "cubic-chain");
+  assert.ok(Math.abs(cubicCircle.area - Math.PI) < 0.05);
+  assert.ok(Math.abs(cubicCircle.length - 2 * Math.PI) < 0.1);
+  assert.equal(cubicCircle.selfIntersections, 0);
+  assert.ok(Math.abs(cubicCircle.totalTurningDeg - 360) < 5);
+
+  // mixed pieces (a line and a cubic)
+  const mixed = analysePath({
+    pieces: [
+      { kind: "line", start: [0, 0], end: [1, 0] },
+      { kind: "cubic", span: { p0: [1, 0], c1: [1.5, 0], c2: [1.5, 1], p3: [1, 1] } },
+    ],
+  });
+  assert.equal(mixed.sourceKind, "mixed");
+  assert.equal(mixed.method, "sampled");
+  assert.ok(mixed.length > 2);
+
+  // Turtle high-level curve uses the same module
+  const turtle = buildTurtle(TURTLE_EXAMPLE_SCRIPT);
+  assert.ok(turtle.analysis);
+  assert.equal(turtle.analysis?.method, "sampled");
+  assert.ok((turtle.analysis?.length ?? 0) > 0);
+  assert.ok((turtle.analysis?.bounds.width ?? 0) > 0);
+  assert.ok(Number.isFinite(turtle.analysis?.area));
+});
+
+test("turtle points are selectable and edits rewrite the numbered script", () => {
+  const result = buildTurtle(TURTLE_EXAMPLE_SCRIPT);
+  assert.ok(result.curve);
+  const points = turtleEditPoints(result.curve);
+  assert.equal(points.length, result.curve.primitives.length * 4);
+
+  const linePoint = points.find((point) => point.line === 2 && point.role === "end");
+  assert.ok(linePoint, "the forward 1 E endpoint is selectable");
+  const moved = moveTurtleEditPoint(TURTLE_EXAMPLE_SCRIPT, linePoint.id, 1, 0);
+  assert.equal(moved.ok, true, moved.message);
+  assert.equal(moved.script.split("\n")[1], "forward 2 E");
+  assert.equal(buildTurtle(moved.script).ok, true);
+
+  const arcPoint = points.find((point) => point.line === 4 && point.fraction === 0.5);
+  assert.ok(arcPoint && arcPoint.kind === "arc");
+  const more = nudgeTurtleCurve(TURTLE_EXAMPLE_SCRIPT, arcPoint.id, "more");
+  assert.equal(more.ok, true, more.message);
+  assert.notEqual(more.script.split("\n")[3], TURTLE_EXAMPLE_SCRIPT.split("\n")[3]);
+  const radius = setTurtlePointRadius(TURTLE_EXAMPLE_SCRIPT, arcPoint.id, 5);
+  assert.equal(radius.ok, true, radius.message);
+  assert.match(radius.script.split("\n")[3], /curve left to .* radius 5/);
+  const heading = setTurtlePointHeading(TURTLE_EXAMPLE_SCRIPT, arcPoint.id, 90);
+  assert.equal(heading.ok, true, heading.message);
+  assert.match(heading.script.split("\n")[3], /to (90°|N) radius 2/);
+  const flipped = setTurtlePointSide(TURTLE_EXAMPLE_SCRIPT, arcPoint.id, "right");
+  assert.equal(flipped.ok, true, flipped.message);
+  assert.match(flipped.script.split("\n")[3], /curve right to/);
+
+  const closingPoint = points.find((point) => point.line === 10 && point.role === "end");
+  assert.ok(closingPoint);
+  assert.equal(closingPoint.movable, false);
+  const refused = moveTurtleEditPoint(TURTLE_EXAMPLE_SCRIPT, closingPoint.id, 1, 0);
+  assert.equal(refused.ok, false);
+});
+
 test("the SVG and JSON record expose the high-level curve, companion controls hooks and problems", () => {
   const result = buildTurtle(TURTLE_EXAMPLE_SCRIPT);
   const svg = turtleSvg(result);
@@ -177,6 +337,8 @@ test("the SVG and JSON record expose the high-level curve, companion controls ho
   assert.match(svg, /data-role="turtle-end-flourish"/);
   assert.match(svg, /data-role="turtle-problems"/);
   assert.match(svg, /data-role="turtle-problem"/);
+  assert.match(svg, /data-role="turtle-edit-points"/);
+  assert.match(svg, /data-role="turtle-point"/);
 
   const record = turtleRecordPayload(result, { script: TURTLE_EXAMPLE_SCRIPT });
   assert.equal(record.format, "curve-lab.turtle-curve/1");
@@ -186,4 +348,6 @@ test("the SVG and JSON record expose the high-level curve, companion controls ho
   assert.ok(record.highLevel?.corners);
   assert.equal(record.highLevel?.end.closed, true);
   assert.ok(record.companions && record.companions.intersections >= 1);
+  assert.equal(record.analysis?.method, "sampled");
+  assert.ok(Number(record.analysis?.length) > 0);
 });
