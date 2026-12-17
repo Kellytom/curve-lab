@@ -454,15 +454,24 @@ export const LEAF_REPAIR_OPTIONS: VariantLeafSpec[][] = [
 export function variantFor(n: number): VineVariant {
   const iteration = Math.max(0, Math.round(Number.isFinite(n) ? n : 0));
   if (iteration === 0) return BASE_VARIANT;
-  const golden = 0.6180339887498949;
   // Cycle the low Halton bases (2, 3, 5, 7, …) instead of using one high prime per
   // decision. With high primes the first iterations move through the decision space
-  // in tiny steps, so nearby frames choose almost the same option. A golden-ratio
-  // shift per decision keeps the coordinates independent.
+  // in tiny steps, so nearby frames choose almost the same option. Each decision then
+  // takes a rational phase shift on a 24-step circle (15° per step), stepped by 7 steps
+  // (105°) so consecutive decisions land on distinct rational offsets. No irrational
+  // constant is used; the 24 steps are whole fractions 1/24, 2/24, … 23/24.
   const smallBases = [2, 3, 5, 7, 11, 13, 17, 19];
+  const phaseSteps = 24;
+  const phaseStride = 7;
   const dims = Array.from({ length: 120 }, (_, index) => {
-    const value = halton(iteration, smallBases[index % smallBases.length]);
-    return (value + (((index + 1) * golden) % 1)) % 1;
+    const base = smallBases[index % smallBases.length];
+    // the same base recurs every smallBases.length decisions, so count its slots and
+    // step the 15° circle by phaseStride each time; 7 and 24 are coprime, so the
+    // first 15 slots of a base all get different rational shifts.
+    const slot = Math.floor(index / smallBases.length);
+    const value = halton(iteration, base);
+    const shift = (((slot + 1) * phaseStride) % phaseSteps) / phaseSteps;
+    return (value + shift) % 1;
   });
   let cursor = 0;
   const next = (): number => dims[cursor++ % dims.length];

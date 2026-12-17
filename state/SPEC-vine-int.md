@@ -8,7 +8,9 @@ spine curvature/arc count, branch node/side/curl choices, leaf/berry locations a
 subbranches off branch interiors. The later 2026-12-16 vine pass expands the spine
 presets (contrasting curvature ratios and 5-arc spines), gives the bottom and top
 branches real pose choices, fixes the Halton coordinate spread, and raises the
-4×3 MAP-Elites gallery to 12 clear entries. The standalone modules `chaos.ts`,
+4×3 MAP-Elites gallery to 12 clear entries, and shows the extra gallery variants
+visually in a grid at the bottom of `/vine/` after a horizontal rule. The
+standalone modules `chaos.ts`,
 `catastrophe.ts`, `mobius.ts` and `collision.ts` (with `fieldCoverage`,
 `clearanceBetween`, `intersects`) are now built; the growth-season/ordering/
 branch-budget/desk-readout stage is still specified below for the next pass.
@@ -108,10 +110,13 @@ deterministic Halton iteration number, not a random seed.
 
 `variantFor(n)` proposes deterministic choices from rotated Halton coordinates.
 The coordinates cycle the small Halton bases `2, 3, 5, 7, 11, 13, 17, 19`
-instead of one high prime per decision, with a golden-ratio shift per decision:
-high-prime coordinates move in tiny steps for the first several iterations, which
-made early frames choose almost the same option. Iteration `0` is `BASE_VARIANT`,
-the original vine. `clearVariantFor(n)` repairs a proposal against clearance:
+instead of one high prime per decision, then add a rational phase shift per
+decision on a 24-step circle (each step is 15°, the fraction `1/24`), strided by 7
+steps (105°; 7 and 24 are coprime, so the 24 steps are visited once each). No
+irrational constant is used: the golden ratio is gone. High-prime bases were
+replaced because their first iterations moved in tiny steps and made early frames
+choose almost the same option. Iteration `0` is `BASE_VARIANT`, the original vine.
+`clearVariantFor(n)` repairs a proposal against clearance:
 
 - **Spine curvature and curve count.** `STEM_PRESETS` has 14 safe presets: nine
   4-arc presets whose radius ratios differ strongly (a uniform scale would vanish
@@ -351,7 +356,7 @@ can reach further.
 
 ```
 variantFor(iteration, season = 3, axes):
-  point = cycle small Halton bases + golden shift         # deterministic, no RNG
+  point = cycle small Halton bases + rational 15° shift   # 24 steps, no RNG, no irrational
   stem = STEM_PRESETS[pick(point)]
   crown = { radius, arcs }
   for each branch slot i:
@@ -402,7 +407,12 @@ call signatures; the default gallery is 18 candidates, 12 clear entries on the
 - No collisions at floor 8 for every gallery entry; `clearanceReport(design)`
   default must report 0 collisions in tests.
 - No random numbers: only Halton coordinates and exact rational tables; same
-  iteration reproduces the same variant and SVG.
+  iteration reproduces the same variant and SVG. The decision phase shift is
+  rational: a 24-step (15° each) circle stepped by 7, with no golden-ratio
+  constant anywhere; a test reads `vine-variety.ts` and fails if the golden ratio
+  returns.
+- Extra gallery display: `/vine/` renders the clear gallery variants other than
+  the original in a grid below the teaching diagrams, after a horizontal rule.
 - Subbranches attach only to branches/earlier subbranches at an interior station
   (`1 <= parentStation <= parent.curlCount`, never the volute end); all subbranches
   come off a branch, never the stem/crown directly.
@@ -411,7 +421,7 @@ call signatures; the default gallery is 18 candidates, 12 clear entries on the
   and says pre-warp or post-warp.
 - Branch budget: `maxCurlCount` and `maxArcRadius` are non-increasing with `node`;
   proposals never exceed the bound; they do not have to reach it.
-- Current copy checks: `node --test tests/js/vine.test.ts` (17 tests),
+- Current copy checks: `node --test tests/js/vine.test.ts` (18 tests),
   `node --test tests/js/chaos.test.ts tests/js/catastrophe.test.ts
   tests/js/collision.test.ts tests/js/mobius.test.ts` (18 tests; each guards that
   its module has no vine imports), `node app/scripts/check-vine.mjs`,

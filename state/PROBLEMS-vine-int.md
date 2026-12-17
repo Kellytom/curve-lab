@@ -148,6 +148,21 @@ so Astro escaped them. **Fix:** insert the marker strings with `set:html` inside
 group (`<g set:html={...}></g>`). **Guard:** `check-vine.mjs` reads the active marker
 attributes and the rendered page carries four bifurcation markers.
 
+## 16 — The variety shift used the irrational golden ratio (2026-12-16)
+
+**Seen:** the operator said "the golden ratio is irrational. can we avoid
+irrationals?" and asked to place the extra variants at the bottom after a line so
+they can be seen. **Cause:** `variantFor` shifted each Halton decision coordinate
+by a multiple of `0.6180339887498949`, and `/vine/` only showed the single desk
+figure and a text table of the gallery, not the extra variants visually. **Fix:**
+the shift is now a rational phase on a 24-step circle (15° per step) strided by
+7 steps, so every decision uses a whole fraction `k/24` and no irrational
+constant is present; the extra clear gallery variants (all entries except the
+original) are drawn in a grid at the bottom of `/vine/` below a horizontal rule.
+**Guard:** `tests/js/vine.test.ts` reads `vine-variety.ts` and fails if a
+golden-ratio constant returns, and checks that the 24 rational steps are all
+distinct; the gallery variety checks stay at 12 clear entries.
+
 ## 15 — The bottom branches and the central spine looked the same from frame to frame (2026-12-16)
 
 **Seen:** the operator said "the bottom two branches always are basically the same

@@ -12,6 +12,8 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import {
   buildVine,
   circlePoint,
@@ -613,6 +615,20 @@ test("catastrophe regime switch: exact discriminant and rational roots separate 
   const svg = potentialSvg(curl.a, curl.b, curl.roots);
   assert.match(svg, /Fig\. K2/);
   assert.match(svg, /exact roots/);
+});
+
+test("the variety shift is rational: a 24-step (15°) phase circle, no golden ratio", () => {
+  const source = readFileSync(
+    fileURLToPath(new URL("../../app/src/lib/vine-variety.ts", import.meta.url)),
+    "utf8",
+  );
+  assert.ok(!/0\.6180339887498949|goldenRatio|const golden\b/i.test(source), "no golden-ratio constant");
+  assert.match(source, /phaseSteps = 24/);
+  assert.match(source, /phaseStride = 7/);
+  const a = variantFor(5);
+  assert.deepEqual(a, variantFor(5), "deterministic");
+  const shifts = Array.from({ length: 24 }, (_, index) => (((index + 1) * 7) % 24) / 24);
+  assert.equal(new Set(shifts).size, 24, "striding by 7 visits all 24 rational 15° steps");
 });
 
 test("deterministic Halton variety: no random numbers, fixed counts, clear gallery cycle", () => {
