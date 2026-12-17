@@ -13,7 +13,7 @@ import {
   type VarietyCurveParams,
 } from "../lib/variety-curves.ts";
 import { varietyCurveSvg } from "../lib/variety-curves-svg.ts";
-import { buildArcVine, arcVineReadout } from "../lib/variety-arcs.ts";
+import { buildArcVine, arcVineReadout, DEFAULT_FRAME } from "../lib/variety-arcs.ts";
 import { smoothBezierFromArcs, smoothBezierReadout } from "../lib/variety-bezier-chain.ts";
 import { q, type Qa } from "../lib/exact-rational.ts";
 
@@ -37,10 +37,32 @@ const paramsFromForm = (): VarietyCurveParams => {
   };
 };
 
+const frameFromForm = () => {
+  const value = (id: string, fallback: number): number => {
+    const input = document.querySelector<HTMLInputElement>(id);
+    return input ? Number(input.value) : fallback;
+  };
+  const frame = {
+    minX: value("#variety-frame-left", DEFAULT_FRAME.minX),
+    maxX: value("#variety-frame-right", DEFAULT_FRAME.maxX),
+    minZ: value("#variety-frame-bottom", DEFAULT_FRAME.minZ),
+    maxZ: value("#variety-frame-top", DEFAULT_FRAME.maxZ),
+  };
+  const out = (id: string, v: number) => {
+    const output = document.querySelector<HTMLElement>(id);
+    if (output) output.textContent = `${v}`;
+  };
+  out("#variety-frame-left-out", frame.minX);
+  out("#variety-frame-right-out", frame.maxX);
+  out("#variety-frame-bottom-out", frame.minZ);
+  out("#variety-frame-top-out", frame.maxZ);
+  return frame;
+};
+
 const render = (): void => {
   const params = paramsFromForm();
   const curve = buildVarietyCurve(params);
-  const arcs = buildArcVine(curve);
+  const arcs = buildArcVine(curve, { frame: frameFromForm() });
   const smooth = smoothBezierFromArcs(arcs, curve.fitted.scale);
   const figure = document.querySelector<HTMLElement>("#variety-figure");
   const status = document.querySelector<HTMLElement>("#variety-status");
@@ -54,6 +76,14 @@ const render = (): void => {
 for (const id of ["#variety-rise", "#variety-crest", "#variety-fall", "#variety-recovery"]) {
   document.querySelector<HTMLSelectElement>(id)?.addEventListener("change", render);
 }
+for (const id of [
+  "#variety-frame-left",
+  "#variety-frame-right",
+  "#variety-frame-bottom",
+  "#variety-frame-top",
+]) {
+  document.querySelector<HTMLInputElement>(id)?.addEventListener("input", render);
+}
 document.querySelector<HTMLButtonElement>("#variety-reset")?.addEventListener("click", () => {
   const reset: Record<string, string> = {
     "#variety-rise": "1200",
@@ -64,6 +94,16 @@ document.querySelector<HTMLButtonElement>("#variety-reset")?.addEventListener("c
   for (const [id, value] of Object.entries(reset)) {
     const select = document.querySelector<HTMLSelectElement>(id);
     if (select) select.value = value;
+  }
+  const frameReset: Record<string, number> = {
+    "#variety-frame-left": DEFAULT_FRAME.minX,
+    "#variety-frame-right": DEFAULT_FRAME.maxX,
+    "#variety-frame-bottom": DEFAULT_FRAME.minZ,
+    "#variety-frame-top": DEFAULT_FRAME.maxZ,
+  };
+  for (const [id, value] of Object.entries(frameReset)) {
+    const input = document.querySelector<HTMLInputElement>(id);
+    if (input) input.value = String(value);
   }
   render();
 });

@@ -94,6 +94,11 @@ export function varietyCurveSvg(
       maxZ = Math.max(maxZ, pt[1]);
     }
   }
+  // include the frame rectangle so its bounds are visible
+  minX = Math.min(minX, arcs.frame.minX);
+  maxX = Math.max(maxX, arcs.frame.maxX);
+  minZ = Math.min(minZ, arcs.frame.minZ);
+  maxZ = Math.max(maxZ, arcs.frame.maxZ);
   const spanX = maxX - minX || 1;
   const spanZ = maxZ - minZ || 1;
   const scale = Math.min(plotW / spanX, plotH / spanZ);
@@ -167,16 +172,19 @@ export function varietyCurveSvg(
     return d;
   };
   const smoothMainPath = smoothPath(smooth.main);
-  const smoothBranchPath = smooth.branches
-    .map((branch) => smoothPath(branch))
-    .filter(Boolean)
-    .join(" ");
+  const smoothBranchPath =
+    smooth.branches
+      .map((branch) => smoothPath(branch))
+      .filter(Boolean)
+      .join(" ") || "M0 0";
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Fig. V1: pastel circle-arc vine and smooth cubic Bézier chain">
   <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
   <text x="${margin.left}" y="22" font-family="Georgia, serif" font-size="17" font-weight="600" fill="${INK}">Fig. V1 · Circle-arc vine and smooth cubic Bézier chain</text>
   <text x="${margin.left}" y="39" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${MUTED}">rise ${fmt(num(p.riseSlope))} · crest weight ${fmt(num(p.crestWeight))} · fall ${fmt(num(p.fallSlope))} · recovery ${fmt(num(p.recoverySlope))} · ${arcs.main.length} main + ${arcs.branchArcCount} branch arcs</text>
   <text x="${margin.left}" y="54" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="${MUTED}">angles ${arcs.minAngle.toFixed(0)}–${arcs.maxAngle.toFixed(0)}° (min ${DEFAULT_ARC_WEAVE.minAngleDegrees}°) · max bow ${arcs.deviationPercent.toFixed(2)}% · guide not drawn</text>
+  <rect data-role="frame" x="${fmt(px(arcs.frame.minX))}" y="${fmt(py(arcs.frame.maxZ))}" width="${fmt((arcs.frame.maxX - arcs.frame.minX) * scale)}" height="${fmt((arcs.frame.maxZ - arcs.frame.minZ) * scale)}" fill="none" stroke="#777777" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="${fmt(px(arcs.frame.minX) + 5)}" y="${fmt(py(arcs.frame.maxZ) + 13)}" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#777777">frame</text>
   <line x1="${fmt(axisX)}" y1="${fmt(axisY)}" x2="${fmt(W - margin.right)}" y2="${fmt(axisY)}" stroke="${AXIS}" stroke-width="1"/>
   <line x1="${fmt(axisX)}" y1="${fmt(margin.top - 8)}" x2="${fmt(axisX)}" y2="${fmt(axisY)}" stroke="${AXIS}" stroke-width="1"/>
   <text x="${fmt(W - margin.right)}" y="${fmt(axisY - 5)}" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${INK}">x (along profile)</text>

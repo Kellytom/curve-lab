@@ -15,9 +15,14 @@ angles are roughly doubled to a target cycle of **60/90/120/150°** (declared
 minimum 60°, measured 60–165° due guide curvature). Each arc carries an exact
 rational centre, radius-squared and endpoints, computed with the vine desk's
 exact rational vector helpers (`vine.ts`); SVG radius is the double square
-root. Branches use the vine desk's exact rational `arcTurn`/`TURN` primitive
-directly: **5 branches × 2 arcs = 10 exact-rational branch arcs** at the doubled
-73.74° rational turn, total 46 arcs; maximum bow 1.69% of the diagonal. Controls: rise slope
+root. **Branches:** five monoline exact-rational arc branches leave rational
+profile stations forward by 30–60° from the stem tangent (nearest rational unit
+direction from the coprime-pair circle table), snake as serpentine S curves with
+alternating ±36.87° `TURN.a` arcs, and stay inside a rectangular frame default
+`x [-30, 630]`, `z [0, 390]` (adjustable live by four frame-limit sliders). When
+an arc would cross a frame edge the branch takes a boundary turn arc that stays
+inside. On the default this gives 17 branch arcs, total 53 arcs; maximum bow
+1.69% of the diagonal; the dashed frame is drawn. Controls: rise slope
 (600/900/1200/1500), crest weight (1/2, 1, 4, 8), fall slope
 (-400/-800/-1200/-1600), recovery slope (200/400/600/800), defaulting to
 1200/8/-1200/400; every dropdown redraws the arc vine (verified by
@@ -25,10 +30,7 @@ directly: **5 branches × 2 arcs = 10 exact-rational branch arcs** at the double
 Bézier chain** is fitted over the arcs: shared arc stations are the knots, each
 knot takes the normalised sum of incoming and outgoing arc tangents (G1
 smoothness), and each arc interval solves a 2×2 linear least-squares system for
-the two handle lengths. On the default this gives 46 smooth cubic spans (36 main
-
-- 10 branch) with maximum arc-fit error 0.28% of the diagonal; the pastel arcs
-  stay visible underneath. Files:
+the two handle lengths. On the default this gives 53 smooth cubic spans (36 main + 17 branch) with maximum arc-fit error 0.28% of the diagonal; the pastel arcs stay visible underneath. Files:
   `app/src/lib/variety-curves.ts`, `app/src/lib/variety-arcs.ts`,
   `app/src/lib/variety-bezier-chain.ts`, `app/src/lib/variety-curves-svg.ts`,
   `app/src/scripts/variety-curves-desk.ts`, `app/src/pages/variety-curves.astro`,
@@ -131,12 +133,13 @@ with 1.5% of the sampled profile bounding-box diagonal; the default uses 9 guide
 spans and measures 0.86% error. All preset combinations are tested to fit within
 2%. Branches are monoline branches built with the vine desk's exact rational
 arc primitive (`arcTurn`, `TURN`) from rational profile stations along
-Pythagorean unit headings: five branches, two exact-rational circle arcs each
-(10 branch arcs). `variety-arcs.ts` treats the fitted cubic chain as an
+forward 30–60° from the stem tangent with independent headings and a
+serpentine alternating ±36.87° S turn; `variety-arcs.ts` treats the fitted cubic chain as an
 invisible guide and draws the 36-arc exact-rational circular weave (stations
 spaced evenly by arc length, chords 25–29 units; angles 60–165° measured, min
-60° default, max bow 1.69% of diagonal) plus the 10 branch arcs at the doubled
-73.74° turn. No foliage or spirals are drawn.
+60° default, max bow 1.69% of diagonal) plus 17 serpentine branch arcs on the
+default frame (forward 30–60° divergence, alternating ±36.87° S turns, boundary
+turning at the frame edge). No foliage or spirals are drawn.
 
 A rational cubic Hermite/Bézier profile over `u` lets us prescribe exact endpoint
 heights, exact rational tangent slopes `dz/du`, and exact shoulder rounding via
@@ -234,8 +237,12 @@ arcs each.
   angles 60–165° on the doorway defaults, chords 25–29 units (ratio 1.16).
   Exact circumcircles use Qa centres and radius-squared; tests check exact
   incidence at both endpoints and exact shared stations. Branches use the vine
-  desk's `arcTurn`/`TURN` primitive directly: 2 exact-rational arcs each at the
-  doubled 73.74° (`TURN.b`) turn (10 total).
+  desk's `arcTurn`/`TURN` primitive directly: rational stations, initial heading
+  nearest 30–60° forward from the stem tangent, alternating ±36.87° serpentine
+  arcs with radii 54, 50, 46, 42, 38, 34, and a boundary turn from TURN.a/c/k
+  with radii 26, 20, 14, 9 when the next arc would leave the frame; measured
+  default 17 branch arcs. Tests guard forward 30–60° divergence, alternating
+  first S turns, every branch sample inside the frame, and frame-slider redraw.
 
 ### 4.5 Single-equation rational blend (alternative)
 

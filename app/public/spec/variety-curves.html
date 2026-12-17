@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="205dc2fb2dd149ed">
+<meta name="spec-source-hash" content="7e8e139d17075650">
 <title>SPEC — the variety-curves desk (/variety-curves/)</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -56,9 +56,14 @@ angles are roughly doubled to a target cycle of <strong>60/90/120/150°</strong>
 minimum 60°, measured 60–165° due guide curvature). Each arc carries an exact
 rational centre, radius-squared and endpoints, computed with the vine desk's
 exact rational vector helpers (<code>vine.ts</code>); SVG radius is the double square
-root. Branches use the vine desk's exact rational <code>arcTurn</code>/<code>TURN</code> primitive
-directly: <strong>5 branches × 2 arcs = 10 exact-rational branch arcs</strong> at the doubled
-73.74° rational turn, total 46 arcs; maximum bow 1.69% of the diagonal. Controls: rise slope
+root. <strong>Branches:</strong> five monoline exact-rational arc branches leave rational
+profile stations forward by 30–60° from the stem tangent (nearest rational unit
+direction from the coprime-pair circle table), snake as serpentine S curves with
+alternating ±36.87° <code>TURN.a</code> arcs, and stay inside a rectangular frame default
+<code>x [-30, 630]</code>, <code>z [0, 390]</code> (adjustable live by four frame-limit sliders). When
+an arc would cross a frame edge the branch takes a boundary turn arc that stays
+inside. On the default this gives 17 branch arcs, total 53 arcs; maximum bow
+1.69% of the diagonal; the dashed frame is drawn. Controls: rise slope
 (600/900/1200/1500), crest weight (1/2, 1, 4, 8), fall slope
 (-400/-800/-1200/-1600), recovery slope (200/400/600/800), defaulting to
 1200/8/-1200/400; every dropdown redraws the arc vine (verified by
@@ -66,10 +71,7 @@ directly: <strong>5 branches × 2 arcs = 10 exact-rational branch arcs</strong> 
 Bézier chain</strong> is fitted over the arcs: shared arc stations are the knots, each
 knot takes the normalised sum of incoming and outgoing arc tangents (G1
 smoothness), and each arc interval solves a 2×2 linear least-squares system for
-the two handle lengths. On the default this gives 46 smooth cubic spans (36 main</p>
-<ul>
-<li>10 branch) with maximum arc-fit error 0.28% of the diagonal; the pastel arcs
-  stay visible underneath. Files:
+the two handle lengths. On the default this gives 53 smooth cubic spans (36 main + 17 branch) with maximum arc-fit error 0.28% of the diagonal; the pastel arcs stay visible underneath. Files:
   <code>app/src/lib/variety-curves.ts</code>, <code>app/src/lib/variety-arcs.ts</code>,
   <code>app/src/lib/variety-bezier-chain.ts</code>, <code>app/src/lib/variety-curves-svg.ts</code>,
   <code>app/src/scripts/variety-curves-desk.ts</code>, <code>app/src/pages/variety-curves.astro</code>,
@@ -78,8 +80,7 @@ the two handle lengths. On the default this gives 46 smooth cubic spans (36 main
   pastel colour, a centre dot, a faint spoke to the arc midpoint, and its angle in
   degrees beside it; the SVG <code>&lt;title&gt;</code> gives centre coordinates and angle. Operator notes collected; several formulas
   in the supplied notes were lost in formatting and are marked <strong>CONFIRM</strong> below.
-  Open decisions stay in §10.</li>
-</ul>
+  Open decisions stay in §10.</p>
 <p>The operator's words for this branch:</p>
 <blockquote>
 <p>“An example of the kind of curve i am considering is a vine that is traveling
@@ -192,12 +193,13 @@ with 1.5% of the sampled profile bounding-box diagonal; the default uses 9 guide
 spans and measures 0.86% error. All preset combinations are tested to fit within
 2%. Branches are monoline branches built with the vine desk's exact rational
 arc primitive (<code>arcTurn</code>, <code>TURN</code>) from rational profile stations along
-Pythagorean unit headings: five branches, two exact-rational circle arcs each
-(10 branch arcs). <code>variety-arcs.ts</code> treats the fitted cubic chain as an
+forward 30–60° from the stem tangent with independent headings and a
+serpentine alternating ±36.87° S turn; <code>variety-arcs.ts</code> treats the fitted cubic chain as an
 invisible guide and draws the 36-arc exact-rational circular weave (stations
 spaced evenly by arc length, chords 25–29 units; angles 60–165° measured, min
-60° default, max bow 1.69% of diagonal) plus the 10 branch arcs at the doubled
-73.74° turn. No foliage or spirals are drawn.</p>
+60° default, max bow 1.69% of diagonal) plus 17 serpentine branch arcs on the
+default frame (forward 30–60° divergence, alternating ±36.87° S turns, boundary
+turning at the frame edge). No foliage or spirals are drawn.</p>
 <p>A rational cubic Hermite/Bézier profile over <code>u</code> lets us prescribe exact endpoint
 heights, exact rational tangent slopes <code>dz/du</code>, and exact shoulder rounding via
 weights, with zero error in the profile before any 2D projection.</p>
@@ -306,8 +308,12 @@ arcs each.</p>
   angles 60–165° on the doorway defaults, chords 25–29 units (ratio 1.16).
   Exact circumcircles use Qa centres and radius-squared; tests check exact
   incidence at both endpoints and exact shared stations. Branches use the vine
-  desk's <code>arcTurn</code>/<code>TURN</code> primitive directly: 2 exact-rational arcs each at the
-  doubled 73.74° (<code>TURN.b</code>) turn (10 total).</li>
+  desk's <code>arcTurn</code>/<code>TURN</code> primitive directly: rational stations, initial heading
+  nearest 30–60° forward from the stem tangent, alternating ±36.87° serpentine
+  arcs with radii 54, 50, 46, 42, 38, 34, and a boundary turn from TURN.a/c/k
+  with radii 26, 20, 14, 9 when the next arc would leave the frame; measured
+  default 17 branch arcs. Tests guard forward 30–60° divergence, alternating
+  first S turns, every branch sample inside the frame, and frame-slider redraw.</li>
 </ul>
 <h3 id="45-single-equation-rational-blend-alternative">4.5 Single-equation rational blend (alternative)</h3>
 <p>Instead of four pieces, a smooth analytic blend with explicit slopes

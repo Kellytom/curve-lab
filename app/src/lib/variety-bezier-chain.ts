@@ -145,6 +145,15 @@ const fitArcSegment = (
 };
 
 const fitChain = (chain: CircleArc[], scale: number): SmoothBezierChain => {
+  if (!chain.length) {
+    return {
+      spans: [],
+      stations: [],
+      maxError: 0,
+      errorPercent: 0,
+      label: "smooth cubic Bézier chain fitted to the arc stations and averaged tangents",
+    };
+  }
   const stations: FitPoint[] = [chain[0].start];
   for (const arc of chain) stations.push(arc.end);
   const tangents: FitPoint[] = stations.map((_, index) => {

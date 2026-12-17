@@ -126,6 +126,14 @@ check(
   ),
   "the status readout names the smooth cubic chain",
 );
+check(
+  (await page.locator('#variety-figure [data-role="frame"]').count()) === 1,
+  "the frame rectangle is drawn",
+);
+check(
+  ((await page.locator("#variety-status").textContent()) ?? "").includes("frame x [-30, 630]"),
+  "the status readout names the frame limits",
+);
 
 const statusBefore = (await page.locator("#variety-status").textContent()) ?? "";
 check(/circle arcs/.test(statusBefore), "the status readout names the circle arcs");
@@ -162,6 +170,26 @@ check(
   "controls redraw the smooth branch chain",
 );
 
+const branchBeforeFrame = await arcDs("branch-arcs");
+await page.locator("#variety-frame-top").evaluate((el) => {
+  el.value = "350";
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+});
+await page.waitForFunction(
+  (old) => {
+    const ds = [...document.querySelectorAll('#variety-figure [data-role="branch-arcs"] path')]
+      .map((el) => el.getAttribute("d") || "")
+      .join("|");
+    return ds !== old;
+  },
+  branchBeforeFrame,
+  { timeout: 10000 },
+);
+check(
+  ((await page.locator("#variety-status").textContent()) ?? "").includes("frame x [-30, 630] z [0, 350]"),
+  "moving the frame slider updates the frame limits and branches",
+);
+
 await page.click("#variety-reset");
 await page.waitForFunction(
   (old) => {
@@ -187,5 +215,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  "ok   variety-curves: pastel arcs, smooth cubic chain, arc centres and angles, invisible guide, all controls redraw",
+  "ok   variety-curves: pastel arcs, smooth cubic chain, centres/angles, frame sliders and all controls redraw",
 );

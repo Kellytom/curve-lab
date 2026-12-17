@@ -18,12 +18,12 @@ import {
   VARIETY_RECOVERY_SLOPES,
 } from "../lib/variety-curves.ts";
 import { varietyCurveSvg } from "../lib/variety-curves-svg.ts";
-import { buildArcVine, arcVineReadout } from "../lib/variety-arcs.ts";
+import { buildArcVine, arcVineReadout, DEFAULT_FRAME } from "../lib/variety-arcs.ts";
 import { smoothBezierFromArcs, smoothBezierReadout } from "../lib/variety-bezier-chain.ts";
 import { qLabel } from "../lib/exact-rational.ts";
 
 const initialCurve = buildVarietyCurve(DEFAULT_VARIETY_PARAMS);
-const initialArcs = buildArcVine(initialCurve);
+const initialArcs = buildArcVine(initialCurve, { frame: DEFAULT_FRAME });
 const initialSmooth = smoothBezierFromArcs(initialArcs, initialCurve.fitted.scale);
 const initialSvg = varietyCurveSvg(initialCurve, initialArcs, initialSmooth);
 const initialReadout = `${varietyReadout(initialCurve)} · ${arcVineReadout(initialArcs)} · ${smoothBezierReadout(initialSmooth)}`;
@@ -83,6 +83,25 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
           </select>
         </label>
       </div>
+      <fieldset class="variety-frame-fields">
+        <legend>frame limits (branches turn at the edge)</legend>
+        <label class="variety-field">left x min
+          <input id="variety-frame-left" type="range" min="-150" max="300" step="10" value={DEFAULT_FRAME.minX} />
+          <output id="variety-frame-left-out">{DEFAULT_FRAME.minX}</output>
+        </label>
+        <label class="variety-field">right x max
+          <input id="variety-frame-right" type="range" min="300" max="750" step="10" value={DEFAULT_FRAME.maxX} />
+          <output id="variety-frame-right-out">{DEFAULT_FRAME.maxX}</output>
+        </label>
+        <label class="variety-field">bottom z min
+          <input id="variety-frame-bottom" type="range" min="-150" max="250" step="10" value={DEFAULT_FRAME.minZ} />
+          <output id="variety-frame-bottom-out">{DEFAULT_FRAME.minZ}</output>
+        </label>
+        <label class="variety-field">top z max
+          <input id="variety-frame-top" type="range" min="250" max="600" step="10" value={DEFAULT_FRAME.maxZ} />
+          <output id="variety-frame-top-out">{DEFAULT_FRAME.maxZ}</output>
+        </label>
+      </fieldset>
       <div class="variety-buttons">
         <button type="button" id="variety-reset">reset to the first curve</button>
       </div>
@@ -96,6 +115,13 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
   </div>
 
   <h2>What the curve is</h2>
+  <p class="variety-note">
+    The branches diverge forward from the stem by 30–60°, alternate their turn direction
+    for an S-shaped serpentine run, and stay inside the frame rectangle (default
+    <code>x [−30, 630]</code>, <code>z [0, 390]</code>). At a frame edge the branch turns
+    along or back inside the boundary rather than piercing it; the frame sliders adjust
+    those limits live.
+  </p>
   <p class="variety-note">
     On a sub-interval <code>[u<sub>a</sub>, u<sub>b</sub>]</code> with
     <code>Δu = u<sub>b</sub> − u<sub>a</sub></code> and
@@ -113,10 +139,13 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
     vine is a chain of 36 exact-rational circular arcs at rational profile stations, each
     arc's middle bowed alternately to either side so the vine wraps around the guide and
     crosses it repeatedly. Arc turn angles are roughly doubled (60–165° measured on the
-    default, declared minimum 60°, target cycle 60/90/120/150°); branches are built
-    directly with the vine desk's exact rational arc primitive (`arcTurn`, two
-    exact-rational circle arcs per branch at the 73.74° rational turn, 10 branch arcs).
-    Choosing a different slope or crest weight rebuilds the guide and the arc vine.
+    default, declared minimum 60°, target cycle 60/90/120/150°). Branches are monoline
+    exact-rational arcs built with the vine desk's `arcTurn`/`TURN` primitive: each leaves
+    a rational station forward by 30–60° from the stem tangent, snakes as a serpentine S
+    with alternating ±36.87° turns, and is confined to the dashed frame rectangle; when an
+    arc would cross the frame edge the branch takes a turning arc that stays inside instead
+    of crossing. Use the four frame-limit sliders to resize the area and see the branches
+    turn. Choosing a different slope or crest weight rebuilds the guide and the vine.
   </p>
   <p class="variety-note">
     Each pastel arc is drawn with its circle centre marked by a dot, a faint spoke to the arc
@@ -164,6 +193,16 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
   }
   .variety-form { min-width: 0; }
   .variety-fields { display: grid; gap: 10px; }
+  .variety-frame-fields {
+    display: grid;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border: 1px solid #d9d9d9;
+  }
+  .variety-frame-fields legend { font-size: 0.82rem; font-weight: 600; color: #222; padding: 0 4px; }
+  .variety-field input[type="range"] { width: 100%; }
+  .variety-field output { font: 12px/1.3 ui-monospace, Menlo, monospace; }
   .variety-field { display: grid; gap: 3px; font-size: 0.84rem; font-weight: 600; color: #222; }
   .variety-field select {
     width: 100%;

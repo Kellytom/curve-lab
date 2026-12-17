@@ -33,6 +33,21 @@ import {
   type Vec,
 } from "./vine.ts";
 import { profilePointExact, profileSlopeExact, type VarietyCurve } from "./variety-curves.ts";
+import { rationalCircleDirections } from "./exact-sampling.ts";
+
+export interface FrameLimits {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+export const DEFAULT_FRAME: FrameLimits = {
+  minX: -30,
+  maxX: 630,
+  minZ: 0,
+  maxZ: 390,
+};
 
 export interface CircleArc {
   start: [number, number];
@@ -57,6 +72,8 @@ export interface CircleArc {
 export interface ArcVine {
   main: CircleArc[];
   branches: CircleArc[][];
+  /** rectangular frame the branches are confined to */
+  frame: FrameLimits;
   /** turn angle of each main arc, measured in degrees (double readout) */
   angles: number[];
   minAngle: number;
@@ -71,18 +88,21 @@ export interface ArcVine {
 }
 
 export interface ArcWeaveOptions {
-  /** number of arcs in the main stem (default 24, the 20–30 target) */
+  /** number of arcs in the main stem (default 36) */
   arcs?: number;
-  /** minimum main arc turn angle in nominal degrees (default 30) */
+  /** minimum main arc turn angle in nominal degrees (default 60) */
   minAngleDegrees?: number;
-  /** maximum main arc turn angle in nominal degrees (default 90) */
+  /** maximum main arc turn angle in nominal degrees (default 180) */
   maxAngleDegrees?: number;
+  /** frame rectangle the branches must stay inside */
+  frame?: FrameLimits;
 }
 
 export const DEFAULT_ARC_WEAVE: Required<ArcWeaveOptions> = {
   arcs: 36,
   minAngleDegrees: 60,
   maxAngleDegrees: 180,
+  frame: DEFAULT_FRAME,
 };
 
 const pair = (p: { x: Qa; y: Qa }): [number, number] => [num(p.x), num(p.y)];
@@ -211,68 +231,109 @@ function exactArcThrough(a: Vec, b: Vec, c: Vec): CircleArc | null {
   };
 }
 
-interface BranchArcPart {
-  turnName: TurnName;
-  turn: 1 | -1;
-  radius: Qa;
-}
-
 interface BranchArcSpec {
   id: string;
   u: Qa;
-  /** rational unit heading from Pythagorean triple (4/5, 3/5 etc.) */
-  dir: Vec;
-  parts: BranchArcPart[];
+  /** +1 = left/counterclockwise side of forward stem tangent, -1 = right */
+  side: 1 | -1;
+  /** nominal forward divergence from the stem tangent, 30-60 degrees */
+  divergenceDegrees: number;
 }
 
-/** monoline branches built from the vine desk's exact rational arc primitive */
+const RATIONAL_DIRECTIONS = rationalCircleDirections({ maxHypotenuse: 400 }).map((point) => ({
+  x: point.x,
+  y: point.y,
+  angleDeg: Math.atan2(num(point.y), num(point.x)) * (180 / Math.PI),
+}));
+
+const nearestRationalDirection = (targetDeg: number): Vec => {
+  let best = RATIONAL_DIRECTIONS[0];
+  let bestError = Infinity;
+  for (const candidate of RATIONAL_DIRECTIONS) {
+    let diff = Math.abs(candidate.angleDeg - targetDeg) % 360;
+    if (diff > 180) diff = 360 - diff;
+    if (diff < bestError) {
+      bestError = diff;
+      best = candidate;
+    }
+  }
+  return { x: best.x, y: best.y };
+};
+
+const forwardStemAngle = (curve: VarietyCurve, u: Qa): number => {
+  const slope = profileSlopeExact(curve.profile, u);
+  return Math.atan2(num(slope), num(curve.profile.params.width)) * (180 / Math.PI);
+};
+
+/** monoline branches: forward 30-60 degree divergence, S-turn serpentine, confined to frame */
 const BRANCH_ARC_SPECS: BranchArcSpec[] = [
-  {
-    id: "rise-left",
-    u: rat(1, 16),
-    dir: { x: rat(-4, 5), y: rat(3, 5) },
-    parts: [
-      { turnName: "b", turn: 1, radius: rat(30) },
-      { turnName: "b", turn: 1, radius: rat(18) },
-    ],
-  },
-  {
-    id: "crest-left",
-    u: rat(3, 16),
-    dir: { x: rat(3, 5), y: rat(4, 5) },
-    parts: [
-      { turnName: "b", turn: -1, radius: rat(36) },
-      { turnName: "b", turn: -1, radius: rat(21) },
-    ],
-  },
-  {
-    id: "crest-right",
-    u: rat(9, 16),
-    dir: { x: rat(-3, 5), y: rat(4, 5) },
-    parts: [
-      { turnName: "b", turn: 1, radius: rat(36) },
-      { turnName: "b", turn: 1, radius: rat(21) },
-    ],
-  },
-  {
-    id: "fall-right",
-    u: rat(3, 4),
-    dir: { x: rat(4, 5), y: rat(3, 5) },
-    parts: [
-      { turnName: "b", turn: -1, radius: rat(30) },
-      { turnName: "b", turn: -1, radius: rat(19) },
-    ],
-  },
-  {
-    id: "recovery-right",
-    u: rat(15, 16),
-    dir: { x: rat(3, 5), y: rat(-4, 5) },
-    parts: [
-      { turnName: "b", turn: 1, radius: rat(28) },
-      { turnName: "b", turn: 1, radius: rat(17) },
-    ],
-  },
+  { id: "rise-left", u: rat(1, 16), side: 1, divergenceDegrees: 36.87 },
+  { id: "crest-left", u: rat(3, 16), side: 1, divergenceDegrees: 45 },
+  { id: "crest-right", u: rat(9, 16), side: 1, divergenceDegrees: 53.13 },
+  { id: "fall-right", u: rat(3, 4), side: 1, divergenceDegrees: 36.87 },
+  { id: "recovery-right", u: rat(15, 16), side: -1, divergenceDegrees: 36.87 },
 ];
+
+const BRANCH_RADII = [54, 50, 46, 42, 38, 34].map((r) => rat(r));
+const TURN_OPTIONS: Array<{ name: TurnName; turn: 1 | -1 }> = [
+  { name: "a", turn: 1 },
+  { name: "a", turn: -1 },
+  { name: "c", turn: 1 },
+  { name: "c", turn: -1 },
+  { name: "k", turn: 1 },
+  { name: "k", turn: -1 },
+];
+const STEER_RADII = [26, 20, 14, 9].map((r) => rat(r));
+
+const arcSample = (arc: VineCircleArc, t: number): [number, number] => {
+  const cx = num(arc.center.x);
+  const cy = num(arc.center.y);
+  const radius = num(arc.radius);
+  const a0 = Math.atan2(num(arc.start.y) - cy, num(arc.start.x) - cx);
+  const ax = num(arc.start.x) - cx;
+  const ay = num(arc.start.y) - cy;
+  const bx = num(arc.end.x) - cx;
+  const by = num(arc.end.y) - cy;
+  const total = Math.atan2(Math.abs(ax * by - ay * bx), ax * bx + ay * by);
+  const sign = arc.ccw === 1 ? 1 : -1;
+  const angle = a0 + sign * total * t;
+  return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
+};
+
+const vineArcInside = (arc: VineCircleArc, frame: FrameLimits, margin = 0): boolean => {
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+    const [x, z] = arcSample(arc, t);
+    if (x < frame.minX + margin || x > frame.maxX - margin) return false;
+    if (z < frame.minZ + margin || z > frame.maxZ - margin) return false;
+  }
+  return true;
+};
+
+const edgeNormal = (point: [number, number], heading: Vec, frame: FrameLimits): [number, number] => {
+  const hx = num(heading.x);
+  const hz = num(heading.y);
+  const len = Math.hypot(hx, hz) || 1;
+  const [ux, uz] = [hx / len, hz / len];
+  const distances: Array<[number, number, number]> = [
+    [point[0] - frame.minX, -1, 0],
+    [frame.maxX - point[0], 1, 0],
+    [point[1] - frame.minZ, 0, -1],
+    [frame.maxZ - point[1], 0, 1],
+  ];
+  const near = distances.filter(([distance]) => distance < 28).sort((a, b) => a[0] - b[0]);
+  if (!near.length) return [0, 0];
+  let nx = 0;
+  let nz = 0;
+  for (const [, ex, ez] of near) {
+    nx += ex;
+    nz += ez;
+  }
+  const nlen = Math.hypot(nx, nz) || 1;
+  nx /= nlen;
+  nz /= nlen;
+  // outward heading component along the nearest edge normal(s)
+  return [ux * nx + uz * nz, ux * -nz + uz * nx];
+};
 
 const minorAngleDegrees = (center: Vec, a: Vec, b: Vec): number => {
   const ax = num(qsub(a.x, center.x));
@@ -355,19 +416,53 @@ export function buildArcVine(curve: VarietyCurve, options: ArcWeaveOptions = {})
     if (bow > deviation) deviation = bow;
   }
 
+  const frame = opt.frame ?? DEFAULT_FRAME;
   const branches: CircleArc[][] = [];
   for (const spec of BRANCH_ARC_SPECS) {
-    const norm = vdot(spec.dir, spec.dir);
-    if (norm.n !== norm.d) throw new Error(`branch ${spec.id} heading must be a rational unit vector`);
     let point = profileVec(curve, spec.u);
-    let heading = spec.dir;
+    const stemAngle = forwardStemAngle(curve, spec.u);
+    let heading = nearestRationalDirection(stemAngle + spec.side * spec.divergenceDegrees);
+    const norm = vdot(heading, heading);
+    if (norm.n !== norm.d) throw new Error(`branch ${spec.id} heading must be rational unit`);
     const chain: CircleArc[] = [];
-    for (const part of spec.parts) {
-      const turn = TURN[part.turnName];
-      const step = arcTurn(point, heading, part.radius, turn.cos, turn.sin, part.turn, "branch");
+    let turned = false;
+    for (let k = 0; k < BRANCH_RADII.length; k++) {
+      let step: ReturnType<typeof arcTurn> | null = null;
+      if (!turned) {
+        // serpentine S: alternate left/right 36.87° turns while advancing forward
+        const turn = TURN.a;
+        const sign = k % 2 === 0 ? 1 : -1;
+        const candidate = arcTurn(point, heading, BRANCH_RADII[k], turn.cos, turn.sin, sign, "branch");
+        if (vineArcInside(candidate.arc, frame, 4)) {
+          step = candidate;
+        } else {
+          turned = true;
+        }
+      }
+      if (!step) {
+        // at the frame edge: one turn along/inward instead of crossing the boundary
+        let best: { step: ReturnType<typeof arcTurn>; score: number } | null = null;
+        for (const option of TURN_OPTIONS) {
+          const turn = TURN[option.name];
+          for (const radius of STEER_RADII) {
+            const candidate = arcTurn(point, heading, radius, turn.cos, turn.sin, option.turn, "branch");
+            if (!vineArcInside(candidate.arc, frame, 2)) continue;
+            const endPoint: [number, number] = [num(candidate.end.x), num(candidate.end.y)];
+            const currentPoint: [number, number] = [num(point.x), num(point.y)];
+            const chord = Math.hypot(endPoint[0] - currentPoint[0], endPoint[1] - currentPoint[1]);
+            const [outward, along] = edgeNormal(endPoint, candidate.heading, frame);
+            const score = Math.abs(outward) * 100 - Math.abs(along) * 12 - chord * 0.5;
+            if (!best || score < best.score) best = { step: candidate, score };
+          }
+        }
+        if (!best) break;
+        step = best.step;
+        turned = true;
+      }
       chain.push(convertVineArc(step.arc));
       point = step.end;
       heading = step.heading;
+      if (turned) break;
     }
     branches.push(chain);
   }
@@ -377,6 +472,7 @@ export function buildArcVine(curve: VarietyCurve, options: ArcWeaveOptions = {})
   return {
     main,
     branches,
+    frame,
     angles,
     minAngle: angles.length ? Math.min(...angles) : 0,
     maxAngle: angles.length ? Math.max(...angles) : 0,
@@ -391,6 +487,7 @@ export function arcVineReadout(arcs: ArcVine, options: ArcWeaveOptions = {}): st
   const declaredMin = options.minAngleDegrees ?? DEFAULT_ARC_WEAVE.minAngleDegrees;
   return (
     `${arcs.main.length} main circle arcs weaving the guide (angles ${arcs.minAngle.toFixed(0)}–${arcs.maxAngle.toFixed(0)}°, min default ${declaredMin}°) · ` +
-    `${arcs.branchArcCount} branch arcs · max bow ${arcs.deviationPercent.toFixed(2)}% of diagonal`
+    `${arcs.branchArcCount} branch arcs · max bow ${arcs.deviationPercent.toFixed(2)}% of diagonal · ` +
+    `frame x [${arcs.frame.minX}, ${arcs.frame.maxX}] z [${arcs.frame.minZ}, ${arcs.frame.maxZ}]`
   );
 }

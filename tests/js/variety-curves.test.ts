@@ -112,12 +112,55 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
   const arcs = buildArcVine(curve);
   assert.equal(arcs.main.length, 36, "the main stem weaves with 36 circle arcs");
   assert.ok(arcs.main.length >= 30 && arcs.main.length <= 48, "more arcs after doubling angles");
-  assert.ok(
-    arcs.branches.flat().every((arc) => arc.angleDegrees > 70 && arc.angleDegrees < 78),
-    "branch arc angles are doubled to the 73.74° rational turn",
-  );
   assert.equal(arcs.branches.length, 5, "one arc chain per branch");
-  assert.ok(arcs.branches.every((chain) => chain.length >= 2 && chain.length <= 3));
+  assert.ok(arcs.branches.every((chain) => chain.length >= 2 && chain.length <= 7));
+  const widthNum = num(curve.profile.params.width);
+  for (const chain of arcs.branches) {
+    const first = chain[0];
+    assert.ok(first.exact, "branch starts on an exact station");
+    // compare first branch tangent to the forward profile tangent at its station
+    const uFromX = first.start[0] / widthNum;
+    const slope = profileSlopeExact(curve.profile, rat(Math.round(uFromX * 10000), 10000));
+    const stemAngle = Math.atan2(num(slope), widthNum);
+    const radialX = first.start[0] - first.center[0];
+    const radialY = first.start[1] - first.center[1];
+    const sign = first.sweep === 0 ? 1 : -1;
+    const tangentX = -sign * radialY;
+    const tangentY = sign * radialX;
+    const tlen = Math.hypot(tangentX, tangentY) || 1;
+    const sx = Math.cos(stemAngle);
+    const sy = Math.sin(stemAngle);
+    const dot = Math.max(-1, Math.min(1, (tangentX / tlen) * sx + (tangentY / tlen) * sy));
+    const divergence = (Math.acos(dot) * 180) / Math.PI;
+    assert.ok(dot > 0, "branch leaves forward, not backward");
+    assert.ok(
+      divergence >= 28 && divergence <= 62,
+      `branch diverges forward by about 30-60° (${divergence.toFixed(1)}°)`,
+    );
+    // serpentine first two planned arcs turn in opposite directions
+    if (chain.length >= 2) {
+      assert.notEqual(chain[0].sweep, chain[1].sweep, "branch begins with an S turn");
+    }
+    // every point of every branch arc stays inside the frame
+    for (const arc of chain) {
+      for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+        const cx = arc.center[0];
+        const cy = arc.center[1];
+        const a0 = Math.atan2(arc.start[1] - cy, arc.start[0] - cx);
+        const arcSign = arc.sweep === 0 ? 1 : -1;
+        const a = a0 + arcSign * ((arc.angleDegrees * Math.PI) / 180) * t;
+        const px = cx + arc.radius * Math.cos(a);
+        const pz = cy + arc.radius * Math.sin(a);
+        assert.ok(
+          px >= arcs.frame.minX - 0.5 &&
+            px <= arcs.frame.maxX + 0.5 &&
+            pz >= arcs.frame.minZ - 0.5 &&
+            pz <= arcs.frame.maxZ + 0.5,
+          "branch stays inside the frame",
+        );
+      }
+    }
+  }
   assert.equal(arcs.arcCount, arcs.main.length + arcs.branches.reduce((sum, chain) => sum + chain.length, 0));
   assert.ok(
     arcs.deviationPercent > 0.5 && arcs.deviationPercent <= 4,
