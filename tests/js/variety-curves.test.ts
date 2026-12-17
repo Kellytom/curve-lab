@@ -109,8 +109,12 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
     assert.ok(branch.c1.x.d > 0n && branch.c2.z.d > 0n);
   }
   const arcs = buildArcVine(curve);
-  assert.equal(arcs.main.length, 24, "the main stem weaves with 24 circle arcs");
-  assert.ok(arcs.main.length >= 20 && arcs.main.length <= 30, "20-30 main arcs");
+  assert.equal(arcs.main.length, 36, "the main stem weaves with 36 circle arcs");
+  assert.ok(arcs.main.length >= 30 && arcs.main.length <= 48, "more arcs after doubling angles");
+  assert.ok(
+    arcs.branches.flat().every((arc) => arc.angleDegrees > 70 && arc.angleDegrees < 78),
+    "branch arc angles are doubled to the 73.74° rational turn",
+  );
   assert.equal(arcs.branches.length, 5, "one arc chain per branch");
   assert.ok(arcs.branches.every((chain) => chain.length >= 2 && chain.length <= 3));
   assert.equal(arcs.arcCount, arcs.main.length + arcs.branches.reduce((sum, chain) => sum + chain.length, 0));
@@ -121,7 +125,7 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
   const chords = arcs.main.map((arc) => Math.hypot(arc.end[0] - arc.start[0], arc.end[1] - arc.start[1]));
   const chordRatio = Math.max(...chords) / Math.min(...chords);
   assert.ok(chordRatio < 1.3, `main arc spacing is regular by arc length (ratio ${chordRatio.toFixed(2)})`);
-  assert.ok(arcs.minAngle >= 30, `minimum arc angle ${arcs.minAngle.toFixed(2)}° >= 30°`);
+  assert.ok(arcs.minAngle >= 60, `minimum arc angle ${arcs.minAngle.toFixed(2)}° >= 60°`);
   assert.ok(
     new Set(arcs.angles.map((angle) => Math.round(angle))).size > 4,
     "arc angles vary along the chain",
@@ -176,7 +180,7 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
   assert.match(varietyReadout(curve), /cubic spans/);
   assert.match(varietyReadout(curve), /monoline branches/);
   assert.match(arcVineReadout(arcs), /main circle arcs weaving the guide/);
-  assert.match(arcVineReadout(arcs), /min default 30°/);
+  assert.match(arcVineReadout(arcs), /min default 60°/);
 });
 
 test("every preset combination keeps the fit within the 2% gate", () => {

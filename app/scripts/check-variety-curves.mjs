@@ -41,7 +41,7 @@ const mainPaths = page.locator('#variety-figure [data-role="vine-arcs"] path');
 const branchPaths = page.locator('#variety-figure [data-role="branch-arcs"] path');
 const mainCount = await mainPaths.count();
 const branchCount = await branchPaths.count();
-check(mainCount >= 20 && mainCount <= 30, `main stem has 20-30 arcs (${mainCount})`);
+check(mainCount >= 30 && mainCount <= 48, `main stem has the increased arc count (${mainCount})`);
 check(branchCount > 0, "branches have pastel arc paths");
 check(
   await mainPaths.evaluateAll((els) =>

@@ -80,9 +80,9 @@ export interface ArcWeaveOptions {
 }
 
 export const DEFAULT_ARC_WEAVE: Required<ArcWeaveOptions> = {
-  arcs: 24,
-  minAngleDegrees: 30,
-  maxAngleDegrees: 90,
+  arcs: 36,
+  minAngleDegrees: 60,
+  maxAngleDegrees: 180,
 };
 
 const pair = (p: { x: Qa; y: Qa }): [number, number] => [num(p.x), num(p.y)];
@@ -232,8 +232,8 @@ const BRANCH_ARC_SPECS: BranchArcSpec[] = [
     u: rat(1, 16),
     dir: { x: rat(-4, 5), y: rat(3, 5) },
     parts: [
-      { turnName: "a", turn: 1, radius: rat(55) },
-      { turnName: "a", turn: 1, radius: rat(32) },
+      { turnName: "b", turn: 1, radius: rat(30) },
+      { turnName: "b", turn: 1, radius: rat(18) },
     ],
   },
   {
@@ -241,8 +241,8 @@ const BRANCH_ARC_SPECS: BranchArcSpec[] = [
     u: rat(3, 16),
     dir: { x: rat(3, 5), y: rat(4, 5) },
     parts: [
-      { turnName: "a", turn: -1, radius: rat(65) },
-      { turnName: "a", turn: -1, radius: rat(38) },
+      { turnName: "b", turn: -1, radius: rat(36) },
+      { turnName: "b", turn: -1, radius: rat(21) },
     ],
   },
   {
@@ -250,8 +250,8 @@ const BRANCH_ARC_SPECS: BranchArcSpec[] = [
     u: rat(9, 16),
     dir: { x: rat(-3, 5), y: rat(4, 5) },
     parts: [
-      { turnName: "a", turn: 1, radius: rat(65) },
-      { turnName: "a", turn: 1, radius: rat(38) },
+      { turnName: "b", turn: 1, radius: rat(36) },
+      { turnName: "b", turn: 1, radius: rat(21) },
     ],
   },
   {
@@ -259,8 +259,8 @@ const BRANCH_ARC_SPECS: BranchArcSpec[] = [
     u: rat(3, 4),
     dir: { x: rat(4, 5), y: rat(3, 5) },
     parts: [
-      { turnName: "a", turn: -1, radius: rat(55) },
-      { turnName: "a", turn: -1, radius: rat(34) },
+      { turnName: "b", turn: -1, radius: rat(30) },
+      { turnName: "b", turn: -1, radius: rat(19) },
     ],
   },
   {
@@ -268,8 +268,8 @@ const BRANCH_ARC_SPECS: BranchArcSpec[] = [
     u: rat(15, 16),
     dir: { x: rat(3, 5), y: rat(-4, 5) },
     parts: [
-      { turnName: "a", turn: 1, radius: rat(50) },
-      { turnName: "a", turn: 1, radius: rat(30) },
+      { turnName: "b", turn: 1, radius: rat(28) },
+      { turnName: "b", turn: 1, radius: rat(17) },
     ],
   },
 ];
@@ -387,9 +387,10 @@ export function buildArcVine(curve: VarietyCurve, options: ArcWeaveOptions = {})
   };
 }
 
-export function arcVineReadout(arcs: ArcVine): string {
+export function arcVineReadout(arcs: ArcVine, options: ArcWeaveOptions = {}): string {
+  const declaredMin = options.minAngleDegrees ?? DEFAULT_ARC_WEAVE.minAngleDegrees;
   return (
-    `${arcs.main.length} main circle arcs weaving the guide (angles ${arcs.minAngle.toFixed(0)}–${arcs.maxAngle.toFixed(0)}°, min default 30°) · ` +
+    `${arcs.main.length} main circle arcs weaving the guide (angles ${arcs.minAngle.toFixed(0)}–${arcs.maxAngle.toFixed(0)}°, min default ${declaredMin}°) · ` +
     `${arcs.branchArcCount} branch arcs · max bow ${arcs.deviationPercent.toFixed(2)}% of diagonal`
   );
 }

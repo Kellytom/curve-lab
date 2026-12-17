@@ -9,15 +9,15 @@ rational (four C1 cubic segments) shaped as a doorway/plateau: rise at
 `u3 = 7/8`, gentle recovery to 1 (heights `50 → 320 → 70 → 130`). It is fitted
 to cubic Bézier spans within 2% (default 1.5% target; measured 0.86% with 9
 guide spans on diagonal 665 units). The guide is not drawn. The visible main
-vine is **24 circle arcs** at rational stations spaced evenly by arc length
-(chord ratio 1.13) with bowed alternating middle points; measured turn angles
-run **30–140°** with a declared **minimum of 30°** (variable along the chain,
-nominal degrees; target cycle 30/45/60/75°). Each arc carries
-an exact rational centre, radius-squared and endpoints, computed with the vine
-desk's exact rational vector helpers (`vine.ts`); SVG radius is the double
-square root. Branches use the vine desk's exact rational `arcTurn`/`TURN`
-primitive directly: **5 branches × 2 arcs = 10 exact-rational branch arcs**,
-total 34 arcs; maximum bow 1.05% of the diagonal. Controls: rise slope
+vine is **36 circle arcs** at rational stations spaced evenly by arc length
+(chord ratio 1.16, chords 25–29 units) with bowed alternating middle points;
+angles are roughly doubled to a target cycle of **60/90/120/150°** (declared
+minimum 60°, measured 60–165° due guide curvature). Each arc carries an exact
+rational centre, radius-squared and endpoints, computed with the vine desk's
+exact rational vector helpers (`vine.ts`); SVG radius is the double square
+root. Branches use the vine desk's exact rational `arcTurn`/`TURN` primitive
+directly: **5 branches × 2 arcs = 10 exact-rational branch arcs** at the doubled
+73.74° rational turn, total 46 arcs; maximum bow 1.69% of the diagonal. Controls: rise slope
 (600/900/1200/1500), crest weight (1/2, 1, 4, 8), fall slope
 (-400/-800/-1200/-1600), recovery slope (200/400/600/800), defaulting to
 1200/8/-1200/400; every dropdown redraws the arc vine (verified by
@@ -126,10 +126,10 @@ spans and measures 0.86% error. All preset combinations are tested to fit within
 arc primitive (`arcTurn`, `TURN`) from rational profile stations along
 Pythagorean unit headings: five branches, two exact-rational circle arcs each
 (10 branch arcs). `variety-arcs.ts` treats the fitted cubic chain as an
-invisible guide and draws the 24-arc exact-rational circular weave (stations
-spaced evenly by arc length, chords 38–43 units; angles 30–140° measured, min
-30° default, max bow 1.05% of diagonal) plus the 10 branch arcs. No foliage or
-spirals are drawn.
+invisible guide and draws the 36-arc exact-rational circular weave (stations
+spaced evenly by arc length, chords 25–29 units; angles 60–165° measured, min
+60° default, max bow 1.69% of diagonal) plus the 10 branch arcs at the doubled
+73.74° turn. No foliage or spirals are drawn.
 
 A rational cubic Hermite/Bézier profile over `u` lets us prescribe exact endpoint
 heights, exact rational tangent slopes `dz/du`, and exact shoulder rounding via
@@ -200,9 +200,9 @@ arcs each.
 
 - **Minimum arc angle is a parameter, not a fixed constant.** Each arc's turn
   angle `θᵢ` may vary along the chain, but must be at least a chosen minimum
-  `θ_min`; the default minimum is **30°** (the nominal fraction `1/12` of a
-  turn). Values above the minimum can vary deterministically along the chain
-  (rational table or rational phase sequence), e.g. 30°–90°.
+  `θ_min`; after the operator's doubling pass the default minimum is **60°**
+  (target cycle 60/90/120/150°). Values above the minimum vary deterministically
+  along the chain through rational phases.
 - **Exactness:** 30° has irrational sine/cosine on a unit circle. Keep the
   geometry exact-rational by expressing each turn through a rational circle
   direction/Pythagorean turn (or a rational circumcircle from exact rational
@@ -214,20 +214,21 @@ arcs each.
 - **Offset / crossing:** adjacent arcs alternate side of the guide with a
   lateral bow of roughly 2–4% of the guide diagonal (about 8–15 model units on
   the default 654-unit diagonal), so the curve visibly meanders and crosses the
-  guide at the joins instead of staying on it (implemented max bow 1.68% of the
-  diagonal, 24 main arcs).
-- **Default schedule:** one minimum-angle parameter (default 30°), a maximum or
+  guide at the joins instead of staying on it (implemented max bow 1.69% of the
+  diagonal, 36 main arcs).
+- **Default schedule:** one minimum-angle parameter (default 60°), a maximum or
   range, and a deterministic side/angle sequence; no RNG or irrational
-  constants. Implemented in `app/src/lib/variety-arcs.ts`: 24 main arcs at
+  constants. Implemented in `app/src/lib/variety-arcs.ts`: 36 main arcs at
   rational stations spaced evenly by approximate arc length (rounded to `k/1200`
   and evaluated on the exact rational profile), bow side alternating `(−1)^j`,
   target angles cycling regularly through the rational phases 0, 1/4, 1/2, 3/4
-  between 30° and 90°, with a rational bow scale increased by 6/5 where the
-  measured angle would fall below 30°; measured angles 30–140° on the doorway
-  defaults, chords 38–43 units (ratio 1.13). Exact circumcircles use Qa centres and
-  radius-squared; tests check exact incidence at both endpoints and exact shared
-  stations. Branches use the vine desk's `arcTurn`/`TURN` primitive directly:
-  2 exact-rational arcs each (10 total).
+  between 60° and 180° (targets 60/90/120/150°), with a rational bow scale
+  increased by 6/5 where the measured angle would fall below 60°; measured
+  angles 60–165° on the doorway defaults, chords 25–29 units (ratio 1.16).
+  Exact circumcircles use Qa centres and radius-squared; tests check exact
+  incidence at both endpoints and exact shared stations. Branches use the vine
+  desk's `arcTurn`/`TURN` primitive directly: 2 exact-rational arcs each at the
+  doubled 73.74° (`TURN.b`) turn (10 total).
 
 ### 4.5 Single-equation rational blend (alternative)
 
