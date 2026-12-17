@@ -18,11 +18,13 @@ import {
   VARIETY_RECOVERY_SLOPES,
 } from "../lib/variety-curves.ts";
 import { varietyCurveSvg } from "../lib/variety-curves-svg.ts";
+import { buildArcVine, arcVineReadout } from "../lib/variety-arcs.ts";
 import { qLabel } from "../lib/exact-rational.ts";
 
 const initialCurve = buildVarietyCurve(DEFAULT_VARIETY_PARAMS);
-const initialSvg = varietyCurveSvg(initialCurve);
-const initialReadout = varietyReadout(initialCurve);
+const initialArcs = buildArcVine(initialCurve);
+const initialSvg = varietyCurveSvg(initialCurve, initialArcs);
+const initialReadout = `${varietyReadout(initialCurve)} · ${arcVineReadout(initialArcs)}`;
 
 const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
 ---
@@ -34,9 +36,10 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
     A first slice of the variety-curve desk: a vine-like trim that climbs, rounds over a
     crest, drops through a catastrophe fall and recovers, formed as one monoline with
     branches. The profile <code>z(u)</code> is built from four exact rational cubic Bézier
-    segments joined smoothly at rational thresholds; only the drawing is approximated, by
-    polynomial cubic Bézier spans kept within 2% of the curve's diagonal. No leaves,
-    berries, flowers or spirals yet.
+    segments joined smoothly at rational thresholds. That profile is fitted to polynomial
+    cubic Bézier spans, and those spans are used only as an <strong>invisible guide</strong>:
+    the visible vine is a chain of circular arcs following the guide, with circular-arc
+    branches. No leaves, berries, flowers or spirals yet.
   </p>
 
   <div class="variety-one">
@@ -103,14 +106,17 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
     sets how broad or crisp the lip is.
   </p>
   <p class="variety-note">
-    Branches are monoline polynomial cubic Béziers attached at rational stations on the
-    exact profile, using rational Pythagorean directions. The main profile is fitted to
-    cubic Bézier spans by the house adaptive fitter; the measured maximum error is printed
-    above and must stay within 1–2% of the profile bounding-box diagonal.
+    The exact profile is fitted to polynomial cubic Bézier spans within 2% of the profile
+    bounding-box diagonal; that chain is the invisible guide and is not drawn. The visible
+    vine is built from circular arcs through successive guide points (each arc is the
+    circle through a start, middle and end sample of its guide interval), and each branch
+    is likewise turned into a circular arc passing through its rational cubic ribbon.
+    Choosing a different slope or crest weight rebuilds the guide and the arc vine.
   </p>
 
   <p class="variety-links">
     the maths: <code>app/src/lib/variety-curves.ts</code> ·
+    the arc vine: <code>app/src/lib/variety-arcs.ts</code> ·
     the SVG writer: <code>app/src/lib/variety-curves-svg.ts</code> ·
     the guard: <code>tests/js/variety-curves.test.ts</code> ·
     the spec: <a href="/spec/variety-curves.html">variety-curves spec</a>

@@ -1,18 +1,25 @@
 # SPEC — the variety-curves desk (`/variety-curves/`)
 
-**Status, 2026-12-16 — FIRST SLICE BUILT.** `/variety-curves/` now draws the
-monoline four-phase rational elevation profile with five monoline branches and
-no leaves, berries, flowers or spirals. The profile is exact rational (four C1
-cubic segments at fixed `u1 = 1/4`, `u2 = 1/2`, `u3 = 4/5`); the drawing is a
-cubic Bézier fit within 2% of the curve diagonal (default target 1.5%, measured
-1.47% for the default). Controls: rise slope, crest weight, fall slope, recovery
-slope. Files: `app/src/lib/variety-curves.ts`,
+**Status, 2026-12-16 — FIRST SLICE BUILT.** `/variety-curves/` draws a monoline
+vine made of **circular arcs** following the fitted cubic Bézier chain as an
+invisible guide, with monoline arc branches and no leaves, berries, flowers or
+spirals. The profile is exact rational (four C1 cubic segments at fixed
+`u1 = 1/4`, `u2 = 1/2`, `u3 = 4/5`); it is fitted to cubic Bézier spans within 2%
+of the curve diagonal (default 1.5% target, measured 0.97% with 7 guide spans for
+the default). The guide is not drawn; the visible vine is 19 circular arcs
+through guide samples (guide-to-arc deviation 0.08% of diagonal). Controls: rise
+slope (presets 600/900/1200/1500), crest weight (1/2, 1, 4, 8), fall slope
+(-400/-800/-1200/-1600), recovery slope (200/400/600/800), defaulting to
+1200/1/-1200/400; every dropdown redraws the arc vine (verified by
+`app/scripts/check-variety-curves.mjs`). Files:
+`app/src/lib/variety-curves.ts`, `app/src/lib/variety-arcs.ts`,
 `app/src/lib/variety-curves-svg.ts`, `app/src/scripts/variety-curves-desk.ts`,
-`app/src/pages/variety-curves.astro`, `tests/js/variety-curves.test.ts`.
-Branches are exact rational polynomial cubics at rational stations using
-Pythagorean directions; fluctuations (arcs like the vine bench) are deferred.
-Operator notes collected; several formulas in the supplied notes were lost in
-formatting and are marked **CONFIRM** below. Open decisions stay in §10.
+`app/src/pages/variety-curves.astro`, `tests/js/variety-curves.test.ts`,
+`app/scripts/check-variety-curves.mjs`. Branches are exact rational polynomial
+cubics at rational stations using Pythagorean directions, then turned into
+circular arcs. Fluctuations (arcs like the vine bench) are deferred beyond these
+arcs. Operator notes collected; several formulas in the supplied notes were lost
+in formatting and are marked **CONFIRM** below. Open decisions stay in §10.
 
 The operator's words for this branch:
 
@@ -93,17 +100,22 @@ Carried from `state/SPEC-vine-int.md` unless the operator says otherwise:
 
 **Built first slice (2026-12-16).** Default parameters: width `600`, `u1 = 1/4`,
 `u2 = 1/2`, `u3 = 4/5`, `z0 = 60`, crest reference `peak = 320`, `trough = 90`,
-`final = 160`, `m_rise = 1`, `w_crest = 1`, `m_fall = −2`, `m_rec = 1`; trough
-slope flat (`0`). Segment slopes are `(0, m_rise)` on rise, `(m_rise, m_fall)`
+`final = 160`, `m_rise = 1200`, `w_crest = 1`, `m_fall = −1200`, `m_rec = 400`;
+trough slope flat (`0`). Slopes are `dz/du` in model-height units per unit `u`
+(so they sit near the natural segment slopes); the presets are rise
+600/900/1200/1500, fall −400/−800/−1200/−1600, recovery 200/400/600/800, crest
+weight 1/2, 1, 4, 8. Segment slopes are `(0, m_rise)` on rise, `(m_rise, m_fall)`
 on crest, `(m_fall, 0)` on fall and `(0, m_rec)` on recovery, giving exact C1
 continuity. The fitter uses `fitInterval` from `bezier.ts` with tolerance 1.5%
 of the sampled profile bounding-box diagonal, measured against the exact
-profile; it uses 8 spans and measures 1.47% error on the default. Controls are
-select presets of rational rise/crest/fall/recovery values; all preset
+profile; the default uses 7 guide spans and measures 0.97% error. All preset
 combinations are tested to fit within 2%. Branches (`VARIETY_BRANCHES`) attach
 at rational stations `u = 1/10, 3/10, 1/2, 5/8, 9/10` with rational unit
 directions from Pythagorean triples; each is a polynomial cubic Bézier with
-exact rational control points. No foliage or spirals are drawn.
+exact rational control points. `variety-arcs.ts` treats the fitted cubic chain
+(and each branch cubic) as an invisible guide and replaces it with circular arcs
+through start/middle/end samples (default two arcs per guide span; 19 arcs total,
+guide-to-arc deviation 0.08%). No foliage or spirals are drawn.
 
 A rational cubic Hermite/Bézier profile over `u` lets us prescribe exact endpoint
 heights, exact rational tangent slopes `dz/du`, and exact shoulder rounding via

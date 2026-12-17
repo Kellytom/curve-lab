@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="24ae5296cba8af37">
+<meta name="spec-source-hash" content="400cedd711dc00cc">
 <title>SPEC — the variety-curves desk (/variety-curves/)</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -41,19 +41,26 @@
 </header>
 <main id="main">
 <h1 id="spec-the-variety-curves-desk-variety-curves">SPEC — the variety-curves desk (<code>/variety-curves/</code>)</h1>
-<p><strong>Status, 2026-12-16 — FIRST SLICE BUILT.</strong> <code>/variety-curves/</code> now draws the
-monoline four-phase rational elevation profile with five monoline branches and
-no leaves, berries, flowers or spirals. The profile is exact rational (four C1
-cubic segments at fixed <code>u1 = 1/4</code>, <code>u2 = 1/2</code>, <code>u3 = 4/5</code>); the drawing is a
-cubic Bézier fit within 2% of the curve diagonal (default target 1.5%, measured
-1.47% for the default). Controls: rise slope, crest weight, fall slope, recovery
-slope. Files: <code>app/src/lib/variety-curves.ts</code>,
+<p><strong>Status, 2026-12-16 — FIRST SLICE BUILT.</strong> <code>/variety-curves/</code> draws a monoline
+vine made of <strong>circular arcs</strong> following the fitted cubic Bézier chain as an
+invisible guide, with monoline arc branches and no leaves, berries, flowers or
+spirals. The profile is exact rational (four C1 cubic segments at fixed
+<code>u1 = 1/4</code>, <code>u2 = 1/2</code>, <code>u3 = 4/5</code>); it is fitted to cubic Bézier spans within 2%
+of the curve diagonal (default 1.5% target, measured 0.97% with 7 guide spans for
+the default). The guide is not drawn; the visible vine is 19 circular arcs
+through guide samples (guide-to-arc deviation 0.08% of diagonal). Controls: rise
+slope (presets 600/900/1200/1500), crest weight (1/2, 1, 4, 8), fall slope
+(-400/-800/-1200/-1600), recovery slope (200/400/600/800), defaulting to
+1200/1/-1200/400; every dropdown redraws the arc vine (verified by
+<code>app/scripts/check-variety-curves.mjs</code>). Files:
+<code>app/src/lib/variety-curves.ts</code>, <code>app/src/lib/variety-arcs.ts</code>,
 <code>app/src/lib/variety-curves-svg.ts</code>, <code>app/src/scripts/variety-curves-desk.ts</code>,
-<code>app/src/pages/variety-curves.astro</code>, <code>tests/js/variety-curves.test.ts</code>.
-Branches are exact rational polynomial cubics at rational stations using
-Pythagorean directions; fluctuations (arcs like the vine bench) are deferred.
-Operator notes collected; several formulas in the supplied notes were lost in
-formatting and are marked <strong>CONFIRM</strong> below. Open decisions stay in §10.</p>
+<code>app/src/pages/variety-curves.astro</code>, <code>tests/js/variety-curves.test.ts</code>,
+<code>app/scripts/check-variety-curves.mjs</code>. Branches are exact rational polynomial
+cubics at rational stations using Pythagorean directions, then turned into
+circular arcs. Fluctuations (arcs like the vine bench) are deferred beyond these
+arcs. Operator notes collected; several formulas in the supplied notes were lost
+in formatting and are marked <strong>CONFIRM</strong> below. Open decisions stay in §10.</p>
 <p>The operator's words for this branch:</p>
 <blockquote>
 <p>“An example of the kind of curve i am considering is a vine that is traveling
@@ -153,17 +160,22 @@ projection to 2D and any cubic Bézier fit is a later, labelled approximation.</
 <h2 id="4-elevation-profile-zu-four-phase-rational-anatomy">4 · Elevation profile <code>z(u)</code>: four-phase rational anatomy</h2>
 <p><strong>Built first slice (2026-12-16).</strong> Default parameters: width <code>600</code>, <code>u1 = 1/4</code>,
 <code>u2 = 1/2</code>, <code>u3 = 4/5</code>, <code>z0 = 60</code>, crest reference <code>peak = 320</code>, <code>trough = 90</code>,
-<code>final = 160</code>, <code>m_rise = 1</code>, <code>w_crest = 1</code>, <code>m_fall = −2</code>, <code>m_rec = 1</code>; trough
-slope flat (<code>0</code>). Segment slopes are <code>(0, m_rise)</code> on rise, <code>(m_rise, m_fall)</code>
+<code>final = 160</code>, <code>m_rise = 1200</code>, <code>w_crest = 1</code>, <code>m_fall = −1200</code>, <code>m_rec = 400</code>;
+trough slope flat (<code>0</code>). Slopes are <code>dz/du</code> in model-height units per unit <code>u</code>
+(so they sit near the natural segment slopes); the presets are rise
+600/900/1200/1500, fall −400/−800/−1200/−1600, recovery 200/400/600/800, crest
+weight 1/2, 1, 4, 8. Segment slopes are <code>(0, m_rise)</code> on rise, <code>(m_rise, m_fall)</code>
 on crest, <code>(m_fall, 0)</code> on fall and <code>(0, m_rec)</code> on recovery, giving exact C1
 continuity. The fitter uses <code>fitInterval</code> from <code>bezier.ts</code> with tolerance 1.5%
 of the sampled profile bounding-box diagonal, measured against the exact
-profile; it uses 8 spans and measures 1.47% error on the default. Controls are
-select presets of rational rise/crest/fall/recovery values; all preset
+profile; the default uses 7 guide spans and measures 0.97% error. All preset
 combinations are tested to fit within 2%. Branches (<code>VARIETY_BRANCHES</code>) attach
 at rational stations <code>u = 1/10, 3/10, 1/2, 5/8, 9/10</code> with rational unit
 directions from Pythagorean triples; each is a polynomial cubic Bézier with
-exact rational control points. No foliage or spirals are drawn.</p>
+exact rational control points. <code>variety-arcs.ts</code> treats the fitted cubic chain
+(and each branch cubic) as an invisible guide and replaces it with circular arcs
+through start/middle/end samples (default two arcs per guide span; 19 arcs total,
+guide-to-arc deviation 0.08%). No foliage or spirals are drawn.</p>
 <p>A rational cubic Hermite/Bézier profile over <code>u</code> lets us prescribe exact endpoint
 heights, exact rational tangent slopes <code>dz/du</code>, and exact shoulder rounding via
 weights, with zero error in the profile before any 2D projection.</p>

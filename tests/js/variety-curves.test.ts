@@ -21,6 +21,7 @@ import {
   varietyReadout,
 } from "../../app/src/lib/variety-curves.ts";
 import { varietyCurveSvg } from "../../app/src/lib/variety-curves-svg.ts";
+import { arcVineReadout, buildArcVine } from "../../app/src/lib/variety-arcs.ts";
 
 const source = readFileSync(
   fileURLToPath(new URL("../../app/src/lib/variety-curves.ts", import.meta.url)),
@@ -106,13 +107,43 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
     assert.ok(branch.p3.x.n !== branch.p0.x.n || branch.p3.z.n !== branch.p0.z.n);
     assert.ok(branch.c1.x.d > 0n && branch.c2.z.d > 0n);
   }
-  const svg = varietyCurveSvg(curve);
+  const arcs = buildArcVine(curve);
+  assert.ok(arcs.main.length >= curve.fitted.spans.length, "at least one arc per guide span");
+  assert.equal(arcs.branches.length, 5, "one arc chain per branch");
+  assert.equal(arcs.arcCount, arcs.main.length + arcs.branches.reduce((sum, chain) => sum + chain.length, 0));
+  assert.ok(arcs.deviationPercent <= 2, `guide-arc deviation ${arcs.deviationPercent.toFixed(2)}%`);
+  for (const arc of [...arcs.main, ...arcs.branches.flat()]) {
+    const d0 = Math.hypot(arc.start[0] - arc.center[0], arc.start[1] - arc.center[1]);
+    const d1 = Math.hypot(arc.end[0] - arc.center[0], arc.end[1] - arc.center[1]);
+    assert.ok(Math.abs(d0 - arc.radius) < 1e-6, "start lies on its circle");
+    assert.ok(Math.abs(d1 - arc.radius) < 1e-6, "end lies on its circle");
+    assert.ok(arc.radius > 0);
+  }
+  for (let i = 1; i < arcs.main.length; i++) {
+    assert.ok(
+      Math.hypot(
+        arcs.main[i].start[0] - arcs.main[i - 1].end[0],
+        arcs.main[i].start[1] - arcs.main[i - 1].end[1],
+      ) < 1e-6,
+      "arc chain shares stations",
+    );
+  }
+  const svg = varietyCurveSvg(curve, arcs);
   assert.match(svg, /Fig\. V1/);
-  assert.match(svg, /data-role="main-fitted"/);
-  assert.match(svg, /data-role="branches"/);
+  assert.match(svg, /data-role="guide"/);
+  assert.match(svg, /stroke="none" data-role="guide"/);
+  assert.match(svg, /data-role="vine-arcs"/);
+  assert.match(svg, /data-role="branch-arcs"/);
+  const arcPaths = [...svg.matchAll(/<path d="([^"]+)" data-role="(?:vine-arcs|branch-arcs)"/g)];
+  assert.equal(arcPaths.length, 2, "main and branch visible arc paths");
+  for (const match of arcPaths) {
+    assert.match(match[1], / A[0-9.]+ [0-9.]+ 0 [01] [01] /, "visible paths use SVG arc commands");
+    assert.ok(!/ C/.test(match[1]), "visible arc paths carry no cubic Bézier commands");
+  }
   assert.ok(!/<ellipse|<circle|spiral|leaf|berry/i.test(svg), "monoline only: no foliage or spirals");
   assert.match(varietyReadout(curve), /cubic spans/);
   assert.match(varietyReadout(curve), /monoline branches/);
+  assert.match(arcVineReadout(arcs), /circle arcs following the invisible cubic guide/);
 });
 
 test("every preset combination keeps the fit within the 2% gate", () => {

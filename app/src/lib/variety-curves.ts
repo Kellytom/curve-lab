@@ -104,16 +104,19 @@ export const DEFAULT_VARIETY_PARAMS: VarietyCurveParams = {
   peak: rat(320),
   trough: rat(90),
   final: rat(160),
-  riseSlope: rat(1),
+  riseSlope: rat(1200),
   crestWeight: rat(1),
-  fallSlope: rat(-2),
-  recoverySlope: rat(1),
+  fallSlope: rat(-1200),
+  recoverySlope: rat(400),
 };
 
-export const VARIETY_RISE_SLOPES: Qa[] = [rat(1, 2), rat(3, 4), rat(1), rat(3, 2)];
+// Slopes are dz/du in model-height units per unit u (u spans 0..1 over 600 units
+// of width), so the presets sit near the natural rise/fall/recovery slopes and
+// each choice visibly changes the profile.
+export const VARIETY_RISE_SLOPES: Qa[] = [rat(600), rat(900), rat(1200), rat(1500)];
 export const VARIETY_CREST_WEIGHTS: Qa[] = [rat(1, 2), rat(1), rat(4), rat(8)];
-export const VARIETY_FALL_SLOPES: Qa[] = [rat(-1, 2), rat(-1), rat(-2), rat(-4)];
-export const VARIETY_RECOVERY_SLOPES: Qa[] = [rat(1, 2), rat(3, 4), rat(1), rat(3, 2)];
+export const VARIETY_FALL_SLOPES: Qa[] = [rat(-400), rat(-800), rat(-1200), rat(-1600)];
+export const VARIETY_RECOVERY_SLOPES: Qa[] = [rat(200), rat(400), rat(600), rat(800)];
 
 export const VARIETY_BRANCHES: BranchSpec[] = [
   {

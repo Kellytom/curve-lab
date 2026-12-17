@@ -13,6 +13,7 @@ import {
   type VarietyCurveParams,
 } from "../lib/variety-curves.ts";
 import { varietyCurveSvg } from "../lib/variety-curves-svg.ts";
+import { buildArcVine, arcVineReadout } from "../lib/variety-arcs.ts";
 import { q, type Qa } from "../lib/exact-rational.ts";
 
 const parseQa = (text: string): Qa => {
@@ -22,10 +23,10 @@ const parseQa = (text: string): Qa => {
 };
 
 const paramsFromForm = (): VarietyCurveParams => {
-  const rise = document.querySelector<HTMLSelectElement>("#variety-rise")?.value ?? "1";
+  const rise = document.querySelector<HTMLSelectElement>("#variety-rise")?.value ?? "1200";
   const crest = document.querySelector<HTMLSelectElement>("#variety-crest")?.value ?? "1";
-  const fall = document.querySelector<HTMLSelectElement>("#variety-fall")?.value ?? "-2";
-  const recovery = document.querySelector<HTMLSelectElement>("#variety-recovery")?.value ?? "1";
+  const fall = document.querySelector<HTMLSelectElement>("#variety-fall")?.value ?? "-1200";
+  const recovery = document.querySelector<HTMLSelectElement>("#variety-recovery")?.value ?? "400";
   return {
     ...DEFAULT_VARIETY_PARAMS,
     riseSlope: parseQa(rise),
@@ -38,12 +39,14 @@ const paramsFromForm = (): VarietyCurveParams => {
 const render = (): void => {
   const params = paramsFromForm();
   const curve = buildVarietyCurve(params);
+  const arcs = buildArcVine(curve);
   const figure = document.querySelector<HTMLElement>("#variety-figure");
   const status = document.querySelector<HTMLElement>("#variety-status");
-  if (figure) figure.innerHTML = varietyCurveSvg(curve);
+  if (figure) figure.innerHTML = varietyCurveSvg(curve, arcs);
   if (status) {
-    status.textContent = varietyReadout(curve);
-    status.dataset.fit = curve.fitted.errorPercent <= 2 ? "within-2-percent" : "over-2-percent";
+    status.textContent = `${varietyReadout(curve)} · ${arcVineReadout(arcs)}`;
+    status.dataset.fit =
+      curve.fitted.errorPercent <= 2 && arcs.deviationPercent <= 2 ? "within-2-percent" : "over-2-percent";
   }
 };
 
@@ -52,10 +55,10 @@ for (const id of ["#variety-rise", "#variety-crest", "#variety-fall", "#variety-
 }
 document.querySelector<HTMLButtonElement>("#variety-reset")?.addEventListener("click", () => {
   const reset: Record<string, string> = {
-    "#variety-rise": "1",
+    "#variety-rise": "1200",
     "#variety-crest": "1",
-    "#variety-fall": "-2",
-    "#variety-recovery": "1",
+    "#variety-fall": "-1200",
+    "#variety-recovery": "400",
   };
   for (const [id, value] of Object.entries(reset)) {
     const select = document.querySelector<HTMLSelectElement>(id);

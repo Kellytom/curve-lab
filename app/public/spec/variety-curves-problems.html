@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="bfb36f3b33e62061">
+<meta name="spec-source-hash" content="84cc0e4bb9c993e0">
 <title>PROBLEMS — the variety-curves desk</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -45,7 +45,22 @@
 <code>state/SPEC-variety-curves-int.md</code>; every fault that this desk has, with the
 operator's words, what was wrong, the fix and the guard, goes here. Never put
 faults in the clean spec.</p>
-<p>The desk is not built yet. No faults recorded.</p>
+<h2 id="1-dropdown-slopes-barely-changed-the-drawing-visible-line-was-cubic-not-arcs-2026-12-16">1 — Dropdown slopes barely changed the drawing; visible line was cubic, not arcs (2026-12-16)</h2>
+<p><strong>Seen:</strong> the operator said "use the 'cubic Bézier fit of the exact rational profile '
+as an invisible guide for a vine based on arcs of the circle, similar to the vine desk...
+and none of the dropdown choices do anything except change some text." <strong>Cause:</strong> (1)
+the first slice's slope presets (1/2 … 3/2) were tiny against the 600-unit width and
+the <code>dz/du</code> control-height term <code>m·Δu/(3w)</code>, so changing a slope moved the curve by
+well under a unit; (2) the visible line was the fitted cubic Bézier chain itself, not
+a circular-arc vine. <strong>Fix:</strong> slopes now use model-height units per unit <code>u</code>
+(defaults rise 1200, fall −1200, recovery 400; presets 600–1500, −400…−1600,
+200–800) so every select changes the profile visibly; new <code>variety-arcs.ts</code> treats
+the fitted cubic chain and branch cubics only as an invisible guide (<code>stroke="none"</code>)
+and draws visible circular arcs (<code>A</code> commands) through start/middle/end samples.
+<strong>Guard:</strong> <code>tests/js/variety-curves.test.ts</code> checks guide invisibility, arc commands,
+circle incidence, chain continuity and arc deviation; new
+<code>app/scripts/check-variety-curves.mjs</code> selects each dropdown in Chrome and asserts
+the visible main and branch paths redraw, and reset restores the default.</p>
 <p class="note">Generated from <code>state/PROBLEMS-variety-curves-int.md</code> by <code>scripts/spec_page.py</code>. Edit the markdown, not this page.</p>
 </main>
 <script>
