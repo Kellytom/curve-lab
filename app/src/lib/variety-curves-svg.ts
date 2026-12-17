@@ -24,18 +24,25 @@ const fmt = (value: number, places = 2): string => {
 };
 
 export function varietyCurveSvg(curve: VarietyCurve, arcsInput?: ArcVine): string {
-  const { bounds, fitted, branches } = curve;
+  const { bounds, fitted } = curve;
   const arcs = arcsInput ?? buildArcVine(curve);
   const margin = { left: 58, right: 28, top: 78, bottom: 62 };
   const plotW = W - margin.left - margin.right;
   const plotH = H - margin.top - margin.bottom;
-  const spanX = bounds.maxX - bounds.minX || 1;
-  const spanZ = bounds.maxZ - bounds.minZ || 1;
+  const baseX = bounds.maxX - bounds.minX || 1;
+  const baseZ = bounds.maxZ - bounds.minZ || 1;
+  // leave room for arc bows and branch tips beyond the cubic guide bounds
+  const minX = bounds.minX - baseX * 0.05;
+  const maxX = bounds.maxX + baseX * 0.05;
+  const minZ = bounds.minZ - baseZ * 0.05;
+  const maxZ = bounds.maxZ + baseZ * 0.05;
+  const spanX = maxX - minX;
+  const spanZ = maxZ - minZ;
   const scale = Math.min(plotW / spanX, plotH / spanZ);
   const offsetX = margin.left + (plotW - spanX * scale) / 2;
   const offsetY = margin.top + (plotH - spanZ * scale) / 2;
-  const px = (x: number): number => offsetX + (x - bounds.minX) * scale;
-  const py = (z: number): number => offsetY + (bounds.maxZ - z) * scale;
+  const px = (x: number): number => offsetX + (x - minX) * scale;
+  const py = (z: number): number => offsetY + (maxZ - z) * scale;
   const pt = (p: [number, number]): string => `${fmt(px(p[0]))} ${fmt(py(p[1]))}`;
 
   // invisible guide: the fitted polynomial cubic Bézier chain
@@ -63,15 +70,6 @@ export function varietyCurveSvg(curve: VarietyCurve, arcsInput?: ArcVine): strin
     .filter(Boolean)
     .join(" ");
   const mainArcsPath = arcPath(arcs.main);
-  const branchGuidePath = branches
-    .map((branch) => {
-      const p0 = pt([num(branch.p0.x), num(branch.p0.z)]);
-      const c1 = pt([num(branch.c1.x), num(branch.c1.z)]);
-      const c2 = pt([num(branch.c2.x), num(branch.c2.z)]);
-      const p3 = pt([num(branch.p3.x), num(branch.p3.z)]);
-      return `M${p0} C${c1} ${c2} ${p3}`;
-    })
-    .join(" ");
   const p = curve.profile.params;
   const axisY = py(bounds.minZ - spanZ * 0.02);
   const axisX = px(bounds.minX - spanX * 0.01);
@@ -86,7 +84,6 @@ export function varietyCurveSvg(curve: VarietyCurve, arcsInput?: ArcVine): strin
   <text x="${fmt(W - margin.right)}" y="${fmt(axisY - 5)}" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${INK}">x (along profile)</text>
   <text x="${fmt(axisX - 8)}" y="${fmt(margin.top - 12)}" text-anchor="start" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${INK}">z (height)</text>
   <path d="${guidePath}" fill="none" stroke="none" data-role="guide" aria-hidden="true"/>
-  <path d="${branchGuidePath}" fill="none" stroke="none" data-role="branch-guide" aria-hidden="true"/>
   <g fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="${mainArcsPath}" data-role="vine-arcs"/>
     <path d="${branchArcsPath}" data-role="branch-arcs"/>

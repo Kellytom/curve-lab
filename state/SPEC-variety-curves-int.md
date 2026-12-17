@@ -1,23 +1,26 @@
 # SPEC — the variety-curves desk (`/variety-curves/`)
 
-**Status, 2026-12-16 — FIRST SLICE BUILT with arc weave.** `/variety-curves/`
-draws a monoline vine made of **exact-rational circular arcs** weaving around the
-invisible fitted cubic Bézier guide, with monoline arc branches and no leaves,
-berries, flowers or spirals. The profile is exact rational (four C1 cubic
-segments at fixed `u1 = 1/4`, `u2 = 1/2`, `u3 = 4/5`); it is fitted to cubic
-Bézier spans within 2% of the curve diagonal (default 1.5% target, measured
-0.97% with 7 guide spans for the default, diagonal 687 units). The guide is not
-drawn. The visible main vine is **24 circle arcs** at exact rational profile
-stations with their middle points bowed alternately to either side; measured
-turn angles run **31–100°** with a declared **minimum of 30°** (variable along
-the chain, nominal degrees). Each arc carries an exact rational centre,
-radius-squared and endpoints, computed with the vine desk's exact rational
-vector helpers (`vine.ts`); SVG radius is the double square root. Branches add
-**15 exact-rational circle arcs** (3 per branch), total 39 arcs; maximum bow is
-1.68% of the diagonal. Controls: rise slope (presets 600/900/1200/1500), crest
-weight (1/2, 1, 4, 8), fall slope (-400/-800/-1200/-1600), recovery slope
-(200/400/600/800), defaulting to 1200/1/-1200/400; every dropdown redraws the
-arc vine (verified by `app/scripts/check-variety-curves.mjs`). Files:
+**Status, 2026-12-16 — FIRST SLICE BUILT with doorway plateau and arc weave.**
+`/variety-curves/` draws a monoline vine made of **exact-rational circular
+arcs** weaving around the invisible fitted cubic Bézier guide, with monoline arc
+branches and no leaves, berries, flowers or spirals. The profile is exact
+rational (four C1 cubic segments) shaped as a doorway/plateau: rise at
+`u1 = 1/8`, long top plateau/rounded crest to `u2 = 5/8`, steep fall to
+`u3 = 7/8`, gentle recovery to 1 (heights `50 → 320 → 70 → 130`). It is fitted
+to cubic Bézier spans within 2% (default 1.5% target; measured 0.86% with 9
+guide spans on diagonal 665 units). The guide is not drawn. The visible main
+vine is **24 circle arcs** at exact rational profile stations with bowed
+alternating middle points; measured turn angles run **30–94°** with a declared
+**minimum of 30°** (variable along the chain, nominal degrees). Each arc carries
+an exact rational centre, radius-squared and endpoints, computed with the vine
+desk's exact rational vector helpers (`vine.ts`); SVG radius is the double
+square root. Branches use the vine desk's exact rational `arcTurn`/`TURN`
+primitive directly: **5 branches × 2 arcs = 10 exact-rational branch arcs**,
+total 34 arcs; maximum bow 2.66% of the diagonal. Controls: rise slope
+(600/900/1200/1500), crest weight (1/2, 1, 4, 8), fall slope
+(-400/-800/-1200/-1600), recovery slope (200/400/600/800), defaulting to
+1200/8/-1200/400; every dropdown redraws the arc vine (verified by
+`app/scripts/check-variety-curves.mjs`). Files:
 `app/src/lib/variety-curves.ts`, `app/src/lib/variety-arcs.ts`,
 `app/src/lib/variety-curves-svg.ts`, `app/src/scripts/variety-curves-desk.ts`,
 `app/src/pages/variety-curves.astro`, `tests/js/variety-curves.test.ts`,
@@ -102,24 +105,26 @@ Carried from `state/SPEC-vine-int.md` unless the operator says otherwise:
 
 ## 4 · Elevation profile `z(u)`: four-phase rational anatomy
 
-**Built first slice (2026-12-16).** Default parameters: width `600`, `u1 = 1/4`,
-`u2 = 1/2`, `u3 = 4/5`, `z0 = 60`, crest reference `peak = 320`, `trough = 90`,
-`final = 160`, `m_rise = 1200`, `w_crest = 1`, `m_fall = −1200`, `m_rec = 400`;
-trough slope flat (`0`). Slopes are `dz/du` in model-height units per unit `u`
-(so they sit near the natural segment slopes); the presets are rise
-600/900/1200/1500, fall −400/−800/−1200/−1600, recovery 200/400/600/800, crest
-weight 1/2, 1, 4, 8. Segment slopes are `(0, m_rise)` on rise, `(m_rise, m_fall)`
-on crest, `(m_fall, 0)` on fall and `(0, m_rec)` on recovery, giving exact C1
-continuity. The fitter uses `fitInterval` from `bezier.ts` with tolerance 1.5%
-of the sampled profile bounding-box diagonal, measured against the exact
-profile; the default uses 7 guide spans and measures 0.97% error. All preset
-combinations are tested to fit within 2%. Branches (`VARIETY_BRANCHES`) attach
-at rational stations `u = 1/10, 3/10, 1/2, 5/8, 9/10` with rational unit
-directions from Pythagorean triples; each is a polynomial cubic Bézier with
-exact rational control points. `variety-arcs.ts` treats the fitted cubic chain
-as an invisible guide and draws a 24-arc exact-rational circular weave (angles
-31–100°, min 30° default) plus 15 branch arc pieces (3 per branch), maximum bow
-1.68% of diagonal. No foliage or spirals are drawn.
+**Built first slice (2026-12-16).** Doorway/plateau defaults: width `600`,
+`u1 = 1/8`, `u2 = 5/8`, `u3 = 7/8`, `z0 = 50`, plateau `peak = 320`,
+`trough = 70`, `final = 130`, `m_rise = 1200`, `w_crest = 8`, `m_fall = −1200`,
+`m_rec = 400`. Slopes are `dz/du` in model-height units per unit `u`; presets are
+rise 600/900/1200/1500, fall −400/−800/−1200/−1600, recovery 200/400/600/800,
+crest weight 1/2, 1, 4, 8. Segment slopes are `(m_rise, 0)` on rise (steep
+climb easing flat into the top), `(0, m_fall)` on crest (flat plateau then
+rounded lip into the drop), `(m_fall, 0)` on fall (steep plunge easing flat
+into the bottom) and `(0, m_rec)` on recovery, giving exact C1 continuity.
+With weight 8 the lip stays close to the plateau; lower weights make a broad
+sweeping dome before the drop. The fitter uses `fitInterval` from `bezier.ts`
+with 1.5% of the sampled profile bounding-box diagonal; the default uses 9 guide
+spans and measures 0.86% error. All preset combinations are tested to fit within
+2%. Branches are monoline branches built with the vine desk's exact rational
+arc primitive (`arcTurn`, `TURN`) from rational profile stations along
+Pythagorean unit headings: five branches, two exact-rational circle arcs each
+(10 branch arcs). `variety-arcs.ts` treats the fitted cubic chain as an
+invisible guide and draws the 24-arc exact-rational circular weave (angles
+30–94°, min 30° default, max bow 2.66% of diagonal) plus the 10 branch arcs. No
+foliage or spirals are drawn.
 
 A rational cubic Hermite/Bézier profile over `u` lets us prescribe exact endpoint
 heights, exact rational tangent slopes `dz/du`, and exact shoulder rounding via
@@ -212,9 +217,10 @@ arcs each.
   `u = j/24`, bow side alternating `(−1)^j`, target angles varied by the
   rational phase `(7j mod 12)/12` between 30° and 90°, with a rational bow scale
   increased by 6/5 where the measured angle would fall below 30°; measured
-  angles 31–100°. Exact circumcircles use Qa centres and radius-squared; tests
-  check exact incidence at both endpoints and exact shared stations. Branches
-  use 3 exact-rational arcs each (15 total).
+  angles 30–94° on the doorway defaults. Exact circumcircles use Qa centres and
+  radius-squared; tests check exact incidence at both endpoints and exact shared
+  stations. Branches use the vine desk's `arcTurn`/`TURN` primitive directly:
+  2 exact-rational arcs each (10 total).
 
 ### 4.5 Single-equation rational blend (alternative)
 

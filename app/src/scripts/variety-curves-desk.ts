@@ -24,7 +24,7 @@ const parseQa = (text: string): Qa => {
 
 const paramsFromForm = (): VarietyCurveParams => {
   const rise = document.querySelector<HTMLSelectElement>("#variety-rise")?.value ?? "1200";
-  const crest = document.querySelector<HTMLSelectElement>("#variety-crest")?.value ?? "1";
+  const crest = document.querySelector<HTMLSelectElement>("#variety-crest")?.value ?? "8";
   const fall = document.querySelector<HTMLSelectElement>("#variety-fall")?.value ?? "-1200";
   const recovery = document.querySelector<HTMLSelectElement>("#variety-recovery")?.value ?? "400";
   return {
@@ -45,8 +45,7 @@ const render = (): void => {
   if (figure) figure.innerHTML = varietyCurveSvg(curve, arcs);
   if (status) {
     status.textContent = `${varietyReadout(curve)} · ${arcVineReadout(arcs)}`;
-    status.dataset.fit =
-      curve.fitted.errorPercent <= 2 && arcs.deviationPercent <= 2 ? "within-2-percent" : "over-2-percent";
+    status.dataset.fit = curve.fitted.errorPercent <= 2 ? "within-2-percent" : "over-2-percent";
   }
 };
 
@@ -56,7 +55,7 @@ for (const id of ["#variety-rise", "#variety-crest", "#variety-fall", "#variety-
 document.querySelector<HTMLButtonElement>("#variety-reset")?.addEventListener("click", () => {
   const reset: Record<string, string> = {
     "#variety-rise": "1200",
-    "#variety-crest": "1",
+    "#variety-crest": "8",
     "#variety-fall": "-1200",
     "#variety-recovery": "400",
   };

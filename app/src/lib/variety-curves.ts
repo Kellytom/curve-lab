@@ -97,15 +97,15 @@ export interface VarietyCurve {
 
 export const DEFAULT_VARIETY_PARAMS: VarietyCurveParams = {
   width: rat(600),
-  u1: rat(1, 4),
-  u2: rat(1, 2),
-  u3: rat(4, 5),
-  z0: rat(60),
+  u1: rat(1, 8),
+  u2: rat(5, 8),
+  u3: rat(7, 8),
+  z0: rat(50),
   peak: rat(320),
-  trough: rat(90),
-  final: rat(160),
+  trough: rat(70),
+  final: rat(130),
   riseSlope: rat(1200),
-  crestWeight: rat(1),
+  crestWeight: rat(8),
   fallSlope: rat(-1200),
   recoverySlope: rat(400),
 };
@@ -192,13 +192,13 @@ export function buildVarietyProfile(params: VarietyCurveParams = DEFAULT_VARIETY
   if (recoverySlope.n <= 0n) throw new Error("recoverySlope must be > 0");
   const one = ONE;
   const segments: RationalSegment[] = [
-    // initial rise: flat start, rises into the crest with m_rise
-    makeSegment("rise", ZERO, u1, z0, peak, ZERO, riseSlope, one, one),
-    // rounded crest: m_rise to m_fall with the selected shoulder weight
-    makeSegment("crest", u1, u2, peak, peak, riseSlope, fallSlope, crestWeight, crestWeight),
-    // catastrophe fall: m_fall down to the trough, flat bottom
+    // initial rise (doorway left side): steep start, easing flat into the plateau
+    makeSegment("rise", ZERO, u1, z0, peak, riseSlope, ZERO, one, one),
+    // rounded crest / plateau: flat start, then the selected lip curvature into m_fall
+    makeSegment("crest", u1, u2, peak, peak, ZERO, fallSlope, crestWeight, crestWeight),
+    // catastrophe fall (doorway right side): steep drop, easing flat at the bottom
     makeSegment("fall", u2, u3, peak, trough, fallSlope, ZERO, one, one),
-    // recovery: flat trough then rise to final height ending with m_rec
+    // recovery: flat trough then a gentle rise to the final height, ending with m_rec
     makeSegment("recovery", u3, one, trough, final, ZERO, recoverySlope, one, one),
   ];
   return { params, segments };

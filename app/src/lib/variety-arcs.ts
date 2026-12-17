@@ -12,19 +12,27 @@
  * squared. Each arc turn angle is variable along the chain and at least the
  * default minimum of 30° (nominal degrees; exact geometry is rational).
  *
- * Branches keep their exact rational cubic control points and are sampled into
- * exact rational circular arcs (two arcs per branch). No leaves, berries,
- * flowers or spirals are drawn.
+ * Branches are built directly with the vine desk's exact rational arc primitive
+ * (`arcTurn` with `TURN` rational angles): each branch is two exact rational
+ * circle arcs leaving a rational profile station along a Pythagorean direction.
+ * No leaves, berries, flowers or spirals are drawn.
  */
 
 import { q, qsub, qmul, qdiv, qneg, rat, num, type Qa } from "./exact-rational.ts";
-import { vadd, vsub, vscale, vcross, vnorm2, type Vec } from "./vine.ts";
 import {
-  profilePointExact,
-  profileSlopeExact,
-  type RationalBranch,
-  type VarietyCurve,
-} from "./variety-curves.ts";
+  arcTurn,
+  TURN,
+  vadd,
+  vsub,
+  vscale,
+  vcross,
+  vnorm2,
+  vdot,
+  type CircleArc as VineCircleArc,
+  type TurnName,
+  type Vec,
+} from "./vine.ts";
+import { profilePointExact, profileSlopeExact, type VarietyCurve } from "./variety-curves.ts";
 
 export interface CircleArc {
   start: [number, number];
@@ -67,15 +75,12 @@ export interface ArcWeaveOptions {
   minAngleDegrees?: number;
   /** maximum main arc turn angle in nominal degrees (default 90) */
   maxAngleDegrees?: number;
-  /** arcs per branch (default 2) */
-  branchArcs?: number;
 }
 
 export const DEFAULT_ARC_WEAVE: Required<ArcWeaveOptions> = {
   arcs: 24,
   minAngleDegrees: 30,
   maxAngleDegrees: 90,
-  branchArcs: 3,
 };
 
 const pair = (p: { x: Qa; y: Qa }): [number, number] => [num(p.x), num(p.y)];
@@ -161,18 +166,81 @@ function exactArcThrough(a: Vec, b: Vec, c: Vec): CircleArc | null {
   };
 }
 
-const cubicPointExact = (branch: RationalBranch, t: Qa): Vec => {
-  const lerp = (p: Vec, qv: Vec, s: Qa): Vec => vadd(vscale(qsub(q(1n), s), p), vscale(s, qv));
-  const p0: Vec = { x: branch.p0.x, y: branch.p0.z };
-  const p1: Vec = { x: branch.c1.x, y: branch.c1.z };
-  const p2: Vec = { x: branch.c2.x, y: branch.c2.z };
-  const p3: Vec = { x: branch.p3.x, y: branch.p3.z };
-  const a = lerp(p0, p1, t);
-  const b = lerp(p1, p2, t);
-  const c = lerp(p2, p3, t);
-  const d = lerp(a, b, t);
-  const e = lerp(b, c, t);
-  return lerp(d, e, t);
+interface BranchArcPart {
+  turnName: TurnName;
+  turn: 1 | -1;
+  radius: Qa;
+}
+
+interface BranchArcSpec {
+  id: string;
+  u: Qa;
+  /** rational unit heading from Pythagorean triple (4/5, 3/5 etc.) */
+  dir: Vec;
+  parts: BranchArcPart[];
+}
+
+/** monoline branches built from the vine desk's exact rational arc primitive */
+const BRANCH_ARC_SPECS: BranchArcSpec[] = [
+  {
+    id: "rise-left",
+    u: rat(1, 16),
+    dir: { x: rat(-4, 5), y: rat(3, 5) },
+    parts: [
+      { turnName: "a", turn: 1, radius: rat(55) },
+      { turnName: "a", turn: 1, radius: rat(32) },
+    ],
+  },
+  {
+    id: "crest-left",
+    u: rat(3, 16),
+    dir: { x: rat(3, 5), y: rat(4, 5) },
+    parts: [
+      { turnName: "a", turn: -1, radius: rat(65) },
+      { turnName: "a", turn: -1, radius: rat(38) },
+    ],
+  },
+  {
+    id: "crest-right",
+    u: rat(9, 16),
+    dir: { x: rat(-3, 5), y: rat(4, 5) },
+    parts: [
+      { turnName: "a", turn: 1, radius: rat(65) },
+      { turnName: "a", turn: 1, radius: rat(38) },
+    ],
+  },
+  {
+    id: "fall-right",
+    u: rat(3, 4),
+    dir: { x: rat(4, 5), y: rat(3, 5) },
+    parts: [
+      { turnName: "a", turn: -1, radius: rat(55) },
+      { turnName: "a", turn: -1, radius: rat(34) },
+    ],
+  },
+  {
+    id: "recovery-right",
+    u: rat(15, 16),
+    dir: { x: rat(3, 5), y: rat(-4, 5) },
+    parts: [
+      { turnName: "a", turn: 1, radius: rat(50) },
+      { turnName: "a", turn: 1, radius: rat(30) },
+    ],
+  },
+];
+
+const convertVineArc = (arc: VineCircleArc): CircleArc => {
+  const radiusSquared = qmul(arc.radius, arc.radius);
+  return {
+    start: pair(arc.start),
+    end: pair(arc.end),
+    center: pair(arc.center),
+    radius: num(arc.radius),
+    large: 0,
+    // model ccw=1 becomes screen sweep 0 after the single y-flip
+    sweep: arc.ccw === 1 ? 0 : 1,
+    exact: { start: arc.start, end: arc.end, center: arc.center, radiusSquared },
+  };
 };
 
 /** build the exact-rational circular-arc vine weave */
@@ -229,19 +297,19 @@ export function buildArcVine(curve: VarietyCurve, options: ArcWeaveOptions = {})
     if (bow > deviation) deviation = bow;
   }
 
-  const branchArcs = Math.max(1, Math.floor(opt.branchArcs));
   const branches: CircleArc[][] = [];
-  for (const branch of curve.branches) {
+  for (const spec of BRANCH_ARC_SPECS) {
+    const norm = vdot(spec.dir, spec.dir);
+    if (norm.n !== norm.d) throw new Error(`branch ${spec.id} heading must be a rational unit vector`);
+    let point = profileVec(curve, spec.u);
+    let heading = spec.dir;
     const chain: CircleArc[] = [];
-    for (let j = 0; j < branchArcs; j++) {
-      const t0 = rat(j, branchArcs);
-      const t1 = rat(j + 1, branchArcs);
-      const tm = rat(2 * j + 1, 2 * branchArcs);
-      const a = cubicPointExact(branch, t0);
-      const m = cubicPointExact(branch, tm);
-      const b = cubicPointExact(branch, t1);
-      const arc = exactArcThrough(a, m, b);
-      if (arc) chain.push(arc);
+    for (const part of spec.parts) {
+      const turn = TURN[part.turnName];
+      const step = arcTurn(point, heading, part.radius, turn.cos, turn.sin, part.turn, "branch");
+      chain.push(convertVineArc(step.arc));
+      point = step.end;
+      heading = step.heading;
     }
     branches.push(chain);
   }

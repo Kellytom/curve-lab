@@ -67,7 +67,7 @@ check(
 
 for (const [id, value] of [
   ["#variety-rise", "1500"],
-  ["#variety-crest", "8"],
+  ["#variety-crest", "4"],
   ["#variety-fall", "-1600"],
   ["#variety-recovery", "800"],
 ]) {
@@ -93,7 +93,7 @@ await page.waitForFunction(
 );
 check(
   ((await page.locator("#variety-status").textContent()) ?? "").startsWith(
-    "rise 1200 · crest weight 1 · fall -1200",
+    "rise 1200 · crest weight 8 · fall -1200",
   ),
   "reset restores the default curve",
 );

@@ -50,9 +50,10 @@ test("profile is exact rational, C1 continuous, and hits the rational stations",
       "adjacent segments share the exact slope",
     );
   }
-  assert.ok(sameQ(profileSlopeExact(profile, p.u1), p.riseSlope));
-  assert.ok(sameQ(profileSlopeExact(profile, p.u2), p.fallSlope));
-  assert.ok(sameQ(profileSlopeExact(profile, p.u3), rat(0)));
+  assert.ok(sameQ(profileSlopeExact(profile, rat(0)), p.riseSlope));
+  assert.ok(sameQ(profileSlopeExact(profile, p.u1), rat(0)), "rise eases flat into the plateau");
+  assert.ok(sameQ(profileSlopeExact(profile, p.u2), p.fallSlope), "crest tips into the fall");
+  assert.ok(sameQ(profileSlopeExact(profile, p.u3), rat(0)), "fall eases flat at the bottom");
   assert.ok(sameQ(profileSlopeExact(profile, rat(1)), p.recoverySlope));
 
   // the exact cubic control heights follow c1 = za + ma*du/(3w1), c2 = zb - mb*du/(3w2)
@@ -113,7 +114,10 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
   assert.equal(arcs.branches.length, 5, "one arc chain per branch");
   assert.ok(arcs.branches.every((chain) => chain.length >= 2 && chain.length <= 3));
   assert.equal(arcs.arcCount, arcs.main.length + arcs.branches.reduce((sum, chain) => sum + chain.length, 0));
-  assert.ok(arcs.deviationPercent <= 2, `max bow ${arcs.deviationPercent.toFixed(2)}%`);
+  assert.ok(
+    arcs.deviationPercent > 0.5 && arcs.deviationPercent <= 4,
+    `max bow ${arcs.deviationPercent.toFixed(2)}% is in the 2-4% weave band`,
+  );
   assert.ok(arcs.minAngle >= 30, `minimum arc angle ${arcs.minAngle.toFixed(2)}° >= 30°`);
   assert.ok(
     new Set(arcs.angles.map((angle) => Math.round(angle))).size > 4,

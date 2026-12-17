@@ -85,10 +85,10 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
         <button type="button" id="variety-reset">reset to the first curve</button>
       </div>
       <p class="variety-note">
-        Thresholds are fixed for this slice: <code>u₁ = 1/4</code>, <code>u₂ = 1/2</code>,
-        <code>u₃ = 4/5</code>. Heights: start 60, crest reference 320, trough 90, finish 160
-        model units. Every slope and weight is an exact rational fraction; the fitted chain
-        is labelled sampled.
+        Thresholds are fixed for this slice: <code>u₁ = 1/8</code>, <code>u₂ = 5/8</code>,
+        <code>u₃ = 7/8</code>. Heights: start 50, plateau 320, trough 70, finish 130 model
+        units. Every slope and weight is an exact rational fraction; the fitted chain is
+        labelled sampled.
       </p>
     </form>
   </div>
@@ -111,9 +111,10 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
     vine is a chain of 24 exact-rational circular arcs at rational profile stations, each
     arc's middle bowed alternately to either side so the vine weaves across the guide and
     crosses it repeatedly. Arc turn angles vary along the chain (31–100° measured on the
-    default, with a declared minimum of 30°); branches keep their exact rational cubic
-    control points and are drawn as 15 exact-rational circular arcs. Choosing a different
-    slope or crest weight rebuilds the guide and the arc vine.
+    default, with a declared minimum of 30°); branches are built directly with the vine
+    desk's exact rational arc primitive (`arcTurn`, two exact-rational circle arcs per
+    branch, 10 branch arcs). Choosing a different slope or crest weight rebuilds the
+    guide and the arc vine.
   </p>
 
   <p class="variety-links">
