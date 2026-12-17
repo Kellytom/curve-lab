@@ -5628,3 +5628,56 @@ and merge the open checklist rows honestly, and refresh the sidechat roll, so
 `tests/test_regressions.ts` returns to 46/46. **Tried and rejected:** none; the
 old smooth cusp-potential as the example fit was rejected because it hid the
 drop.
+
+## 2026-12-17 — two workflow tracks, pruning question list and GitHub catch-up (`b546f946`, `24c76368`)
+
+**Operator direction.** "go through spec repo status md and consider if we should split
+the repo in 2 parts to avoid going over context... we wont split the repo actually but
+just divide the workflow so that context is not a problem... we reached 100% recently.
+Then begin to organize and prune. make a list of questions for files and folders for
+pruning... push what we have, etc. make sure github is happy."
+
+**Landed:**
+- `state/TRACKS-int.md` records why the repository stays one and how the workflow splits
+  into two tracks: `core` (8 active + dormant legacy areas) and `variety` (6 active +
+  rejected history areas). `state/repo-status.json` now has `tracks` and a `track` field
+  on every one of its 18 areas; `variety-turtle`'s stale `offset-band` coupling text was
+  corrected to the `variety-formula`/`catastrophe-cliff` law.
+- Short track reading lists `state/READING-core-int.md` and `state/READING-variety-int.md`
+  (54 lines each, cap 140 checked by `scripts/check_repo_status.mjs` and
+  `tests/js/repo-status.test.ts`). `state/READING-int.md` gained the **short opening**
+  section and keeps the full Tier 0 table only for memory/plan/cross-track work.
+  `v-focus.md` notes it is the vine-only shortcut inside the variety track.
+- `/focus`, `/fhandon`, `/fstart` now read the short opening + the chosen track list,
+  not all Tier 0 files; `state/COMMANDS-int.md` regenerated, global doorways restored,
+  and `mem-refl-think/LOG.md` records the change. `AGENTS.md` carries the two-track rule;
+  `state/DESIGN-int.md` records the decision.
+- `state/SPEC-REPO-STATUS-int.md` defines a fourth status `archive` (history only, never
+  loaded or imported; moving/deleting waits for the operator) alongside active, dormant
+  and rejected. `state/PRUNE-QUESTIONS-int.md` is the list of 29 questions with inventory
+  (tracked count, disk size, last commit) and proposed labels for root folders/files and
+  the 202MB `workbench/` mixed area; no path was deleted or moved.
+- Gate fixes in `24c76368`: refreshed `llms-full.txt`, `mem-refl-think/LOG.html`,
+  `state/CHEBYSHEV-ANALYSIS-int.md` + HTML (template now carries the speed-rows warning),
+  `scripts/ph_math.js`/`workbench/ph_math.js` header aligned, and the banned word in
+  `app/src/pages/exp-notes.astro` replaced with "complex numbers".
+
+**Checks green now:** `node scripts/check_repo_status.mjs` (14 active, 2 dormant, 0 archive,
+2 rejected; 18 areas; 2 tracks), `tests/js/repo-status.test.ts` 2/2, command register 4/4,
+`scripts/check_command_log.py`, `scripts/check_formula_first.py` (0 offenders),
+`test_formula_first`, `test_doc_twins`, `test_llms`, `test_page_assets`, `scripts/recheck.py`
+65/65, `npm --prefix app run check` exit 0. **Full `test.py --full` remains red outside
+this work:** `test_catalogue_quintic`, `test_formulae_record`, `test_hybrids` fail because
+the database/notes working tree has concurrent data updates (96 chosen vs old expected 58;
+new c-0010ba/0022b/0001c records missing conversion slots); `tests/test_regressions.ts`
+still has the two pre-existing `/said/` roll failures and `test.py` does not reach JS
+tests when a Python module fails. The carried uncommitted working tree files from another
+session (`data/*`, `workbench/curve-notes*`, `state/PONDER-ARCHIVE-int.md`,
+`workbench/ph-nth-sandbox.html`, `opencode/`) were left untouched.
+
+**GitHub:** pushed `main` from `0c99cc79` to `24c76368` (`origin/main` matches HEAD; push
+reported 6 pre-existing Dependabot vulnerabilities on the default branch). No automatic
+CI runs on push; the only workflow is the manual `native` workflow.
+
+**Next move:** operator answers the `state/PRUNE-QUESTIONS-int.md` rows (Q1–Q29); then
+apply the chosen active/dormant/archive labels in `repo-status.json` and track lists.

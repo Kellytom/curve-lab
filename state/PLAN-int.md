@@ -1,3 +1,19 @@
+## 2026-12-17 — two workflow tracks and pruning questions (landed `b546f946`, `24c76368`)
+
+Operator: "we wont split the repo actually but just divide the workflow so that context is not a
+problem... we reached 100% recently. Then begin to organize and prune. make a list of questions for
+files and folders for pruning... push what we have, etc. make sure github is happy." Landed two
+workflow tracks (`core`/`variety`) with short reading lists capped at 140 lines and checked by
+`scripts/check_repo_status.mjs`; `/focus`, `/fhandon`, `/fstart` read the short opening + track list;
+added the `archive` status and `state/PRUNE-QUESTIONS-int.md` (Q1–Q29, no file moved/deleted); fixed
+the doc/check gate twins; pushed `main` to `origin/main` `24c76368`. Next: operator answers Q1–Q29,
+then apply the labels in `repo-status.json` and the track reading lists.
+
+Proves: `node scripts/check_repo_status.mjs` reports 18 areas and 2 tracks; `node --test
+tests/js/repo-status.test.ts`, `tests/test_command_register.py`, `tests/test_doc_twins.py`,
+`tests/test_llms.py`, `tests/test_page_assets.py` and `tests/test_formula_first.py` pass; `origin/main`
+matches the pushed commit.
+
 ## 2026-12-17 — variety-turtle: formula text below figure and a sharp catastrophic drop in the solver (landed `2f0d5cd7`)
 
 The variety curve solver landed in `612468ed` (fits actual catastrophe/chaos formulas, grey fitted
