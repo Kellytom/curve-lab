@@ -25,6 +25,8 @@ const browser = {
   setTimeout: "readonly",
   clearTimeout: "readonly",
   console: "readonly",
+  getComputedStyle: "readonly",
+  Node: "readonly",
 };
 const node = { process: "readonly", console: "readonly", URL: "readonly", Buffer: "readonly" };
 

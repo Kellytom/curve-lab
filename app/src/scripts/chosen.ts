@@ -19,9 +19,7 @@ const say = (text: string, failed = false): void => {
 function show(button: HTMLButtonElement, chosen: boolean, total?: number): void {
   button.setAttribute("aria-pressed", String(chosen));
   button.textContent = chosen ? "[**]" : "[ ]";
-  button.title = chosen
-    ? "[**] chosen - click to take the mark off"
-    : "click to mark this curve [**] chosen";
+  button.title = chosen ? "[**] chosen - click to take the mark off" : "click to mark this curve [**] chosen";
   button.closest("article")?.classList.toggle("chosen", chosen);
   if (counter && typeof total === "number") counter.textContent = String(total);
 }
@@ -48,7 +46,9 @@ async function toggle(button: HTMLButtonElement): Promise<void> {
   show(button, wanted);
   try {
     await save(button, wanted);
-    const count = document.querySelectorAll<HTMLButtonElement>('button.chosen-mark[aria-pressed="true"]').length;
+    const count = document.querySelectorAll<HTMLButtonElement>(
+      'button.chosen-mark[aria-pressed="true"]',
+    ).length;
     show(button, wanted, count);
     say(`${uid} ${wanted ? "marked [**] chosen" : "mark taken off"} — saved on its row`);
   } catch (error) {
@@ -62,3 +62,5 @@ async function toggle(button: HTMLButtonElement): Promise<void> {
 for (const button of buttons) {
   button.addEventListener("click", () => void toggle(button));
 }
+
+export {};

@@ -41,7 +41,8 @@ for (const card of Array.from(document.querySelectorAll<HTMLElement>(".chain-car
 }
 
 document.addEventListener("click", (event) => {
-  const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>(".chain-accept") : null;
+  const button =
+    event.target instanceof Element ? event.target.closest<HTMLButtonElement>(".chain-accept") : null;
   if (!button) return;
   const card = button.closest<HTMLElement>(".chain-card");
   if (!card) return;
@@ -56,3 +57,5 @@ document.addEventListener("click", (event) => {
   }
   save(accepted);
 });
+
+export {};
