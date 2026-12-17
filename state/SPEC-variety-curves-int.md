@@ -21,8 +21,15 @@ direction from the coprime-pair circle table), snake as serpentine S curves with
 alternating ±36.87° `TURN.a` arcs, and stay inside a rectangular frame default
 `x [-30, 630]`, `z [0, 390]` (adjustable live by four frame-limit sliders). When
 an arc would cross a frame edge the branch takes a boundary turn arc that stays
-inside. On the default this gives 17 branch arcs, total 53 arcs; maximum bow
-1.69% of the diagonal; the dashed frame is drawn. Controls: rise slope
+inside. Each branch root is anchored to the nearest actual main-arc station (not
+the off-vine guide), and a small exact-rational leaf (half length 9, half width
+3, radius 15) decorates each branch tip. On the default this gives 17 branch
+arcs, total 53 arcs; maximum bow 1.69% of the diagonal; the dashed frame is
+drawn. Below the desk a horizontal rule introduces the bottom study sections:
+the complete annotated SVG (all centres and angles) is reproduced for education,
+then six clean monoline variety studies (two each bifurcation, catastrophe and
+chaos-like parameter regions) omit pastel arcs, centres, angles, frame and guide
+and keep only the smooth black cubic chain, branches and tip leaves. Controls: rise slope
 (600/900/1200/1500), crest weight (1/2, 1, 4, 8), fall slope
 (-400/-800/-1200/-1600), recovery slope (200/400/600/800), defaulting to
 1200/8/-1200/400; every dropdown redraws the arc vine (verified by
