@@ -67,6 +67,25 @@ check(
   ((await page.locator("#turtle-fit-info").textContent()) ?? "").includes("grey fit:"),
   "the grey fit is an actual variety formula with residual",
 );
+const figureBox = await page.locator("#turtle-figure").boundingBox();
+const fitBox = await page.locator("#turtle-fit-explanation").boundingBox();
+check(
+  Boolean(figureBox && fitBox && fitBox.y >= figureBox.y + figureBox.height - 1),
+  "the fitted formula and explanation sit below the illustration",
+);
+const fitText = (await page.locator("#turtle-fit-explanation").textContent()) ?? "";
+check(fitText.includes("catastrophe cliff"), "the formula explanation names the sharp-drop variety family");
+check(/rough fit/.test(fitText), "the explanation says the fit is rough, not exact");
+check(/sharp drop/.test(fitText), "the explanation mentions the sharp drop");
+check(
+  fitText.includes("left side") && fitText.includes("right side"),
+  "both side formulas with parameters are listed",
+);
+const dropMatch = /steepest drop slope ([0-9.]+)/.exec(fitText);
+check(
+  Boolean(dropMatch) && Number(dropMatch[1]) > 20,
+  `the fitted formula reports a sharp drop slope (${dropMatch?.[1]})`,
+);
 check(
   ((await page.locator("#turtle-line-numbers").textContent()) ?? "").split("\n").length === 11,
   "the script editor shows numbered lines for all 11 example lines",
@@ -126,6 +145,10 @@ check(
 check(
   ((await page.locator("#turtle-fit-info").textContent()) ?? "").includes("0.25"),
   "changing the left width input updates the fit readout",
+);
+check(
+  ((await page.locator("#turtle-fit-sides").textContent()) ?? "").includes("left side (width 0.25)"),
+  "changing the left width input updates the side formula below the figure",
 );
 await page.fill("#turtle-left-width", "0.5");
 await page.locator("#turtle-left-width").press("Tab");
@@ -316,8 +339,10 @@ if (uid) {
     "the saved JSON carries both side widths",
   );
   check(
-    Boolean(api?.varietyFit?.familyId) && Number.isFinite(api?.varietyFit?.residual),
-    "the saved JSON carries the fitted variety formula",
+    api?.varietyFit?.familyId === "catastrophe-cliff" &&
+      Number.isFinite(api?.varietyFit?.residual) &&
+      api?.varietyFit?.maxDropSlope > 20,
+    "the saved JSON carries the fitted variety formula and its sharp-drop slope",
   );
   await page.selectOption("#turtle-saved", uid);
   await page.fill("#turtle-script", "begin\nend");

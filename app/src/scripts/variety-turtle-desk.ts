@@ -16,6 +16,7 @@ import {
   type TurtleBuildResult,
 } from "../lib/turtle-path.ts";
 import { turtleSvg } from "../lib/turtle-svg.ts";
+import { varietyFitExplanation, varietyParamSummary } from "../lib/variety-solver.ts";
 import { qLabel } from "../lib/exact-rational.ts";
 import {
   moveTurtleEditPoint,
@@ -136,8 +137,28 @@ function render(): void {
   const fitInfo = $("turtle-fit-info");
   if (fitInfo) {
     fitInfo.textContent = result.varietyFit
-      ? `grey fit: ${result.varietyFit.familyName} — ${result.varietyFit.formulaWithParams} · residual ${result.varietyFit.residual.toFixed(4)} · left width ${result.varietyFit.leftWidth} / right width ${result.varietyFit.rightWidth}`
+      ? `grey fit: ${result.varietyFit.familyName} — ${result.varietyFit.formulaWithParams} · residual ${result.varietyFit.residual.toFixed(4)} · steepest drop slope ${result.varietyFit.maxDropSlope.toFixed(1)} · left width ${result.varietyFit.leftWidth} / right width ${result.varietyFit.rightWidth}`
       : "no variety formula fit";
+  }
+  const fitFormula = $("turtle-fit-formula");
+  const fitMeta = $("turtle-fit-meta");
+  const fitExplain = $("turtle-fit-explain");
+  const fitSides = $("turtle-fit-sides");
+  if (fitFormula) {
+    fitFormula.textContent = result.varietyFit
+      ? result.varietyFit.formulaWithParams
+      : "No variety formula fit for this script.";
+  }
+  if (fitMeta) {
+    fitMeta.textContent = result.varietyFit
+      ? `${result.varietyFit.familyName} · parameters: ${varietyParamSummary(result.varietyFit.params)} · residual ${result.varietyFit.residual.toFixed(4)} · steepest drop slope ${result.varietyFit.maxDropSlope.toFixed(1)}`
+      : "no variety formula fit";
+  }
+  if (fitExplain) fitExplain.textContent = varietyFitExplanation(result.varietyFit ?? null);
+  if (fitSides) {
+    fitSides.textContent = result.varietyFit
+      ? `left side (width ${result.varietyFit.leftWidth}): ${result.varietyFit.leftFormulaWithParams} · right side (width ${result.varietyFit.rightWidth}): ${result.varietyFit.rightFormulaWithParams}`
+      : "no side formulas";
   }
   if (!result.ok) {
     if (figure) {

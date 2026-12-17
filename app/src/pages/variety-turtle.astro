@@ -10,9 +10,17 @@ import {
 } from "../lib/turtle-commands.ts";
 import { buildTurtle } from "../lib/turtle-path.ts";
 import { turtleSvg } from "../lib/turtle-svg.ts";
+import { varietyFitExplanation, varietyParamSummary } from "../lib/variety-solver.ts";
 
 const initialResult = buildTurtle(TURTLE_EXAMPLE_SCRIPT);
+const initialFit = initialResult.varietyFit ?? null;
 const initialSvg = turtleSvg(initialResult);
+const initialFitMeta = initialFit
+  ? `${initialFit.familyName} · parameters: ${varietyParamSummary(initialFit.params)} · residual ${initialFit.residual.toFixed(4)} · steepest drop slope ${initialFit.maxDropSlope.toFixed(1)}`
+  : "no variety formula fit";
+const initialFitSides = initialFit
+  ? `left side (width ${initialFit.leftWidth}): ${initialFit.leftFormulaWithParams} · right side (width ${initialFit.rightWidth}): ${initialFit.rightFormulaWithParams}`
+  : "no side formulas";
 const initialLines = TURTLE_EXAMPLE_SCRIPT.split("\n").map((_, index) => index + 1).join("\n");
 const initialStatus = initialResult.ok && initialResult.curve
   ? `closed on x-axis · ${initialResult.curve.primitives.length} primitives · ${initialResult.curve.corners.length} internal corners · ${initialResult.curve.tier} · ${initialResult.problems.length} problem${initialResult.problems.length === 1 ? "" : "s"}`
@@ -50,6 +58,13 @@ const initialStatus = initialResult.ok && initialResult.curve
         </div>
       </div>
       <div id="turtle-figure" class="turtle-figure" set:html={initialSvg}></div>
+      <section id="turtle-fit-explanation" class="turtle-fit-explanation" aria-live="polite">
+        <h2>Fitted variety formula</h2>
+        <p id="turtle-fit-formula" class="turtle-fit-formula">{initialFit ? initialFit.formulaWithParams : "No variety formula fit for this script."}</p>
+        <p id="turtle-fit-meta" class="turtle-fit-meta">{initialFitMeta}</p>
+        <p id="turtle-fit-explain">{varietyFitExplanation(initialFit)}</p>
+        <p id="turtle-fit-sides" class="turtle-fit-sides">{initialFitSides}</p>
+      </section>
       <ul id="turtle-errors" class="turtle-errors" aria-live="polite" hidden></ul>
       <div id="turtle-problems-panel" class="turtle-problems-panel" hidden>
         <h2>Problems</h2>
@@ -223,6 +238,12 @@ const initialStatus = initialResult.ok && initialResult.curve
   .turtle-problems-panel { margin-top: 10px; padding: 10px 12px; border: 1px solid #b3261e; background: #fff7f6; }
   .turtle-problems-panel h2 { margin: 0 0 6px; font-size: 0.95rem; color: #8b1e16; }
   .turtle-problems-panel ul { margin: 0; padding-left: 20px; font: 12px/1.55 ui-monospace, Menlo, monospace; color: #4c1b16; }
+  .turtle-fit-explanation { margin-top: 10px; padding: 10px 12px; border: 1px solid #d9d9d9; background: #fff; font-size: 0.86rem; line-height: 1.55; }
+  .turtle-fit-explanation h2 { margin: 0 0 6px; font-size: 0.98rem; }
+  .turtle-fit-explanation p { margin: 4px 0; }
+  .turtle-fit-formula { font-family: ui-monospace, Menlo, monospace; font-size: 12px; overflow-wrap: anywhere; }
+  .turtle-fit-meta { font-size: 0.78rem; color: #333; }
+  .turtle-fit-sides { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: #444; overflow-wrap: anywhere; }
   .turtle-readout { margin-top: 10px; padding: 10px 12px; border: 1px solid #d9d9d9; background: #fff; font-size: 0.82rem; line-height: 1.55; }
   .turtle-readout p { margin: 3px 0; }
   .turtle-side-panel { display: grid; gap: 12px; min-width: 0; }

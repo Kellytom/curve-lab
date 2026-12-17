@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="1db7d2437c6046e9">
+<meta name="spec-source-hash" content="27fc13a63ca5e829">
 <title>SPEC — the variety curve solver</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -70,6 +70,11 @@ curves.</p>
 </thead>
 <tbody>
 <tr>
+<td><code>catastrophe-cliff</code></td>
+<td>catastrophe cliff</td>
+<td><code>x = u</code>; rise <code>z = H(3s² − 2s³)</code> (<code>s = u/u₁</code>) on <code>[0,u₁]</code>; crest <code>z = H</code> on <code>[u₁,u₂]</code>; fall <code>x = u₂ + (1−u₂)t²</code>, <code>z = T + (H−T)(1−t)²</code>, <code>t∈[0,1]</code></td>
+</tr>
+<tr>
 <td><code>cusp-potential</code></td>
 <td>catastrophe A3</td>
 <td><code>V(u) = u⁴/4 + a u²/2 + b u</code>, <code>a,b ∈ {−4,−2,−1,0,1,2,4}</code></td>
@@ -101,6 +106,12 @@ curves.</p>
 </tr>
 </tbody>
 </table>
+<p>The <code>catastrophe-cliff</code> family is the sharp-drop variety formula: its rise is a
+smoothstep up to crest height <code>H</code>, its crest waits until <code>u₂</code>, and its fall is a
+rational quadratic with a <strong>vertical tangent at the crest</strong>, so it drops almost
+straight down at <code>u₂</code> and then eases out to trough height <code>T</code> at the right edge
+(the cusp equilibrium jump shape). Its candidate grid takes <code>u₁,u₂ ∈
+{0.5,0.55,0.6,0.625,0.64,0.65,0.68,0.7,0.75}</code> with <code>u₂ ≥ u₁</code>, <code>H = 1, T = 0</code>.</p>
 <p>No random numbers, no trigonometric fitting, no gradient approximation. A
 family can be added later (for example Shilnikov spiral-loop) by adding its
 formula, parameter candidate grid and side-perturbation direction; the fit
@@ -114,22 +125,31 @@ interface stays the same.</p>
    (<code>forward</code> or <code>reversed</code>) and keep the smallest RMS. The rest of the fit uses
    the same affine bbox mapping from model to target coordinates, so the grey
    formula is drawn in the target's own coordinates.</li>
+<li>Measure <code>maxDropSlope</code> for the winning family: resample its 480-point sample
+   by arc length to 65 points, normalise to the unit box, and take the largest
+   <code>|dy/dx|</code> between consecutive points. This makes the sharp drop checkable
+   rather than a matter of opinion.</li>
 <li>Return <code>VarietyFit</code>: family id/name/kind, general formula, formula with fitted
-   parameters, params, <code>residual</code>, <code>reversed</code>, widths, side params, grey points,
-   left/right side points and warnings.</li>
+   parameters, params, <code>residual</code>, <code>maxDropSlope</code>, <code>reversed</code>, widths, side
+   params and side formula strings, grey points, left/right side points and
+   warnings.</li>
 </ol>
 <p>Exact-fit checks: a target sampled from <code>V(u)=u⁴/4−u²/2</code> recovers
-<code>cusp-potential</code> with <code>a=−1, b=0</code> and residual under 1e-3; a target sampled from
-<code>3.5x(1−x)</code> recovers <code>logistic-graph</code> with residual under 1e-3.</p>
+<code>cusp-potential</code> with <code>a=−1, b=0</code>, residual &lt; 1e-3 and smooth <code>maxDropSlope &lt; 10</code>;
+a target sampled from <code>3.5x(1−x)</code> recovers <code>logistic-graph</code> with residual &lt; 1e-3.</p>
+<p>On the worked turtle example the cliff family wins naturally on RMS:
+<code>catastrophe-cliff</code> with <code>u₁ = u₂ = 0.65</code>, residual <code>0.0996</code> and
+<code>maxDropSlope = 105.8</code> (the target path itself has a near-vertical drop at
+x ≈ 4; the smooth cusp potential scored residual <code>0.1416</code>, <code>maxDropSlope = 3.1</code>).</p>
 <h2 id="4-companion-curves-and-widths">4 · Companion curves and widths</h2>
 <p><code>leftWidth</code> and <code>rightWidth</code> are independent non-negative model-unit widths
 (default <code>0.5</code> each). For each side:</p>
 <ol>
 <li>Build the unit perturbation direction from the family's own <code>perturb</code>
-   function (<code>sign = +1</code> for left, <code>−1</code> for right): e.g., cusp potential changes
-   <code>a</code> and <code>b</code>, cusp manifold changes <code>k</code> and <code>z₁</code>, fold potential changes <code>a</code>,
-   bimodal changes <code>r</code> and <code>c</code>, torus map changes <code>K</code>, logistic graph changes
-   <code>r</code>.</li>
+   function (<code>sign = +1</code> for left, <code>−1</code> for right): cliff changes <code>u₁,u₂,peak,trough</code>,
+   cusp potential changes <code>a</code> and <code>b</code>, cusp manifold changes <code>k</code> and <code>z₁</code>, fold
+   potential changes <code>a</code>, bimodal changes <code>r</code> and <code>c</code>, torus map changes <code>K</code>,
+   logistic graph changes <code>r</code>.</li>
 <li>Interpolate parameters from the main fit toward that perturbed point and
    bisect the scalar until the average nearest distance of the mapped side curve
    from the grey formula curve equals the requested width in model units. This
@@ -148,13 +168,19 @@ are allowed; they are never hidden.</p>
 <ul>
 <li><code>app/src/lib/turtle-path.ts</code> calls <code>solveVarietyCurve(turtleSamplePoints(curve),
   { leftWidth, rightWidth })</code> for every valid build; <code>TurtleBuildResult</code> carries
-  <code>varietyFit</code> and formula-derived <code>companions</code> (<code>law: "variety-formula"</code>).</li>
+  <code>varietyFit</code> and formula-derived <code>companions</code> (<code>law: "variety-formula"</code>), and
+  the payload carries <code>maxDropSlope</code> and both side formula strings.</li>
 <li><code>app/src/lib/turtle-svg.ts</code> draws the grey fitted formula path
   (<code>data-role="turtle-variety-fit"</code>, <code>turtle-variety-fit-path</code>) behind the main
   curve and companion sides; the subtitle names family and residual.</li>
-<li><code>/variety-turtle/</code> shows <code>left side width</code> and <code>right side width</code> inputs, the
-  fitted formula text and residual, and includes left/right params and fit
-  summary in the JSON/API record (<code>/api/turtle-curves/</code>).</li>
+<li><code>/variety-turtle/</code> has a <code>#turtle-fit-explanation</code> section directly <strong>below</strong>
+  <code>#turtle-figure</code>: it prints the fitted formula with parameters, family name,
+  fitted parameters, residual, steepest drop slope, a plain-English explanation
+  of what the formula does and why the fit is rough, and both side formulas with
+  their parameters. The side panel keeps separate <code>left side width</code> and
+  <code>right side width</code> inputs and the compact fit readout.</li>
+<li>Saved JSON/API records carry widths, params, formulas, <code>maxDropSlope</code> and fit
+  summary (<code>/api/turtle-curves/</code>).</li>
 <li>The grey fitted formula is drawn as a cubic Catmull-Rom interpolation through
   its sampled points (the page's existing cubic interpolation style), behind the
   main curve.</li>
@@ -163,17 +189,22 @@ are allowed; they are never hidden.</p>
 <p><code>tests/js/turtle.test.ts</code> checks:</p>
 <ul>
 <li>exact cusp potential and logistic graph targets find those families with tiny
-  residual;</li>
-<li>the turtle example carries a non-null <code>varietyFit</code> with residual &lt; 0.5, sides
-  with <code>law: "variety-formula"</code>, left/right params both differ from the main
-  params, and grey points exist;</li>
+  residual (and the smooth cusp has <code>maxDropSlope &lt; 10</code>);</li>
+<li>the worked turtle example selects <code>catastrophe-cliff</code>, has residual &lt; 0.15 and
+  <code>maxDropSlope &gt; 20</code>, and its explanation text mentions rough fit and sharp drop;</li>
+<li>the example carries sides with <code>law: "variety-formula"</code>, left/right params
+  both differ from the main params, side formula strings differ, and grey points
+  exist;</li>
 <li>changing <code>leftWidth</code> and <code>rightWidth</code> changes their side points, left and
   right differ, and both sides keep the same fitted formula string;</li>
 <li>SVG has <code>turtle-variety-fit</code> and <code>turtle-variety-fit-path</code>; JSON record has
-  <code>companions.leftWidth/rightWidth/familyId/residual</code> and <code>varietyFit</code>;</li>
-<li><code>/variety-turtle/</code> browser check changes the left width input, sees the
-  companion curve path redraw and the fit readout update, and verifies save/load
-  retains both widths and the fitted family.</li>
+  <code>companions.leftWidth/rightWidth/familyId/residual/maxDropSlope</code> and
+  <code>varietyFit</code>;</li>
+<li><code>/variety-turtle/</code> browser check verifies the explanation sits below the
+  illustration, prints the cliff formula/parameters/residual/explanation and both
+  side formulas, changes the left width input, sees the side path, readout and
+  side formula update, and verifies save/load retains both widths, the family
+  and its sharp-drop slope.</li>
 </ul>
 <p class="note">Generated from <code>state/SPEC-variety-solver-int.md</code> by <code>scripts/spec_page.py</code>. Edit the markdown, not this page.</p>
 </main>

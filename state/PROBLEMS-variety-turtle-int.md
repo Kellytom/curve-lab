@@ -28,3 +28,25 @@ relying on the topmost SVG circle, and selected markers no longer grow their
 radius. **Guard:** `app/scripts/check-variety-turtle.mjs` changes the left width
 and verifies the side path and fit readout; `tests/js/turtle.test.ts` checks the
 default widths and side separation behaviour.
+
+## 3 — Smooth fit had no sharp drop and formula sat only in the sidebar (2026-12-17, fixed)
+
+**Seen:** operator correction — "ok but put the formula below the illustration
+in text. with an explanation. those dont look catastrophic to me. there must be
+a sharp drop off. what did you actually do?" The solver picked the smooth A3
+cusp potential arch (`residual 0.1416`, normalized drop slope `3.1`) because RMS
+alone preferred it, so the grey curve smoothed over the example's vertical drop
+at x ≈ 4; the formula text was only in the side panel and tiny SVG subtitle.
+**Fix:** added the `catastrophe-cliff` variety family — smoothstep rise to crest
+`H` at `u₁`, crest to `u₂`, then a rational quadratic fall with a vertical
+tangent at the crest (`x = u₂ + (1−u₂)t²`, `z = T + (H−T)(1−t)²`) easing to `T` at
+the right edge. On the worked example its residual `0.0996` beats the smooth
+cusp naturally and its normalized `maxDropSlope` is `105.8` (visible near-vertical
+drop); side curves still come from the same formula with parameters varied by
+the left/right widths. Added `#turtle-fit-explanation` directly below
+`#turtle-figure` with formula + parameters + residual + drop slope + plain-English
+explanation + both side formulas, updated on every redraw and saved in JSON.
+**Guard:** `tests/js/turtle.test.ts` demands `catastrophe-cliff`, residual < 0.15
+and `maxDropSlope > 20`; `app/scripts/check-variety-turtle.mjs` checks the
+formula/explanation section sits below the figure, updates when a width changes,
+and the saved JSON carries `maxDropSlope`.

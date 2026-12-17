@@ -423,9 +423,10 @@ follow-up step, while the database rows and API JSON are live now.
   },
   "companions": {
     "law": "variety-formula",
-    "familyId": "cusp-potential",
-    "formulaWithParams": "V(u) = u⁴/4 + (-1)u²/2 + (0)u",
-    "residual": 0.1416,
+    "familyId": "catastrophe-cliff",
+    "formulaWithParams": "x = u; rise z = 1(3s² − 2s³), s = u/0.65, 0 ≤ u ≤ 0.65; crest z = 1, 0.65 ≤ u ≤ 0.65; fall x = 0.65 + 0.35t², z = 0 + 1(1 − t)², 0 ≤ t ≤ 1",
+    "residual": 0.0996,
+    "maxDropSlope": 105.8,
     "leftWidth": 0.5,
     "rightWidth": 0.5,
     "left": [],
@@ -508,9 +509,13 @@ one actual catastrophe/chaos formula over the whole high-level curve and returns
 the grey fitted path plus left/right companion point sets. `buildTurtle` takes
 `leftWidth` and `rightWidth` (default 0.5 each) and attaches `varietyFit` and
 `variety-formula` companions; the SVG draws the grey fit behind the main curve
-and the page side panel has separate left/right width inputs plus the fitted
-family/formula/residual readout. The example fits the cusp catastrophe potential
-A3 with residual 0.1416.
+and the page has a `#turtle-fit-explanation` section directly below the figure
+with the fitted formula, family, parameters, residual, steepest drop slope, a
+plain-English explanation and both side formulas with parameters. The side panel
+has separate left/right width inputs plus the compact fit readout. The example
+fits the sharp-drop **catastrophe-cliff** family (smoothstep rise + vertical
+tangent rational quadratic fall) with parameters `u₁ = u₂ = 0.65, peak = 1,
+trough = 0`, residual 0.0996 and `maxDropSlope` 105.8.
 
 ## 9 · Proposed modules and coupling
 
@@ -528,7 +533,7 @@ A3 with residual 0.1416.
 | scripting                     | `app/src/scripts/variety-turtle-desk.ts`                  | wiring only; no rules                                                             |
 | database                      | `app/prisma/schema.prisma` + migration                    | `TurtleCurve` table                                                               |
 | export/API                    | `/api/turtle-curves/` route (data export follow-up)       | JSON save/load and list                                                           |
-| point editor        | `app/src/lib/turtle-edit.ts`                              | selectable curve points, arrow moves, line-rewriting radius/heading/side/length   |
+| point editor                  | `app/src/lib/turtle-edit.ts`                              | selectable curve points, arrow moves, line-rewriting radius/heading/side/length   |
 | reusable curve analysis       | `app/src/lib/path-analysis.ts`                            | generic points/cubics/mixed/compound shape analysis (`SPEC-path-analysis-int`)    |
 | tests                         | `tests/js/turtle.test.ts`, `tests/js/repo-status.test.ts` | parser, geometry, points/edit, path-analysis, companions, JSON, registry          |
 | browser check                 | `app/scripts/check-variety-turtle.mjs`                    | edit lines, sentence translate, redraw, errors, save/load                         |

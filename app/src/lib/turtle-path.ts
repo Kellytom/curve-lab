@@ -134,10 +134,13 @@ export interface Companions {
   formulaWithParams: string;
   params: Record<string, number>;
   residual: number;
+  maxDropSlope: number;
   leftWidth: number;
   rightWidth: number;
   leftParams: Record<string, number>;
   rightParams: Record<string, number>;
+  leftFormulaWithParams: string;
+  rightFormulaWithParams: string;
   left: PathOp[];
   right: PathOp[];
   joins: Array<{ side: TurnSide; at: QPoint; kind: "round" | "bevel" }>;
@@ -869,10 +872,13 @@ export function buildCompanions(
       formulaWithParams: "",
       params: {},
       residual: 1,
+      maxDropSlope: 0,
       leftWidth,
       rightWidth,
       leftParams: {},
       rightParams: {},
+      leftFormulaWithParams: "",
+      rightFormulaWithParams: "",
       left: [],
       right: [],
       joins: [],
@@ -916,10 +922,13 @@ export function buildCompanions(
     formulaWithParams: fit.formulaWithParams,
     params: fit.params,
     residual: fit.residual,
+    maxDropSlope: fit.maxDropSlope,
     leftWidth: fit.leftWidth,
     rightWidth: fit.rightWidth,
     leftParams: fit.leftParams,
     rightParams: fit.rightParams,
+    leftFormulaWithParams: fit.leftFormulaWithParams,
+    rightFormulaWithParams: fit.rightFormulaWithParams,
     left: leftOps,
     right: rightOps,
     joins: [],
@@ -973,10 +982,13 @@ export function turtleRecordPayload(result: TurtleBuildResult, extra: Record<str
           formulaWithParams: result.companions.formulaWithParams,
           params: result.companions.params,
           residual: result.companions.residual,
+          maxDropSlope: result.companions.maxDropSlope,
           leftWidth: result.companions.leftWidth,
           rightWidth: result.companions.rightWidth,
           leftParams: result.companions.leftParams,
           rightParams: result.companions.rightParams,
+          leftFormulaWithParams: result.companions.leftFormulaWithParams,
+          rightFormulaWithParams: result.companions.rightFormulaWithParams,
           leftOps: result.companions.left.length,
           rightOps: result.companions.right.length,
           joins: result.companions.joins.length,
@@ -993,11 +1005,14 @@ export function turtleRecordPayload(result: TurtleBuildResult, extra: Record<str
           formulaWithParams: result.varietyFit.formulaWithParams,
           params: result.varietyFit.params,
           residual: result.varietyFit.residual,
+          maxDropSlope: result.varietyFit.maxDropSlope,
           reversed: result.varietyFit.reversed,
           leftWidth: result.varietyFit.leftWidth,
           rightWidth: result.varietyFit.rightWidth,
           leftParams: result.varietyFit.leftParams,
           rightParams: result.varietyFit.rightParams,
+          leftFormulaWithParams: result.varietyFit.leftFormulaWithParams,
+          rightFormulaWithParams: result.varietyFit.rightFormulaWithParams,
           warnings: result.varietyFit.warnings,
         }
       : null,

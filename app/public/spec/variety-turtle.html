@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="1a5f4b65f7ac0b84">
+<meta name="spec-source-hash" content="c764cfe26114e868">
 <title>SPEC — turtle-authored high-level curves and companion sides</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -466,9 +466,10 @@ follow-up step, while the database rows and API JSON are live now.</p>
   },
   &quot;companions&quot;: {
     &quot;law&quot;: &quot;variety-formula&quot;,
-    &quot;familyId&quot;: &quot;cusp-potential&quot;,
-    &quot;formulaWithParams&quot;: &quot;V(u) = u⁴/4 + (-1)u²/2 + (0)u&quot;,
-    &quot;residual&quot;: 0.1416,
+    &quot;familyId&quot;: &quot;catastrophe-cliff&quot;,
+    &quot;formulaWithParams&quot;: &quot;x = u; rise z = 1(3s² − 2s³), s = u/0.65, 0 ≤ u ≤ 0.65; crest z = 1, 0.65 ≤ u ≤ 0.65; fall x = 0.65 + 0.35t², z = 0 + 1(1 − t)², 0 ≤ t ≤ 1&quot;,
+    &quot;residual&quot;: 0.0996,
+    &quot;maxDropSlope&quot;: 105.8,
     &quot;leftWidth&quot;: 0.5,
     &quot;rightWidth&quot;: 0.5,
     &quot;left&quot;: [],
@@ -544,9 +545,13 @@ one actual catastrophe/chaos formula over the whole high-level curve and returns
 the grey fitted path plus left/right companion point sets. <code>buildTurtle</code> takes
 <code>leftWidth</code> and <code>rightWidth</code> (default 0.5 each) and attaches <code>varietyFit</code> and
 <code>variety-formula</code> companions; the SVG draws the grey fit behind the main curve
-and the page side panel has separate left/right width inputs plus the fitted
-family/formula/residual readout. The example fits the cusp catastrophe potential
-A3 with residual 0.1416.</p>
+and the page has a <code>#turtle-fit-explanation</code> section directly below the figure
+with the fitted formula, family, parameters, residual, steepest drop slope, a
+plain-English explanation and both side formulas with parameters. The side panel
+has separate left/right width inputs plus the compact fit readout. The example
+fits the sharp-drop <strong>catastrophe-cliff</strong> family (smoothstep rise + vertical
+tangent rational quadratic fall) with parameters <code>u₁ = u₂ = 0.65, peak = 1,
+trough = 0</code>, residual 0.0996 and <code>maxDropSlope</code> 105.8.</p>
 <h2 id="9-proposed-modules-and-coupling">9 · Proposed modules and coupling</h2>
 <table>
 <thead>

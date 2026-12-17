@@ -55,10 +55,13 @@ const recordOut = (row: {
             formulaWithParams: companions.formulaWithParams,
             params: companions.params,
             residual: companions.residual,
+            maxDropSlope: companions.maxDropSlope,
             leftWidth: companions.leftWidth,
             rightWidth: companions.rightWidth,
             leftParams: companions.leftParams,
             rightParams: companions.rightParams,
+            leftFormulaWithParams: companions.leftFormulaWithParams,
+            rightFormulaWithParams: companions.rightFormulaWithParams,
           }
         : null,
     status: row.status,

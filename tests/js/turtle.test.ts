@@ -21,7 +21,7 @@ import {
   turtleRecordPayload,
 } from "../../app/src/lib/turtle-path.ts";
 import { turtleSvg } from "../../app/src/lib/turtle-svg.ts";
-import { solveVarietyCurve } from "../../app/src/lib/variety-solver.ts";
+import { solveVarietyCurve, varietyFitExplanation } from "../../app/src/lib/variety-solver.ts";
 import {
   analyseCompound,
   analyseCubicChain,
@@ -90,7 +90,17 @@ test("the worked example is one high-level curve with internal corners and close
   assert.equal(result.companions.law, "variety-formula");
   assert.ok(result.varietyFit, "a real variety formula is fitted over the whole path");
   assert.equal(result.companions.familyId, result.varietyFit?.familyId);
-  assert.ok((result.varietyFit?.residual ?? 1) < 0.5, "the rough fit has a measured residual");
+  assert.equal(result.varietyFit?.familyId, "catastrophe-cliff", "the sharp-drop variety family wins");
+  assert.ok((result.varietyFit?.residual ?? 1) < 0.15, "the rough fit has a measured residual");
+  assert.ok(
+    (result.varietyFit?.maxDropSlope ?? 0) > 20,
+    `the fitted grey shape has a measured sharp drop (slope ${result.varietyFit?.maxDropSlope})`,
+  );
+  assert.match(result.varietyFit!.formulaWithParams, /3s² − 2s³/);
+  assert.match(result.varietyFit!.leftFormulaWithParams, /x = u/);
+  assert.notEqual(result.varietyFit!.leftFormulaWithParams, result.varietyFit!.rightFormulaWithParams);
+  assert.match(varietyFitExplanation(result.varietyFit), /rough fit/);
+  assert.match(varietyFitExplanation(result.varietyFit), /sharp drop/);
   assert.equal(result.companions.leftWidth, 0.5);
   assert.equal(result.companions.rightWidth, 0.5);
   assert.notDeepEqual(result.companions.leftParams, result.varietyFit?.params);
@@ -108,6 +118,7 @@ test("the variety solver fits actual catastrophe/chaos formulas and drives both 
   assert.ok(cusp);
   assert.equal(cusp.familyId, "cusp-potential");
   assert.ok(cusp.residual < 1e-3, `exact cusp potential has residual ${cusp.residual}`);
+  assert.ok(cusp.maxDropSlope < 10, "the exact smooth cusp potential has no cliff");
   assert.equal(cusp.params.a, -1);
   assert.equal(cusp.params.b, 0);
 
@@ -119,6 +130,7 @@ test("the variety solver fits actual catastrophe/chaos formulas and drives both 
   assert.ok(logistic);
   assert.equal(logistic.familyId, "logistic-graph");
   assert.ok(logistic.residual < 1e-3, `exact logistic graph has residual ${logistic.residual}`);
+  assert.ok(logistic.maxDropSlope >= 0);
 
   const example = buildTurtle(TURTLE_EXAMPLE_SCRIPT);
   assert.ok(example.varietyFit);
@@ -130,6 +142,12 @@ test("the variety solver fits actual catastrophe/chaos formulas and drives both 
   assert.equal(wide.varietyFit!.leftWidth, 0.25);
   assert.equal(wide.varietyFit!.rightWidth, 0.75);
   assert.equal(wide.varietyFit!.formula, example.varietyFit!.formula, "sides use the same fitted formula");
+  assert.notEqual(
+    wide.varietyFit!.leftFormulaWithParams,
+    example.varietyFit!.leftFormulaWithParams,
+    "changing a width changes that side's parameters in the formula",
+  );
+  assert.match(wide.varietyFit!.leftFormulaWithParams, /fall x = 0\./);
 });
 
 test("cardinal straight moves and rational 3-4-5 turns stay on the integer lattice", () => {

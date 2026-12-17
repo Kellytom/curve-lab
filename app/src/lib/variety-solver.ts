@@ -24,11 +24,15 @@ export interface VarietyFit {
   formulaWithParams: string;
   params: Record<string, number>;
   residual: number;
+  /** steepest |dy/dx| of the fitted shape after normalising x and y to [0,1] */
+  maxDropSlope: number;
   reversed: boolean;
   leftWidth: number;
   rightWidth: number;
   leftParams: Record<string, number>;
   rightParams: Record<string, number>;
+  leftFormulaWithParams: string;
+  rightFormulaWithParams: string;
   greyPoints: FitPoint[];
   leftPoints: FitPoint[];
   rightPoints: FitPoint[];
@@ -128,6 +132,48 @@ const list = (values: number[]): number[] => values;
 
 function buildFamilies(): FamilyDef[] {
   const families: FamilyDef[] = [];
+
+  // Catastrophe cliff: smoothstep rise, a crest, then a rational quadratic
+  // fall whose tangent is vertical at u2 (like the cusp equilibrium jump).
+  // x = u in the unit box; the fit maps the unit box to the target path.
+  families.push({
+    id: "catastrophe-cliff",
+    name: "catastrophe cliff — smoothstep rise with vertical quadratic fall",
+    kind: "catastrophe",
+    formula:
+      "x = u; rise z = H(3s² − 2s³) on [0,u₁]; crest z = H on [u₁,u₂]; fall x = u₂ + (1 − u₂)t², z = T + (H − T)(1 − t)²",
+    candidates: list([0.5, 0.55, 0.6, 0.625, 0.64, 0.65, 0.68, 0.7, 0.75]).flatMap((u1) =>
+      list([0.5, 0.55, 0.6, 0.625, 0.64, 0.65, 0.68, 0.7, 0.75])
+        .filter((u2) => u2 >= u1)
+        .map((u2) => ({ u1, u2, peak: 1, trough: 0 })),
+    ),
+    sample: (p, count = 240) => {
+      const riseCount = Math.max(20, Math.round(count * 0.25));
+      const crestCount = p.u2 - p.u1 > 1e-9 ? Math.max(4, Math.round(count * 0.04)) : 0;
+      const fallCount = Math.max(36, count - riseCount - crestCount);
+      const out: FitPoint[] = [];
+      for (let i = 0; i <= riseCount; i += 1) {
+        const s = i / riseCount;
+        out.push([p.u1 * s, p.peak * (3 * s * s - 2 * s * s * s)]);
+      }
+      for (let i = 1; i <= crestCount; i += 1) {
+        out.push([p.u1 + ((p.u2 - p.u1) * i) / crestCount, p.peak]);
+      }
+      for (let i = 1; i <= fallCount; i += 1) {
+        const t = i / fallCount;
+        out.push([p.u2 + (1 - p.u2) * t * t, p.trough + (p.peak - p.trough) * (1 - t) * (1 - t)]);
+      }
+      return out;
+    },
+    perturb: (p, sign, amount) => ({
+      u1: Math.min(0.95, Math.max(0.05, p.u1 + sign * amount * 0.12)),
+      u2: Math.min(0.95, Math.max(0.05, p.u2 + sign * amount * 0.12)),
+      peak: Math.max(0.2, p.peak * (1 + sign * amount * 0.35)),
+      trough: p.trough + sign * amount * 0.1,
+    }),
+    formulaWithParams: (p) =>
+      `x = u; rise z = ${fmt(p.peak)}(3s² − 2s³), s = u/${fmt(p.u1)}, 0 ≤ u ≤ ${fmt(p.u1)}; crest z = ${fmt(p.peak)}, ${fmt(p.u1)} ≤ u ≤ ${fmt(p.u2)}; fall x = ${fmt(p.u2)} + ${fmt(1 - p.u2)}t², z = ${fmt(p.trough)} + ${fmt(p.peak - p.trough)}(1 − t)², 0 ≤ t ≤ 1`,
+  });
 
   // A3 cusp catastrophe potential V(u) = u^4/4 + a u^2/2 + b u
   families.push({
@@ -300,7 +346,20 @@ export function solveVarietyCurve(
   }
   if (!best) return null;
 
-  const targetDiagonal = targetBounds.diagonal;
+  const steepnessOf = (family: FamilyDef, params: Record<string, number>): number => {
+    const raw = resampleByArcLength(family.sample(params, 480), sampleCount);
+    const b = boundsOf(raw);
+    if (b.diagonal < 1e-9 || b.width < 1e-9 || b.height < 1e-9) return 0;
+    const normalized = normalizeToUnit(raw, b);
+    let steepest = 0;
+    for (let i = 1; i < normalized.length; i += 1) {
+      const dx = Math.abs(normalized[i][0] - normalized[i - 1][0]);
+      const dy = Math.abs(normalized[i][1] - normalized[i - 1][1]);
+      if (dx > 1e-9) steepest = Math.max(steepest, dy / dx);
+    }
+    return steepest;
+  };
+  const maxDropSlope = Math.round(steepnessOf(best.family, best.params) * 100) / 100;
   const leftWidth = Math.max(0, options.leftWidth ?? 0.5);
   const rightWidth = Math.max(0, options.rightWidth ?? 0.5);
   const orient = (points: FitPoint[]): FitPoint[] => (best.reversed ? [...points].reverse() : points);
@@ -386,16 +445,40 @@ export function solveVarietyCurve(
     formulaWithParams: best.family.formulaWithParams(best.params),
     params: best.params,
     residual: Math.round(best.residual * 1e6) / 1e6,
+    maxDropSlope,
     reversed: best.reversed,
     leftWidth,
     rightWidth,
     leftParams,
     rightParams,
+    leftFormulaWithParams: best.family.formulaWithParams(leftParams),
+    rightFormulaWithParams: best.family.formulaWithParams(rightParams),
     greyPoints,
     leftPoints,
     rightPoints,
     warnings,
   };
+}
+
+/** readable parameter list, e.g. `u1 = 0.65, u2 = 0.65, peak = 1, trough = 0` */
+export function varietyParamSummary(params: Record<string, number>): string {
+  const entries = Object.entries(params);
+  if (!entries.length) return "no parameters";
+  return entries.map(([key, value]) => `${key} = ${fmt(value)}`).join(", ");
+}
+
+/** plain-English explanation shown directly below the illustration */
+export function varietyFitExplanation(fit: VarietyFit | null): string {
+  if (!fit) return "No variety formula fit is available for this path.";
+  const drop =
+    fit.maxDropSlope >= 10
+      ? `The recommended sharp-drop check is the steepest drop slope of the grey curve after normalising its bounding box to a unit square: ${fit.maxDropSlope.toFixed(1)} (rise over run; larger is steeper). That is a sharp drop off.`
+      : `Its steepest drop slope after normalising the bounding box to a unit square is ${fit.maxDropSlope.toFixed(1)} (rise over run), so this fit is smooth rather than a cliff.`;
+  const cliff =
+    fit.familyId === "catastrophe-cliff"
+      ? "The rise is a smoothstep H(3s² − 2s³) up to the crest height H at u₁, the crest stays at H until u₂, and the fall is the rational quadratic x = u₂ + (1 − u₂)t², z = T + (H − T)(1 − t)². Its tangent is vertical at the crest, so the fall drops almost straight down at u₂ and then eases out to the trough T at the right edge."
+      : "The family's formula above is evaluated over the whole path rather than glued together from generic polynomial or Bézier spans.";
+  return `This is a rough fit of an actual variety formula (${fit.familyName}) over the whole high-level curve, not an exact copy of the turtle path and not a generic Bézier or polynomial fit. ${cliff} The unit box of the formula is stretched onto the target curve's bounding box, and the residual ${fit.residual.toFixed(4)} is the arc-length-resampled RMS distance between them in that unit box (lower is closer). ${drop} The two 1 pt side curves use the same fitted formula with parameters varied independently by the left width (${fmt(fit.leftWidth)}) and right width (${fmt(fit.rightWidth)}); their parameters are shown below. Crossings with the main curve or each other are reported as problems, not hidden.`;
 }
 
 /** textual summary of the fitted family, parameters and residual */
