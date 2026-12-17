@@ -35,7 +35,7 @@ const sideNote = (deltaPercent: number, intersections: number): string =>
       <p class="variety-status" id="variety-status" role="status" aria-live="polite">
         {initialReadout}
       </p>
-      <div id="variety-figure" data-method={initial.preset.id} set:html={initial.outlierSvg}></div>
+      <div id="variety-figure" data-method={initial.preset.id} data-study-uid={initial.studyUid} set:html={initial.outlierSvg}></div>
       <div class="variety-method-info" id="variety-method-info" data-method={initial.preset.id}>
         <p>
           <span class="variety-info-label">formula</span>
@@ -61,12 +61,13 @@ const sideNote = (deltaPercent: number, intersections: number): string =>
             ))}
           </select>
         </label>
-        <p class="variety-note">
-          Choosing a method family shows its main curve with outlier sides as the main drawing,
-          with the study's formula and readout. The saved vine version of the page is at
-          <a href="/variety-vine/">/variety-vine/</a>.
-        </p>
-      </div>
+        <p class="variety-links">
+        loosely coupled with: <a href="/vine/">the circle vine desk</a> ·
+        <a href="/exp/">the curve survey</a> ·
+        <a href="/plates/">the print plates</a> ·
+        <a href="/everything/">everything else</a>
+      </p>
+    </div>
     </form>
   </div>
 
@@ -80,8 +81,8 @@ const sideNote = (deltaPercent: number, intersections: number): string =>
       <a href="/variety-vine/">/variety-vine/</a>.
     </p>
     <div class="variety-study-grid">
-      {studies.map(({ preset, outlierSvg }) => (
-        <figure class="variety-study-card" data-study-id={preset.id}>
+      {studies.map(({ preset, studyUid, outlierSvg }) => (
+        <figure class="variety-study-card" data-study-id={preset.id} data-study-uid={studyUid}>
           <div class="variety-study-svg" set:html={outlierSvg}></div>
           <figcaption>
             <strong>{preset.kind}</strong> · {preset.name} — {preset.caption}
@@ -100,8 +101,8 @@ const sideNote = (deltaPercent: number, intersections: number): string =>
       used as the references for the main curves above.
     </p>
     <div class="variety-study-grid variety-standard-grid">
-      {studies.map(({ preset, plainSvg }) => (
-        <figure class="variety-standard-card" data-study-id={preset.id}>
+      {studies.map(({ preset, studyUid, plainSvg }) => (
+        <figure class="variety-standard-card" data-study-id={preset.id} data-study-uid={studyUid}>
           <div class="variety-study-svg" set:html={plainSvg}></div>
           <figcaption>
             <strong>{preset.kind}</strong> · {preset.name} — {preset.caption}
@@ -193,4 +194,5 @@ const sideNote = (deltaPercent: number, intersections: number): string =>
     color: #333;
   }
   .variety-standard { margin: 0 0 2rem; }
+  .variety-form .variety-links { margin: 4px 0 0; font: 11px/1.6 ui-monospace, Menlo, monospace; color: #555; }
 </style>

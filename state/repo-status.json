@@ -1,0 +1,361 @@
+{
+  "format": "curve-lab.repo-status/1",
+  "updated": "2026-12-17",
+  "statuses": {
+    "active": "In the current working app or engine, wired into the checks and allowed to import the active shared libraries.",
+    "dormant": "Kept and buildable/referenceable, but outside the active front line. Active code must not depend on it; reuse only after an operator decision.",
+    "rejected": "Tried or illustrative and deliberately not active. It must not appear in active routes, active study lists, active imports or generated diagrams; kept only as history."
+  },
+  "external": ["vendor", "reference", "node_modules", "app/node_modules"],
+  "areas": [
+    {
+      "id": "core-engine",
+      "title": "curve-lab Python engine and exact core",
+      "status": "active",
+      "paths": [
+        "curve_lab",
+        "tests",
+        "scripts/test.py",
+        "scripts/recheck.py",
+        "scripts/exact_numbers.py",
+        "scripts/crossing_audit.py",
+        "LTMemory-int.md",
+        "senior-dev.md",
+        "AGENTS.md"
+      ],
+      "specs": ["state/READING-int.md", "state/DESIGN-int.md", "state/REGRESSIONS-int.md"],
+      "checks": ["scripts/check_asks.py", "scripts/check_command_log.py"],
+      "tests": ["tests/test_regressions.ts"],
+      "coupling": "The Python engine and exact core are the reference layer; JavaScript libraries port only what a page must compute live, with one number and one definition."
+    },
+    {
+      "id": "app-shell-pages",
+      "title": "Astro shell, shared layout and route checks",
+      "status": "active",
+      "paths": [
+        "app/src/layouts/BaseLayout.astro",
+        "app/src/components/AppNav.astro",
+        "app/public/vendor/app-shell.css",
+        "app/public/vendor/curve-lab-theme.css"
+      ],
+      "specs": ["state/SPEC-css-int.md"],
+      "problems": ["state/PROBLEMS-css-int.md"],
+      "checks": ["app/scripts/check-pages.mjs"],
+      "tests": [],
+      "coupling": "Every Astro page renders AppNav and owns no margin rules; the shared shell owns layout, type scale and the half-inch margin."
+    },
+    {
+      "id": "database-and-visible-record",
+      "title": "SQLite through Prisma, JSON seed and visible data record",
+      "status": "active",
+      "paths": [
+        "app/prisma/schema.prisma",
+        "app/src/lib/db.js",
+        "app/src/lib/data-export.js",
+        "scripts/export-data.mjs",
+        "app/scripts/check-db.mjs",
+        "scripts/check_page_curves.mjs",
+        "scripts/register_studies.mjs",
+        "scripts/register_variety_studies.mjs",
+        "data/README.md",
+        "data/manifest.json",
+        "workbench/curve-registry.json"
+      ],
+      "specs": ["data/README.md"],
+      "checks": ["app/scripts/check-db.mjs", "scripts/check_page_curves.mjs", "scripts/export-data.mjs"],
+      "tests": ["tests/test_data_export.py"],
+      "coupling": "Curve rows are the catalogue; Study rows carry page-only studies. Loose links use stable uids (study-variety-* and DOM data-study-uid) with no foreign key required; JSON files are generated from SQLite and never hand-edited."
+    },
+    {
+      "id": "variety-main-curves",
+      "title": "Variety curves main-curve desk with formula outlier sides",
+      "status": "active",
+      "paths": [
+        "app/src/pages/variety-curves.astro",
+        "app/src/scripts/variety-main-desk.ts",
+        "app/src/lib/variety-studies.ts",
+        "app/src/lib/variety-outlier-svg.ts",
+        "app/src/lib/variety-curves.ts",
+        "app/src/lib/variety-curves-svg.ts",
+        "app/src/lib/variety-arcs.ts",
+        "app/src/lib/variety-bezier-chain.ts"
+      ],
+      "specs": ["state/SPEC-variety-curves-int.md"],
+      "problems": ["state/PROBLEMS-variety-curves-int.md"],
+      "checks": ["app/scripts/check-variety-curves.mjs"],
+      "tests": ["tests/js/variety-curves.test.ts"],
+      "coupling": "Nine active method studies, each with a Study row study-variety-* on /variety-curves/ and a data-study-uid in the page. Links loosely to /variety-vine/, /vine/, /exp/, /plates/; shares exact-rational.ts, svg.ts, chaos.ts and catastrophe.ts without sharing page state."
+    },
+    {
+      "id": "variety-vine",
+      "title": "Saved variety vine page and hidden-guide study vines",
+      "status": "active",
+      "paths": [
+        "app/src/pages/variety-vine.astro",
+        "app/src/scripts/variety-curves-desk.ts",
+        "app/src/lib/variety-study-vines.ts"
+      ],
+      "specs": ["state/SPEC-variety-vine-int.md"],
+      "problems": ["state/PROBLEMS-variety-vine-int.md"],
+      "checks": ["app/scripts/check-variety-vine.mjs"],
+      "tests": ["tests/js/variety-curves.test.ts"],
+      "coupling": "Saved vine version of the same active study set; reads the same buildVarietyStudies() presets and links to /variety-curves/, /vine/ and /plates/."
+    },
+    {
+      "id": "vine-desk",
+      "title": "Vine desk: circles, Gaussian warp, theory and gallery",
+      "status": "active",
+      "paths": [
+        "app/src/pages/vine.astro",
+        "app/src/lib/vine.ts",
+        "app/src/lib/vine-variety.ts",
+        "app/src/lib/vine-warp.ts",
+        "app/src/lib/vine-svg.ts",
+        "app/src/lib/vine-clearance.ts",
+        "app/src/lib/vine-dynamics.ts",
+        "app/src/lib/vine-gallery.ts",
+        "app/src/lib/gaussian.ts",
+        "app/src/lib/chaos.ts",
+        "app/src/lib/catastrophe.ts",
+        "app/src/lib/mobius.ts",
+        "app/src/lib/collision.ts",
+        "app/src/components/VineHarmony.astro",
+        "app/src/components/VineTheory.astro",
+        "app/src/components/VineTeaching.astro",
+        "app/src/scripts/vine-desk.ts",
+        "app/src/scripts/vine-theory.ts"
+      ],
+      "specs": ["state/SPEC-vine-int.md"],
+      "problems": ["state/PROBLEMS-vine-int.md"],
+      "checks": ["app/scripts/check-vine.mjs"],
+      "tests": ["tests/js/vine.test.ts"],
+      "coupling": "Shares chaos.ts, catastrophe.ts, mobius.ts and collision.ts with the variety pages; those four modules stand alone without importing vine modules."
+    },
+    {
+      "id": "catalogue-book-finder",
+      "title": "Catalogue plates, figures, book gallery, finder, names and lab",
+      "status": "active",
+      "paths": [
+        "app/src/pages/plates.astro",
+        "app/src/pages/figures.astro",
+        "app/src/pages/book.astro",
+        "app/src/pages/illuminations.astro",
+        "app/src/pages/finder.astro",
+        "app/src/pages/names.astro",
+        "app/src/pages/lab.astro",
+        "app/src/pages/review.astro",
+        "app/src/lib/curve-points.ts",
+        "app/src/lib/gallery.js",
+        "app/src/lib/finder.js",
+        "app/src/lib/finder-stars.js",
+        "app/src/lib/curve-notes.ts",
+        "app/src/lib/figure-notes.ts",
+        "app/src/lib/figure-pages.js",
+        "app/src/lib/plate-order.js",
+        "app/src/lib/provenance.js",
+        "app/src/lib/star-list.ts",
+        "app/src/lib/stars.js"
+      ],
+      "specs": [],
+      "problems": [],
+      "checks": [
+        "app/scripts/check-stars.mjs",
+        "app/scripts/check-names.mjs",
+        "app/scripts/check-review.mjs"
+      ],
+      "tests": ["scripts/check_book_plates.mjs"],
+      "coupling": "Reads registry/notes/stars through the database and generated JSON; extra pages link by uid/name only, never by importing another page script."
+    },
+    {
+      "id": "rotation-labs",
+      "title": "Rotator, mixed rotation and matrix rotation labs",
+      "status": "active",
+      "paths": [
+        "app/src/pages/rotator-lab.astro",
+        "app/src/pages/rotator-mixed.astro",
+        "app/src/pages/rotator-mixed-exp.astro",
+        "app/src/pages/matrix-rotate.astro",
+        "app/src/lib/chain.ts",
+        "app/src/lib/regularize.ts",
+        "app/src/lib/rotator.ts",
+        "app/src/lib/rotator-record.ts",
+        "app/src/lib/mixed.ts",
+        "app/src/lib/mixed-exp.ts",
+        "app/src/lib/matrix-rotate.ts",
+        "app/src/lib/matrix-rotate-figure.ts"
+      ],
+      "specs": ["state/SPEC-rotator-lab-int.md", "state/SPEC-rotator-mixed-int.md"],
+      "problems": ["state/PROBLEMS-rotator-lab-int.md", "state/PROBLEMS-rotator-mixed-int.md"],
+      "checks": ["app/scripts/check-rotator-lab.mjs", "app/scripts/check-rotator-mixed.mjs"],
+      "tests": ["tests/js/rotator.test.ts", "tests/js/regularize.test.ts"],
+      "coupling": "Integer rotation labs share chain/regularize primitives; matrices stay in their own modules."
+    },
+    {
+      "id": "chebyshev-chains-zeta",
+      "title": "Chebyshev analysis, cubic exports and zeta spiral",
+      "status": "active",
+      "paths": [
+        "app/src/pages/chebyshev.astro",
+        "app/src/pages/chebyshev-search.astro",
+        "app/src/pages/zeta-spiral.astro",
+        "app/src/pages/cubic-chains/index.astro",
+        "app/src/pages/cubic-chains-simple/index.astro",
+        "app/src/pages/cubic-chains-notes.astro",
+        "app/src/pages/euler-log-chains.astro",
+        "app/src/lib/chebyshev-joins.ts",
+        "app/src/lib/chebyshev-catalogue.ts",
+        "app/src/lib/chebyshev-balance.ts",
+        "app/src/lib/cubic-exports.ts",
+        "app/src/lib/cubic-ledger.ts",
+        "app/src/lib/bezier-form.ts",
+        "app/src/lib/simplify-formula.ts",
+        "app/src/lib/zeta-spiral.ts"
+      ],
+      "specs": ["state/SPEC-chebyshev-int.md", "state/SPEC-cubic-chains-int.md"],
+      "problems": ["state/PROBLEMS-chebyshev-int.md", "state/PROBLEMS-cubic-chains-int.md"],
+      "checks": ["scripts/check-ph-page.mjs"],
+      "tests": [
+        "tests/js/chebyshev-joins.test.ts",
+        "tests/js/chebyshev-catalogue.test.ts",
+        "tests/js/cubic-exports.test.ts",
+        "tests/js/zeta-spiral.test.ts"
+      ],
+      "coupling": "Formula-first exports and catalogue records feed the chain pages; pages import generated JSON and lib modules, not Python scripts."
+    },
+    {
+      "id": "desks-and-export",
+      "title": "Tune, trim, cut, gothic, hybrids, picks and quintic desks",
+      "status": "active",
+      "paths": [
+        "app/src/pages/tune/index.astro",
+        "app/src/pages/trim/index.astro",
+        "app/src/pages/cut/index.astro",
+        "app/src/pages/gothic/index.astro",
+        "app/src/pages/hybrids.astro",
+        "app/src/pages/hybrids-wonk.astro",
+        "app/src/pages/picks.astro",
+        "app/src/pages/quintic-lab.astro",
+        "app/src/lib/desk-tune.js",
+        "app/src/lib/trim-curve.ts",
+        "app/src/lib/cut-doubles.js",
+        "app/src/lib/gothic.ts",
+        "app/src/lib/picks-figures.ts",
+        "app/src/lib/quintic-lab.ts",
+        "app/src/lib/quintic-geometry.ts",
+        "app/src/lib/quintic-lattice.ts",
+        "app/src/lib/quintic-bases.ts",
+        "app/src/lib/quintic-save.ts",
+        "app/src/lib/nonic-lab.ts",
+        "app/src/lib/nonic-geometry.ts"
+      ],
+      "specs": [
+        "state/SPEC-tune-lab-int.md",
+        "state/SPEC-trim-int.md",
+        "state/SPEC-cut-int.md",
+        "state/SPEC-gothic-int.md",
+        "state/SPEC-hybrids-int.md",
+        "state/SPEC-picks-int.md",
+        "state/SPEC-quintic-lab-int.md"
+      ],
+      "problems": [
+        "state/PROBLEMS-tune-lab-int.md",
+        "state/PROBLEMS-cut-int.md",
+        "state/PROBLEMS-gothic-int.md",
+        "state/PROBLEMS-picks-int.md",
+        "state/PROBLEMS-quintic-lab-int.md"
+      ],
+      "checks": ["app/scripts/check-review.mjs"],
+      "tests": ["app/tests/desk-tune.test.mjs", "tests/js/gothic.test.ts", "tests/js/picks-figures.test.ts"],
+      "coupling": "Desks write through their own API routes into SQLite/JSON; they share exact-rational.ts and the data exporter."
+    },
+    {
+      "id": "photo-archive",
+      "title": "Photo reduction archive and public photo tiers",
+      "status": "active",
+      "paths": [
+        "app/src/pages/photos.astro",
+        "app/src/lib/photo-tags.ts",
+        "scripts/photo-rename.ts",
+        "scripts/photo-site.ts",
+        "scripts/verify-photos.ts"
+      ],
+      "specs": ["state/SPEC-photo-reduction-int.md"],
+      "problems": [],
+      "checks": [],
+      "tests": ["tests/js/photo-site.test.ts", "tests/js/photo-name.test.ts"],
+      "coupling": "Independent archive pipeline; no shared curve geometry, linked only from the hub and navigation."
+    },
+    {
+      "id": "legacy-workbench",
+      "title": "Legacy generated workbench pages and Python 8003 server",
+      "status": "dormant",
+      "paths": ["workbench", "scripts/build-pages.py", "scripts/hub.py", "scripts/serve.py", "web/server.py"],
+      "specs": [],
+      "problems": [],
+      "checks": [],
+      "tests": [],
+      "coupling": "Still buildable and readable at :8003 or /workbench/<file>; no new Astro page may depend on a generated workbench page as a module. Active helpers used by the app (plate_math.js and registry JSON) are explicitly shared inputs."
+    },
+    {
+      "id": "legacy-docs",
+      "title": "Generated docs HTML reference pages",
+      "status": "dormant",
+      "paths": ["workbench/ornament-board.html", "workbench/fleur-studies.html"],
+      "specs": [],
+      "problems": [],
+      "checks": [],
+      "tests": [],
+      "coupling": "Generated reference boards; regenerate from their board generators if needed, never hand-edit and never import into the app."
+    },
+    {
+      "id": "shape-family-method",
+      "title": "Illustrative U/V/W/M/N shape family card",
+      "status": "rejected",
+      "formerId": "method-shapes",
+      "evidence": [
+        "app/src/lib/variety-studies.ts",
+        "state/HANDOFF-int.md",
+        "state/SPEC-variety-curves-int.md"
+      ],
+      "checks": ["scripts/check_repo_status.mjs"],
+      "forbidden": {
+        "in": [
+          "app/src/lib/variety-studies.ts",
+          "app/src/lib/variety-outlier-svg.ts",
+          "app/src/pages/variety-curves.astro",
+          "app/src/pages/variety-vine.astro",
+          "app/scripts/check-variety-curves.mjs",
+          "app/scripts/check-variety-vine.mjs",
+          "tests/js/variety-curves.test.ts"
+        ],
+        "patterns": ["method-shapes", "Shape family · U · V · W · M · N"]
+      },
+      "coupling": "Removed from the active study list on 2026-12-17 (operator: no parabola, no lines unless matched by a variety curve). A future Y or rising/drop-off shape must be built from an actual method formula (for example a rotated/mirrored part of the logistic bifurcation tree), never by adding the illustrative shape family back."
+    },
+    {
+      "id": "random-number-variety",
+      "title": "Random-number generators for variety",
+      "status": "rejected",
+      "evidence": [
+        "state/SPEC-vine-int.md",
+        "state/SPEC-variety-curves-int.md",
+        "tests/js/vine.test.ts",
+        "tests/js/variety-curves.test.ts"
+      ],
+      "forbidden": {
+        "in": [
+          "app/src/lib/vine.ts",
+          "app/src/lib/vine-variety.ts",
+          "app/src/lib/vine-gallery.ts",
+          "app/src/lib/variety-arcs.ts",
+          "app/src/lib/variety-curves.ts",
+          "app/src/lib/variety-studies.ts",
+          "app/src/lib/variety-outlier-svg.ts",
+          "app/src/lib/variety-study-vines.ts"
+        ],
+        "patterns": ["Math.random", "SplitMix64", "splitmix", "xoshiro", "PCG"]
+      },
+      "coupling": "Variety must come from deterministic formulae, rational circle directions, Pythagorean triples and Halton coordinates; active variety/vine modules must stay free of random-number generators."
+    }
+  ]
+}

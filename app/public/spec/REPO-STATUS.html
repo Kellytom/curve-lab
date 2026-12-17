@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="spec-source-hash" content="2fc3babfcc103b96">
+<title>SPEC — repository status registry (active, dormant, rejected)</title>
+<link rel="stylesheet" href="/vendor/pico.min.css">
+<link rel="stylesheet" href="/vendor/curve-lab-theme.css">
+<link rel="stylesheet" href="/vendor/app-shell.css">
+<style>
+  body { background: #fffdf7; color: #3b2d1c; }
+  h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  h2 { font-size: 1.1rem; margin-top: 30px; border-bottom: 1px solid #e6dcc6; padding-bottom: 4px; }
+  p, li { line-height: 1.6; }
+  code { font: 12.5px/1.5 ui-monospace, Menlo, monospace; background: #f7f1e3; padding: 1px 5px; border-radius: 2px; }
+  table { font: 12.5px/1.5 ui-monospace, Menlo, monospace; border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid #efe4c9; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { color: #8c6a21; font-weight: 400; }
+  blockquote { border-left: 3px solid #c9a441; margin-left: 0; padding-left: 14px; color: #5a4a32; }
+  .note { margin-top: 34px; padding-top: 12px; border-top: 1px solid #efe4c9; font-size: 12px; color: #8a7a5e; }
+  li input[type="checkbox"] { margin-right: 0.5rem; }
+  li:has(> input[type="checkbox"]) { list-style: none; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">skip to the content</a>
+<header class="site-header">
+  <div class="title-row">
+    <a class="brand" href="/">curve-lab</a>
+    <span class="draft">draft A</span>
+    <span class="page-title">this page is <strong>SPEC — repository status registry (active, dormant, rejected)</strong></span>
+  </div>
+  <div class="options">
+    <span class="type-size" role="group" aria-label="Type size">
+      <button type="button" data-type-step="-1" aria-label="smaller type">A−</button>
+      <button type="button" data-type-reset data-type-readout title="reset the type to 100%">100%</button>
+      <button type="button" data-type-step="1" aria-label="larger type">A+</button>
+    </span>
+  </div>
+</header>
+<main id="main">
+<h1 id="spec-repository-status-registry-active-dormant-rejected">SPEC — repository status registry (active, dormant, rejected)</h1>
+<p><strong>Built 2026-12-17.</strong> One place says which parts of the repository are active,
+which are dormant, and which are rejected, plus the coupling rule for each. The
+machine-readable registry is <code>state/repo-status.json</code>; the check is
+<code>node scripts/check_repo_status.mjs</code>, also run by <code>tests/js/repo-status.test.ts</code>.</p>
+<h2 id="the-three-statuses">The three statuses</h2>
+<table>
+<thead>
+<tr>
+<th>status</th>
+<th>meaning</th>
+<th>coupling rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>active</strong></td>
+<td>In the current working app or engine, covered by its spec/check/test, and part of the current focus or a kept page.</td>
+<td>May import active shared libraries, database modules, and external read-only inputs. Changes go through its spec, problems register and checks.</td>
+</tr>
+<tr>
+<td><strong>dormant</strong></td>
+<td>Kept and still buildable or readable, but outside the active front line.</td>
+<td>Active code must not depend on it; no new active imports. Reuse only after an operator decision. It may read active libraries.</td>
+</tr>
+<tr>
+<td><strong>rejected</strong></td>
+<td>Tried, illustrative or declined and deliberately not part of the active app.</td>
+<td>Must not appear in active routes, active study lists, active imports, generated diagrams or tests as a feature. Kept only as history or a warning. Reinstatement needs the operator's words and a new spec row.</td>
+</tr>
+</tbody>
+</table>
+<p>External inputs (<code>vendor/</code>, <code>reference/</code>, <code>node_modules/</code>, <code>app/node_modules/</code>)
+are not classified: they are read-only third-party or reference material, and
+must not be edited from an active action. The book plates and generated
+reference boards are dormant unless a spec names them active.</p>
+<h2 id="areas">Areas</h2>
+<p>The registry currently has <strong>11 active</strong>, <strong>2 dormant</strong> and <strong>2 rejected</strong> areas:</p>
+<table>
+<thead>
+<tr>
+<th>area id</th>
+<th>status</th>
+<th>scope</th>
+<th>loose coupling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core-engine</code></td>
+<td>active</td>
+<td><code>curve_lab/</code>, tests, recheck, memory registers</td>
+<td>Python exact core is the reference; JS ports only live page calculations</td>
+</tr>
+<tr>
+<td><code>app-shell-pages</code></td>
+<td>active</td>
+<td>Astro layout, nav, shell CSS, <code>check-pages.mjs</code></td>
+<td>every page shares the shell; pages own no margin rules</td>
+</tr>
+<tr>
+<td><code>database-and-visible-record</code></td>
+<td>active</td>
+<td>Prisma schema, DB helpers, exporters, <code>check_page_curves.mjs</code>, <code>register_variety_studies.mjs</code>, registry seed and <code>data/</code></td>
+<td>Curve rows are the catalogue; Study rows are page-only studies; loose links use uids (<code>study-variety-*</code>, <code>data-study-uid</code>), no foreign key required</td>
+</tr>
+<tr>
+<td><code>variety-main-curves</code></td>
+<td>active</td>
+<td><code>/variety-curves/</code>, <code>variety-studies.ts</code>, <code>variety-outlier-svg.ts</code>, outlier/study tests and check</td>
+<td>nine active studies, each with a <code>study-variety-*</code> Study row; links to <code>/variety-vine/</code>, <code>/vine/</code>, <code>/exp/</code>, <code>/plates/</code>; shares exact-rational/svg/chaos/catastrophe libraries</td>
+</tr>
+<tr>
+<td><code>variety-vine</code></td>
+<td>active</td>
+<td><code>/variety-vine/</code>, <code>variety-curves-desk.ts</code>, <code>variety-study-vines.ts</code></td>
+<td>same presets, separate saved route; links to <code>/variety-curves/</code>, <code>/vine/</code>, <code>/plates/</code></td>
+</tr>
+<tr>
+<td><code>vine-desk</code></td>
+<td>active</td>
+<td><code>/vine/</code>, vine modules, standalone chaos/catastrophe/möbius/collision modules, vine components, check</td>
+<td>standalone modules import no vine modules; shared with variety pages</td>
+</tr>
+<tr>
+<td><code>catalogue-book-finder</code></td>
+<td>active</td>
+<td><code>/plates/</code>, <code>/figures/</code>, <code>/book/</code>, <code>/illuminations/</code>, <code>/finder/</code>, <code>/names/</code>, <code>/lab/</code>, <code>/review/</code> and their libs</td>
+<td>read registry/database/JSON; link by uid or name, never import another page script</td>
+</tr>
+<tr>
+<td><code>rotation-labs</code></td>
+<td>active</td>
+<td><code>/rotator-lab/</code>, <code>/rotator-mixed/</code>, <code>/rotator-mixed-exp/</code>, <code>/matrix-rotate/</code> and modules</td>
+<td>share chain/regularize primitives; matrices stay local</td>
+</tr>
+<tr>
+<td><code>chebyshev-chains-zeta</code></td>
+<td>active</td>
+<td><code>/chebyshev/</code>, <code>/chebyshev-search/</code>, <code>/zeta-spiral/</code>, <code>/cubic-chains/</code>, <code>/euler-log-chains/</code> and libs</td>
+<td>formula-first JSON and libraries; no Python imports in pages</td>
+</tr>
+<tr>
+<td><code>desks-and-export</code></td>
+<td>active</td>
+<td><code>/tune/</code>, <code>/trim/</code>, <code>/cut/</code>, <code>/gothic/</code>, <code>/hybrids/</code>, <code>/picks/</code>, <code>/quintic-lab/</code> and libs</td>
+<td>own API routes write SQLite/JSON; share exact-rational and exporter</td>
+</tr>
+<tr>
+<td><code>photo-archive</code></td>
+<td>active</td>
+<td><code>/photos/</code>, photo tags/rename/site/verify modules</td>
+<td>independent archive pipeline; linked from navigation only</td>
+</tr>
+<tr>
+<td><code>legacy-workbench</code></td>
+<td>dormant</td>
+<td><code>workbench/</code> generated pages, <code>build-pages.py</code>, <code>hub.py</code>, <code>serve.py</code>, <code>web/server.py</code></td>
+<td>still buildable on :8003 or <code>/workbench/&lt;file&gt;</code>; active pages must not import generated pages; <code>workbench/plate_math.js</code> and registry JSON are named shared inputs</td>
+</tr>
+<tr>
+<td><code>legacy-docs</code></td>
+<td>dormant</td>
+<td>generated ornament-board and fleur-studies reference boards</td>
+<td>regenerate from their generators if needed; never hand-edit or import</td>
+</tr>
+<tr>
+<td><code>shape-family-method</code></td>
+<td>rejected</td>
+<td>former <code>method-shapes</code> U/V/W/M/N card</td>
+<td>removed 2026-12-17: no parabola or line shapes unless built from an actual method formula; a future Y/rising-drop shape must come from a curve method (for example a rotated/mirrored logistic tree branch), not this card</td>
+</tr>
+<tr>
+<td><code>random-number-variety</code></td>
+<td>rejected</td>
+<td>random-number generators for variety (<code>Math.random</code>, SplitMix64, xoshiro, PCG)</td>
+<td>variety comes from deterministic formulas, rational circle points and Halton coordinates; active variety/vine modules are scanned for these patterns</td>
+</tr>
+</tbody>
+</table>
+<h2 id="coupling-rules-stated-once">Coupling rules, stated once</h2>
+<ol>
+<li><strong>Shared maths is active library code.</strong> <code>app/src/lib/</code> (TS) and the active
+   JavaScript libraries own formulas and SVG writers; pages import them and
+   carry no rules.</li>
+<li><strong>Pages link, they do not import each other's scripts.</strong> <code>/variety-curves/</code>
+   links to <code>/variety-vine/</code>, <code>/vine/</code>, <code>/exp/</code> and <code>/plates/</code> by URL; it does
+   not share page state or DOM ids with them.</li>
+<li><strong>Database is a loose link, not a join.</strong> Active variety studies register
+   one Study row each (<code>study-variety-*</code>) on page <code>/variety-curves/</code> via
+   <code>scripts/register_variety_studies.mjs</code>; the page and its cards carry the same
+   uid in <code>data-study-uid</code>. No Curve foreign key is required. The Study row's
+   note records the formula and readout as JSON so the database is readable
+   without importing the TypeScript module.</li>
+<li><strong>Dormant is kept, not deleted.</strong> It may stay buildable and readable, but
+   active code must not acquire new imports from it; dormant references in
+   active prose are links only.</li>
+<li><strong>Rejected is absent from active code.</strong> A rejected id or formula may be
+   named only in history/spec/register text, never in active routes, active
+   study arrays, active pages or active tests as a feature. The registry names
+   files that contain forbidden patterns; <code>scripts/check_repo_status.mjs</code> scans
+   them and fails on a hit.</li>
+<li><strong>Adding or retiring an area:</strong> add/change the JSON entry, add the spec and
+   check/test paths it names, update this spec, run
+   <code>node scripts/check_repo_status.mjs</code>, and commit in the same action.
+   Reinstating a rejected area needs the operator's words and a fresh spec row.</li>
+</ol>
+<h2 id="checks">Checks</h2>
+<ul>
+<li>Every status is one of <code>active</code>, <code>dormant</code>, <code>rejected</code>, and every named path
+  in <code>paths</code>, <code>specs</code>, <code>problems</code>, <code>checks</code>, <code>tests</code>, <code>evidence</code> exists.</li>
+<li>Each area has a title and a coupling rule.</li>
+<li>Every rejected area has evidence paths and, where given, forbidden patterns;
+  the patterns must not be found in the named active files.</li>
+<li>The active variety study list from <code>buildVarietyStudies()</code> contains no rejected
+  <code>formerId</code>, and every active variety study has a unique <code>study-variety-*</code> uid.</li>
+<li><code>node scripts/check_repo_status.mjs</code> passes and <code>tests/js/repo-status.test.ts</code>
+  runs it in the JS suite.</li>
+</ul>
+<h2 id="related-files">Related files</h2>
+<ul>
+<li><code>state/repo-status.json</code> — the registry itself</li>
+<li><code>scripts/check_repo_status.mjs</code> — the enforcement check</li>
+<li><code>tests/js/repo-status.test.ts</code> — the suite guard</li>
+<li><code>scripts/register_variety_studies.mjs</code> — Study row writer for the active
+  variety studies; <code>scripts/check_page_curves.mjs</code> verifies the rows</li>
+<li><code>state/SPEC-variety-curves-int.md</code>, <code>state/SPEC-variety-vine-int.md</code> — the
+  active variety pages' clean specs</li>
+</ul>
+<p class="note">Generated from <code>state/SPEC-REPO-STATUS-int.md</code> by <code>scripts/spec_page.py</code>. Edit the markdown, not this page.</p>
+</main>
+<script>
+  (function () {
+    var steps = [0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2];
+    var key = "curve-lab:type-scale";
+    function read() { try { var v = Number(localStorage.getItem(key)); return Number.isFinite(v) && v >= 0.5 && v <= 2.5 ? v : 1; } catch (e) { return 1; } }
+    function apply(s) {
+      document.documentElement.style.setProperty("--type-scale", String(s));
+      for (var el of document.querySelectorAll("[data-type-readout]")) el.textContent = Math.round(s * 100) + "%";
+      try { localStorage.setItem(key, String(s)); } catch (e) {}
+    }
+    var scale = read(); apply(scale);
+    for (var b of document.querySelectorAll("[data-type-step]")) b.addEventListener("click", function () {
+      var dir = Number(this.dataset.typeStep) || 1;
+      var list = dir > 0 ? steps : steps.slice().reverse();
+      var found = list.find(function (v) { return dir > 0 ? v > scale + 0.001 : v < scale - 0.001; });
+      if (found) { scale = found; apply(scale); }
+    });
+    for (var r of document.querySelectorAll("[data-type-reset]")) r.addEventListener("click", function () { scale = 1; apply(scale); });
+  })();
+</script>
+</body>
+</html>

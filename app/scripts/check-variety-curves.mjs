@@ -1,6 +1,6 @@
 // The main-curves /variety-curves/ page in a real browser: each study is a
 // 2 pt main curve with 1 pt formula-varied outlier sides, intersections are
-// checked (avoided or flagged), and the ten method cards sit above the rule
+// checked (avoided or flagged), and the nine method cards sit above the rule
 // with plain standard images below.
 //
 //   node app/scripts/check-variety-curves.mjs
@@ -63,6 +63,10 @@ const checkOutlierFigure = async (scope, label) => {
 
 await checkOutlierFigure(page.locator("#variety-figure"), "main selected study");
 check(
+  /^study-variety-/.test((await page.locator("#variety-figure").getAttribute("data-study-uid")) ?? ""),
+  "the main figure carries its loose Study row uid",
+);
+check(
   (await page
     .locator(
       '#variety-figure [data-role="vine-arcs"], #variety-figure [data-role="smooth-bezier"], #variety-figure [data-role="study-vine"], #variety-figure [data-role="clean-vine"]',
@@ -85,34 +89,35 @@ check(sectionOrder?.studiesBeforeRule === true, "the variety studies section sit
 check(sectionOrder?.ruleBeforeStandard === true, "the standard method images sit below the horizontal line");
 
 const studyCards = page.locator(".variety-study-card");
-check((await studyCards.count()) === 10, "ten method studies with outlier sides are above the line");
+check((await studyCards.count()) === 9, "nine method studies with outlier sides are above the line");
 for (let i = 0; i < (await studyCards.count()); i++) {
   const card = studyCards.nth(i);
+  check(
+    /^study-variety-/.test((await card.getAttribute("data-study-uid")) ?? ""),
+    `study card ${i + 1} carries its loose Study row uid`,
+  );
   await checkOutlierFigure(card, `study card ${i + 1}`);
   const hasGeometry = (await card.locator("svg path").count()) > 0;
   const text = (await card.textContent()) ?? "";
   check(hasGeometry, `study card ${i + 1} draws geometry`);
-  check(/(profile|bifurcation|catastrophe|chaos|shape)/.test(text), `study card ${i + 1} names its family`);
+  check(/(profile|bifurcation|catastrophe|chaos)/.test(text), `study card ${i + 1} names its family`);
 }
 
 const standardCards = page.locator(".variety-standard-card");
-check((await standardCards.count()) === 10, "ten standard method images are copied below the line");
+check((await standardCards.count()) === 9, "nine standard method images are copied below the line");
 for (let i = 0; i < (await standardCards.count()); i++) {
   const card = standardCards.nth(i);
   const hasSvg = (await card.locator("svg").count()) === 1;
   const hasGeometry = (await card.locator("svg path, svg circle").count()) > 0;
   const text = (await card.textContent()) ?? "";
   check(hasSvg && hasGeometry, `standard study ${i + 1} below the line is a clean figure`);
-  check(
-    /(profile|bifurcation|catastrophe|chaos|shape)/.test(text),
-    `standard study ${i + 1} names its family`,
-  );
+  check(/(profile|bifurcation|catastrophe|chaos)/.test(text), `standard study ${i + 1} names its family`);
 }
 
 const methodOptions = await page
   .locator("#variety-method option")
   .evaluateAll((els) => els.map((el) => el.value));
-check(methodOptions.length === 10, `main method selector offers ten studies (${methodOptions.length})`);
+check(methodOptions.length === 9, `main method selector offers nine studies (${methodOptions.length})`);
 for (const id of methodOptions) {
   await page.selectOption("#variety-method", id);
   await page.waitForFunction(
@@ -121,6 +126,10 @@ for (const id of methodOptions) {
     { timeout: 10000 },
   );
   await checkOutlierFigure(page.locator("#variety-figure"), `selected ${id}`);
+  check(
+    /^study-variety-/.test((await page.locator("#variety-figure").getAttribute("data-study-uid")) ?? ""),
+    `${id} carries its loose Study row uid`,
+  );
   const formula = ((await page.locator("#variety-formula").textContent()) ?? "").trim();
   const readout = ((await page.locator("#variety-readout").textContent()) ?? "").trim();
   check(formula.length > 5, `${id} shows its formula`);
@@ -138,5 +147,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  "ok   variety-curves: main curves 2 pt, formula outlier sides 1 pt, intersections checked, ten cards + standards",
+  "ok   variety-curves: main curves 2 pt, formula outlier sides 1 pt, intersections checked, nine cards + standards",
 );

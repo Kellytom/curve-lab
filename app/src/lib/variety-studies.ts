@@ -38,7 +38,7 @@ import {
   type OutlierVariants,
 } from "./variety-outlier-svg.ts";
 
-export type VarietyKind = "profile" | "bifurcation" | "catastrophe" | "chaos" | "shape";
+export type VarietyKind = "profile" | "bifurcation" | "catastrophe" | "chaos";
 
 export interface VarietyStudyPreset {
   id: string;
@@ -53,6 +53,8 @@ export interface VarietyStudyPreset {
 
 export interface VarietyStudy {
   preset: VarietyStudyPreset;
+  /** stable database id: the loose link to the Study row on /variety-curves/ */
+  studyUid: string;
   /** standard clean method drawing (copied below the line) */
   svg: string;
   /** clean vine drawing following the method's hidden base curve (above the line on /variety-vine/) */
@@ -69,6 +71,9 @@ export interface VarietyStudy {
 
 type StudyCore = Pick<VarietyStudy, "preset" | "svg" | "vineSvg">;
 
+/** the stable id of the page-only Study database row for an active variety study */
+export const varietyStudyUid = (id: string): string => `study-variety-${id.replace(/^method-/, "")}`;
+
 const withOutlier = (
   core: StudyCore,
   variants: OutlierVariants,
@@ -80,6 +85,7 @@ const withOutlier = (
   });
   return {
     ...core,
+    studyUid: varietyStudyUid(core.preset.id),
     plainSvg: meta.plainSvg ?? core.svg,
     outlierSvg: outlier.svg,
     outlierReadout: meta.readout ?? core.preset.readout,
@@ -592,125 +598,6 @@ const foldStudy = (): VarietyStudy => {
   );
 };
 
-/* 8c · elementary U, V, W, M, N shapes (illustrative rising/drop-off base curves) */
-const shapeFamilyStudy = (): VarietyStudy => {
-  interface LocalShape {
-    kind: "y" | "x";
-    center: number;
-    points: FitPoint[];
-  }
-  const centers = [-2.2, -1.1, 0, 1.1, 2.2];
-  const scale = 0.52;
-  const place = (center: number, p: FitPoint): FitPoint => [center + p[0] * scale, 0.1 + p[1] * scale];
-  const locals: LocalShape[] = [];
-  // U — parabola
-  const U: FitPoint[] = [];
-  for (let i = 0; i <= 40; i++) {
-    const t = -1 + (2 * i) / 40;
-    U.push([t, t * t]);
-  }
-  locals.push({ kind: "y", center: centers[0], points: U });
-  // V — two straight sides
-  locals.push({
-    kind: "y",
-    center: centers[1],
-    points: [
-      [-0.9, 1.8],
-      [0, 0],
-    ],
-  });
-  locals.push({
-    kind: "y",
-    center: centers[1],
-    points: [
-      [0, 0],
-      [0.9, 1.8],
-    ],
-  });
-  // W — quartic with two wells
-  const W: FitPoint[] = [];
-  for (let i = 0; i <= 60; i++) {
-    const t = -1 + (2 * i) / 60;
-    W.push([t, t ** 4 - 0.75 * t ** 2 + 0.18]);
-  }
-  locals.push({ kind: "y", center: centers[2], points: W });
-  // M — quartic with two humps
-  const M: FitPoint[] = [];
-  for (let i = 0; i <= 60; i++) {
-    const t = -1 + (2 * i) / 60;
-    M.push([t, -(t ** 4) + 0.75 * t ** 2 + 0.32]);
-  }
-  locals.push({ kind: "y", center: centers[3], points: M });
-  // N — two uprights and a diagonal
-  locals.push({
-    kind: "x",
-    center: centers[4],
-    points: [
-      [-0.6, 0],
-      [-0.6, 1.8],
-    ],
-  });
-  locals.push({
-    kind: "x",
-    center: centers[4],
-    points: [
-      [-0.6, 1.8],
-      [0.6, 0],
-    ],
-  });
-  locals.push({
-    kind: "x",
-    center: centers[4],
-    points: [
-      [0.6, 0],
-      [0.6, 1.8],
-    ],
-  });
-  const mainPaths = locals.map((shape) =>
-    shape.points.map((point) => place(shape.center, point) as CurvePoint),
-  );
-  const bentPaths = (side: 1 | -1, delta: number): CurvePoint[][] => {
-    const offset = delta * 1.6;
-    return locals.map((shape) =>
-      shape.points.map(([x, y]): CurvePoint => {
-        if (shape.kind === "y") {
-          const ySide = (1 + side * delta) * y + side * offset;
-          return place(shape.center, [x, ySide]) as CurvePoint;
-        }
-        return place(shape.center, [x + side * offset, y]) as CurvePoint;
-      }),
-    );
-  };
-  const title = "Shape family · U · V · W · M · N";
-  const subtitle =
-    "normalized polynomial and line shapes: U = t², W = t⁴ − 3/4 t² + 9/50, M mirror, V and N lines";
-  const core: StudyCore = {
-    preset: {
-      id: "method-shapes",
-      kind: "shape",
-      name: "elementary shape family",
-      caption: "U parabola, V lines, W/M quartic polynomials, N uprights and diagonal",
-      formula:
-        "U: y = t²; V: two lines; W: y = t⁴ − 3/4 t² + 9/50; M: y = −t⁴ + 3/4 t² + 8/25; N: two uprights + diagonal",
-      readout: "8 paths, 173 stations placed at centres −2.2, −1.1, 0, 1.1, 2.2",
-    },
-    svg: cleanPlotSvg(title, subtitle, mainPaths, { strokeWidth: 1.6 }),
-    vineSvg: studyVineSvg(mainPaths, { title, subtitle }),
-  };
-  return withOutlier(
-    core,
-    (delta) => ({
-      main: mainPaths,
-      plus: bentPaths(1, delta),
-      minus: bentPaths(-1, delta),
-    }),
-    {
-      title,
-      subtitle,
-    },
-  );
-};
-
 /* 8 · Shilnikov rational 3D spiral-loop projected to 2D */
 const shilnikovStudy = (): VarietyStudy => {
   const pts: FitPoint[] = [];
@@ -788,6 +675,5 @@ export function buildVarietyStudies(): VarietyStudy[] {
     bimodalStudy(),
     torusMapStudy(),
     shilnikovStudy(),
-    shapeFamilyStudy(),
   ];
 }

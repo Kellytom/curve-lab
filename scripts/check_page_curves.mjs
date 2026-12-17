@@ -67,6 +67,26 @@ for (const row of gaps.missingNamed || []) {
   needStudy(`study-${row.key}`, "/extra-curves/", "/extra-curves/ (proposed)");
 }
 
+// variety-curves.astro draws the active variety method studies; each one has a Study row.
+const { buildVarietyStudies } = await import("../app/src/lib/variety-studies.ts");
+const varietyStudies = buildVarietyStudies();
+const activeVarietyUids = new Set(varietyStudies.map((study) => study.studyUid));
+for (const uid of activeVarietyUids) {
+  const row = studyByUid.get(uid);
+  if (!row) bad.push(`/variety-curves/: ${uid} has no Study row`);
+  else if (row.page !== "/variety-curves/") {
+    bad.push(`/variety-curves/: ${uid} is filed under ${row.page}, not /variety-curves/`);
+  }
+}
+for (const row of studies) {
+  if (
+    (row.page === "/variety-curves/" || row.uid.startsWith("study-variety-")) &&
+    !activeVarietyUids.has(row.uid)
+  ) {
+    bad.push(`/variety-curves/: ${row.uid} is not an active variety study`);
+  }
+}
+
 // class-v.astro draws one collection curve.
 const classV = readFileSync(path.join(ROOT, "app", "src", "pages", "class-v.astro"), "utf8");
 for (const uid of new Set(classV.match(/\bc-\d{4}[a-z]*\b/g) || [])) needCurve(uid, "/class-v/");

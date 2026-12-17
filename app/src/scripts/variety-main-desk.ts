@@ -29,6 +29,7 @@ const render = (): void => {
   if (figure) {
     figure.innerHTML = study.outlierSvg;
     figure.dataset.method = id;
+    figure.dataset.studyUid = study.studyUid;
   }
   if (status) {
     status.textContent = `${study.preset.kind} · ${study.preset.name}`;

@@ -308,9 +308,9 @@ test("default curve fits the exact profile within 2% with cubic Bézier spans an
 
 test("variety studies use distinct actual methods across families", () => {
   const studies = buildVarietyStudies();
-  assert.equal(studies.length, 10);
+  assert.equal(studies.length, 9);
   const ids = new Set(studies.map((study) => study.preset.id));
-  assert.equal(ids.size, 10, "each method study is distinct");
+  assert.equal(ids.size, 9, "each method study is distinct");
   for (const kind of ["bifurcation", "catastrophe", "chaos"]) {
     assert.ok(
       studies.filter((study) => study.preset.kind === kind).length >= 2,
@@ -332,9 +332,9 @@ test("variety studies use distinct actual methods across families", () => {
   assert.ok(studies.some((study) => study.svg.includes("Shilnikov")));
 });
 
-test("all ten method studies carry a formula and a readout for the main selector", () => {
+test("all nine method studies carry a formula and a readout for the main selector", () => {
   const studies = buildVarietyStudies();
-  assert.equal(studies.length, 10);
+  assert.equal(studies.length, 9);
   const ids = new Set(studies.map((study) => study.preset.id));
   for (const study of studies) {
     assert.ok(study.preset.formula.trim().length > 5, `${study.preset.id} states its formula`);
@@ -355,7 +355,6 @@ test("all ten method studies carry a formula and a readout for the main selector
     "method-bimodal-map",
     "method-torus-map",
     "method-shilnikov",
-    "method-shapes",
   ]) {
     assert.ok(ids.has(id), `the selector offers ${id}`);
   }
@@ -367,7 +366,7 @@ test("all ten method studies carry a formula and a readout for the main selector
 
 test("every method study carries a clean vine over its hidden base guide", () => {
   const studies = buildVarietyStudies();
-  assert.equal(studies.length, 10);
+  assert.equal(studies.length, 9);
   for (const study of studies) {
     const svg = study.vineSvg;
     assert.match(svg, /<svg /);
@@ -392,7 +391,7 @@ test("every method study carries a clean vine over its hidden base guide", () =>
 
 test("every method study draws a 2 pt main curve with 1 pt formula outlier sides and no crossings", () => {
   const studies = buildVarietyStudies();
-  assert.equal(studies.length, 10);
+  assert.equal(studies.length, 9);
   for (const study of studies) {
     const svg = study.outlierSvg;
     assert.match(svg, /data-role="outlier-figure"/);
@@ -422,6 +421,7 @@ test("every method study draws a 2 pt main curve with 1 pt formula outlier sides
       !/data-role="vine-arcs"|data-role="clean-vine"/.test(study.plainSvg),
       `${study.preset.id}: plain image has no vine`,
     );
+    assert.match(study.studyUid, /^study-variety-/, `${study.preset.id}: has a stable Study row uid`);
     assert.ok(study.outlierSvg.length < 400000, `${study.preset.id}: outlier figure stays lightweight`);
   }
 });

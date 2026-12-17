@@ -1,7 +1,7 @@
 ---
 // /variety-vine/ — saved vine version of the variety-curves work.
 //
-// The exact rational elevation profile, its circle-arc vine and the ten
+// The exact rational elevation profile, its circle-arc vine and the nine
 // study vines over hidden base guides, with the standard clean method images
 // copied below the horizontal line. The main-curves version lives at
 // /variety-curves/.
@@ -174,6 +174,7 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
     the SVG writer: <code>app/src/lib/variety-curves-svg.ts</code> ·
     the guard: <code>tests/js/variety-curves.test.ts</code> ·
     the main-curve version: <a href="/variety-curves/">variety curves</a> ·
+    <a href="/vine/">the circle vine desk</a> ·
     the spec: <a href="/spec/variety-curves.html">variety-curves spec</a>
   </p>
 
@@ -186,18 +187,18 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
       The four-phase elevation profile is the first example; the same construction is applied to
       the logistic bifurcation tree and single-orbit sweep (with their hidden guides rotated
       -90° so the vines grow upward), the cusp pitchfork slice, fold A2 and projected A3
-      catastrophe surface, the bimodal crisis map, the rational circle map, the Shilnikov
-      rational spiral-loop, and the illustrative U/V/W/M/N shape family. Pastel arcs, centre
-      dots, angle labels and frames are omitted here; sampled methods say so on the figure.
+      catastrophe surface, the bimodal crisis map, the rational circle map, and the Shilnikov
+      rational spiral-loop. Pastel arcs, centre dots, angle labels and frames are omitted
+      here; sampled methods say so on the figure.
     </p>
     <p class="variety-note">
-      Choose any of the ten clean method studies in the <strong>method family — main drawing</strong>
+      Choose any of the nine clean method studies in the <strong>method family — main drawing</strong>
       selector to show that study's vine as the main clean drawing with its formula and readout;
       the annotated arc weave returns when the desk curve is selected again.
     </p>
     <div class="variety-study-grid">
-      {varietyStudies.map(({ preset, vineSvg }) => (
-        <figure class="variety-study-card" data-study-id={preset.id}>
+      {varietyStudies.map(({ preset, studyUid, vineSvg }) => (
+        <figure class="variety-study-card" data-study-id={preset.id} data-study-uid={studyUid}>
           <div class="variety-study-svg" set:html={vineSvg}></div>
           <figcaption>
             <strong>{preset.kind}</strong> · {preset.name} — {preset.caption}
@@ -230,8 +231,8 @@ const slopeLabel = (value: { n: bigint; d: bigint }): string => qLabel(value);
       vines above follow as hidden guides, drawn plainly as dots, lines and curves.
     </p>
     <div class="variety-study-grid variety-standard-grid">
-      {varietyStudies.map(({ preset, svg }) => (
-        <figure class="variety-standard-card" data-study-id={preset.id}>
+      {varietyStudies.map(({ preset, studyUid, svg }) => (
+        <figure class="variety-standard-card" data-study-id={preset.id} data-study-uid={studyUid}>
           <div class="variety-study-svg" set:html={svg}></div>
           <figcaption>
             <strong>{preset.kind}</strong> · {preset.name} — {preset.caption}

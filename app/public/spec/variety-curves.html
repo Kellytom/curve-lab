@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="1427424188413756">
+<meta name="spec-source-hash" content="3f4346e305baf314">
 <title>SPEC — the variety-curves desk and its saved vine page</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -44,7 +44,7 @@
 <p><strong>Status, 2026-12-17 — route split.</strong> <code>/variety-vine/</code> preserves the vine desk
 (<code>app/src/pages/variety-vine.astro</code>, same arm weave, controls, study vines above
 the line and standard images below). <code>/variety-curves/</code> is now the main-curve
-page: ten clean method curves drawn with a <strong>2 pt main curve and two 1 pt
+page: nine clean method curves drawn with a <strong>2 pt main curve and two 1 pt
 formula-varied outlier sides</strong>, intersection-checked, with the standard plain
 curves below the line. See §9.3 for both routes and the outlier rules; the
 history of the original vine slice remains below.</p>
@@ -73,15 +73,16 @@ inside. Each branch root is anchored to the nearest actual main-arc station (not
 the off-vine guide), and a small exact-rational leaf (half length 9, half width
 3, radius 15) decorates each branch tip. On the default this gives 17 branch
 arcs, total 53 arcs; maximum bow 1.69% of the diagonal; the dashed frame is
-drawn. Below the desk, the ten clean monoline variety studies sit above the
+drawn. Below the desk, the nine clean monoline variety studies sit above the
 horizontal rule, each drawn as a vine following that method's hidden base curve;
 below the rule are the educational annotated SVG (all centres and angles) and the
-ten standard clean method drawings copied as they were. The ten methods are: the
+nine standard clean method drawings copied as they were. The nine methods are: the
 four-phase elevation profile; logistic bifurcation tree and single-orbit sweep
 (their hidden guides rotated -90° so the vines grow upward); cusp pitchfork
 slice; fold A2; projected cusp catastrophe surface A3; bimodal crisis map;
-rational circle map; Shilnikov rational spiral-loop; and the illustrative
-U/V/W/M/N shape family (base curves showing rising and drop-off shapes). The
+rational circle map; and the Shilnikov rational spiral-loop. The
+illustrative U/V/W/M/N shape family was removed as rejected on 2026-12-17
+(operator: no parabola or lines unless built from a variety curve). The
 clean figures omit pastel arcs, centres, angles and frames; sampled methods say
 so on the figure. Controls: rise slope
 (600/900/1200/1500), crest weight (1/2, 1, 4, 8), fall slope
@@ -562,10 +563,10 @@ source; fitted Béziers are labelled approximations.</p>
 <h2 id="91-method-family-selector-built-2026-12-16">9.1 · Method-family selector (built 2026-12-16)</h2>
 <p>The desk's form carries a <code>method family — main drawing</code> selector
 (<code>#variety-method</code>). Its default option <code>desk</code> shows the live annotated
-elevation-profile arc weave; the ten remaining options are the clean method
+elevation-profile arc weave; the nine remaining options are the clean method
 studies from <code>buildVarietyStudies()</code> (<code>method-profile</code>, logistic tree, logistic
 sweep, cusp pitchfork, fold A2, cusp surface A3, bimodal crisis map, rational
-circle/torus map, Shilnikov spiral-loop, U/V/W/M/N shapes). Choosing a method
+circle/torus map, Shilnikov spiral-loop). Choosing a method
 study replaces the main <code>#variety-figure</code> with that study's clean monoline vine
 SVG (<code>study.vineSvg</code>, following its hidden base guide; no pastel arcs, centres,
 angles, frame or visible guide), sets the status line to its
@@ -575,10 +576,12 @@ family, name and caption, and reveals <code>#variety-method-info</code> with the
 formula and its measured evaluator readout in <code>app/src/lib/variety-studies.ts</code>.
 The existing desk controls keep the elevation-profile state live; reset returns
 the selector to <code>desk</code> and restores the annotated default curve. Guards:
-<code>tests/js/variety-curves.test.ts</code> requires all ten presets to carry distinct
+<code>tests/js/variety-curves.test.ts</code> requires all nine presets to carry distinct
 non-empty formula and readout strings; <code>app/scripts/check-variety-curves.mjs</code>
 selects every method option in the browser, checks one clean figure with geometry
-and visible formula/readout panel, and checks reset returns to the desk curve.</p>
+and visible formula/readout panel, and checks reset returns to the desk curve;
+its card counts are ten only on <code>/variety-vine/</code> where the desk plus nine studies
+make ten figures.</p>
 <h2 id="92-study-vines-over-hidden-base-curves-built-2026-12-17">9.2 · Study vines over hidden base curves (built 2026-12-17)</h2>
 <p>Every study's standard drawing provides the base curve geometry; for the card
 above the horizontal rule (<code>study.vineSvg</code>) that base curve is kept only as an
@@ -592,31 +595,33 @@ twelve sorted attractor branches and the single-orbit sweep are rotated -90° on
 screen so the vine grows upward; other guides keep their standard orientation.
 The profile card uses the desk's own exact arc vine. Every card also carries its
 standard clean method drawing (<code>study.svg</code>) in the standard section below the
-rule, copied unchanged (dots for the bifurcation tree, plain curves for the
-other methods, and the U/V/W/M/N shapes as illustrative rising/drop shapes).
-<code>app/src/lib/variety-study-vines.ts</code> holds the generic guide-to-vine builder.
+rule, copied unchanged (dots for the bifurcation tree and plain curves for the
+other methods). The U/V/W/M/N shape family was removed as rejected
+(2026-12-17). <code>app/src/lib/variety-study-vines.ts</code> holds the generic
+guide-to-vine builder.
 Guards: <code>tests/js/variety-curves.test.ts</code> requires every <code>vineSvg</code> to be clean,
 carry leaves, and keep its base guide hidden with <code>stroke="none"</code>;
-<code>app/scripts/check-variety-curves.mjs</code> checks the section order (studies above the
-rule, standard copies below), the ten vine cards and the ten standard cards.</p>
+<code>app/scripts/check-variety-vine.mjs</code> checks the section order (studies above the
+rule, standard copies below), the nine vine cards and the nine standard cards.</p>
 <h2 id="93-main-curves-with-outlier-sides-and-the-saved-vine-route-built-2026-12-17">9.3 · Main curves with outlier sides, and the saved vine route (built 2026-12-17)</h2>
 <p><strong>Two routes.</strong> <code>/variety-vine/</code> (<code>app/src/pages/variety-vine.astro</code>, checked by
 <code>app/scripts/check-variety-vine.mjs</code>) preserves the current vine desk: annotated
 arc weave with frame/slope/crest controls, study vines above the line, standard
-method images below the rule, and the ten-card selector. Its own clean spec is
-<code>state/SPEC-variety-vine-int.md</code>.</p>
+method images below the rule, and the nine-study selector (<code>desk</code> plus nine studies
+makes ten options). Its own clean spec is <code>state/SPEC-variety-vine-int.md</code>.</p>
 <p><strong><code>/variety-curves/</code> is now the main-curve page</strong>
 (<code>app/src/pages/variety-curves.astro</code>, wired by
 <code>app/src/scripts/variety-main-desk.ts</code>). It contains no vine drawing, no arc
 weave reproduction, and no frame/slope desk controls. Its top panel selects one
-of the ten studies (<code>#variety-method</code>, default <code>method-profile</code>) and shows that
+of the nine studies (<code>#variety-method</code>, default <code>method-profile</code>) and shows that
 study's <code>outlierSvg</code> in <code>#variety-figure</code>, the status line <code>#variety-status</code>,
 the study formula in <code>#variety-formula</code> and its readout plus outlier note in
 <code>#variety-readout</code>. Above the horizontal rule, the section <strong>Variety — clean
-studies by method</strong> carries ten <code>.variety-study-card</code>s using <code>outlierSvg</code>;
-below the rule, <strong>Standard method images</strong> carries ten <code>.variety-standard-card</code>s
+studies by method</strong> carries nine <code>.variety-study-card</code>s using <code>outlierSvg</code>;
+below the rule, <strong>Standard method images</strong> carries nine <code>.variety-standard-card</code>s
 using <code>plainSvg</code> (the plain base curve: for the profile the rational profile
-curve, for the other nine the standard clean method drawing).</p>
+curve, for the other eight the standard clean method drawing). Each card carries
+<code>data-study-uid="study-variety-*"</code>, matching its Study database row.</p>
 <p><strong>Outlier rule.</strong> <code>app/src/lib/variety-outlier-svg.ts</code> builds each outlier
 drawing from a per-method <code>variants(delta)</code> function in
 <code>app/src/lib/variety-studies.ts</code>. The main curve is stroked at 2 pt
@@ -627,22 +632,21 @@ slopes; logistic tree and orbit sweep scale the attractor/orbit amplitude;
 pitchfork varies the root scale plus height offset; fold varies root scale plus
 horizontal offset; cusp surface shifts the sheet term <code>b</code>; bimodal map varies
 <code>r</code> plus a small vertical bias; torus map shifts the rational phase <code>1/3</code>;
-Shilnikov varies the radial envelope <code>r₀</code>; U/V/W/M/N shapes vary their local
-scale or offset. The writer tries <code>delta = 5%</code>, then narrower steps to <code>0.3%</code>,
+Shilnikov varies the radial envelope <code>r₀</code>. The writer tries <code>delta = 5%</code>, then narrower steps to <code>0.3%</code>,
 counting intersections between main and plus, main and minus, and plus and minus
 on each corresponding path (polyline segment intersections; shared endpoints
 count). It keeps the widest crossing-free variation. If none is clear, it keeps
 the one with the fewest crossings and flags every point with a red
 <code>data-role="intersection"</code> dot, <code>data-flagged="true"</code>, <code>data-intersections</code> and
-a note in the figure. On 2026-12-17 all ten studies are clear at the widest
+a note in the figure. On 2026-12-17 all nine studies are clear at the widest
 <code>±5%</code> variation with <strong>0 intersections</strong>. The figure note always states
 <code>main curve 2 pt · outlier sides 1 pt (±X%) · no side/main intersections</code> or
 <code>flagged N intersection(s)</code>. Guards: <code>tests/js/variety-curves.test.ts</code> checks
 line weights, side counts, the hidden absence of vines in plain/outlier images,
 and both the crossing-flag and variation-shrink paths of the detector;
-<code>app/scripts/check-variety-curves.mjs</code> checks the selector, all ten cards, the
-standard cards, section order, and that every flagged marker count matches the
-recorded count.</p>
+<code>app/scripts/check-variety-curves.mjs</code> checks the selector, all nine cards, the
+standard cards, section order, the loose <code>data-study-uid</code> values and that every
+flagged marker count matches the recorded count.</p>
 <h2 id="10-open-decisions-and-confirm-list">10 · Open decisions and CONFIRM list</h2>
 <ol>
 <li><strong>Route/page name:</strong> <code>/variety-curves/</code> (confirm).</li>

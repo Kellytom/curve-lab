@@ -153,7 +153,7 @@ check(sectionOrder?.studiesBeforeRule === true, "the variety studies section sit
 check(sectionOrder?.ruleBeforeStandard === true, "the standard method images sit below the horizontal line");
 
 const studyCards = page.locator(".variety-study-card");
-check((await studyCards.count()) === 10, "ten method studies are shown above the line");
+check((await studyCards.count()) === 9, "nine method studies are shown above the line");
 for (let i = 0; i < (await studyCards.count()); i++) {
   const card = studyCards.nth(i);
   const id = (await card.getAttribute("data-study-id")) ?? "";
@@ -167,7 +167,7 @@ for (let i = 0; i < (await studyCards.count()); i++) {
     hasSvg && hasGeometry && !hasAngles && hasVine && hasLeaves,
     `study ${i + 1} above the line is a clean vine figure`,
   );
-  check(/(profile|bifurcation|catastrophe|chaos|shape)/.test(text), `study ${i + 1} names its family`);
+  check(/(profile|bifurcation|catastrophe|chaos)/.test(text), `study ${i + 1} names its family`);
   if (id !== "method-profile") {
     const guides = card.locator('path[data-role="guide"]');
     const guideCount = await guides.count();
@@ -177,7 +177,7 @@ for (let i = 0; i < (await studyCards.count()); i++) {
 }
 
 const standardCards = page.locator(".variety-standard-card");
-check((await standardCards.count()) === 10, "ten standard method images are copied below the line");
+check((await standardCards.count()) === 9, "nine standard method images are copied below the line");
 for (let i = 0; i < (await standardCards.count()); i++) {
   const card = standardCards.nth(i);
   const hasSvg = (await card.locator("svg").count()) === 1;
@@ -188,10 +188,7 @@ for (let i = 0; i < (await standardCards.count()); i++) {
     hasSvg && hasGeometry && !hasAngles,
     `standard study ${i + 1} below the line is a clean method figure`,
   );
-  check(
-    /(profile|bifurcation|catastrophe|chaos|shape)/.test(text),
-    `standard study ${i + 1} names its family`,
-  );
+  check(/(profile|bifurcation|catastrophe|chaos)/.test(text), `standard study ${i + 1} names its family`);
 }
 check(
   ((await page.locator("#variety-status").textContent()) ?? "").includes("frame x [-30, 630]"),
@@ -275,7 +272,7 @@ const methodOptions = await page
   .locator("#variety-method option")
   .evaluateAll((els) => els.map((el) => el.value));
 const methodIds = methodOptions.filter((value) => value.startsWith("method-"));
-check(methodIds.length === 10, `method-family selector offers all ten studies (${methodIds.length})`);
+check(methodIds.length === 9, `method-family selector offers all nine studies (${methodIds.length})`);
 for (const id of methodIds) {
   await page.selectOption("#variety-method", id);
   await page.waitForFunction(
@@ -298,9 +295,9 @@ for (const id of methodIds) {
   check(readout.length > 5, `${id} shows its readout`);
   check(await page.locator("#variety-method-info").isVisible(), `${id} shows the formula/readout panel`);
 }
-await page.selectOption("#variety-method", "method-shapes");
+await page.selectOption("#variety-method", "method-shilnikov");
 await page.waitForFunction(
-  () => document.querySelector("#variety-figure")?.getAttribute("data-method") === "method-shapes",
+  () => document.querySelector("#variety-figure")?.getAttribute("data-method") === "method-shilnikov",
   undefined,
   { timeout: 10000 },
 );
