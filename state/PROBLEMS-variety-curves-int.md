@@ -5,6 +5,21 @@ Fault register for the new `/variety-curves/` desk. The clean spec is
 operator's words, what was wrong, the fix and the guard, goes here. Never put
 faults in the clean spec.
 
+## 2 — Arc sweep flags drew the long way round (2026-12-16)
+
+**Seen:** the operator asked "did you check the result of your new code in variety
+curves?" The existing check passed because it only tested that the path changed
+and contained `A` commands. A screenshot showed the main arc path had a bounding
+box 10,762 px wide, far outside the 648 px figure, because `arcFlags` compared
+the positive-angle sweep only even when the arc ran in the decreasing-angle
+direction; selected arcs took the long way round (or the wrong circle branch).
+**Fix:** `arcFlags` now checks whether the middle sample lies on the
+increasing-angle arc, and otherwise takes the decreasing-angle arc with its own
+large-arc flag; the visible vine now sits inside the figure and matches the
+guide. **Guard:** `app/scripts/check-variety-curves.mjs` checks both visible arc
+paths stay inside the SVG figure box; tests and screenshot re-checked after the
+fix.
+
 ## 1 — Dropdown slopes barely changed the drawing; visible line was cubic, not arcs (2026-12-16)
 
 **Seen:** the operator said "use the 'cubic Bézier fit of the exact rational profile '

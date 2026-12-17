@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="84cc0e4bb9c993e0">
+<meta name="spec-source-hash" content="bd3009c8cd4cb1b1">
 <title>PROBLEMS — the variety-curves desk</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -45,6 +45,19 @@
 <code>state/SPEC-variety-curves-int.md</code>; every fault that this desk has, with the
 operator's words, what was wrong, the fix and the guard, goes here. Never put
 faults in the clean spec.</p>
+<h2 id="2-arc-sweep-flags-drew-the-long-way-round-2026-12-16">2 — Arc sweep flags drew the long way round (2026-12-16)</h2>
+<p><strong>Seen:</strong> the operator asked "did you check the result of your new code in variety
+curves?" The existing check passed because it only tested that the path changed
+and contained <code>A</code> commands. A screenshot showed the main arc path had a bounding
+box 10,762 px wide, far outside the 648 px figure, because <code>arcFlags</code> compared
+the positive-angle sweep only even when the arc ran in the decreasing-angle
+direction; selected arcs took the long way round (or the wrong circle branch).
+<strong>Fix:</strong> <code>arcFlags</code> now checks whether the middle sample lies on the
+increasing-angle arc, and otherwise takes the decreasing-angle arc with its own
+large-arc flag; the visible vine now sits inside the figure and matches the
+guide. <strong>Guard:</strong> <code>app/scripts/check-variety-curves.mjs</code> checks both visible arc
+paths stay inside the SVG figure box; tests and screenshot re-checked after the
+fix.</p>
 <h2 id="1-dropdown-slopes-barely-changed-the-drawing-visible-line-was-cubic-not-arcs-2026-12-16">1 — Dropdown slopes barely changed the drawing; visible line was cubic, not arcs (2026-12-16)</h2>
 <p><strong>Seen:</strong> the operator said "use the 'cubic Bézier fit of the exact rational profile '
 as an invisible guide for a vine based on arcs of the circle, similar to the vine desk...

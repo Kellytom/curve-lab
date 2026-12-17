@@ -80,7 +80,7 @@ export function varietyCurveSvg(curve: VarietyCurve, arcsInput?: ArcVine): strin
   <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
   <text x="${margin.left}" y="22" font-family="Georgia, serif" font-size="17" font-weight="600" fill="${INK}">Fig. V1 · Circular-arc vine on an invisible cubic guide</text>
   <text x="${margin.left}" y="39" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${MUTED}">rise ${fmt(num(p.riseSlope))} · crest weight ${fmt(num(p.crestWeight))} · fall ${fmt(num(p.fallSlope))} · recovery ${fmt(num(p.recoverySlope))} · ${fitted.spans.length} guide spans · ${arcs.arcCount} arcs</text>
-  <text x="${margin.left}" y="54" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${MUTED}">guide–arc deviation ${arcs.deviationPercent.toFixed(2)}% of diagonal · rational profile → fitted cubic guide → circle arcs</text>
+  <text x="${margin.left}" y="54" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="${MUTED}">guide–arc deviation ${arcs.deviationPercent.toFixed(2)}% · rational profile → fitted cubic guide → ${arcs.arcCount} circle arcs</text>
   <line x1="${fmt(axisX)}" y1="${fmt(axisY)}" x2="${fmt(W - margin.right)}" y2="${fmt(axisY)}" stroke="${AXIS}" stroke-width="1"/>
   <line x1="${fmt(axisX)}" y1="${fmt(margin.top - 8)}" x2="${fmt(axisX)}" y2="${fmt(axisY)}" stroke="${AXIS}" stroke-width="1"/>
   <text x="${fmt(W - margin.right)}" y="${fmt(axisY - 5)}" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${INK}">x (along profile)</text>

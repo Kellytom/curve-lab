@@ -59,10 +59,15 @@ const arcFlags = (center: Point, p0: Point, pm: Point, p1: Point): { large: 0 | 
   const a1 = angle(p1);
   const am = angle(pm);
   const tau = Math.PI * 2;
-  const delta = (((a1 - a0) % tau) + tau) % tau;
-  const midDelta = (((am - a0) % tau) + tau) % tau;
-  const positive = midDelta <= delta;
-  return { large: delta > Math.PI ? 1 : 0, sweep: positive ? 1 : 0 };
+  const norm = (value: number): number => ((value % tau) + tau) % tau;
+  // try the increasing-angle (sweep 1) direction first; the middle sample must
+  // lie on the chosen arc, otherwise take the decreasing-angle side (sweep 0).
+  const deltaPos = norm(a1 - a0);
+  if (norm(am - a0) <= deltaPos) {
+    return { large: deltaPos > Math.PI ? 1 : 0, sweep: 1 };
+  }
+  const deltaNeg = norm(a0 - a1);
+  return { large: deltaNeg > Math.PI ? 1 : 0, sweep: 0 };
 };
 
 /** an arc through three points of a guide interval; null when nearly straight */

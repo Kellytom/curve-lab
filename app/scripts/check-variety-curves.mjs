@@ -43,6 +43,21 @@ check(!/ C/.test(mainPath), "the visible main vine carries no cubic Bézier comm
 check(/ A[0-9.]+ [0-9.]+ 0 [01] [01] /.test(branchPath), "the branches use circular arc commands");
 check(!/ C/.test(branchPath), "the visible branches carry no cubic Bézier commands");
 
+const svgBox = await page.locator("#variety-figure svg").boundingBox();
+const mainBox = await main.boundingBox();
+const branchBox = await branches.boundingBox();
+const inside = (inner, outer) =>
+  Boolean(
+    inner &&
+      outer &&
+      inner.x >= outer.x - 2 &&
+      inner.y >= outer.y - 2 &&
+      inner.x + inner.width <= outer.x + outer.width + 2 &&
+      inner.y + inner.height <= outer.y + outer.height + 2,
+  );
+check(inside(mainBox, svgBox), "the visible main arc vine stays inside the figure box");
+check(inside(branchBox, svgBox), "the visible branch arcs stay inside the figure box");
+
 const statusBefore = (await page.locator("#variety-status").textContent()) ?? "";
 check(/circle arcs/.test(statusBefore), "the status readout names the circle arcs");
 check(
