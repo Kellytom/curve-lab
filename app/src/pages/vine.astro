@@ -23,12 +23,15 @@ const design = buildVine();
 const initialSvg = vineSvg(design, { format: "tall", entry: "bottom" });
 const initialReport = clearanceReport(design);
 const initialArcs = design.strokes.reduce((sum, s) => sum + s.arcs.length, 0);
-const extraGallery = getVineGallery()
-  .entries.filter((entry) => entry.iteration !== 0)
-  .map((entry) => ({
-    entry,
-    svg: vineSvg(buildCycleVine({ variant: entry.iteration }), { format: "tall", entry: "bottom" }),
-  }));
+const gallery = getVineGallery();
+const regularGallery = gallery.entries.map((entry) => ({
+  entry,
+  svg: vineSvg(buildCycleVine({ variant: entry.iteration }), { format: "tall", entry: "bottom" }),
+}));
+const extraGallery = gallery.extras.map((entry) => ({
+  entry,
+  svg: vineSvg(buildCycleVine({ variant: entry.iteration }), { format: "tall", entry: "bottom" }),
+}));
 ---
 
 <BaseLayout title="Vine desk" pageTitle="Vine desk — harmony and variety">
@@ -197,7 +200,7 @@ const extraGallery = getVineGallery()
     collisions at the 8-unit clearance floor.
   </p>
 
-  <h2>What the lines are</h2>
+  <h2>What the designs are</h2>
   <p class="vine-note">
     A circular arc is fixed by its start station, its end station and its centre; the
     radius is then the exact distance from the centre to either station. The main stem is
@@ -232,21 +235,39 @@ const extraGallery = getVineGallery()
   <VineTeaching />
 
   <hr class="vine-extra-rule" />
-  <section class="vine-extra" aria-label="Extra gallery variants">
-    <h2>Extra gallery variants</h2>
+  <section class="vine-extra" aria-label="Regular variants">
+    <h2>Regular variants</h2>
     <p class="vine-note">
-      The {extraGallery.length} clear MAP-Elites variants beyond the original vine, shown side by
-      side so the spine and branch changes can be compared directly. Each frame is built from its
-      deterministic Halton iteration with the rational 15° phase shift; the original vine is the
-      first figure at the top of this page.
+      The {regularGallery.length} clear MAP-Elites variants used by Previous/Next on the desk,
+      numbered so each frame can be referred to by its number. Each frame is built from its
+      deterministic Halton iteration with the rational 15° phase shift.
+    </p>
+    <div class="vine-extra-grid">
+      {regularGallery.map(({ entry, svg }, index) => (
+        <figure class="vine-extra-card">
+          <div class="vine-extra-svg" set:html={svg} />
+          <figcaption>
+            <span class="vine-extra-line">variant {index + 1} · iteration {entry.iteration} · cell {entry.cell}</span>
+            <span class="vine-extra-line">harmony {entry.harmony.toFixed(4)} · variety {entry.variety.toFixed(4)} · gap {entry.minGap.toFixed(2)}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section class="vine-extra" aria-label="Extra variants">
+    <h2>Extra variants</h2>
+    <p class="vine-note">
+      The {extraGallery.length} other clear candidate iterations that did not enter the MAP-Elites
+      gallery, shown beside the regular variants.
     </p>
     <div class="vine-extra-grid">
       {extraGallery.map(({ entry, svg }) => (
         <figure class="vine-extra-card">
           <div class="vine-extra-svg" set:html={svg} />
           <figcaption>
-            iteration {entry.iteration} · cell {entry.cell} · harmony {entry.harmony.toFixed(4)} ·
-            variety {entry.variety.toFixed(4)} · tightest gap {entry.minGap.toFixed(2)}
+            <span class="vine-extra-line">extra · iteration {entry.iteration} · cell {entry.cell}</span>
+            <span class="vine-extra-line">harmony {entry.harmony.toFixed(4)} · variety {entry.variety.toFixed(4)} · gap {entry.minGap.toFixed(2)}</span>
           </figcaption>
         </figure>
       ))}
@@ -367,7 +388,7 @@ const extraGallery = getVineGallery()
   .vine-extra { margin: 0 0 1.8rem; }
   .vine-extra-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
     margin: 14px 0 0;
   }
@@ -380,8 +401,9 @@ const extraGallery = getVineGallery()
   .vine-extra-svg svg { display: block; width: 100%; height: auto; }
   .vine-extra-card figcaption {
     margin-top: 6px;
-    font: 11.5px/1.45 ui-monospace, Menlo, monospace;
+    font: 10px/1.35 ui-monospace, Menlo, monospace;
     color: #333;
   }
+  .vine-extra-line { display: block; }
   .vine-links { margin: 22px 0 0; font: 12px/1.7 ui-monospace, Menlo, monospace; color: #555; }
 </style>

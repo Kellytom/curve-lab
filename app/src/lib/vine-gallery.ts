@@ -54,6 +54,8 @@ export interface VineGalleryEntry {
 
 export interface VineGallery {
   entries: VineGalleryEntry[];
+  /** clear candidate iterations that did not enter the MAP-Elites selection */
+  extras: VineGalleryEntry[];
   evaluated: number;
   rejected: number;
 }
@@ -515,6 +517,7 @@ function variantRisk(variant: VineVariant): number {
 export function getVineGallery(): VineGallery {
   if (cachedGallery) return cachedGallery;
   const best = new Map<number, { entry: VineGalleryEntry; risk: number }>();
+  const clearCandidates: VineGalleryEntry[] = [];
   let evaluated = 0;
   let rejected = 0;
 
@@ -544,6 +547,7 @@ export function getVineGallery(): VineGallery {
   for (let iteration = 1; iteration <= GALLERY_CANDIDATES; iteration++) {
     const entry = entryFor(iteration);
     if (!entry) continue;
+    clearCandidates.push(entry);
     const risk = variantRisk(clearVariantFor(iteration));
     const key = cellName(entry.harmony, entry.variety).key;
     const old = best.get(key);
@@ -559,7 +563,12 @@ export function getVineGallery(): VineGallery {
   const rest = [...best.values()]
     .map((row) => row.entry)
     .sort((a, b) => a.cell.localeCompare(b.cell) || a.iteration - b.iteration);
-  cachedGallery = { entries: base ? [base, ...rest] : rest, evaluated, rejected };
+  const entries = base ? [base, ...rest] : rest;
+  const selected = new Set(entries.map((entry) => entry.iteration));
+  const extras = clearCandidates
+    .filter((entry) => !selected.has(entry.iteration))
+    .sort((a, b) => a.iteration - b.iteration);
+  cachedGallery = { entries, extras, evaluated, rejected };
   return cachedGallery;
 }
 

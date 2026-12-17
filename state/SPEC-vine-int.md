@@ -8,9 +8,9 @@ spine curvature/arc count, branch node/side/curl choices, leaf/berry locations a
 subbranches off branch interiors. The later 2026-12-16 vine pass expands the spine
 presets (contrasting curvature ratios and 5-arc spines), gives the bottom and top
 branches real pose choices, fixes the Halton coordinate spread, and raises the
-4×3 MAP-Elites gallery to 12 clear entries, and shows the extra gallery variants
-visually in a grid at the bottom of `/vine/` after a horizontal rule. The
-standalone modules `chaos.ts`,
+4×3 MAP-Elites gallery to 10 clear regular entries from 19 evaluated candidates,
+and shows those regular variants (numbered) followed by the 9 extra clear
+candidates in three-across grids at the bottom of `/vine/` after a horizontal rule. The standalone modules `chaos.ts`,
 `catastrophe.ts`, `mobius.ts` and `collision.ts` (with `fieldCoverage`,
 `clearanceBetween`, `intersects`) are now built; the growth-season/ordering/
 branch-budget/desk-readout stage is still specified below for the next pass.
@@ -152,7 +152,7 @@ choose almost the same option. Iteration `0` is `BASE_VARIANT`, the original vin
   anywhere. The MAP-Elites grid uses harmony (left/right fill balance) and variety
   (spread of branch reach), now 4×3 cells with edges `H = [0.74, 0.79, 0.90]` and
   `V = [0.61, 0.74]`, 18 candidates, and prefers richer variants in a cell while
-  keeping the gallery clear. The gallery has 12 clear entries including the
+  keeping the gallery clear. The gallery has 10 clear regular entries including the
   original, with at least 8 distinct spine choices.
 
 The current cycle keeps five main branches; subbranch count can add one; leaves
@@ -396,7 +396,8 @@ gallery:
 
 The current implementation is the no-season/no-warp version of this pseudocode:
 `variantFor(iteration)` and `clearVariantFor(iteration)` preserve the existing
-call signatures; the default gallery is 18 candidates, 12 clear entries on the
+call signatures; the default gallery is 18 candidates plus the original, 10 clear
+regular entries and 9 extra clear candidates on the
 4×3 grid, and each entry is checked with the default sampled clearance.
 
 ## 5 · Checks, invariants and guards
@@ -416,8 +417,10 @@ call signatures; the default gallery is 18 candidates, 12 clear entries on the
   rational: a 24-step (15° each) circle stepped by 7, with no golden-ratio
   constant anywhere; a test reads `vine-variety.ts` and fails if the golden ratio
   returns.
-- Extra gallery display: `/vine/` renders the clear gallery variants other than
-  the original in a grid below the teaching diagrams, after a horizontal rule.
+- Gallery display: `/vine/` renders the numbered regular MAP-Elites variants
+  first, then the extra clear candidate iterations that did not enter the gallery,
+  in three-across grids below the teaching diagrams after a horizontal rule; each
+  caption uses two small lines.
 - Subbranches attach only to branches/earlier subbranches at an interior station
   (`1 <= parentStation <= parent.curlCount`, never the volute end); all subbranches
   come off a branch, never the stem/crown directly.

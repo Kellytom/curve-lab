@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="a2f7c84d74c0f627">
+<meta name="spec-source-hash" content="5cf4db628e0f759a">
 <title>SPEC — the vine desk (/vine/)</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -49,9 +49,9 @@ spine curvature/arc count, branch node/side/curl choices, leaf/berry locations a
 subbranches off branch interiors. The later 2026-12-16 vine pass expands the spine
 presets (contrasting curvature ratios and 5-arc spines), gives the bottom and top
 branches real pose choices, fixes the Halton coordinate spread, and raises the
-4×3 MAP-Elites gallery to 12 clear entries, and shows the extra gallery variants
-visually in a grid at the bottom of <code>/vine/</code> after a horizontal rule. The
-standalone modules <code>chaos.ts</code>,
+4×3 MAP-Elites gallery to 10 clear regular entries from 19 evaluated candidates,
+and shows those regular variants (numbered) followed by the 9 extra clear
+candidates in three-across grids at the bottom of <code>/vine/</code> after a horizontal rule. The standalone modules <code>chaos.ts</code>,
 <code>catastrophe.ts</code>, <code>mobius.ts</code> and <code>collision.ts</code> (with <code>fieldCoverage</code>,
 <code>clearanceBetween</code>, <code>intersects</code>) are now built; the growth-season/ordering/
 branch-budget/desk-readout stage is still specified below for the next pass.</p>
@@ -257,7 +257,7 @@ choose almost the same option. Iteration <code>0</code> is <code>BASE_VARIANT</c
   anywhere. The MAP-Elites grid uses harmony (left/right fill balance) and variety
   (spread of branch reach), now 4×3 cells with edges <code>H = [0.74, 0.79, 0.90]</code> and
   <code>V = [0.61, 0.74]</code>, 18 candidates, and prefers richer variants in a cell while
-  keeping the gallery clear. The gallery has 12 clear entries including the
+  keeping the gallery clear. The gallery has 10 clear regular entries including the
   original, with at least 8 distinct spine choices.</li>
 </ul>
 <p>The current cycle keeps five main branches; subbranch count can add one; leaves
@@ -481,7 +481,8 @@ gallery:
 </code></pre>
 <p>The current implementation is the no-season/no-warp version of this pseudocode:
 <code>variantFor(iteration)</code> and <code>clearVariantFor(iteration)</code> preserve the existing
-call signatures; the default gallery is 18 candidates, 12 clear entries on the
+call signatures; the default gallery is 18 candidates plus the original, 10 clear
+regular entries and 9 extra clear candidates on the
 4×3 grid, and each entry is checked with the default sampled clearance.</p>
 <h2 id="5-checks-invariants-and-guards">5 · Checks, invariants and guards</h2>
 <ul>
@@ -500,8 +501,10 @@ call signatures; the default gallery is 18 candidates, 12 clear entries on the
   rational: a 24-step (15° each) circle stepped by 7, with no golden-ratio
   constant anywhere; a test reads <code>vine-variety.ts</code> and fails if the golden ratio
   returns.</li>
-<li>Extra gallery display: <code>/vine/</code> renders the clear gallery variants other than
-  the original in a grid below the teaching diagrams, after a horizontal rule.</li>
+<li>Gallery display: <code>/vine/</code> renders the numbered regular MAP-Elites variants
+  first, then the extra clear candidate iterations that did not enter the gallery,
+  in three-across grids below the teaching diagrams after a horizontal rule; each
+  caption uses two small lines.</li>
 <li>Subbranches attach only to branches/earlier subbranches at an interior station
   (<code>1 &lt;= parentStation &lt;= parent.curlCount</code>, never the volute end); all subbranches
   come off a branch, never the stem/crown directly.</li>

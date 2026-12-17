@@ -161,7 +161,8 @@ constant is present; the extra clear gallery variants (all entries except the
 original) are drawn in a grid at the bottom of `/vine/` below a horizontal rule.
 **Guard:** `tests/js/vine.test.ts` reads `vine-variety.ts` and fails if a
 golden-ratio constant returns, and checks that the 24 rational steps are all
-distinct; the gallery variety checks stay at 12 clear entries.
+distinct; the gallery variety checks stay at 10 regular clear entries and 9 extra
+clear candidates.
 
 ## 15 — The bottom branches and the central spine looked the same from frame to frame (2026-12-16)
 
@@ -177,7 +178,8 @@ option; (4) the 3×2 gallery had only five entries. **Fix:** `STEM_PRESETS` now 
 nine contrasting-ratio 4-arc presets and five 5-arc presets; `BRANCH_TABLES`
 gives every branch (including both bottom branches and the top branch) safe node
 and orientation choices with fallbacks; Halton decisions cycle the small bases;
-the MAP-Elites grid is 4×3 with 18 candidates and 12 clear entries; leaves search
+the MAP-Elites grid is 4×3 with 18 candidates plus the original, giving 10 regular
+clear entries and 9 extra clear candidates; leaves search
 outward/rational placements when branches move. **Guard:** `tests/js/vine.test.ts`
 requires at least 10 gallery entries, at least 8 distinct spines, a 5-arc spine,
 the first variant after the original changing the spine, and the lower-left,
