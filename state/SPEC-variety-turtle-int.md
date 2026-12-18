@@ -565,50 +565,54 @@ fits the sharp-drop **catastrophe-cliff** family (smoothstep rise + vertical
 tangent rational quadratic fall) with parameters `u₁ = u₂ = 0.65, peak = 1,
 trough = 0`, residual 0.0736 and `maxDropSlope` 105.8.
 
-### 8.4 · Archetype gallery (built 2026-12-17; reorganized and colored)
+### 8.4 · Archetype gallery (built 2026-12-17; corrected 2026-12-18)
 
 `app/src/lib/turtle-gallery.ts` defines **47 cards in four family groups**
 (`study-variety-turtle-0001` … `0044`, with `0023b`, `0023c`, `0023d` between):
 
 - **Reference (`0001`)** — the worked S-curve record, full figure with companion sides and fitted formula.
-- **Family 1 (`0002`–`0022`, 21 cards)** — one family. Each card shows **just the
-  variety curve** (main curve plus its branches, no grey fit or companion sides)
-  with its fitted formula printed below; the family description appears once at
-  the top of the group. **Color explains the branches:** a binary split uses the
-  two complementary pastel colors `#8ab8d9` (soft blue) and `#e7a977` (soft
-  peach); three or more branch directions use the five-color pastel palette
-  `#8ab8d9`, `#e7a977`, `#9ccf9a`, `#c9b3df`, `#f0d58c`. `fork` now assigns its
-  left and right root subtrees to separate branch ids so the two-colour rule is
-  visible. `turtleSvg` accepts `showFit` and `showCompanions` options for the
-  compact family previews.
+- **Family 1 (`0002`–`0022`, 21 cards)** — one family. Each card shows **only the grey
+  fitted variety curve** — the same kind of grey variety fit shown in 0001 — with its
+  fitted formula printed below; the black turtle curve, branches, markers and companion
+  sides are hidden. One shared family description appears once at the top of the group.
+  `turtleSvg` accepts `showFit`, `showCompanions` and `showMain`; Family 1 uses
+  `showFit: true, showCompanions: false, showMain: false`.
 - **Family 2 (`0023` family, 4 cards: `0023`, `0023b`, `0023c`, `0023d`)** — the
-  vertical-rise, rounded-crest, S-fall curve and three variations: `0023b`
-  taller 10-unit wall with radius 10 rise, `0023c` radius 15 rise with 5-unit
-  wall, `0023d` taller wall and radius 15 rise. Each card shows the **variety
-  curve (grey fit) and its complementary turtle curve (main black)** with no
-  companion side clutter, its fitted formula below, and one shared family
-  description. All four solve `convex-cliff` with residual `0.000342`, `0.0092`,
-  `0.0123` and `0.0145`.
-- **Edit copies (`0024`–`0044`, 21 cards)** — exact copies of `0002`–`0022`
-  (`0002 → 0024` … `0022 → 0044`) appended at the end for later editing, with
-  `copyOf` recorded and fresh `study-variety-turtle-0024..0044` uids; the
-  originals stay in Family 1.
+  vertical-rise, rounded-crest, S-fall curve and three variations: `0023b` taller 10-unit
+  wall with radius 10 rise, `0023c` radius 15 rise with 5-unit wall, `0023d` taller wall
+  and radius 15 rise. Each card shows the **fitted grey variety curve and its
+  complementary black turtle curve**, with its formula below; residuals `0.000342`,
+  `0.0092`, `0.0123` and `0.0145`.
+- **Edit copies (`0024`–`0044`, 21 cards)** — unchanged copies of `0002`–`0022`
+  (`0002 → 0024` … `0022 → 0044`) appended at the end for later editing, with `copyOf`
+  recorded and fresh `study-variety-turtle-0024..0044` uids. They preserve the full
+  original view — black turtle curve, branches in the split pastel colors, grey variety
+  fit and companion sides — plus the original method, caption and explanation. A binary
+  branch split uses `#8ab8d9` / `#e7a977`; three or more directions cycle the five-color
+  pastel palette `#8ab8d9`, `#e7a977`, `#9ccf9a`, `#c9b3df`, `#f0d58c`.
+
+**§8.5 · Cusp geometry figures on `/variety-turtle/`.** The page carries a
+`#cusp-geometry` section with three full-width figures from
+`app/public/variety-turtle/cusp-3d-surface.svg`, `cusp-turning-edge-zoom.svg` and
+`cusp-lower-sheet-zoom.svg`: the A3 cusp equilibrium surface, the zoom at the turning
+edge (where the upper branch bends over), and the zoom at the lower-sheet landing. All
+three are drawn with cubic Bézier chains (`C`), no `L`/`<line>`/`<polyline>` line
+segments; auxiliary curves are at least 1 px and main curves at least 2 px.
 
 The `convex-cliff` formula is simplified with the integer denominator
-`Q(r) = 12 − 7r + 7r²` (the ×12 form of the rational conic weight `w = 17/24`):
-for fitted `W = 1/3, u₁ = u₂ = 2/5, H = 1` it prints wall `x = 0, z = s/3`; rise
+`Q(r) = 12 − 7r + 7r²` (the ×12 form of the rational conic weight `w = 17/24`): for
+fitted `W = 1/3, u₁ = u₂ = 2/5, H = 1` it prints wall `x = 0, z = s/3`; rise
 `x = 24τ²/Q(τ), z = (4 + 9τ − τ²)/Q(τ)`; crest point `z = 1` at `x = 2`; and
 fall `x = (24 − 14t + 50t²)/Q(t), z = 12(1 − t)²/Q(t)`. This is one continuous
 curve joined across three parameter ranges (wall `s`, rise `τ`, fall `t`), not a
-single algebraic expression: position is continuous, each curved segment has
-one monotone slope and no inflection, and the single-point crest is a corner.
+single algebraic expression.
 
 `/variety-turtle/` renders `#turtle-gallery` in four `<section
 class="turtle-gallery-family">` groups with a shared description once per group,
-pastel top border per family and a branch-color legend in Family 1. Every card
-has its formula in text below the curve, parameters/residual/drop-slope line
-and a **load script** button. `scripts/register_turtle_gallery.mjs` registers
-all 47 cards as `TurtleCurve` rows; rerun it with `--write` after editing.
+pastel top border per family and a branch-color legend in the edit copies. Every card
+has its formula in text below the curve, parameters/residual/drop-slope line and a
+**load script** button. `scripts/register_turtle_gallery.mjs` registers all 47 cards as
+`TurtleCurve` rows; rerun it with `--write` after editing.
 
 ## 9 · Proposed modules and coupling
 

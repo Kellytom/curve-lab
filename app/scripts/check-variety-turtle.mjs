@@ -132,21 +132,26 @@ check(
     (await page
       .locator('.turtle-gallery-family[data-family="family-1"] .turtle-gallery-family-description')
       .textContent()) ?? ""
-  ).includes("two complementary pastel colors"),
-  "family 1 describes the color rule once for the whole family",
+  ).includes("grey variety"),
+  "family 1 describes the grey variety curves once for the whole family",
 );
 check(
   (await page
     .locator(
       '.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0002"] [data-role="turtle-variety-fit"]',
     )
-    .count()) === 0 &&
+    .count()) === 1 &&
+    (await page
+      .locator(
+        '.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0002"] [data-role="turtle-main-path"]',
+      )
+      .count()) === 0 &&
     (await page
       .locator(
         '.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0002"] [data-role="turtle-companions"]',
       )
       .count()) === 0,
-  "family 1 cards show just the variety curve",
+  "family 1 cards show only the grey variety curve",
 );
 check(
   (await page
@@ -156,21 +161,49 @@ check(
     .count()) === 1 &&
     (await page
       .locator(
+        '.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0023"] [data-role="turtle-main-path"]',
+      )
+      .count()) === 1 &&
+    (await page
+      .locator(
         '.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0023"] [data-role="turtle-companions"]',
       )
       .count()) === 0,
   "family 2 cards show the variety curve and complementary turtle curve",
 );
+check(
+  (await page
+    .locator(
+      '.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0024"] [data-role="turtle-main-path"]',
+    )
+    .count()) === 1 &&
+    (await page
+      .locator(
+        '.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0024"] [data-role="turtle-variety-fit"]',
+      )
+      .count()) === 1 &&
+    (await page
+      .locator(
+        '.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0024"] [data-role="turtle-companions"]',
+      )
+      .count()) === 1 &&
+    (await page
+      .locator(
+        '.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0024"] [data-role="turtle-branch-path"]',
+      )
+      .count()) >= 1,
+  "edit copy 0024 preserves the full original view with branches, grey fit and companion sides",
+);
 const branchColors = async (uid) =>
   page
     .locator(`.turtle-gallery-card[data-gallery-uid="${uid}"] [data-role="turtle-branch-path"]`)
     .evaluateAll((paths) => paths.map((path) => path.getAttribute("stroke")));
-const forkColors = await branchColors("study-variety-turtle-0007");
+const forkColors = await branchColors("study-variety-turtle-0029");
 check(
   new Set(forkColors).size === 2 && forkColors.includes("#8ab8d9") && forkColors.includes("#e7a977"),
   "the binary fork uses two complementary pastel colors",
 );
-const multiColors = await branchColors("study-variety-turtle-0013");
+const multiColors = await branchColors("study-variety-turtle-0035");
 check(new Set(multiColors).size >= 3, "three or more branch directions use the pastel palette");
 check(
   (await page.locator('.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0024"]').count()) === 1 &&
@@ -205,6 +238,21 @@ check(
     params23Text.includes("u2 = 0.4") &&
     params23Text.includes("convex-cliff"),
   "card 0023 lists the fitted convex-cliff parameters below its curve",
+);
+check(
+  (await page.locator("#cusp-geometry .turtle-cusp-figure img").count()) === 3,
+  "the variety-turtle page shows the three cusp geometry figures",
+);
+const cuspImageState = await page
+  .locator("#cusp-geometry .turtle-cusp-figure img")
+  .evaluateAll((imgs) => imgs.map((img) => ({ ok: img.complete && img.naturalWidth > 0, src: img.getAttribute("src") })));
+check(cuspImageState.every((img) => img.ok), "every cusp figure image loads");
+const cuspSvgTexts = await Promise.all(
+  cuspImageState.map((img) => page.evaluate((src) => fetch(src).then((response) => response.text()), img.src)),
+);
+check(
+  cuspSvgTexts.every((svg) => !/<line\b|<polyline\b|d="[^"]*\bL\d/.test(svg)),
+  "cusp SVG figures use cubic Béziers, never line-segment paths",
 );
 check(
   (await page.locator('.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0023b"]').count()) === 1 &&

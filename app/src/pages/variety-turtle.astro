@@ -29,14 +29,18 @@ const cachedBuild = (example: (typeof TURTLE_GALLERY)[number]) => {
 const galleryCards = TURTLE_GALLERY.map((example) => {
   const result = cachedBuild(example);
   const fit = result.varietyFit ?? null;
-  const showFit = example.family === "family-2" || example.family === "reference";
-  const showCompanions = example.family === "reference";
+  const isFamily1 = example.family === "family-1";
+  const isCopy = example.family === "edits";
+  const showFit = true;
+  const showCompanions = example.family === "reference" || isCopy;
+  const showMain = !isFamily1;
   return {
     ...example,
     svg: turtleSvg(result, {
       title: `${example.id} · ${example.name}`,
       showFit,
       showCompanions,
+      showMain,
     }),
     familyId: fit?.familyId ?? "no fit",
     formulaWithParams: fit?.formulaWithParams ?? "no fitted formula",
@@ -57,9 +61,9 @@ const galleryGroups = [
   },
   {
     id: "family-1",
-    title: "Family 1 — variety curves 0002 to 0022",
+    title: "Family 1 — the grey variety curves, 0002 to 0022",
     description:
-      "One family of 21 variety curves (0002–0022), each shown as just the curve with its fitted formula below. Branch colors explain the split: a binary bifurcation uses two complementary pastel colors, and three or more branch directions cycle the five-color pastel palette.",
+      "One family of 21 fitted variety curves (0002–0022): the grey fitted formula curve for each script, the same kind of grey variety curve shown in 0001. Each card shows only that grey variety curve, with its fitted formula below. The black turtle curves and branches are kept in the edit copies 0024–0044.",
     cards: galleryCards.filter((card) => card.family === "family-1"),
   },
   {
@@ -73,7 +77,7 @@ const galleryGroups = [
     id: "edits",
     title: "Edit copies — 0024 to 0044",
     description:
-      "Copies of 0002 to 0022 at the end for later editing (0002 → 0024 … 0022 → 0044); the originals remain in Family 1.",
+      "Unchanged copies of 0002 to 0022 at the end for later editing (0002 → 0024 … 0022 → 0044), preserved with the full original view: black turtle curve, branches in the split colors, grey variety fit and companion sides. Branch colors: a binary split uses two complementary pastels and three or more branch directions use the five-color pastel palette.",
     cards: galleryCards.filter((card) => card.family === "edits"),
   },
 ];
@@ -273,6 +277,37 @@ const initialStatus = initialResult.ok && initialResult.curve
     </div>
   </div>
 
+  <section id="cusp-geometry" class="turtle-cusp-section" aria-labelledby="cusp-geometry-heading">
+    <h2 id="cusp-geometry-heading">A3 cusp catastrophe — the surface behind the variety curve</h2>
+    <p class="turtle-note">
+      The cusp equilibrium sheet z³ − a z − b = 0 with state z vertical and controls a (split) and
+      b (tilt). No friction, air or turbulence is in this static model: the only object is the
+      potential slope dV/dz = 0. These three drawings show the whole surface, a fine zoom at the
+      turning edge where the upper branch bends over and loses equilibrium, and a fine zoom at the
+      lower-sheet landing after the jump.
+    </p>
+    <div class="turtle-cusp-grid">
+      <figure class="turtle-cusp-figure">
+        <a href="/variety-turtle/cusp-3d-surface.svg" target="_blank" rel="noopener">
+          <img src="/variety-turtle/cusp-3d-surface.svg" alt="Cusp catastrophe A3 equilibrium surface with upper, middle and lower sheets, turning edge, path and jump" />
+        </a>
+        <figcaption>Fig. C1 · The equilibrium surface: upper stable sheet, middle unstable sheet, lower stable sheet. The turning edge is a = 3t², b = −2t³, z = t.</figcaption>
+      </figure>
+      <figure class="turtle-cusp-figure">
+        <a href="/variety-turtle/cusp-turning-edge-zoom.svg" target="_blank" rel="noopener">
+          <img src="/variety-turtle/cusp-turning-edge-zoom.svg" alt="Zoom at the turning edge where the upper branch bends over and ends at the fold" />
+        </a>
+        <figcaption>Fig. C2 · Zoom A — the turning edge where the upper branch bends over. At a = 1 the turn is b = −2/(3√3) ≈ −0.3849 and z = +1/√3 ≈ +0.5774.</figcaption>
+      </figure>
+      <figure class="turtle-cusp-figure">
+        <a href="/variety-turtle/cusp-lower-sheet-zoom.svg" target="_blank" rel="noopener">
+          <img src="/variety-turtle/cusp-lower-sheet-zoom.svg" alt="Zoom at the lower-sheet landing where the jump lands at the same controls" />
+        </a>
+        <figcaption>Fig. C3 · Zoom B — meeting the lower sheet: the same controls (a = 1, b ≈ −0.3849) have the lower stable root z = −2/√3 ≈ −1.1547 after the jump.</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section id="turtle-gallery" class="turtle-gallery" aria-labelledby="turtle-gallery-heading">
     <h2 id="turtle-gallery-heading">Variety curve gallery — {galleryCards.length} cards in 4 groups</h2>
     <p class="turtle-note">
@@ -283,7 +318,7 @@ const initialStatus = initialResult.ok && initialResult.curve
       <section class="turtle-gallery-family" data-family={group.id} id={`turtle-gallery-${group.id}`}>
         <h3>{group.title}</h3>
         <p class="turtle-gallery-family-description">{group.description}</p>
-        {group.id === "family-1" && (
+        {group.id === "edits" && (
           <p class="turtle-color-legend" aria-label="Branch color legend">
             <span class="turtle-color-chip" style="background:#8ab8d9"></span> left branch pastel
             <span class="turtle-color-chip" style="background:#e7a977"></span> right branch pastel
@@ -298,21 +333,21 @@ const initialStatus = initialResult.ok && initialResult.curve
               <div class="turtle-gallery-figure" set:html={card.svg}></div>
               <div class="turtle-gallery-info">
                 <h3>{card.id} · {card.name}</h3>
-                {card.family === "reference" ? (
+                {card.family === "reference" || card.family === "edits" ? (
                   <>
-                    <p class="turtle-gallery-method">{card.method}</p>
+                    <p class="turtle-gallery-method">{card.copyOf ? `copy of ${card.copyOf} · ${card.method}` : card.method}</p>
                     <p class="turtle-gallery-caption">{card.caption}</p>
                   </>
-                ) : (
-                  <p class="turtle-gallery-method">{card.copyOf ? `copy of ${card.copyOf}` : card.id.startsWith("0023") ? "convexity-rule family" : "variety curve family"}</p>
-                )}
+                ) : card.family === "family-2" ? (
+                  <p class="turtle-gallery-method">convexity-rule family</p>
+                ) : null}
                 <div class="turtle-gallery-formula" data-role="gallery-formula">
                   <strong>Fitted formula:</strong> {card.formulaWithParams}
                 </div>
                 <p class="turtle-gallery-params" data-role="gallery-params">
                   {card.paramSummary} · {card.familyId} · residual {card.residual} · steepest drop slope {card.maxDropSlope}
                 </p>
-                {card.family === "reference" && (
+                {(card.family === "reference" || card.family === "edits") && (
                   <>
                     <p class="turtle-gallery-explanation" data-role="gallery-explanation">{card.explanation}</p>
                     <p class="turtle-gallery-meta">
@@ -417,6 +452,12 @@ const initialStatus = initialResult.ok && initialResult.curve
   .turtle-json { max-height: 230px; overflow: auto; margin: 6px 0 0; padding: 8px; background: #f7f4ee; border: 1px solid #e2dccf; font: 11px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
   .turtle-help code { font-size: 0.75rem; }
   .turtle-gallery { margin-top: 26px; }
+  .turtle-cusp-section { margin: 26px 0 8px; padding: 14px 0 4px; border-top: 4px solid #c0392b; }
+  .turtle-cusp-section h2 { margin: 0 0 6px; font-size: 1.1rem; }
+  .turtle-cusp-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 12px; align-items: start; }
+  .turtle-cusp-figure { margin: 0; padding: 8px; border: 1px solid #d9d9d9; background: #fff; }
+  .turtle-cusp-figure img { display: block; width: 100%; height: auto; }
+  .turtle-cusp-figure figcaption { margin-top: 6px; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #333; }
   .turtle-gallery h2 { margin: 0 0 6px; font-size: 1.1rem; }
   .turtle-gallery-family { margin: 20px 0 0; padding-top: 12px; border-top: 4px solid #d9d4c7; }
   .turtle-gallery-family[data-family="family-1"] { border-top-color: #8ab8d9; }

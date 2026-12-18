@@ -258,19 +258,37 @@ test("the gallery has forty-seven cards in four families, with edit copies 0024â
     assert.equal(headingDegrees(built.curve.end.dir), 0, `${example.id} ends heading E`);
     assert.ok(built.varietyFit, `${example.id} has a fitted variety formula`);
     assert.ok(built.curve.primitives.length > 1, `${example.id} has primitives`);
+    const isFamily1 = example.family === "family-1";
+    const isCopy = example.family === "edits";
     const svg = turtleSvg(built, {
       title: `${example.id} test`,
-      showFit: example.family === "family-2" || example.family === "reference",
-      showCompanions: example.family === "reference",
+      showFit: true,
+      showCompanions: example.family === "reference" || isCopy,
+      showMain: !isFamily1,
     });
-    assert.match(svg, /data-role="turtle-main-path"/, `${example.id} draws its main path`);
+    assert.match(
+      svg,
+      /data-role="turtle-variety-fit-path"/,
+      `${example.id} draws the fitted grey variety curve`,
+    );
+    assert.match(
+      svg,
+      /data-role="turtle-variety-fit-path"[^>]*vector-effect="non-scaling-stroke"/,
+      `${example.id} keeps its grey curve at display width`,
+    );
+    if (example.family === "family-1") {
+      assert.ok(!/data-role="turtle-main-path"/.test(svg), `${example.id} shows only the grey variety curve`);
+      assert.ok(!/data-role="turtle-main"/.test(svg), `${example.id} hides the black turtle curve`);
+      assert.ok(!/data-role="turtle-branch-path"/.test(svg), `${example.id} hides branches`);
+      assert.ok(!/data-role="turtle-companions"/.test(svg), `${example.id} hides companion sides`);
+      assert.ok(!/data-role="turtle-markers"/.test(svg), `${example.id} hides markers`);
+    } else {
+      assert.match(svg, /data-role="turtle-main-path"/, `${example.id} draws its main path`);
+    }
     if (built.curve.primitives.some((primitive) => primitive.branch)) {
       examplesWithBranches += 1;
-      assert.match(svg, /data-role="turtle-branch-path"/, `${example.id} draws branch traces`);
-    }
-    if (example.family === "family-1") {
-      assert.ok(!/data-role="turtle-variety-fit"/.test(svg), `${example.id} shows just the variety curve`);
-      assert.ok(!/data-role="turtle-companions"/.test(svg), `${example.id} hides companion sides`);
+      if (!isFamily1)
+        assert.match(svg, /data-role="turtle-branch-path"/, `${example.id} draws branch traces`);
     }
     if (example.family === "family-2") {
       assert.match(svg, /data-role="turtle-variety-fit"/, `${example.id} shows the variety curve`);
@@ -278,6 +296,21 @@ test("the gallery has forty-seven cards in four families, with edit copies 0024â
         !/data-role="turtle-companions"/.test(svg),
         `${example.id} shows the turtle curve without side clutter`,
       );
+    }
+    if (isCopy) {
+      assert.match(
+        svg,
+        /data-role="turtle-main-path"/,
+        `${example.id} preserves the copy's black turtle curve`,
+      );
+      assert.match(svg, /data-role="turtle-variety-fit"/, `${example.id} preserves the copy's grey fit`);
+      assert.match(
+        svg,
+        /data-role="turtle-companions"/,
+        `${example.id} preserves the copy's companion sides`,
+      );
+      const original = byId.get(example.copyOf!);
+      assert.ok(original && original.script === example.script, `${example.id} matches its original script`);
     }
   }
   assert.ok(examplesWithBranches >= 30, `most archetypes use branches (${examplesWithBranches})`);
@@ -619,9 +652,10 @@ test("the SVG and JSON record expose the high-level curve, companion controls ho
   assert.match(svg, /data-role="turtle-companion-left"/);
   assert.match(svg, /data-role="turtle-companion-right"/);
   assert.match(svg, /<g data-role="turtle-main"[^>]*stroke-width="2"/);
-  assert.match(svg, /<path d="[^"]+" data-role="turtle-main-path"/);
+  assert.match(svg, /<path d="[^"]+" data-role="turtle-main-path"[^>]*vector-effect="non-scaling-stroke"/);
   assert.match(svg, /data-role="turtle-companions"[^>]*stroke-width="1"/);
-  assert.match(svg, /data-role="turtle-variety-fit"/);
+  assert.match(svg, /data-role="turtle-companion-left"[^>]*vector-effect="non-scaling-stroke"/);
+  assert.match(svg, /data-role="turtle-variety-fit"[^>]*stroke-width="2"/);
   assert.match(svg, /data-role="turtle-variety-fit-path"/);
   assert.match(svg, /data-role="turtle-x-axis"/);
   assert.ok(!/data-role="turtle-lead-in-flourish"/.test(svg), "no entry serif tail");

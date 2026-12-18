@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="1ad5114acaf6479d">
+<meta name="spec-source-hash" content="9814b2e486038294">
 <title>SPEC — turtle-authored high-level curves and companion sides</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -596,48 +596,51 @@ has separate left/right width inputs plus the compact fit readout. The example
 fits the sharp-drop <strong>catastrophe-cliff</strong> family (smoothstep rise + vertical
 tangent rational quadratic fall) with parameters <code>u₁ = u₂ = 0.65, peak = 1,
 trough = 0</code>, residual 0.0736 and <code>maxDropSlope</code> 105.8.</p>
-<h3 id="84-archetype-gallery-built-2026-12-17-reorganized-and-colored">8.4 · Archetype gallery (built 2026-12-17; reorganized and colored)</h3>
+<h3 id="84-archetype-gallery-built-2026-12-17-corrected-2026-12-18">8.4 · Archetype gallery (built 2026-12-17; corrected 2026-12-18)</h3>
 <p><code>app/src/lib/turtle-gallery.ts</code> defines <strong>47 cards in four family groups</strong>
 (<code>study-variety-turtle-0001</code> … <code>0044</code>, with <code>0023b</code>, <code>0023c</code>, <code>0023d</code> between):</p>
 <ul>
 <li><strong>Reference (<code>0001</code>)</strong> — the worked S-curve record, full figure with companion sides and fitted formula.</li>
-<li><strong>Family 1 (<code>0002</code>–<code>0022</code>, 21 cards)</strong> — one family. Each card shows <strong>just the
-  variety curve</strong> (main curve plus its branches, no grey fit or companion sides)
-  with its fitted formula printed below; the family description appears once at
-  the top of the group. <strong>Color explains the branches:</strong> a binary split uses the
-  two complementary pastel colors <code>#8ab8d9</code> (soft blue) and <code>#e7a977</code> (soft
-  peach); three or more branch directions use the five-color pastel palette
-  <code>#8ab8d9</code>, <code>#e7a977</code>, <code>#9ccf9a</code>, <code>#c9b3df</code>, <code>#f0d58c</code>. <code>fork</code> now assigns its
-  left and right root subtrees to separate branch ids so the two-colour rule is
-  visible. <code>turtleSvg</code> accepts <code>showFit</code> and <code>showCompanions</code> options for the
-  compact family previews.</li>
+<li><strong>Family 1 (<code>0002</code>–<code>0022</code>, 21 cards)</strong> — one family. Each card shows <strong>only the grey
+  fitted variety curve</strong> — the same kind of grey variety fit shown in 0001 — with its
+  fitted formula printed below; the black turtle curve, branches, markers and companion
+  sides are hidden. One shared family description appears once at the top of the group.
+  <code>turtleSvg</code> accepts <code>showFit</code>, <code>showCompanions</code> and <code>showMain</code>; Family 1 uses
+  <code>showFit: true, showCompanions: false, showMain: false</code>.</li>
 <li><strong>Family 2 (<code>0023</code> family, 4 cards: <code>0023</code>, <code>0023b</code>, <code>0023c</code>, <code>0023d</code>)</strong> — the
-  vertical-rise, rounded-crest, S-fall curve and three variations: <code>0023b</code>
-  taller 10-unit wall with radius 10 rise, <code>0023c</code> radius 15 rise with 5-unit
-  wall, <code>0023d</code> taller wall and radius 15 rise. Each card shows the <strong>variety
-  curve (grey fit) and its complementary turtle curve (main black)</strong> with no
-  companion side clutter, its fitted formula below, and one shared family
-  description. All four solve <code>convex-cliff</code> with residual <code>0.000342</code>, <code>0.0092</code>,
-  <code>0.0123</code> and <code>0.0145</code>.</li>
-<li><strong>Edit copies (<code>0024</code>–<code>0044</code>, 21 cards)</strong> — exact copies of <code>0002</code>–<code>0022</code>
-  (<code>0002 → 0024</code> … <code>0022 → 0044</code>) appended at the end for later editing, with
-  <code>copyOf</code> recorded and fresh <code>study-variety-turtle-0024..0044</code> uids; the
-  originals stay in Family 1.</li>
+  vertical-rise, rounded-crest, S-fall curve and three variations: <code>0023b</code> taller 10-unit
+  wall with radius 10 rise, <code>0023c</code> radius 15 rise with 5-unit wall, <code>0023d</code> taller wall
+  and radius 15 rise. Each card shows the <strong>fitted grey variety curve and its
+  complementary black turtle curve</strong>, with its formula below; residuals <code>0.000342</code>,
+  <code>0.0092</code>, <code>0.0123</code> and <code>0.0145</code>.</li>
+<li><strong>Edit copies (<code>0024</code>–<code>0044</code>, 21 cards)</strong> — unchanged copies of <code>0002</code>–<code>0022</code>
+  (<code>0002 → 0024</code> … <code>0022 → 0044</code>) appended at the end for later editing, with <code>copyOf</code>
+  recorded and fresh <code>study-variety-turtle-0024..0044</code> uids. They preserve the full
+  original view — black turtle curve, branches in the split pastel colors, grey variety
+  fit and companion sides — plus the original method, caption and explanation. A binary
+  branch split uses <code>#8ab8d9</code> / <code>#e7a977</code>; three or more directions cycle the five-color
+  pastel palette <code>#8ab8d9</code>, <code>#e7a977</code>, <code>#9ccf9a</code>, <code>#c9b3df</code>, <code>#f0d58c</code>.</li>
 </ul>
+<p><strong>§8.5 · Cusp geometry figures on <code>/variety-turtle/</code>.</strong> The page carries a
+<code>#cusp-geometry</code> section with three full-width figures from
+<code>app/public/variety-turtle/cusp-3d-surface.svg</code>, <code>cusp-turning-edge-zoom.svg</code> and
+<code>cusp-lower-sheet-zoom.svg</code>: the A3 cusp equilibrium surface, the zoom at the turning
+edge (where the upper branch bends over), and the zoom at the lower-sheet landing. All
+three are drawn with cubic Bézier chains (<code>C</code>), no <code>L</code>/<code>&lt;line&gt;</code>/<code>&lt;polyline&gt;</code> line
+segments; auxiliary curves are at least 1 px and main curves at least 2 px.</p>
 <p>The <code>convex-cliff</code> formula is simplified with the integer denominator
-<code>Q(r) = 12 − 7r + 7r²</code> (the ×12 form of the rational conic weight <code>w = 17/24</code>):
-for fitted <code>W = 1/3, u₁ = u₂ = 2/5, H = 1</code> it prints wall <code>x = 0, z = s/3</code>; rise
+<code>Q(r) = 12 − 7r + 7r²</code> (the ×12 form of the rational conic weight <code>w = 17/24</code>): for
+fitted <code>W = 1/3, u₁ = u₂ = 2/5, H = 1</code> it prints wall <code>x = 0, z = s/3</code>; rise
 <code>x = 24τ²/Q(τ), z = (4 + 9τ − τ²)/Q(τ)</code>; crest point <code>z = 1</code> at <code>x = 2</code>; and
 fall <code>x = (24 − 14t + 50t²)/Q(t), z = 12(1 − t)²/Q(t)</code>. This is one continuous
 curve joined across three parameter ranges (wall <code>s</code>, rise <code>τ</code>, fall <code>t</code>), not a
-single algebraic expression: position is continuous, each curved segment has
-one monotone slope and no inflection, and the single-point crest is a corner.</p>
+single algebraic expression.</p>
 <p><code>/variety-turtle/</code> renders <code>#turtle-gallery</code> in four <code>&lt;section
 class="turtle-gallery-family"&gt;</code> groups with a shared description once per group,
-pastel top border per family and a branch-color legend in Family 1. Every card
-has its formula in text below the curve, parameters/residual/drop-slope line
-and a <strong>load script</strong> button. <code>scripts/register_turtle_gallery.mjs</code> registers
-all 47 cards as <code>TurtleCurve</code> rows; rerun it with <code>--write</code> after editing.</p>
+pastel top border per family and a branch-color legend in the edit copies. Every card
+has its formula in text below the curve, parameters/residual/drop-slope line and a
+<strong>load script</strong> button. <code>scripts/register_turtle_gallery.mjs</code> registers all 47 cards as
+<code>TurtleCurve</code> rows; rerun it with <code>--write</code> after editing.</p>
 <h2 id="9-proposed-modules-and-coupling">9 · Proposed modules and coupling</h2>
 <table>
 <thead>

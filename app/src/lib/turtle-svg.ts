@@ -36,6 +36,8 @@ export interface TurtleSvgOptions {
   showFit?: boolean;
   /** draw the 1 pt companion sides (default true) */
   showCompanions?: boolean;
+  /** draw the main turtle curve, branches, markers and axes (default true) */
+  showMain?: boolean;
 }
 
 /** two complementary pastels for a binary split, and a wider pastel palette for 3+ branches */
@@ -143,20 +145,25 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
   const companions: Companions = result.companions;
   const showFit = options.showFit ?? true;
   const showCompanions = options.showCompanions ?? true;
+  const showMain = options.showMain ?? true;
   const points: CurvePoint[] = [
     [0, 0],
     [0, 0],
   ];
-  for (const primitive of curve.primitives) {
-    for (const point of pathOpPolyline(primitive.op, 24)) points.push(point);
+  if (showMain) {
+    for (const primitive of curve.primitives) {
+      for (const point of pathOpPolyline(primitive.op, 24)) points.push(point);
+    }
   }
   if (showCompanions) {
     for (const op of [...companions.left, ...companions.right]) {
       for (const point of pathOpPolyline(op, 20)) points.push(point);
     }
   }
-  for (const problem of result.problems) {
-    if (problem.point) points.push(problem.point);
+  if (showMain) {
+    for (const problem of result.problems) {
+      if (problem.point) points.push(problem.point);
+    }
   }
   const fit = result.varietyFit;
   if (showFit && fit) for (const point of fit.greyPoints) points.push(point);
@@ -185,7 +192,7 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
     .map((group, index) => {
       const color = branchColors[index % branchColors.length];
       const d = mappedBranchPath(group.primitives, m);
-      return `<path d="${d}" data-role="turtle-branch-path" data-branch-id="${group.id}" stroke="${color}"/>`;
+      return `<path d="${d}" data-role="turtle-branch-path" data-branch-id="${group.id}" stroke="${color}" vector-effect="non-scaling-stroke"/>`;
     })
     .join("\n    ");
   const leftPath = mappedPath(companions.left, m);
@@ -237,20 +244,26 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
   <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
   <text x="64" y="26" font-family="Georgia, serif" font-size="17" font-weight="600" fill="${INK}">Fig. T1 · ${title}</text>
   <text x="64" y="43" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#555555">${tierText} · degrees approximate${showFit ? ` · grey fit: ${fit ? `${fit.familyId} (residual ${fit.residual.toFixed(3)})` : "none"}` : ""}${showCompanions ? ` · sides L ${fmt(companions.leftWidth)} / R ${fmt(companions.rightWidth)} · crossings ${companions.intersections}` : ""}${result.problems.length ? ` · ${result.problems.length} problem${result.problems.length === 1 ? "" : "s"}` : ""}</text>
-  <line x1="${fmt(xStart)}" y1="${fmt(xAxisY)}" x2="${fmt(xEnd)}" y2="${fmt(xAxisY)}" stroke="${AXIS}" stroke-width="1" stroke-dasharray="5 4" data-role="turtle-x-axis"/>
+  ${
+    showMain
+      ? `<line x1="${fmt(xStart)}" y1="${fmt(xAxisY)}" x2="${fmt(xEnd)}" y2="${fmt(xAxisY)}" stroke="${AXIS}" stroke-width="1" stroke-dasharray="5 4" data-role="turtle-x-axis"/>
   <text x="${fmt(xEnd)}" y="${fmt(xAxisY - 8)}" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="${AXIS}">x-axis baseline (y = 0)</text>
-  <line x1="${fmt(origin.x)}" y1="${fmt(m.py(Math.max(...points.map((p) => p[1])) + 0.5))}" x2="${fmt(origin.x)}" y2="${fmt(m.py(Math.min(...points.map((p) => p[1])) - 0.5))}" stroke="${AXIS}" stroke-width="0.7" opacity="0.5" data-role="turtle-y-axis"/>
-  ${showFit && fit ? `<g data-role="turtle-variety-fit" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><title>grey rough fit: ${fit.formulaWithParams}</title><path d="${greyPath}" data-role="turtle-variety-fit-path"/></g>` : ""}
+  <line x1="${fmt(origin.x)}" y1="${fmt(m.py(Math.max(...points.map((p) => p[1])) + 0.5))}" x2="${fmt(origin.x)}" y2="${fmt(m.py(Math.min(...points.map((p) => p[1])) - 0.5))}" stroke="${AXIS}" stroke-width="0.7" opacity="0.5" data-role="turtle-y-axis"/>`
+      : ""
+  }
+  ${showFit && fit ? `<g data-role="turtle-variety-fit" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>grey rough fit: ${fit.formulaWithParams}</title><path d="${greyPath}" data-role="turtle-variety-fit-path" vector-effect="non-scaling-stroke"/></g>` : ""}
   ${
     showCompanions
       ? `<g data-role="turtle-companions" fill="none" stroke="${SIDE_INK}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-left-width="${fmt(companions.leftWidth)}" data-right-width="${fmt(companions.rightWidth)}">
-    <path d="${leftPath}" data-role="turtle-companion-left"/>
-    <path d="${rightPath}" data-role="turtle-companion-right"/>
+    <path d="${leftPath}" data-role="turtle-companion-left" vector-effect="non-scaling-stroke"/>
+    <path d="${rightPath}" data-role="turtle-companion-right" vector-effect="non-scaling-stroke"/>
   </g>`
       : ""
   }
-  <g data-role="turtle-main" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="${mainPath}" data-role="turtle-main-path"/>
+  ${
+    showMain
+      ? `<g data-role="turtle-main" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="${mainPath}" data-role="turtle-main-path" vector-effect="non-scaling-stroke"/>
     ${branchMarkup}
   </g>
   <g data-role="turtle-markers">
@@ -265,7 +278,13 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
   </g>
   <g data-role="turtle-problems" fill="${FLAG}">
     ${problemMarkup}
-  </g>
-  <text x="64" y="${H - 20}" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#555555">main 2 pt · formula sides 1 pt · grey = rough variety fit · crossings are readouts, not problems</text>
+  </g>`
+      : ""
+  }
+  <text x="64" y="${H - 20}" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#555555">${
+    showMain
+      ? "main 2 pt · formula sides 1 pt · grey = rough variety fit · crossings are readouts, not problems"
+      : "grey = fitted variety formula"
+  }</text>
 </svg>`;
 }

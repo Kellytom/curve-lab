@@ -179,3 +179,48 @@ mapping and scripts, four 0023 variations fitting `convex-cliff`, branch colors
 simplified formula/continuity explanation; browser check verifies the group
 counts, color strokes, 47 formulas below curves, 0023b/c/d cards, copies
 0024/0044 and the simplified formula on card 0023.
+
+
+## 9 — Cusp figures on `/variety-turtle/` and no line segments (2026-12-18)
+
+**Seen:** operator: "i dont see [Image 1] [Image 2] [Image 3] <svg ...> in
+variety-turtle"; then "i just looked at what i pasted and it looks like an svg of
+line segments! we do not do line segements here unless there is an explicit demand
+for line segments. we do at minimum cubic beziers. add that to agents.md etc."
+**Fix:** the three A3 cusp drawings were copied to `app/public/variety-turtle/` and
+embedded in `#cusp-geometry` on `/variety-turtle/` as visible figures (Figs. C1–C3).
+All three were regenerated with cubic Bézier chains (`C`) for curves, surface grids,
+boundaries, connectors and arrow markers: no `L` commands, no `<line>` and no
+`<polyline>` elements remain in the SVG files. The rule was added to project
+`AGENTS.md` and `/Users/thomaskelly/AGENTS.md`.
+**Guard:** `app/public/variety-turtle/cusp-*.svg` and `workbench/cusp-*.svg` contain
+no `L` path commands, `<line>` or `<polyline>`; the page check finds the three
+figures under `#cusp-geometry`.
+
+
+## 10 — Gallery copies stripped and Family 1 showed the wrong curve (2026-12-18)
+
+**Seen:** operator: "you clearly modified the 002 to 0022 before copying them over...
+copy 0002 to 0022 to the end and we will edit them later... all the interesting
+variations i wanted to save of the 001 variety curve are gone... for 0002 to 0022 take
+just the variety curve and make that one family... what i meant was the curve (in grey?)
+that is similar to 001. get that right so we at least have 1 family." Also: "i just
+looked at what i pasted and it looks like an svg of line segments! we do not do line
+segements here unless there is an explicit demand for line segments. we do at minimum
+cubic beziers." And: "the rules for display are 1px for the side curves and 2px for
+the main curve minimum. those look too thin."
+**Fix:** Family 1 (`0002`–`0022`) now draws only the grey fitted variety curve
+(`showMain: false`, `showFit: true`, `showCompanions: false`), with one shared family
+description and formula below each card. Edit copies `0024`–`0044` keep the full
+original view (`showMain: true`, `showFit: true`, `showCompanions: true`) plus their
+original method, caption and explanation; the script data were always equal to the
+originals. Grey variety fit stroke width is 2px; side companion curves stay 1px.
+The three cusp figures are now embedded on `/variety-turtle/` in a full-width
+single-column `#cusp-geometry` section and regenerated with cubic Bézier chains only
+(zero `L`/`<line>`/`<polyline>`), grid/auxiliary curves at least 1px and main curves
+at least 2px. Curve paths carry `vector-effect="non-scaling-stroke"` so a
+responsive card keeps the 1px side / 2px main display minimum. Rules added to project
+`AGENTS.md` and `/Users/thomaskelly/AGENTS.md`.
+**Guard:** tests check Family 1 only grey fit, copies full view and matching scripts;
+browser check checks Family 1/copies visibility, branch colors on copies, three cusp
+figures load, and their SVG text contains no line-segment commands/elements.

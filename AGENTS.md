@@ -680,11 +680,26 @@ gcloud run deploy clothoid-web --source . --region us-central1 \
   operator's words, what was actually wrong, the fix, and the guard — goes in
   `state/PROBLEMS-<page>-int.md`, never in the clean spec. Examples:
   `state/SPEC-prime-mover-int.md` and `state/PROBLEMS-prime-mover-int.md`.
+- **No line segments; cubic Béziers at minimum.** Operator, 2026-12-18: "we do not
+  do line segments here unless there is an explicit demand for line segments. we do
+  at minimum cubic beziers." Every plotted curve, surface grid line, boundary,
+  connector and sampled figure is a **cubic Bézier chain** (`C` commands), never a
+  straight `L` segment or `<line>` / `<polyline>` element. Only an explicit operator
+  request can authorise a straight line segment. When a straight connector is needed
+  for a diagram, write it as a cubic Bézier whose control points lie on the line.
+  Existing figures with line-segment paths are faults to rewrite, not precedents.
 - **Curves, not jagged lines.** A plotted sequence is drawn as a smooth curve: join
   the exact stations with a **cubic Bézier chain** (Catmull-Rom through the points),
   never straight segments. The stations stay exact; the drawing between them is
   **approximate**, and the figure says so in its title or legend. A zigzag through
   correct points is still a wrong picture.
+- **Display widths — side curves 1px, main curve 2px minimum.** Operator,
+  2026-12-18: "the rules for display are 1px for the side curves and 2px for the
+  main curve minimum. those look too thin." Every side/companion/outlier/grid curve
+  is at least 1px and every main curve is at least 2px in the rendered display. The
+  grey variety fit, when it is the only curve shown (Family 1), is the main curve
+  and gets the 2px minimum. Do not let a three-column preview shrink a figure until
+  its curves render below those minimums; show the figure larger instead.
 - **Before a new page, read the last spec.** Open the previous page's clean spec
   and its problems file before writing the new spec. Carry forward every invariant
   that applies — exact ratios, no decoration on a reference circle, named axes, a
