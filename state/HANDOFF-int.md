@@ -5682,3 +5682,53 @@ critical `cross-spawn`). No automatic CI runs on push; the only workflow is the 
 
 **Next move:** operator answers the `state/PRUNE-QUESTIONS-int.md` rows (Q1–Q29); then
 apply the chosen active/dormant/archive labels in `repo-status.json` and track lists.
+
+## 2026-12-17 — turtle branching/chaos moves and twenty-archetype gallery (`70339524`)
+
+**Operator ask.** "for the variety curves, add the turtle commands fork, branch,
+diverge, whatever will be needed for true chaotic and catastrophic curves. consult
+the 6-7 different methods... then try it yourself to build up a gallery of
+archtypal examples like the first one... try for 1-20 to start."
+
+**Landed in `70339524`:**
+- New turtle commands in `turtle-commands.ts` / `turtle-path.ts`:
+  `branch left|right by <angle> forward <length> [radius <r>]`,
+  `diverge both|left|right by <angle> forward <length> [radius <r>]`,
+  `fork levels <n> angle <angle> length <length> ratio <r>` (alias `bifurcate`,
+  binary bifurcation tree, `levels` 1..6), and `spiral left|right turns <n>
+  radius <r> ratio <s>` (main-trace quarter-turn spiral, shrinking or expanding).
+  All exact rational geometry through the rational circle direction table, with
+  no sin/cos or RNG. Side primitives carry a `branch` id; SVG draws them as a
+  separate `data-role="turtle-branch-path"` inside the one 2 pt main group, the
+  main trace/companions/solver stay on main primitives, branch points are
+  visible but non-movable in the point editor, and the lattice scaler scales
+  branch forward, branch/spiral radius and fork length.
+- `app/src/lib/turtle-gallery.ts` defines twenty archetypes
+  `study-variety-turtle-0001..0020` consulting the variety methods (rational
+  elevation profile, logistic bifurcation tree and single-orbit sweep, cusp
+  pitchfork/surface, A2/A4 catastrophe cascades, cusp manifold, bimodal crisis
+  map, rational circle/torus map, Shilnikov spiral loop). First is the worked
+  S-curve record unchanged; the other nineteen are closed on x-axis, carry a
+  fitted variety formula, and exercise branch/diverge/fork/spiral at least once.
+  `scripts/register_turtle_gallery.mjs --write` registered all twenty as
+  `TurtleCurve` rows in SQLite (API returned 20 rows; report-only check 0 missing).
+- `/variety-turtle/` renders `#turtle-gallery` below the desk with twenty cards:
+  built SVG preview (problems/edit circles hidden in thumbs), name, method,
+  caption, fitted family/residual, branch/primitive counts and a **load script**
+  button that loads script + name + source sentence into the main desk and
+  redraws branch paths. Help text documents the four new moves.
+- Spec `state/SPEC-variety-turtle-int.md` §4.8/§8.4, twin HTML, PROBLEMS row 4,
+  `state/repo-status.json` variety-turtle paths/coupling and `state/READING-int.md`
+  Tier 2 row updated.
+
+**Checks green:** `tests/js/turtle.test.ts` 13/13 (new parser/build/geometry/edit
+tests and the 20-archetype gallery test), `app/scripts/check-variety-turtle.mjs`
+ok (20 gallery cards, load fork archetype 0007, branch path, reset), page check
+`/variety-turtle/ /variety-curves/` ok, `node scripts/check_repo_status.mjs` ok,
+`tests/js/repo-status.test.ts` 2/2, `scripts/register_turtle_gallery.mjs` report
+0 missing/0 changed, `node app/scripts/check-db.mjs` ok, `npm --prefix app run
+check` exit 0 (0 errors). Pre-existing dirty files from another session and the
+two `/said/` register failures remain untouched/not ours.
+
+**Next move:** operator reviews `/variety-turtle/` gallery cards and scripts; add
+more archetypes or tweak command syntax from that feedback.

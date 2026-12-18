@@ -1,3 +1,17 @@
+## 2026-12-17 — turtle branch/diverge/fork/spiral moves and twenty-archetype gallery (landed `70339524`)
+
+Operator: "add the turtle commands fork, branch, diverge, whatever will be needed for true chaotic and
+catastrophic curves. consult the 6-7 different methods... build up a gallery of archtypal examples like
+the first one... try for 1-20 to start". Landed `branch`, `diverge`, `fork`/`bifurcate` and `spiral`
+exact-rational commands; branch side traces, branch-path SVG and non-movable branch edit points;
+`app/src/lib/turtle-gallery.ts` with twenty method-inspired closed archetype scripts and seeded
+`TurtleCurve` rows; `/variety-turtle/#turtle-gallery` cards with load buttons; spec/problemes/HTML/twins and
+check updates. Next: operator reviews the gallery and requests more archetypes or syntax changes.
+
+Proves: `node --test tests/js/turtle.test.ts` 13/13, `node app/scripts/check-variety-turtle.mjs` ok,
+`node app/scripts/check-pages.mjs /variety-turtle/ /variety-curves/` ok, `node scripts/check_repo_status.mjs`
+ok, `npm --prefix app run check` exit 0, and `node scripts/register_turtle_gallery.mjs` reports 0 missing.
+
 ## 2026-12-17 — two workflow tracks and pruning questions (landed `b546f946`, `24c76368`)
 
 Operator: "we wont split the repo actually but just divide the workflow so that context is not a
