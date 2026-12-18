@@ -27,7 +27,7 @@ curves.
 | family id           | kind                      | formula                                                                                                                                           |
 | ------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `catastrophe-cliff` | catastrophe cliff         | `x = u`; rise `z = H(3s² − 2s³)` (`s = u/u₁`) on `[0,u₁]`; crest `z = H` on `[u₁,u₂]`; fall `x = u₂ + (1−u₂)t²`, `z = T + (H−T)(1−t)²`, `t∈[0,1]` |
-| `convex-cliff`      | convex-rule cliff         | vertical wall `x = 0, z = W H s`; convex rise conic `x = u₁τ²/D`, `z = H[W(1−τ)² + 2wτ(1−τ) + τ²]/D`; crest `z = H` on `[u₁,u₂]`; convex fall conic `x = [u₂((1−t)² + 2wt(1−t)) + t²]/D`, `z = H(1−t)²/D`; `D = (1−r)² + 2wr(1−r) + r²`; fixed `w = 17/24`; `W ∈ {0,1/6,1/4,1/3,3/8,1/2}`, `u₁,u₂ ∈ {0.2…0.75}` with `u₂ ≥ u₁` |
+| `convex-cliff`      | convex-rule cliff         | integer form `Q(r) = 12 − 7r + 7r²` (×12 of weight `w = 17/24`): wall `x = 0, z = W H s`; rise `x = 60u₁τ²/Q(τ)`, `z = H[12W + (17−24W)τ + (12W−5)τ²]/Q(τ)`; crest `z = H` on `[u₁,u₂]`; fall `x = 5[12u₂ − 7u₂t + (12−5u₂)t²]/Q(t)`, `z = 12H(1−t)²/Q(t)`; `W ∈ {0,1/6,1/4,1/3,3/8,1/2}`, `u₁,u₂ ∈ {0.2…0.75}` with `u₂ ≥ u₁`; one continuous three-piece curve (corner at a single-point crest) |
 | `cusp-potential`    | catastrophe A3            | `V(u) = u⁴/4 + a u²/2 + b u`, `a,b ∈ {−4,−2,−1,0,1,2,4}`                                                                                          |
 | `cusp-manifold`     | catastrophe cusp manifold | `a = −1 + 2s`, `z = z₁ s`, `b = z³ − a z`, Möbius `s = k u/(1+(k−1)u)`, `k ∈ {¼,½,1,2,4,8}`, `z₁ ∈ {1.2,2,3}`                                     |
 | `fold-potential`    | catastrophe A2            | `V(u) = u³/3 + a u`, `a ∈ {−3,−2,−1,−½,0,½,1,2,3}`                                                                                                |
@@ -86,9 +86,14 @@ to 270°; arc left to 0° on x-axis`) with `convex-cliff` held out (card 0022), 
 widened alignment grid selects `catastrophe-cliff` at `u₁ = 0.15, u₂ = 0.4`,
 residual `0.0434` and `maxDropSlope = 74.1`. With the convexity rule enabled
 (card 0023, same turtle curve), `convex-cliff` selects `wall = 1/3`,
-`u₁ = u₂ = 0.4`, fixed weight `w = 17/24`, residual `0.000342` and
-`maxDropSlope = 520.5`: the grey fit's vertical wall, convex rise, vertical
-crest fall and convex tail overlay the black curve closely.
+`u₁ = u₂ = 0.4`, residual `0.000342` and `maxDropSlope = 520.5`: with the
+integer denominator `Q(r) = 12 − 7r + 7r²` the fitted formula prints as
+`x = 24τ²/Q(τ), z = (4 + 9τ − τ²)/Q(τ)` on the rise and
+`x = (24 − 14t + 50t²)/Q(t), z = 12(1 − t)²/Q(t)` on the fall, with wall
+`x = 0, z = s/3`. The curve is continuous across the wall/rise/fall parameter
+ranges, with a corner at the single crest point `x = 2`; variants `0023b`,
+`0023c`, `0023d` vary the wall and rise radius and fit `convex-cliff` at
+residuals `0.0092`, `0.0123`, `0.0145`.
 
 ## 4 · Companion curves and widths
 

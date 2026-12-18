@@ -1,3 +1,15 @@
+## 2026-12-17 — gallery cleanup, color-coded branches, 0023 family, simplified formula (landed)
+
+Operator asked to color illustrations (binary bifurcation two complementary pastels; trifurcation
+pastel palette), copy 0002–0022 to 0024–0044, group 0002–0022 as Family 1 showing just the variety
+curve with one description, put 0023 and variations in Family 2 showing variety curve + complementary
+turtle curve, and simplify/confirm the convex-cliff formula. Landed branch colors in turtleSvg,
+47-card four-family gallery, copies, 0023b/c/d, and integer Q(r)=12−7r+7r² formula with continuity note.
+
+Proves: `node --test tests/js/turtle.test.ts` 14/14, `node app/scripts/check-variety-turtle.mjs` ok,
+`node app/scripts/check-pages.mjs /variety-turtle/` ok, `node scripts/register_turtle_gallery.mjs` 0
+missing, `npm --prefix app run check` exit 0.
+
 ## 2026-12-17 — 0023 convexity-rule solve and normalised-box fitting (landed with this change)
 
 Operator: "make 023 with the same starting turtle curve but change the solved curve and see if it is

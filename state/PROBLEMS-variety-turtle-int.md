@@ -152,3 +152,30 @@ unchanged `u₁ = u₂ = 0.65`. Card 0022 keeps the smoothstep cliff (holds
 lower than 0022, params `wall = 1/3, u1 = u2 = 0.4`, weight `17/24`, explanation
 names convexity, drop slope > 100; browser check sees both cards report their
 families.
+
+
+## 8 — Gallery cleanup, color language, 0023 variations and simplified formula (2026-12-17)
+
+**Seen:** operator: "use color to explain the different illustrations... bifurcations could use 2 complementary pastel colors... if there is trifurcation, use a pastel palette... copy 0002 to 0022 to the end... (24 on)... for 0002 to 0022 take just the variety curve and make that one family. give the description one time for the whole family... next family is 0023; make a few more variations of 0023... just the variety curve and the complementary turtle curve... confirm this is one continuous formula and simplify it... by multiplying by 3 or 12 to be more integer."
+**Fix:** `turtleSvg` now colors branch groups: a binary split gets the two
+complementary pastels `#8ab8d9`/`#e7a977` (both top-level `fork` subtrees carry
+separate branch ids); three or more branch directions cycle the pastel palette
+`#8ab8d9,#e7a977,#9ccf9a,#c9b3df,#f0d58c`. The gallery is grouped into four
+families with one shared description each: reference `0001`; Family 1
+`0002–0022` showing just the variety curve + branches with formula below and
+the color legend; Family 2 `0023, 0023b, 0023c, 0023d` showing the grey variety
+curve and complementary black turtle curve (no companion sides), where the
+three new variations change the wall height (10) and/or rise radius (15); and
+edit copies `0024–0044` copied from `0002–0022` (`copyOf` recorded) at the end.
+The convex-cliff formula is simplified with the integer quadratic
+`Q(r) = 12 − 7r + 7r²` (×12 weight), e.g. rise `x = 24τ²/Q(τ)`,
+`z = (4 + 9τ − τ²)/Q(τ)`, fall `x = (24 − 14t + 50t²)/Q(t)`,
+`z = 12(1 − t)²/Q(t)`, wall `z = s/3`; the text now states it is a continuous
+three-piece parameterisation with a corner at the single crest point rather
+than one algebraic expression.
+**Guard:** `tests/js/turtle.test.ts` checks 47 cards in four families, copy
+mapping and scripts, four 0023 variations fitting `convex-cliff`, branch colors
+(two complementary pastels; 3+ palette), Family 1/2 visibility and the
+simplified formula/continuity explanation; browser check verifies the group
+counts, color strokes, 47 formulas below curves, 0023b/c/d cards, copies
+0024/0044 and the simplified formula on card 0023.

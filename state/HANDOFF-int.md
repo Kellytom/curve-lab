@@ -5808,3 +5808,23 @@ gallery now 23 cards and 23 registered `TurtleCurve` rows; card 0022/0023 both
 show their family in meta. Tests 14/14 (comparison test), browser check ok,
 pages ok, DB/repo-status ok, app check exit 0. Specs, twin HTML, PROBLEMS row 7
 updated. Next: operator reviews 0023 fit.
+
+
+## 2026-12-17 — gallery families, branch colors, 0023 variations, simplified formula
+
+Operator review: color-code illustrations (bifurcation = 2 complementary
+pastels; trifurcation = pastel palette); copy 0002–0022 to ids 0024–0044 for
+later editing; make 0002–0022 one family showing just the variety curve with
+one shared description; make 0023 a family with a few variations showing only
+the variety curve and complementary turtle curve; confirm continuous formula and
+simplify it using integer scaling. Landed: branch colors in `turtleSvg`
+(blue/peach pair for 2 groups, 5-color pastel palette for 3+, fork left/right
+subtree ids); `TURTLE_GALLERY` 47 cards with families reference / family-1 21 /
+family-2 4 / edits 21, copies 0024–0044 linked by `copyOf`; 0023b/c/d
+variations (wall 10, rise radius 15) all fit `convex-cliff` residuals
+0.0092/0.0123/0.0145; convex-cliff rewritten with Q(r)=12−7r+7r² integer
+formula and displayed as a continuous three-piece curve with a single crest
+corner. Gallery cards show shared family descriptions once and formulas below
+every curve; helpers `showFit`/`showCompanions` control Family 1 (curve only)
+and Family 2 (variety + turtle curve). Tests 14/14, browser check ok, pages ok,
+register 47 rows, app check. Next: operator reviews the reorganized gallery.

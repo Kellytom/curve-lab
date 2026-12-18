@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="bf92fbe3820f6658">
+<meta name="spec-source-hash" content="1ad5114acaf6479d">
 <title>SPEC — turtle-authored high-level curves and companion sides</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -42,7 +42,7 @@
 <main id="main">
 <h1 id="spec-turtle-authored-high-level-curves-and-companion-sides">SPEC — turtle-authored high-level curves and companion sides</h1>
 <p><strong>Status, 2026-12-17 — built and live at <code>/variety-turtle/</code>, with the branching
-and chaos moves and the twenty-three-archetype gallery added.</strong> The page, parser,
+and chaos moves and the 47-card family gallery with color coding added.</strong> The page, parser,
 rational-circle geometry, companion sides, database model/API and checks exist.
 The <code>branch</code>, <code>diverge</code>, <code>fork</code> and <code>spiral</code> moves are documented in §4.8 and
 the gallery in §8.4; <code>scripts/register_turtle_gallery.mjs --write</code> registers the
@@ -54,6 +54,7 @@ the rational <code>7-24-25</code> turn, closing arc <code>on x-axis</code>, corn
 fitted-variety-formula companion sides (left/right width variables) with show/hide side buttons; formula-side crossings are counted readouts rather than problems, and there are no serif tails at the entry or end. Database rows are in
 <code>app/prisma/schema.prisma</code> <code>TurtleCurve</code>, served by <code>/api/turtle-curves/</code>.</p>
 <h2 id="1-purpose-and-the-high-level-curve">1 · Purpose and the high-level curve</h2>
+<p>The main essential goal is to fit one actual catastrophe/chaos formula over the whole path for each example.</p>
 <p>The operator wants to describe a curve in a sentence or two, then see readable
 turtle code they can edit line by line to fine-tune it. That code is the
 <strong>high-level curve description</strong> for the whole path — for example a catastrophic
@@ -595,42 +596,48 @@ has separate left/right width inputs plus the compact fit readout. The example
 fits the sharp-drop <strong>catastrophe-cliff</strong> family (smoothstep rise + vertical
 tangent rational quadratic fall) with parameters <code>u₁ = u₂ = 0.65, peak = 1,
 trough = 0</code>, residual 0.0736 and <code>maxDropSlope</code> 105.8.</p>
-<h3 id="84-archetype-gallery-built-2026-12-17">8.4 · Archetype gallery (built 2026-12-17)</h3>
-<p><code>app/src/lib/turtle-gallery.ts</code> defines <strong>twenty-three</strong> archetypal scripts
-(<code>study-variety-turtle-0001</code> … <code>0023</code>), each with a name, the variety method it
-consults, a kind, a caption, a source sentence and a full numbered script. The
-first is the worked S-curve record <code>study-variety-turtle-0001</code> on the 5 / 10 / 20
-lattice; the twenty-first is the slow 90° rise, E crest and south-east S wave
-(<code>study-variety-turtle-0021</code>); the twenty-second is the operator's differently
-aligned crest (<code>study-variety-turtle-0022</code>): <code>forward 5 N</code>, <code>arc right to 0°
-radius 10</code>, <code>turn right to 270°</code>, <code>arc left to 0° on x-axis</code>; the twenty-third
-(<code>study-variety-turtle-0023</code>) uses the <strong>same turtle script</strong> with the
-convexity-rule solve. Card 0022 holds <code>convex-cliff</code> out and keeps the aligned
-smoothstep <code>catastrophe-cliff</code> (<code>u₁ = 0.15, u₂ = 0.4</code>, residual <code>0.0434</code>); card
-0023 solves with <code>convex-cliff</code> (<code>wall = 1/3, u₁ = u₂ = 0.4</code>, <code>w = 17/24</code>,
-residual <code>0.000342</code>). All gallery scripts are displayed on the 5 / 10 / 20 preset
-lattice. The
-methods covered are the rational elevation profile + arc weave, logistic
-bifurcation tree, logistic single-orbit sweep, cusp pitchfork slice, A2/A3/A4
-catastrophe surfaces and cascade, cusp manifold, bimodal crisis map, rational
-circle / torus map and Shilnikov rational spiral loop. The scripts exercise all
-four new moves (<code>branch</code>, <code>diverge</code>, <code>fork</code>, <code>spiral</code>) alongside the existing
-arc/curve/turn/drop commands, and each builds closed on the x-axis with a
-fitted variety formula and companion sides.</p>
-<p><code>/variety-turtle/</code> renders the gallery below the desk (<code>#turtle-gallery</code>): one
-card per archetype with the built <code>turtleSvg</code> preview (problem markers and edit
-circles hidden in the thumbnail), name, method label, caption, fitted family and
-residual, branch count, and a <strong>load script</strong> button. The button puts the
-script, name and source sentence into the main desk and redraws the editor,
-including branch paths (<code>data-role="turtle-branch-path"</code>). The page carries no
-gallery logic beyond rendering the data through <code>buildTurtle</code>/<code>turtleSvg</code>.</p>
-<p><code>scripts/register_turtle_gallery.mjs</code> registers the same twenty-three scripts as
-<code>TurtleCurve</code> rows (<code>study-variety-turtle-0001</code> … <code>0023</code>) so the saved-curve
-dropdown and <code>/api/turtle-curves/</code> carry them too; rerun it with <code>--write</code>
-after editing the gallery data. Choosing a saved curve in the dropdown loads
-it into the desk; saving always creates a new <code>study-variety-turtle-*</code> record
-after the highest number, so a loaded curve can be modified into another one. The records are loose like the first one, with
-no Curve foreign key.</p>
+<h3 id="84-archetype-gallery-built-2026-12-17-reorganized-and-colored">8.4 · Archetype gallery (built 2026-12-17; reorganized and colored)</h3>
+<p><code>app/src/lib/turtle-gallery.ts</code> defines <strong>47 cards in four family groups</strong>
+(<code>study-variety-turtle-0001</code> … <code>0044</code>, with <code>0023b</code>, <code>0023c</code>, <code>0023d</code> between):</p>
+<ul>
+<li><strong>Reference (<code>0001</code>)</strong> — the worked S-curve record, full figure with companion sides and fitted formula.</li>
+<li><strong>Family 1 (<code>0002</code>–<code>0022</code>, 21 cards)</strong> — one family. Each card shows <strong>just the
+  variety curve</strong> (main curve plus its branches, no grey fit or companion sides)
+  with its fitted formula printed below; the family description appears once at
+  the top of the group. <strong>Color explains the branches:</strong> a binary split uses the
+  two complementary pastel colors <code>#8ab8d9</code> (soft blue) and <code>#e7a977</code> (soft
+  peach); three or more branch directions use the five-color pastel palette
+  <code>#8ab8d9</code>, <code>#e7a977</code>, <code>#9ccf9a</code>, <code>#c9b3df</code>, <code>#f0d58c</code>. <code>fork</code> now assigns its
+  left and right root subtrees to separate branch ids so the two-colour rule is
+  visible. <code>turtleSvg</code> accepts <code>showFit</code> and <code>showCompanions</code> options for the
+  compact family previews.</li>
+<li><strong>Family 2 (<code>0023</code> family, 4 cards: <code>0023</code>, <code>0023b</code>, <code>0023c</code>, <code>0023d</code>)</strong> — the
+  vertical-rise, rounded-crest, S-fall curve and three variations: <code>0023b</code>
+  taller 10-unit wall with radius 10 rise, <code>0023c</code> radius 15 rise with 5-unit
+  wall, <code>0023d</code> taller wall and radius 15 rise. Each card shows the <strong>variety
+  curve (grey fit) and its complementary turtle curve (main black)</strong> with no
+  companion side clutter, its fitted formula below, and one shared family
+  description. All four solve <code>convex-cliff</code> with residual <code>0.000342</code>, <code>0.0092</code>,
+  <code>0.0123</code> and <code>0.0145</code>.</li>
+<li><strong>Edit copies (<code>0024</code>–<code>0044</code>, 21 cards)</strong> — exact copies of <code>0002</code>–<code>0022</code>
+  (<code>0002 → 0024</code> … <code>0022 → 0044</code>) appended at the end for later editing, with
+  <code>copyOf</code> recorded and fresh <code>study-variety-turtle-0024..0044</code> uids; the
+  originals stay in Family 1.</li>
+</ul>
+<p>The <code>convex-cliff</code> formula is simplified with the integer denominator
+<code>Q(r) = 12 − 7r + 7r²</code> (the ×12 form of the rational conic weight <code>w = 17/24</code>):
+for fitted <code>W = 1/3, u₁ = u₂ = 2/5, H = 1</code> it prints wall <code>x = 0, z = s/3</code>; rise
+<code>x = 24τ²/Q(τ), z = (4 + 9τ − τ²)/Q(τ)</code>; crest point <code>z = 1</code> at <code>x = 2</code>; and
+fall <code>x = (24 − 14t + 50t²)/Q(t), z = 12(1 − t)²/Q(t)</code>. This is one continuous
+curve joined across three parameter ranges (wall <code>s</code>, rise <code>τ</code>, fall <code>t</code>), not a
+single algebraic expression: position is continuous, each curved segment has
+one monotone slope and no inflection, and the single-point crest is a corner.</p>
+<p><code>/variety-turtle/</code> renders <code>#turtle-gallery</code> in four <code>&lt;section
+class="turtle-gallery-family"&gt;</code> groups with a shared description once per group,
+pastel top border per family and a branch-color legend in Family 1. Every card
+has its formula in text below the curve, parameters/residual/drop-slope line
+and a <strong>load script</strong> button. <code>scripts/register_turtle_gallery.mjs</code> registers
+all 47 cards as <code>TurtleCurve</code> rows; rerun it with <code>--write</code> after editing.</p>
 <h2 id="9-proposed-modules-and-coupling">9 · Proposed modules and coupling</h2>
 <table>
 <thead>
@@ -669,12 +676,12 @@ no Curve foreign key.</p>
 <tr>
 <td>archetype gallery</td>
 <td><code>app/src/lib/turtle-gallery.ts</code></td>
-<td>twenty-three named method-inspired scripts (0001 … 0023), captions and source sentences</td>
+<td>47 named method-inspired cards (0001–0044 with 0023b/c/d), captions, families and copy links</td>
 </tr>
 <tr>
 <td>gallery registration</td>
 <td><code>scripts/register_turtle_gallery.mjs</code></td>
-<td>writes the twenty-three gallery TurtleCurve rows and their payloads</td>
+<td>writes all 47 gallery TurtleCurve rows and their payloads</td>
 </tr>
 <tr>
 <td>companions</td>

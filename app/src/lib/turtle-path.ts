@@ -815,19 +815,26 @@ export function buildTurtle(
       continue;
     }
     if (command.kind === "fork") {
-      const branchId = `fork-${command.line}`;
-      const recurse = (pose: Pose, remaining: number, length: Qa): void => {
+      const recurse = (pose: Pose, remaining: number, length: Qa, rootSide: TurnSide): void => {
         if (remaining <= 0) return;
         for (const side of ["left", "right"] as const) {
           const tv = turnVector(num(command.angle), side);
           const dir = rotateDir(pose.dir, tv);
-          const line = lineFromPose(command, pose, dir, length, branchId);
+          const line = lineFromPose(command, pose, dir, length, `fork-${command.line}-${rootSide}`);
           state.primitives.push(line.primitive);
           state.approxAngles = state.approxAngles || !dir.exactAngle;
-          recurse(line.endPose, remaining - 1, qmul(length, command.ratio));
+          recurse(line.endPose, remaining - 1, qmul(length, command.ratio), rootSide);
         }
       };
-      recurse({ x: state.x, y: state.y, dir: state.dir }, command.levels, command.length);
+      for (const rootSide of ["left", "right"] as const) {
+        const tv = turnVector(num(command.angle), rootSide);
+        const dir = rotateDir(state.dir, tv);
+        const root = { x: state.x, y: state.y, dir };
+        const first = lineFromPose(command, root, dir, command.length, `fork-${command.line}-${rootSide}`);
+        state.primitives.push(first.primitive);
+        state.approxAngles = state.approxAngles || !dir.exactAngle;
+        recurse(first.endPose, command.levels - 1, qmul(command.length, command.ratio), rootSide);
+      }
       state.resolved.set(command.line, {
         levels: command.levels,
         angle: qLabel(command.angle),

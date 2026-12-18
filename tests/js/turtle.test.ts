@@ -20,7 +20,7 @@ import {
   nearestRationalDirection,
   turtleRecordPayload,
 } from "../../app/src/lib/turtle-path.ts";
-import { turtleSvg } from "../../app/src/lib/turtle-svg.ts";
+import { turtleSvg, TURTLE_BRANCH_COLORS } from "../../app/src/lib/turtle-svg.ts";
 import { TURTLE_GALLERY } from "../../app/src/lib/turtle-gallery.ts";
 import { solveVarietyCurve, varietyFitExplanation } from "../../app/src/lib/variety-solver.ts";
 import {
@@ -194,21 +194,50 @@ test("branch, diverge and fork add deterministic side traces without moving the 
   );
 });
 
-test("the gallery has twenty-three valid archetypes covering the variety methods and new moves", () => {
-  assert.equal(TURTLE_GALLERY.length, 23);
-  assert.equal(new Set(TURTLE_GALLERY.map((example) => example.uid)).size, 23);
-  assert.equal(TURTLE_GALLERY[0].uid, "study-variety-turtle-0001");
-  assert.equal(TURTLE_GALLERY[0].script, TURTLE_EXAMPLE_SCRIPT);
-  assert.equal(TURTLE_GALLERY[20].uid, "study-variety-turtle-0021");
-  assert.match(TURTLE_GALLERY[20].script, /arc left to 90° radius 10/);
-  assert.match(TURTLE_GALLERY[20].script, /arc right to 315° radius 10/);
-  assert.equal(TURTLE_GALLERY[21].uid, "study-variety-turtle-0022");
-  assert.equal(TURTLE_GALLERY[21].script.split("\n")[1], "forward 5 N");
-  assert.equal(TURTLE_GALLERY[22].uid, "study-variety-turtle-0023");
-  assert.equal(TURTLE_GALLERY[22].script, TURTLE_GALLERY[21].script, "0023 reuses the 0022 turtle curve");
+test("the gallery has forty-seven cards in four families, with edit copies 0024–0044 and four 0023 variations", () => {
+  assert.equal(TURTLE_GALLERY.length, 47);
+  assert.equal(new Set(TURTLE_GALLERY.map((example) => example.uid)).size, 47);
+  const byId = new Map(TURTLE_GALLERY.map((example) => [example.id, example]));
+  assert.equal(byId.get("0001")?.family, "reference");
+  assert.equal(byId.get("0001")?.script, TURTLE_EXAMPLE_SCRIPT);
+  const familyCount = (family: string) =>
+    TURTLE_GALLERY.filter((example) => example.family === family).length;
+  assert.equal(familyCount("reference"), 1);
+  assert.equal(familyCount("family-1"), 21);
+  assert.equal(familyCount("family-2"), 4);
+  assert.equal(familyCount("edits"), 21);
+  for (let index = 0; index < 21; index += 1) {
+    const copyId = String(24 + index).padStart(4, "0");
+    const originalId = String(2 + index).padStart(4, "0");
+    const copy = byId.get(copyId);
+    const original = byId.get(originalId);
+    assert.ok(copy && original, `${copyId} copies ${originalId}`);
+    assert.equal(copy.family, "edits");
+    assert.equal(copy.copyOf, originalId);
+    assert.equal(copy.uid, `study-variety-turtle-${copyId}`);
+    assert.equal(copy.script, original.script, `${copyId} keeps the ${originalId} script`);
+  }
+  const family2 = ["0023", "0023b", "0023c", "0023d"].map((id) => byId.get(id));
+  for (const variant of family2) {
+    assert.ok(variant && variant.family === "family-2", `${variant?.id} is in family 2`);
+    assert.equal(variant.copyOf, undefined);
+    const built = buildTurtle(variant.script, { excludeFitFamilies: variant.excludeFitFamilies });
+    assert.equal(
+      built.varietyFit?.familyId,
+      "convex-cliff",
+      `${variant.id} uses the 0023 convexity-rule curve`,
+    );
+    assert.ok((built.varietyFit?.residual ?? 1) < 0.05, `${variant.id} is a close fit`);
+  }
+  assert.equal(
+    new Set(family2.map((variant) => variant!.script)).size,
+    4,
+    "the four 0023 cards vary the curve",
+  );
   assert.ok(new Set(TURTLE_GALLERY.map((example) => example.method)).size >= 8);
   const commandKinds = new Set<string>();
   let examplesWithBranches = 0;
+  const builtCache = new Map<string, ReturnType<typeof buildTurtle>>();
   for (const example of TURTLE_GALLERY) {
     assert.ok(
       !/\b(ladder|descent|fold)\b/i.test(example.name + example.method + example.caption),
@@ -217,24 +246,65 @@ test("the gallery has twenty-three valid archetypes covering the variety methods
     const parsed = parseTurtleScript(example.script);
     assert.equal(parsed.ok, true, `${example.id} parses: ${JSON.stringify(parsed.errors)}`);
     for (const command of parsed.commands) commandKinds.add(command.kind);
-    const built = buildTurtle(example.script, { excludeFitFamilies: example.excludeFitFamilies });
+    const key = `${example.script}\u0000${(example.excludeFitFamilies ?? []).join(",")}`;
+    let built = builtCache.get(key);
+    if (!built) {
+      built = buildTurtle(example.script, { excludeFitFamilies: example.excludeFitFamilies });
+      builtCache.set(key, built);
+    }
     assert.equal(built.ok, true, `${example.id} builds: ${JSON.stringify(built.errors)}`);
     assert.ok(built.curve, `${example.id} has a curve`);
     assert.equal(built.curve.closed, true, `${example.id} closes on the x-axis`);
     assert.equal(headingDegrees(built.curve.end.dir), 0, `${example.id} ends heading E`);
     assert.ok(built.varietyFit, `${example.id} has a fitted variety formula`);
     assert.ok(built.curve.primitives.length > 1, `${example.id} has primitives`);
-    const svg = turtleSvg(built, { title: `${example.id} test` });
+    const svg = turtleSvg(built, {
+      title: `${example.id} test`,
+      showFit: example.family === "family-2" || example.family === "reference",
+      showCompanions: example.family === "reference",
+    });
     assert.match(svg, /data-role="turtle-main-path"/, `${example.id} draws its main path`);
     if (built.curve.primitives.some((primitive) => primitive.branch)) {
       examplesWithBranches += 1;
       assert.match(svg, /data-role="turtle-branch-path"/, `${example.id} draws branch traces`);
     }
+    if (example.family === "family-1") {
+      assert.ok(!/data-role="turtle-variety-fit"/.test(svg), `${example.id} shows just the variety curve`);
+      assert.ok(!/data-role="turtle-companions"/.test(svg), `${example.id} hides companion sides`);
+    }
+    if (example.family === "family-2") {
+      assert.match(svg, /data-role="turtle-variety-fit"/, `${example.id} shows the variety curve`);
+      assert.ok(
+        !/data-role="turtle-companions"/.test(svg),
+        `${example.id} shows the turtle curve without side clutter`,
+      );
+    }
   }
-  assert.ok(examplesWithBranches >= 15, `most archetypes use branches (${examplesWithBranches})`);
+  assert.ok(examplesWithBranches >= 30, `most archetypes use branches (${examplesWithBranches})`);
   for (const kind of ["branch", "diverge", "fork", "spiral"]) {
     assert.ok(commandKinds.has(kind), `gallery exercises ${kind}`);
   }
+
+  const binary = turtleSvg(buildTurtle(byId.get("0007")!.script), { title: "binary split" });
+  const binaryColors = [...binary.matchAll(/data-role="turtle-branch-path"[^>]*stroke="([^"]+)"/g)].map(
+    (match) => match[1],
+  );
+  assert.equal(binaryColors.length, 2, "the fork has two top-level branches");
+  assert.deepEqual(
+    new Set(binaryColors),
+    new Set(TURTLE_BRANCH_COLORS.pair),
+    "a binary split uses two complementary pastels",
+  );
+  const multiScript =
+    "begin\nforward 5 E\nbranch left by 30 forward 5\nbranch right by 30 forward 5\nbranch left by 60 radius 5\nend";
+  const multi = buildTurtle(multiScript);
+  assert.equal(multi.ok, true, JSON.stringify(multi.errors));
+  const multiSvg = turtleSvg(multi, { title: "three branch groups" });
+  const multiColors = [...multiSvg.matchAll(/data-role="turtle-branch-path"[^>]*stroke="([^"]+)"/g)].map(
+    (match) => match[1],
+  );
+  assert.ok(new Set(multiColors).size >= 3, "three or more branch groups use the pastel palette");
+  assert.ok(multiColors.every((color) => TURTLE_BRANCH_COLORS.palette.includes(color)));
 });
 
 test("the convexity-rule cliff matches the same 0022 turtle curve far closer than the smoothstep cliff", () => {
@@ -261,8 +331,12 @@ test("the convexity-rule cliff matches the same 0022 turtle curve far closer tha
   assert.ok(Math.abs((fit.params.wall ?? 0) - 1 / 3) < 1e-9, "wall height matches the 5-of-15 climb");
   assert.equal(fit.params.u1, 0.4);
   assert.equal(fit.params.u2, 0.4);
-  assert.match(fit.formulaWithParams, /w = 17\/24/);
+  assert.match(fit.formulaWithParams, /Q\(r\) = 12 − 7r \+ 7r²/);
+  assert.match(fit.formulaWithParams, /x = 24τ²\/Q\(τ\)/);
+  assert.match(fit.formulaWithParams, /x = \[24 − 14t \+ 50t²\]\/Q\(t\)/);
+  assert.match(fit.formulaWithParams, /single crest point x = 2/);
   assert.match(varietyFitExplanation(fit), /convexity rule/);
+  assert.match(varietyFitExplanation(fit), /continuous curve/);
   assert.ok(fit.maxDropSlope > 100, `convex crest fall is a steep cliff (${fit.maxDropSlope})`);
 });
 

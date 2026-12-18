@@ -14,11 +14,12 @@
 import { TURTLE_EXAMPLE_SCRIPT, TURTLE_EXAMPLE_SENTENCE, scaleTurtleScript } from "./turtle-commands.ts";
 
 export type TurtleGalleryKind = "profile" | "bifurcation" | "catastrophe" | "chaos";
+export type TurtleGalleryFamily = "reference" | "family-1" | "family-2" | "edits";
 
 export interface TurtleGalleryExample {
-  /** stable four-digit id inside the gallery */
+  /** stable four-digit id inside the gallery (variants use 0023b etc.) */
   id: string;
-  /** stable database-style uid, study-variety-turtle-0001 … 0020 */
+  /** stable database-style uid, study-variety-turtle-0001 … 0044 */
   uid: string;
   name: string;
   /** the variety method consulted for this archetype */
@@ -28,6 +29,10 @@ export interface TurtleGalleryExample {
   caption: string;
   sourceSentence: string;
   script: string;
+  /** gallery family grouping */
+  family: TurtleGalleryFamily;
+  /** for the edit copies 0024–0044: the original id that was copied */
+  copyOf?: string;
   /** hold one fit family out so two cards can compare different solved curves */
   excludeFitFamilies?: string[];
 }
@@ -36,7 +41,7 @@ export interface TurtleGalleryExample {
 // scaled ×5 to the preset 5 / 10 / 20 lattice used by every displayed script.
 const S = (...lines: string[]): string => scaleTurtleScript(lines.join("\n"), 5);
 
-export const TURTLE_GALLERY: TurtleGalleryExample[] = [
+const GALLERY_SEEDS: Array<Omit<TurtleGalleryExample, "family">> = [
   {
     id: "0001",
     uid: "study-variety-turtle-0001",
@@ -540,7 +545,92 @@ export const TURTLE_GALLERY: TurtleGalleryExample[] = [
       "end",
     ].join("\n"),
   },
+  {
+    id: "0023b",
+    uid: "study-variety-turtle-0023b",
+    name: "0023 variation b — taller wall, radius 10 rise",
+    method: "convex cliff with convex rational-conic segments",
+    kind: "catastrophe",
+    caption:
+      "Variation of 0023: the vertical climb is 10 instead of 5 while the rise and closing radius stays 10, making the wall taller in the same crest family.",
+    sourceSentence:
+      "begin, forward 10 north, arc right to 0 degrees radius 10, turn right to 270 degrees, arc left to 0 degrees on the x-axis, end.",
+    script: [
+      "begin",
+      "forward 5 N",
+      "arc right to 0° radius 10",
+      "turn right to 270°",
+      "arc left to 0° on x-axis",
+      "end",
+    ]
+      .map((line) => (line === "forward 5 N" ? "forward 10 N" : line))
+      .join("\n"),
+  },
+  {
+    id: "0023c",
+    uid: "study-variety-turtle-0023c",
+    name: "0023 variation c — wider rise arc, radius 15",
+    method: "convex cliff with convex rational-conic segments",
+    kind: "catastrophe",
+    caption:
+      "Variation of 0023: the climb stays 5 while the rise quarter-circle is radius 15, shifting the crest alignment and widening the rounded approach.",
+    sourceSentence:
+      "begin, forward 5 north, arc right to 0 degrees radius 15, turn right to 270 degrees, arc left to 0 degrees on the x-axis, end.",
+    script: [
+      "begin",
+      "forward 5 N",
+      "arc right to 0° radius 15",
+      "turn right to 270°",
+      "arc left to 0° on x-axis",
+      "end",
+    ].join("\n"),
+  },
+  {
+    id: "0023d",
+    uid: "study-variety-turtle-0023d",
+    name: "0023 variation d — taller wall and radius 15 rise",
+    method: "convex cliff with convex rational-conic segments",
+    kind: "catastrophe",
+    caption:
+      "Variation of 0023 with both changes: a 10-unit wall and a radius 15 rise, giving a broader crest and a longer closing arc.",
+    sourceSentence:
+      "begin, forward 10 north, arc right to 0 degrees radius 15, turn right to 270 degrees, arc left to 0 degrees on the x-axis, end.",
+    script: [
+      "begin",
+      "forward 5 N",
+      "arc right to 0° radius 15",
+      "turn right to 270°",
+      "arc left to 0° on x-axis",
+      "end",
+    ]
+      .map((line) => (line === "forward 5 N" ? "forward 10 N" : line))
+      .join("\n"),
+  },
 ];
+
+const familyOf = (id: string): TurtleGalleryFamily => {
+  if (id === "0001") return "reference";
+  if (id.startsWith("0023")) return "family-2";
+  return "family-1";
+};
+const BASE_GALLERY: TurtleGalleryExample[] = GALLERY_SEEDS.map((seed) => ({
+  ...seed,
+  family: familyOf(seed.id),
+}));
+const EDIT_SOURCE_IDS = BASE_GALLERY.filter((example) => example.family === "family-1");
+const EDIT_COPIES: TurtleGalleryExample[] = EDIT_SOURCE_IDS.map((original, index) => {
+  const newId = String(24 + index).padStart(4, "0");
+  return {
+    ...original,
+    id: newId,
+    uid: `study-variety-turtle-${newId}`,
+    name: `${original.name} — edit copy of ${original.id}`,
+    family: "edits",
+    copyOf: original.id,
+  };
+});
+
+export const TURTLE_GALLERY: TurtleGalleryExample[] = [...BASE_GALLERY, ...EDIT_COPIES];
 
 export const turtleGalleryByUid = (uid: string): TurtleGalleryExample | null =>
   TURTLE_GALLERY.find((example) => example.uid === uid) ?? null;

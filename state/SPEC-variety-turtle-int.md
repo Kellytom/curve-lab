@@ -1,7 +1,7 @@
 # SPEC — turtle-authored high-level curves and companion sides
 
 **Status, 2026-12-17 — built and live at `/variety-turtle/`, with the branching
-and chaos moves and the twenty-three-archetype gallery added.** The page, parser,
+and chaos moves and the 47-card family gallery with color coding added.** The page, parser,
 rational-circle geometry, companion sides, database model/API and checks exist.
 The `branch`, `diverge`, `fork` and `spiral` moves are documented in §4.8 and
 the gallery in §8.4; `scripts/register_turtle_gallery.mjs --write` registers the
@@ -14,6 +14,8 @@ fitted-variety-formula companion sides (left/right width variables) with show/hi
 `app/prisma/schema.prisma` `TurtleCurve`, served by `/api/turtle-curves/`.
 
 ## 1 · Purpose and the high-level curve
+
+The main essential goal is to fit one actual catastrophe/chaos formula over the whole path for each example.
 
 The operator wants to describe a curve in a sentence or two, then see readable
 turtle code they can edit line by line to fine-tune it. That code is the
@@ -563,45 +565,50 @@ fits the sharp-drop **catastrophe-cliff** family (smoothstep rise + vertical
 tangent rational quadratic fall) with parameters `u₁ = u₂ = 0.65, peak = 1,
 trough = 0`, residual 0.0736 and `maxDropSlope` 105.8.
 
-### 8.4 · Archetype gallery (built 2026-12-17)
+### 8.4 · Archetype gallery (built 2026-12-17; reorganized and colored)
 
-`app/src/lib/turtle-gallery.ts` defines **twenty-three** archetypal scripts
-(`study-variety-turtle-0001` … `0023`), each with a name, the variety method it
-consults, a kind, a caption, a source sentence and a full numbered script. The
-first is the worked S-curve record `study-variety-turtle-0001` on the 5 / 10 / 20
-lattice; the twenty-first is the slow 90° rise, E crest and south-east S wave
-(`study-variety-turtle-0021`); the twenty-second is the operator's differently
-aligned crest (`study-variety-turtle-0022`): `forward 5 N`, `arc right to 0°
-radius 10`, `turn right to 270°`, `arc left to 0° on x-axis`; the twenty-third
-(`study-variety-turtle-0023`) uses the **same turtle script** with the
-convexity-rule solve. Card 0022 holds `convex-cliff` out and keeps the aligned
-smoothstep `catastrophe-cliff` (`u₁ = 0.15, u₂ = 0.4`, residual `0.0434`); card
-0023 solves with `convex-cliff` (`wall = 1/3, u₁ = u₂ = 0.4`, `w = 17/24`,
-residual `0.000342`). All gallery scripts are displayed on the 5 / 10 / 20 preset
-lattice. The
-methods covered are the rational elevation profile + arc weave, logistic
-bifurcation tree, logistic single-orbit sweep, cusp pitchfork slice, A2/A3/A4
-catastrophe surfaces and cascade, cusp manifold, bimodal crisis map, rational
-circle / torus map and Shilnikov rational spiral loop. The scripts exercise all
-four new moves (`branch`, `diverge`, `fork`, `spiral`) alongside the existing
-arc/curve/turn/drop commands, and each builds closed on the x-axis with a
-fitted variety formula and companion sides.
+`app/src/lib/turtle-gallery.ts` defines **47 cards in four family groups**
+(`study-variety-turtle-0001` … `0044`, with `0023b`, `0023c`, `0023d` between):
 
-`/variety-turtle/` renders the gallery below the desk (`#turtle-gallery`): one
-card per archetype with the built `turtleSvg` preview (problem markers and edit
-circles hidden in the thumbnail), name, method label, caption, fitted family and
-residual, branch count, and a **load script** button. The button puts the
-script, name and source sentence into the main desk and redraws the editor,
-including branch paths (`data-role="turtle-branch-path"`). The page carries no
-gallery logic beyond rendering the data through `buildTurtle`/`turtleSvg`.
+- **Reference (`0001`)** — the worked S-curve record, full figure with companion sides and fitted formula.
+- **Family 1 (`0002`–`0022`, 21 cards)** — one family. Each card shows **just the
+  variety curve** (main curve plus its branches, no grey fit or companion sides)
+  with its fitted formula printed below; the family description appears once at
+  the top of the group. **Color explains the branches:** a binary split uses the
+  two complementary pastel colors `#8ab8d9` (soft blue) and `#e7a977` (soft
+  peach); three or more branch directions use the five-color pastel palette
+  `#8ab8d9`, `#e7a977`, `#9ccf9a`, `#c9b3df`, `#f0d58c`. `fork` now assigns its
+  left and right root subtrees to separate branch ids so the two-colour rule is
+  visible. `turtleSvg` accepts `showFit` and `showCompanions` options for the
+  compact family previews.
+- **Family 2 (`0023` family, 4 cards: `0023`, `0023b`, `0023c`, `0023d`)** — the
+  vertical-rise, rounded-crest, S-fall curve and three variations: `0023b`
+  taller 10-unit wall with radius 10 rise, `0023c` radius 15 rise with 5-unit
+  wall, `0023d` taller wall and radius 15 rise. Each card shows the **variety
+  curve (grey fit) and its complementary turtle curve (main black)** with no
+  companion side clutter, its fitted formula below, and one shared family
+  description. All four solve `convex-cliff` with residual `0.000342`, `0.0092`,
+  `0.0123` and `0.0145`.
+- **Edit copies (`0024`–`0044`, 21 cards)** — exact copies of `0002`–`0022`
+  (`0002 → 0024` … `0022 → 0044`) appended at the end for later editing, with
+  `copyOf` recorded and fresh `study-variety-turtle-0024..0044` uids; the
+  originals stay in Family 1.
 
-`scripts/register_turtle_gallery.mjs` registers the same twenty-three scripts as
-`TurtleCurve` rows (`study-variety-turtle-0001` … `0023`) so the saved-curve
-dropdown and `/api/turtle-curves/` carry them too; rerun it with `--write`
-after editing the gallery data. Choosing a saved curve in the dropdown loads
-it into the desk; saving always creates a new `study-variety-turtle-*` record
-after the highest number, so a loaded curve can be modified into another one. The records are loose like the first one, with
-no Curve foreign key.
+The `convex-cliff` formula is simplified with the integer denominator
+`Q(r) = 12 − 7r + 7r²` (the ×12 form of the rational conic weight `w = 17/24`):
+for fitted `W = 1/3, u₁ = u₂ = 2/5, H = 1` it prints wall `x = 0, z = s/3`; rise
+`x = 24τ²/Q(τ), z = (4 + 9τ − τ²)/Q(τ)`; crest point `z = 1` at `x = 2`; and
+fall `x = (24 − 14t + 50t²)/Q(t), z = 12(1 − t)²/Q(t)`. This is one continuous
+curve joined across three parameter ranges (wall `s`, rise `τ`, fall `t`), not a
+single algebraic expression: position is continuous, each curved segment has
+one monotone slope and no inflection, and the single-point crest is a corner.
+
+`/variety-turtle/` renders `#turtle-gallery` in four `<section
+class="turtle-gallery-family">` groups with a shared description once per group,
+pastel top border per family and a branch-color legend in Family 1. Every card
+has its formula in text below the curve, parameters/residual/drop-slope line
+and a **load script** button. `scripts/register_turtle_gallery.mjs` registers
+all 47 cards as `TurtleCurve` rows; rerun it with `--write` after editing.
 
 ## 9 · Proposed modules and coupling
 
@@ -612,8 +619,8 @@ no Curve foreign key.
 | sentence→script translator    | `app/src/lib/turtle-translate.ts`                         | deterministic phrase rules → explicit commands with resolved table version                                   |
 | parser/command table          | `app/src/lib/turtle-commands.ts`                          | line-numbered parser, NSEW/degrees, radius presets, gestures, errors                                         |
 | geometry and high-level curve | `app/src/lib/turtle-path.ts`                              | pose, straight/arc/turn/branch/diverge/fork/spiral, rational-circle turn table, exact/sampled tiers, corners |
-| archetype gallery             | `app/src/lib/turtle-gallery.ts`                           | twenty-three named method-inspired scripts (0001 … 0023), captions and source sentences                        |
-| gallery registration          | `scripts/register_turtle_gallery.mjs`                     | writes the twenty-three gallery TurtleCurve rows and their payloads                                            |
+| archetype gallery             | `app/src/lib/turtle-gallery.ts`                           | 47 named method-inspired cards (0001–0044 with 0023b/c/d), captions, families and copy links                      |
+| gallery registration          | `scripts/register_turtle_gallery.mjs`                     | writes all 47 gallery TurtleCurve rows and their payloads                                          |
 | companions                    | `app/src/lib/turtle-companions.ts`                        | whole-path companion law(s), corner join, intersection check/flag                                            |
 | JSON format/validator         | `app/src/lib/turtle-record.ts`                            | JSON serialise/validate, line numbers, table version, DB payload                                             |
 | SVG/readout writer            | `app/src/lib/turtle-svg.ts`                               | datum, high-level curve and sides, labels, readout strip                                                     |

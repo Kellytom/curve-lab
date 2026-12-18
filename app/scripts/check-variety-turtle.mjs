@@ -107,38 +107,111 @@ check(
   "companion crossings are still counted in the readout",
 );
 
-// Archetype gallery: 23 valid cards, each with a method/fit readout; loading one
-// loads its numbered script and redraws its branch traces in the main figure.
+// Gallery: 47 cards in four groups, formulas below every curve, colored branches,
+// 0023 family variations, edit copies 0024–0044; loading one redraws the desk.
+check((await page.locator(".turtle-gallery-card").count()) === 47, "the gallery has forty-seven cards");
 check(
-  (await page.locator(".turtle-gallery-card").count()) === 23,
-  "the archetype gallery has twenty-three cards",
+  (await page.locator(".turtle-gallery-family").count()) === 4,
+  "the gallery has reference, family 1, family 2 and edit-copy groups",
 );
 check(
-  (await page.locator(".turtle-gallery-card .turtle-gallery-figure svg").count()) === 23,
-  "every gallery card draws its curve",
+  (await page.locator('.turtle-gallery-family[data-family="family-1"] .turtle-gallery-card').count()) ===
+    21 &&
+    (await page.locator('.turtle-gallery-family[data-family="family-2"] .turtle-gallery-card').count()) ===
+      4 &&
+    (await page.locator('.turtle-gallery-family[data-family="edits"] .turtle-gallery-card').count()) === 21,
+  "family 1 has 21 cards, family 2 has 4 and the edit copies have 21",
 );
 check(
-  (await page.locator(".turtle-gallery-card .turtle-gallery-method").count()) === 23 &&
-    (await page.locator(".turtle-gallery-card .turtle-gallery-meta").allTextContents()).every((text) =>
-      text.includes("fit"),
-    ),
-  "every gallery card names its method and fitted formula",
-);
-check(
-  (
-    (await page
-      .locator('.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0022"] .turtle-gallery-meta')
-      .textContent()) ?? ""
-  ).includes("catastrophe-cliff fit"),
-  "card 0022 shows the smoothstep cliff fit",
+  (await page.locator(".turtle-gallery-card .turtle-gallery-figure svg").count()) === 47 &&
+    (await page.locator(".turtle-gallery-card .turtle-gallery-formula").count()) === 47,
+  "every gallery card draws its curve and prints its fitted formula",
 );
 check(
   (
     (await page
-      .locator('.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0023"] .turtle-gallery-meta')
+      .locator('.turtle-gallery-family[data-family="family-1"] .turtle-gallery-family-description')
       .textContent()) ?? ""
-  ).includes("convex-cliff fit"),
-  "card 0023 shows the convexity-rule cliff fit on the same turtle curve",
+  ).includes("two complementary pastel colors"),
+  "family 1 describes the color rule once for the whole family",
+);
+check(
+  (await page
+    .locator(
+      '.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0002"] [data-role="turtle-variety-fit"]',
+    )
+    .count()) === 0 &&
+    (await page
+      .locator(
+        '.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0002"] [data-role="turtle-companions"]',
+      )
+      .count()) === 0,
+  "family 1 cards show just the variety curve",
+);
+check(
+  (await page
+    .locator(
+      '.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0023"] [data-role="turtle-variety-fit"]',
+    )
+    .count()) === 1 &&
+    (await page
+      .locator(
+        '.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0023"] [data-role="turtle-companions"]',
+      )
+      .count()) === 0,
+  "family 2 cards show the variety curve and complementary turtle curve",
+);
+const branchColors = async (uid) =>
+  page
+    .locator(`.turtle-gallery-card[data-gallery-uid="${uid}"] [data-role="turtle-branch-path"]`)
+    .evaluateAll((paths) => paths.map((path) => path.getAttribute("stroke")));
+const forkColors = await branchColors("study-variety-turtle-0007");
+check(
+  new Set(forkColors).size === 2 && forkColors.includes("#8ab8d9") && forkColors.includes("#e7a977"),
+  "the binary fork uses two complementary pastel colors",
+);
+const multiColors = await branchColors("study-variety-turtle-0013");
+check(new Set(multiColors).size >= 3, "three or more branch directions use the pastel palette");
+check(
+  (await page.locator('.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0024"]').count()) === 1 &&
+    (await page.locator('.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0044"]').count()) === 1,
+  "edit copies 0024 and 0044 are at the end of the gallery",
+);
+const formula23 = page.locator(
+  '.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0023"] .turtle-gallery-formula',
+);
+const formula23Text = (await formula23.textContent()) ?? "";
+const formula23Box = await formula23.boundingBox();
+const figure23Box = await page
+  .locator('.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0023"] .turtle-gallery-figure svg')
+  .boundingBox();
+check(
+  formula23Text.includes("Q(r) = 12 − 7r + 7r²") &&
+    formula23Text.includes("x = 24τ²/Q(τ)") &&
+    formula23Text.includes("x = [24 − 14t + 50t²]/Q(t)"),
+  "card 0023 prints the simplified integer convexity-rule formula",
+);
+check(
+  Boolean(formula23Box && figure23Box && formula23Box.y >= figure23Box.y + figure23Box.height - 1),
+  "card 0023 formula sits in text below its curve",
+);
+const params23Text =
+  (await page
+    .locator('.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0023"] .turtle-gallery-params')
+    .textContent()) ?? "";
+check(
+  params23Text.includes("wall = 0.3333") &&
+    params23Text.includes("u1 = 0.4") &&
+    params23Text.includes("u2 = 0.4") &&
+    params23Text.includes("convex-cliff"),
+  "card 0023 lists the fitted convex-cliff parameters below its curve",
+);
+check(
+  (await page.locator('.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0023b"]').count()) === 1 &&
+    (await page.locator('.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0023c"]').count()) ===
+      1 &&
+    (await page.locator('.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0023d"]').count()) === 1,
+  "family 2 adds variations 0023b, 0023c and 0023d of 0023",
 );
 await page.locator('.turtle-gallery-load[data-gallery-uid="study-variety-turtle-0007"]').click();
 await page.waitForFunction(
@@ -147,8 +220,8 @@ await page.waitForFunction(
   { timeout: 10000 },
 );
 check(
-  (await page.locator('#turtle-figure [data-role="turtle-branch-path"]').count()) >= 1,
-  "loading a fork archetype draws branch traces in the main figure",
+  (await page.locator('#turtle-figure [data-role="turtle-branch-path"]').count()) >= 2,
+  "loading a fork archetype draws colored branch traces in the main figure",
 );
 check(
   ((await page.locator("#turtle-message").textContent()) ?? "").includes("loaded archetype 0007"),
@@ -163,6 +236,22 @@ await page.waitForFunction(
 check(
   (await page.locator('#turtle-figure [data-role="turtle-branch-path"]').count()) === 0,
   "reset restores the branch-free worked example",
+);
+await page.locator('.turtle-gallery-load[data-gallery-uid="study-variety-turtle-0023"]').click();
+await page.waitForFunction(
+  () => document.querySelector("#turtle-fit-formula")?.textContent?.includes("Q(r) = 12 − 7r + 7r²"),
+  undefined,
+  { timeout: 10000 },
+);
+check(
+  ((await page.locator("#turtle-fit-explain").textContent()) ?? "").includes("convexity rule"),
+  "loading 0023 puts its simplified convex-cliff formula and explanation below the main curve",
+);
+await page.click("#turtle-reset");
+await page.waitForFunction(
+  () => document.querySelector("#turtle-script")?.value?.includes("forward 5 E"),
+  undefined,
+  { timeout: 10000 },
 );
 
 // Show/hide side curves
@@ -440,5 +529,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  "ok   variety-turtle: rational fractions, whole high-level curve, no serif tails, crossings not problems, 5/10 lattice example, 23-card gallery with convexity-rule 0023, sentence translation, line errors, saved-curve dropdown/copy/JSON",
+  "ok   variety-turtle: rational fractions, whole high-level curve, no serif tails, crossings not problems, 5/10 lattice example, 47-card family gallery with colored branches, copies 0024-0044, 0023 variations and simplified formula below curves, sentence translation, line errors, saved-curve dropdown/copy/JSON",
 );

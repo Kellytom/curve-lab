@@ -65,6 +65,13 @@ const fmt = (value: number, places = 4): string => {
   return text === "" || text === "-0" ? "0" : text;
 };
 
+/** signed term for a displayed polynomial, e.g. 9τ, − τ² */
+const signedTerm = (value: number, variable: string): string => {
+  const abs = Math.abs(value);
+  const body = Math.abs(abs - 1) < 1e-9 ? variable : `${fmt(abs)}${variable}`;
+  return value >= 0 ? ` + ${body}` : ` − ${body}`;
+};
+
 const boundsOf = (points: FitPoint[]): Bounds => {
   let minX = Infinity;
   let minY = Infinity;
@@ -187,13 +194,12 @@ function buildFamilies(): FamilyDef[] {
   // the crest/end, matching a turtle path built from straight runs and circular
   // arcs.
   const conicW = 17 / 24;
-  const conicDenom = (t: number): number => (1 - t) * (1 - t) + 2 * conicW * t * (1 - t) + t * t;
   families.push({
     id: "convex-cliff",
     name: "convex cliff — rational conic segments with vertical wall",
     kind: "catastrophe",
     formula:
-      "vertical wall x = 0, z = W H s; rise conic x = u₁τ²/D, z = H[W(1−τ)² + 2wτ(1−τ) + τ²]/D; crest z = H on [u₁,u₂]; fall conic x = [u₂((1−t)² + 2wt(1−t)) + t²]/D, z = H(1−t)²/D; D = (1−r)² + 2wr(1−r) + r²; w = 17/24",
+      "Q(r) = 12 − 7r + 7r² (the ×12 integer form of the rational weight w = 17/24); wall (0≤s≤1): x = 0, z = W H s; rise (0≤τ≤1): x = 60u₁τ²/Q(τ), z = H[12W + (17−24W)τ + (12W−5)τ²]/Q(τ); crest (u₁≤x≤u₂): z = H; fall (0≤t≤1): x = 5[12u₂ − 7u₂t + (12−5u₂)t²]/Q(t), z = 12H(1−t)²/Q(t)",
     candidates: list([0, 1 / 6, 1 / 4, 1 / 3, 3 / 8, 1 / 2]).flatMap((wall) =>
       list([0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75]).flatMap((u1) =>
         list([0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75])
@@ -208,27 +214,28 @@ function buildFamilies(): FamilyDef[] {
       const riseCount = Math.max(24, Math.round(count * 0.3));
       const crestCount = p.u2 - p.u1 > 1e-9 ? Math.max(4, Math.round(count * 0.04)) : 0;
       const fallCount = Math.max(36, count - wallCount - riseCount - crestCount);
+      const Q = (r: number): number => 12 - 7 * r + 7 * r * r;
       for (let i = 0; i <= wallCount; i += 1) {
         const s = i / wallCount;
         out.push([0, p.wall * H * s]);
       }
       for (let i = 1; i <= riseCount; i += 1) {
         const t = i / riseCount;
-        const D = conicDenom(t);
+        const q = Q(t);
         out.push([
-          (p.u1 * t * t) / D,
-          (H * (p.wall * (1 - t) * (1 - t) + 2 * conicW * t * (1 - t) + t * t)) / D,
+          (60 * p.u1 * t * t) / q,
+          (H * (12 * p.wall + (17 - 24 * p.wall) * t + (12 * p.wall - 5) * t * t)) / q,
         ]);
       }
       for (let i = 1; i <= crestCount; i += 1) {
-        out.push([p.u1 + ((p.u2 - p.u1) * i) / crestCount, H]);
+        out.push([5 * (p.u1 + ((p.u2 - p.u1) * i) / crestCount), H]);
       }
       for (let i = 1; i <= fallCount; i += 1) {
         const t = i / fallCount;
-        const D = conicDenom(t);
+        const q = Q(t);
         out.push([
-          (p.u2 * ((1 - t) * (1 - t) + 2 * conicW * t * (1 - t)) + t * t) / D,
-          (H * (1 - t) * (1 - t)) / D,
+          (5 * (12 * p.u2 - 7 * p.u2 * t + (12 - 5 * p.u2) * t * t)) / q,
+          (12 * H * (1 - t) * (1 - t)) / q,
         ]);
       }
       return out;
@@ -239,8 +246,16 @@ function buildFamilies(): FamilyDef[] {
       u2: Math.min(0.95, Math.max(0.05, p.u2 + sign * amount * 0.08)),
       peak: Math.max(0.2, p.peak * (1 + sign * amount * 0.35)),
     }),
-    formulaWithParams: (p) =>
-      `w = 17/24; vertical wall x = 0, z = ${fmt(p.wall * p.peak)}s, 0 ≤ s ≤ 1; rise conic x = ${fmt(p.u1)}τ²/D, z = ${fmt(p.peak)}[${fmt(p.wall)}(1−τ)² + 2wτ(1−τ) + τ²]/D; crest z = ${fmt(p.peak)}, ${fmt(p.u1)} ≤ u ≤ ${fmt(p.u2)}; fall conic x = [${fmt(p.u2)}((1−t)² + 2wt(1−t)) + t²]/D, z = ${fmt(p.peak)}(1−t)²/D; D = (1−r)² + 2wr(1−r) + r²`,
+    formulaWithParams: (p) => {
+      const wallZ = p.wall * p.peak;
+      const crestStart = 5 * p.u1;
+      const crestEnd = 5 * p.u2;
+      const crestText =
+        Math.abs(crestEnd - crestStart) < 1e-9
+          ? `z = ${fmt(p.peak)} at the single crest point x = ${fmt(crestStart)}`
+          : `z = ${fmt(p.peak)} on ${fmt(crestStart)} ≤ x ≤ ${fmt(crestEnd)}`;
+      return `Q(r) = 12 − 7r + 7r² (×12 integer form of weight w = 17/24); fitted W = ${fmt(p.wall)}, u₁ = ${fmt(p.u1)}, u₂ = ${fmt(p.u2)}, H = ${fmt(p.peak)}. Continuous three-piece curve: wall (0≤s≤1): x = 0, z = ${fmt(wallZ)}s; rise (0≤τ≤1): x = ${fmt(60 * p.u1)}τ²/Q(τ), z = ${fmt(p.peak)}[${fmt(12 * p.wall)}${signedTerm(17 - 24 * p.wall, "τ")}${signedTerm(12 * p.wall - 5, "τ²")}]/Q(τ); crest: ${crestText}; fall (0≤t≤1): x = [${fmt(60 * p.u2)}${signedTerm(-35 * p.u2, "t")}${signedTerm(5 * (12 - 5 * p.u2), "t²")}]/Q(t), z = ${fmt(12 * p.peak)}(1 − t)²/Q(t)`;
+    },
   });
 
   // A3 cusp catastrophe potential V(u) = u^4/4 + a u^2/2 + b u
@@ -560,7 +575,7 @@ export function varietyFitExplanation(fit: VarietyFit | null): string {
     fit.familyId === "catastrophe-cliff"
       ? "The rise is a smoothstep H(3s² − 2s³) up to the crest height H at u₁, the crest stays at H until u₂, and the fall is the rational quadratic x = u₂ + (1 − u₂)t², z = T + (H − T)(1 − t)². Its tangent is vertical at the crest, so the fall drops almost straight down at u₂ and then eases out to the trough T at the right edge."
       : fit.familyId === "convex-cliff"
-        ? "The convexity rule puts a vertical straight wall first, then a convex rational-conic rise with fixed weight w = 17/24 (nearly a quarter circle) up to the crest at u₁, then the mirror convex conic fall from u₂ down to the x-axis. Each segment has one monotone slope — vertical/horizontal tangents at its ends and no inflection point inside either curve — so the crest matches a turtle path made of straights and circular arcs."
+        ? "The convexity rule uses the integer denominator Q(r) = 12 − 7r + 7r², the ×12 form of the rational weight w = 17/24 (nearly a quarter circle). It is one continuous curve joined across three parameter ranges: a vertical wall, a convex rational rise up to the crest at u₁, and a mirror convex rational fall from u₂ to the x-axis. Each curved segment has one monotone slope and no inflection inside it; at a single-point crest the horizontal end of the rise meets the vertical start of the fall at a corner."
         : "The family's formula above is evaluated over the whole path rather than glued together from generic polynomial or Bézier spans.";
   return `This is a rough fit of an actual variety formula (${fit.familyName}) over the whole high-level curve, not an exact copy of the turtle path and not a generic Bézier or polynomial fit. ${cliff} The unit box of the formula is stretched onto the target curve's bounding box, and the residual ${fit.residual.toFixed(4)} is the arc-length-resampled RMS distance between them in that unit box (lower is closer). ${drop} The two 1 pt side curves use the same fitted formula with parameters varied independently by the left width (${fmt(fit.leftWidth)}) and right width (${fmt(fit.rightWidth)}); their parameters are shown below. Crossings with the main curve or each other are counted in the companion readout, not treated as problems.`;
 }

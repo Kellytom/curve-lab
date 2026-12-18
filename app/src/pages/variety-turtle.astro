@@ -16,17 +16,67 @@ import { TURTLE_GALLERY } from "../lib/turtle-gallery.ts";
 const initialResult = buildTurtle(TURTLE_EXAMPLE_SCRIPT);
 const initialFit = initialResult.varietyFit ?? null;
 const initialSvg = turtleSvg(initialResult);
+const buildCache = new Map<string, ReturnType<typeof buildTurtle>>();
+const cachedBuild = (example: (typeof TURTLE_GALLERY)[number]) => {
+  const key = `${example.script}\u0000${(example.excludeFitFamilies ?? []).join(",")}`;
+  let result = buildCache.get(key);
+  if (!result) {
+    result = buildTurtle(example.script, { excludeFitFamilies: example.excludeFitFamilies });
+    buildCache.set(key, result);
+  }
+  return result;
+};
 const galleryCards = TURTLE_GALLERY.map((example) => {
-  const result = buildTurtle(example.script, { excludeFitFamilies: example.excludeFitFamilies });
+  const result = cachedBuild(example);
+  const fit = result.varietyFit ?? null;
+  const showFit = example.family === "family-2" || example.family === "reference";
+  const showCompanions = example.family === "reference";
   return {
     ...example,
-    svg: turtleSvg(result, { title: `${example.id} · ${example.name}` }),
-    familyId: result.varietyFit?.familyId ?? "no fit",
-    residual: result.varietyFit ? result.varietyFit.residual.toFixed(4) : "—",
+    svg: turtleSvg(result, {
+      title: `${example.id} · ${example.name}`,
+      showFit,
+      showCompanions,
+    }),
+    familyId: fit?.familyId ?? "no fit",
+    formulaWithParams: fit?.formulaWithParams ?? "no fitted formula",
+    paramSummary: fit ? varietyParamSummary(fit.params) : "no parameters",
+    explanation: varietyFitExplanation(fit),
+    maxDropSlope: fit ? fit.maxDropSlope.toFixed(1) : "—",
+    residual: fit ? fit.residual.toFixed(4) : "—",
     branchCount: result.curve ? result.curve.primitives.filter((p) => p.branch).length : 0,
     primitiveCount: result.curve?.primitives.length ?? 0,
   };
 });
+const galleryGroups = [
+  {
+    id: "reference",
+    title: "Reference — 0001",
+    description: "The worked S-curve reference curve with its companion sides and fitted variety formula.",
+    cards: galleryCards.filter((card) => card.family === "reference"),
+  },
+  {
+    id: "family-1",
+    title: "Family 1 — variety curves 0002 to 0022",
+    description:
+      "One family of 21 variety curves (0002–0022), each shown as just the curve with its fitted formula below. Branch colors explain the split: a binary bifurcation uses two complementary pastel colors, and three or more branch directions cycle the five-color pastel palette.",
+    cards: galleryCards.filter((card) => card.family === "family-1"),
+  },
+  {
+    id: "family-2",
+    title: "Family 2 — 0023 and its variations (variety curve + complementary turtle curve)",
+    description:
+      "Four variations of 0023: the vertical rise, rounded crest and S fall solved by the simplified convexity-rule cliff formula. Each card shows just the fitted variety curve together with its complementary turtle curve.",
+    cards: galleryCards.filter((card) => card.family === "family-2"),
+  },
+  {
+    id: "edits",
+    title: "Edit copies — 0024 to 0044",
+    description:
+      "Copies of 0002 to 0022 at the end for later editing (0002 → 0024 … 0022 → 0044); the originals remain in Family 1.",
+    cards: galleryCards.filter((card) => card.family === "edits"),
+  },
+];
 const initialFitMeta = initialFit
   ? `${initialFit.familyName} · parameters: ${varietyParamSummary(initialFit.params)} · residual ${initialFit.residual.toFixed(4)} · steepest drop slope ${initialFit.maxDropSlope.toFixed(1)}`
   : "no variety formula fit";
@@ -224,32 +274,61 @@ const initialStatus = initialResult.ok && initialResult.curve
   </div>
 
   <section id="turtle-gallery" class="turtle-gallery" aria-labelledby="turtle-gallery-heading">
-    <h2 id="turtle-gallery-heading">Archetype gallery — {galleryCards.length} turtle variety curves</h2>
+    <h2 id="turtle-gallery-heading">Variety curve gallery — {galleryCards.length} cards in 4 groups</h2>
     <p class="turtle-note">
-      Built from the variety methods: rational elevation profiles, logistic bifurcation trees and
-      orbit sweeps, cusp pitchfork and catastrophe surfaces, bimodal crisis maps, rational circle /
-      torus maps and Shilnikov spiral loops. Each card is a real numbered script using the
-      <code>branch</code>, <code>diverge</code>, <code>fork</code> and <code>spiral</code> moves
-      where needed; press <strong>load script</strong> to edit and inspect it in the main desk above.
+      Each card is a real numbered script; press <strong>load script</strong> to edit and inspect it
+      in the main desk above. The fitted formula is printed below every curve.
     </p>
-    <div class="turtle-gallery-grid">
-      {galleryCards.map((card) => (
-        <article class="turtle-gallery-card" data-gallery-uid={card.uid}>
-          <div class="turtle-gallery-figure" set:html={card.svg}></div>
-          <div class="turtle-gallery-info">
-            <h3>{card.id} · {card.name}</h3>
-            <p class="turtle-gallery-method">{card.method}</p>
-            <p class="turtle-gallery-caption">{card.caption}</p>
-            <p class="turtle-gallery-meta">
-              {card.familyId} fit · residual {card.residual} · {card.branchCount} branch primitives · {card.primitiveCount} primitives
-            </p>
-            <button type="button" class="turtle-gallery-load" data-gallery-uid={card.uid}>
-              load script
-            </button>
-          </div>
-        </article>
-      ))}
-    </div>
+    {galleryGroups.map((group) => (
+      <section class="turtle-gallery-family" data-family={group.id} id={`turtle-gallery-${group.id}`}>
+        <h3>{group.title}</h3>
+        <p class="turtle-gallery-family-description">{group.description}</p>
+        {group.id === "family-1" && (
+          <p class="turtle-color-legend" aria-label="Branch color legend">
+            <span class="turtle-color-chip" style="background:#8ab8d9"></span> left branch pastel
+            <span class="turtle-color-chip" style="background:#e7a977"></span> right branch pastel
+            <span class="turtle-color-chip" style="background:#9ccf9a"></span>
+            <span class="turtle-color-chip" style="background:#c9b3df"></span>
+            <span class="turtle-color-chip" style="background:#f0d58c"></span> palette for three or more branches
+          </p>
+        )}
+        <div class="turtle-gallery-grid">
+          {group.cards.map((card) => (
+            <article class="turtle-gallery-card" data-gallery-uid={card.uid} data-family={card.family}>
+              <div class="turtle-gallery-figure" set:html={card.svg}></div>
+              <div class="turtle-gallery-info">
+                <h3>{card.id} · {card.name}</h3>
+                {card.family === "reference" ? (
+                  <>
+                    <p class="turtle-gallery-method">{card.method}</p>
+                    <p class="turtle-gallery-caption">{card.caption}</p>
+                  </>
+                ) : (
+                  <p class="turtle-gallery-method">{card.copyOf ? `copy of ${card.copyOf}` : card.id.startsWith("0023") ? "convexity-rule family" : "variety curve family"}</p>
+                )}
+                <div class="turtle-gallery-formula" data-role="gallery-formula">
+                  <strong>Fitted formula:</strong> {card.formulaWithParams}
+                </div>
+                <p class="turtle-gallery-params" data-role="gallery-params">
+                  {card.paramSummary} · {card.familyId} · residual {card.residual} · steepest drop slope {card.maxDropSlope}
+                </p>
+                {card.family === "reference" && (
+                  <>
+                    <p class="turtle-gallery-explanation" data-role="gallery-explanation">{card.explanation}</p>
+                    <p class="turtle-gallery-meta">
+                      {card.familyId} fit · residual {card.residual} · {card.branchCount} branch primitives · {card.primitiveCount} primitives
+                    </p>
+                  </>
+                )}
+                <button type="button" class="turtle-gallery-load" data-gallery-uid={card.uid}>
+                  load script
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
   </section>
 </BaseLayout>
 
@@ -339,6 +418,15 @@ const initialStatus = initialResult.ok && initialResult.curve
   .turtle-help code { font-size: 0.75rem; }
   .turtle-gallery { margin-top: 26px; }
   .turtle-gallery h2 { margin: 0 0 6px; font-size: 1.1rem; }
+  .turtle-gallery-family { margin: 20px 0 0; padding-top: 12px; border-top: 4px solid #d9d4c7; }
+  .turtle-gallery-family[data-family="family-1"] { border-top-color: #8ab8d9; }
+  .turtle-gallery-family[data-family="family-2"] { border-top-color: #9ccf9a; }
+  .turtle-gallery-family[data-family="edits"] { border-top-color: #c9b3df; }
+  .turtle-gallery-family h3 { margin: 0 0 4px; font-size: 1rem; }
+  .turtle-gallery-family-description { margin: 0 0 8px; font-size: 0.82rem; line-height: 1.5; color: #333; max-width: 110ch; }
+  .turtle-color-legend { margin: 0 0 8px; font: 11px/1.5 ui-monospace, Menlo, monospace; color: #444; }
+  .turtle-color-chip { display: inline-block; width: 14px; height: 10px; margin: 0 4px 0 10px; border: 1px solid #bbb; vertical-align: middle; }
+  .turtle-color-chip:first-child { margin-left: 0; }
   .turtle-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 12px; }
   .turtle-gallery-card { border: 1px solid #d9d9d9; background: #fff; padding: 8px; display: flex; flex-direction: column; min-width: 0; }
   .turtle-gallery-figure { border: 1px solid #ececec; background: #fff; }
@@ -349,6 +437,9 @@ const initialStatus = initialResult.ok && initialResult.curve
   .turtle-gallery-info h3 { margin: 0 0 3px; font-size: 0.92rem; }
   .turtle-gallery-method { margin: 0 0 4px; font: 11px/1.45 ui-monospace, Menlo, monospace; color: #555; }
   .turtle-gallery-caption { margin: 0 0 5px; font-size: 0.78rem; line-height: 1.45; color: #333; }
+  .turtle-gallery-formula { margin: 6px 0 4px; padding: 6px 7px; border: 1px solid #e6e0d4; background: #fbf9f4; font: 11px/1.45 ui-monospace, Menlo, monospace; color: #222; overflow-wrap: anywhere; }
+  .turtle-gallery-params { margin: 0 0 4px; font: 11px/1.4 ui-monospace, Menlo, monospace; color: #444; overflow-wrap: anywhere; }
+  .turtle-gallery-explanation { margin: 0 0 5px; font-size: 0.76rem; line-height: 1.45; color: #444; }
   .turtle-gallery-meta { margin: 0 0 7px; font: 10px/1.4 ui-monospace, Menlo, monospace; color: #666; overflow-wrap: anywhere; }
   .turtle-gallery-load { align-self: flex-start; padding: 4px 9px; border: 1px solid #111; background: #fff; color: #111; cursor: pointer; font-size: 0.78rem; }
   .turtle-gallery-load:hover { background: #111; color: #fff; }

@@ -32,7 +32,17 @@ const fmt = (value: number, places = 2): string => {
 export interface TurtleSvgOptions {
   title?: string;
   width?: string;
+  /** draw the grey fitted variety formula (default true) */
+  showFit?: boolean;
+  /** draw the 1 pt companion sides (default true) */
+  showCompanions?: boolean;
 }
+
+/** two complementary pastels for a binary split, and a wider pastel palette for 3+ branches */
+export const TURTLE_BRANCH_COLORS = {
+  pair: ["#8ab8d9", "#e7a977"],
+  palette: ["#8ab8d9", "#e7a977", "#9ccf9a", "#c9b3df", "#f0d58c"],
+};
 
 interface Mapping {
   px: (x: number) => number;
@@ -131,6 +141,8 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
   }
   const curve = result.curve;
   const companions: Companions = result.companions;
+  const showFit = options.showFit ?? true;
+  const showCompanions = options.showCompanions ?? true;
   const points: CurvePoint[] = [
     [0, 0],
     [0, 0],
@@ -138,28 +150,53 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
   for (const primitive of curve.primitives) {
     for (const point of pathOpPolyline(primitive.op, 24)) points.push(point);
   }
-  for (const op of [...companions.left, ...companions.right]) {
-    for (const point of pathOpPolyline(op, 20)) points.push(point);
+  if (showCompanions) {
+    for (const op of [...companions.left, ...companions.right]) {
+      for (const point of pathOpPolyline(op, 20)) points.push(point);
+    }
   }
   for (const problem of result.problems) {
     if (problem.point) points.push(problem.point);
   }
   const fit = result.varietyFit;
-  if (fit) for (const point of fit.greyPoints) points.push(point);
+  if (showFit && fit) for (const point of fit.greyPoints) points.push(point);
   const m = mapping(points);
   const mainPrimitives = curve.primitives.filter((primitive) => !primitive.branch);
   const branchPrimitives = curve.primitives.filter((primitive) => primitive.branch);
   const mainOps = (mainPrimitives.length ? mainPrimitives : []).map((primitive) => primitive.op);
   const mainPath = mappedPath(mainOps, m);
-  const branchPath = mappedBranchPath(branchPrimitives, m);
+  const branchGroups: Array<{ id: string; primitives: TurtlePrimitive[] }> = [];
+  for (const primitive of branchPrimitives) {
+    const id = primitive.branch ?? "branch";
+    let group = branchGroups.find((entry) => entry.id === id);
+    if (!group) {
+      group = { id, primitives: [] };
+      branchGroups.push(group);
+    }
+    group.primitives.push(primitive);
+  }
+  const branchColors =
+    branchGroups.length <= 1
+      ? [TURTLE_BRANCH_COLORS.pair[0]]
+      : branchGroups.length === 2
+        ? TURTLE_BRANCH_COLORS.pair
+        : TURTLE_BRANCH_COLORS.palette;
+  const branchMarkup = branchGroups
+    .map((group, index) => {
+      const color = branchColors[index % branchColors.length];
+      const d = mappedBranchPath(group.primitives, m);
+      return `<path d="${d}" data-role="turtle-branch-path" data-branch-id="${group.id}" stroke="${color}"/>`;
+    })
+    .join("\n    ");
   const leftPath = mappedPath(companions.left, m);
   const rightPath = mappedPath(companions.right, m);
-  const greyPath = fit
-    ? catmullRomD(
-        fit.greyPoints.map(([x, y]) => [m.px(x), m.py(y)] as CurvePoint),
-        2,
-      )
-    : "";
+  const greyPath =
+    showFit && fit
+      ? catmullRomD(
+          fit.greyPoints.map(([x, y]) => [m.px(x), m.py(y)] as CurvePoint),
+          2,
+        )
+      : "";
   const title = options.title ?? "Turtle high-level curve · main 2 pt + companion sides 1 pt";
   const xAxisY = m.py(0);
   const xStart = m.px(
@@ -199,18 +236,22 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${title}" data-role="turtle-figure">
   <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
   <text x="64" y="26" font-family="Georgia, serif" font-size="17" font-weight="600" fill="${INK}">Fig. T1 · ${title}</text>
-  <text x="64" y="43" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#555555">${tierText} · degrees approximate · grey fit: ${fit ? `${fit.familyId} (residual ${fit.residual.toFixed(3)})` : "none"} · sides L ${fmt(companions.leftWidth)} / R ${fmt(companions.rightWidth)} · crossings ${companions.intersections}${result.problems.length ? ` · ${result.problems.length} problem${result.problems.length === 1 ? "" : "s"}` : ""}</text>
+  <text x="64" y="43" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#555555">${tierText} · degrees approximate${showFit ? ` · grey fit: ${fit ? `${fit.familyId} (residual ${fit.residual.toFixed(3)})` : "none"}` : ""}${showCompanions ? ` · sides L ${fmt(companions.leftWidth)} / R ${fmt(companions.rightWidth)} · crossings ${companions.intersections}` : ""}${result.problems.length ? ` · ${result.problems.length} problem${result.problems.length === 1 ? "" : "s"}` : ""}</text>
   <line x1="${fmt(xStart)}" y1="${fmt(xAxisY)}" x2="${fmt(xEnd)}" y2="${fmt(xAxisY)}" stroke="${AXIS}" stroke-width="1" stroke-dasharray="5 4" data-role="turtle-x-axis"/>
   <text x="${fmt(xEnd)}" y="${fmt(xAxisY - 8)}" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="${AXIS}">x-axis baseline (y = 0)</text>
   <line x1="${fmt(origin.x)}" y1="${fmt(m.py(Math.max(...points.map((p) => p[1])) + 0.5))}" x2="${fmt(origin.x)}" y2="${fmt(m.py(Math.min(...points.map((p) => p[1])) - 0.5))}" stroke="${AXIS}" stroke-width="0.7" opacity="0.5" data-role="turtle-y-axis"/>
-  ${fit ? `<g data-role="turtle-variety-fit" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><title>grey rough fit: ${fit.formulaWithParams}</title><path d="${greyPath}" data-role="turtle-variety-fit-path"/></g>` : ""}
-  <g data-role="turtle-companions" fill="none" stroke="${SIDE_INK}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-left-width="${fmt(companions.leftWidth)}" data-right-width="${fmt(companions.rightWidth)}">
+  ${showFit && fit ? `<g data-role="turtle-variety-fit" fill="none" stroke="#9a9a9a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><title>grey rough fit: ${fit.formulaWithParams}</title><path d="${greyPath}" data-role="turtle-variety-fit-path"/></g>` : ""}
+  ${
+    showCompanions
+      ? `<g data-role="turtle-companions" fill="none" stroke="${SIDE_INK}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" data-left-width="${fmt(companions.leftWidth)}" data-right-width="${fmt(companions.rightWidth)}">
     <path d="${leftPath}" data-role="turtle-companion-left"/>
     <path d="${rightPath}" data-role="turtle-companion-right"/>
-  </g>
+  </g>`
+      : ""
+  }
   <g data-role="turtle-main" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="${mainPath}" data-role="turtle-main-path"/>
-    ${branchPath ? `<path d="${branchPath}" data-role="turtle-branch-path"/>` : ""}
+    ${branchMarkup}
   </g>
   <g data-role="turtle-markers">
     <circle cx="${fmt(origin.x)}" cy="${fmt(origin.y)}" r="4.2" fill="${INK}"/>
