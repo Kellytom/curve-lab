@@ -1,3 +1,15 @@
+## 2026-12-17 — solver crest alignment for the vertical-rise S curve (landed)
+
+Operator gave `begin; forward 5 N; arc right to 0° radius 10; turn right to 270°; arc left to 0° on x-axis; end`
+and asked to recognize its differently aligned crest. Landed wider `catastrophe-cliff` alignment grid
+(u1,u2 0.1..0.8), so the curve picks the cliff family at u1=0.2,u2=0.38 (residual 0.0844 vs old bimodal
+0.1390); first curve unchanged; added gallery card 0022 and registered row; specs/PROBLEMS/tests updated.
+Next: operator reviews the fit.
+
+Proves: `node --test tests/js/turtle.test.ts` 14/14, `node app/scripts/check-variety-turtle.mjs` ok,
+`node app/scripts/check-pages.mjs /variety-turtle/` ok, `node scripts/register_turtle_gallery.mjs` 0
+missing, `npm --prefix app run check` exit 0.
+
 ## 2026-12-17 — turtle review fixes and 0021 S-wave (landed with this change)
 
 Operator review: remove the entry/end serif tails; crossings are not problems; example script uses

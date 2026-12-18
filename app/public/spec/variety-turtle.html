@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="9f18dcb24608140f">
+<meta name="spec-source-hash" content="596ad380136460a6">
 <title>SPEC — turtle-authored high-level curves and companion sides</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -42,11 +42,11 @@
 <main id="main">
 <h1 id="spec-turtle-authored-high-level-curves-and-companion-sides">SPEC — turtle-authored high-level curves and companion sides</h1>
 <p><strong>Status, 2026-12-17 — built and live at <code>/variety-turtle/</code>, with the branching
-and chaos moves and the twenty-one-archetype gallery added.</strong> The page, parser,
+and chaos moves and the twenty-two-archetype gallery added.</strong> The page, parser,
 rational-circle geometry, companion sides, database model/API and checks exist.
 The <code>branch</code>, <code>diverge</code>, <code>fork</code> and <code>spiral</code> moves are documented in §4.8 and
 the gallery in §8.4; <code>scripts/register_turtle_gallery.mjs --write</code> registers the
-twenty-one gallery records. Geometry uses exact rational fractions from the existing
+twenty-two gallery records. Geometry uses exact rational fractions from the existing
 <code>rationalCircleDirections</code> table, never <code>Math.sin</code>/<code>cos</code>/<code>tan</code>; requested degree
 labels are approximate readouts. All decisions in §11 are confirmed: radius
 presets <code>5, 10, 15, …</code>, translated shallow default <code>15°</code>, <code>gentle</code> keyword from
@@ -596,13 +596,16 @@ fits the sharp-drop <strong>catastrophe-cliff</strong> family (smoothstep rise +
 tangent rational quadratic fall) with parameters <code>u₁ = u₂ = 0.65, peak = 1,
 trough = 0</code>, residual 0.0996 and <code>maxDropSlope</code> 105.8.</p>
 <h3 id="84-archetype-gallery-built-2026-12-17">8.4 · Archetype gallery (built 2026-12-17)</h3>
-<p><code>app/src/lib/turtle-gallery.ts</code> defines <strong>twenty-one</strong> archetypal scripts
-(<code>study-variety-turtle-0001</code> … <code>0021</code>), each with a name, the variety method it
+<p><code>app/src/lib/turtle-gallery.ts</code> defines <strong>twenty-two</strong> archetypal scripts
+(<code>study-variety-turtle-0001</code> … <code>0022</code>), each with a name, the variety method it
 consults, a kind, a caption, a source sentence and a full numbered script. The
 first is the worked S-curve record <code>study-variety-turtle-0001</code> on the 5 / 10 / 20
 lattice; the twenty-first is the slow 90° rise, E crest and south-east S wave
-(<code>study-variety-turtle-0021</code>). All gallery scripts are displayed on the
-5 / 10 / 20 preset lattice. The
+(<code>study-variety-turtle-0021</code>); the twenty-second is the operator's differently
+aligned crest (<code>study-variety-turtle-0022</code>): <code>forward 5 N</code>, <code>arc right to 0°
+radius 10</code>, <code>turn right to 270°</code>, <code>arc left to 0° on x-axis</code>, whose crest sits
+at <code>u₂ = 0.38</code> and fits <code>catastrophe-cliff</code> with residual <code>0.0844</code>. All gallery
+scripts are displayed on the 5 / 10 / 20 preset lattice. The
 methods covered are the rational elevation profile + arc weave, logistic
 bifurcation tree, logistic single-orbit sweep, cusp pitchfork slice, A2/A3/A4
 catastrophe surfaces and cascade, cusp manifold, bimodal crisis map, rational
@@ -617,8 +620,8 @@ residual, branch count, and a <strong>load script</strong> button. The button pu
 script, name and source sentence into the main desk and redraws the editor,
 including branch paths (<code>data-role="turtle-branch-path"</code>). The page carries no
 gallery logic beyond rendering the data through <code>buildTurtle</code>/<code>turtleSvg</code>.</p>
-<p><code>scripts/register_turtle_gallery.mjs</code> registers the same twenty-one scripts as
-<code>TurtleCurve</code> rows (<code>study-variety-turtle-0001</code> … <code>0021</code>) so the saved-curve
+<p><code>scripts/register_turtle_gallery.mjs</code> registers the same twenty-two scripts as
+<code>TurtleCurve</code> rows (<code>study-variety-turtle-0001</code> … <code>0022</code>) so the saved-curve
 dropdown and <code>/api/turtle-curves/</code> carry them too; rerun it with <code>--write</code>
 after editing the gallery data. Choosing a saved curve in the dropdown loads
 it into the desk; saving always creates a new <code>study-variety-turtle-*</code> record
@@ -662,12 +665,12 @@ no Curve foreign key.</p>
 <tr>
 <td>archetype gallery</td>
 <td><code>app/src/lib/turtle-gallery.ts</code></td>
-<td>twenty-one named method-inspired scripts (0001 … 0021), captions and source sentences</td>
+<td>twenty-two named method-inspired scripts (0001 … 0022), captions and source sentences</td>
 </tr>
 <tr>
 <td>gallery registration</td>
 <td><code>scripts/register_turtle_gallery.mjs</code></td>
-<td>writes the twenty-one gallery TurtleCurve rows and their payloads</td>
+<td>writes the twenty-two gallery TurtleCurve rows and their payloads</td>
 </tr>
 <tr>
 <td>companions</td>

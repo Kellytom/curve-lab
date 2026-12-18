@@ -499,6 +499,25 @@ export const TURTLE_GALLERY: TurtleGalleryExample[] = [
       "end",
     ),
   },
+  {
+    id: "0022",
+    uid: "study-variety-turtle-0022",
+    name: "Vertical rise, rounded crest and S fall",
+    method: "cusp pitchfork + aligned cliff crest",
+    kind: "catastrophe",
+    caption:
+      "A vertical 5-unit climb north, a right quarter-circle to the crest heading east at 0°, a sharp right turn to 270°, then a left quarter-circle closing on the x-axis. The crest sits at u₂ = 0.38 instead of 0.65; the cliff family now aligns to it.",
+    sourceSentence:
+      "begin, forward 5 north, arc right to 0 degrees radius 10, turn right to 270 degrees, arc left to 0 degrees on the x-axis, end.",
+    script: [
+      "begin",
+      "forward 5 N",
+      "arc right to 0° radius 10",
+      "turn right to 270°",
+      "arc left to 0° on x-axis",
+      "end",
+    ].join("\n"),
+  },
 ];
 
 export const turtleGalleryByUid = (uid: string): TurtleGalleryExample | null =>

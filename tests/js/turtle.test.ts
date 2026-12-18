@@ -194,14 +194,16 @@ test("branch, diverge and fork add deterministic side traces without moving the 
   );
 });
 
-test("the gallery has twenty-one valid archetypes covering the variety methods and new moves", () => {
-  assert.equal(TURTLE_GALLERY.length, 21);
-  assert.equal(new Set(TURTLE_GALLERY.map((example) => example.uid)).size, 21);
+test("the gallery has twenty-two valid archetypes covering the variety methods and new moves", () => {
+  assert.equal(TURTLE_GALLERY.length, 22);
+  assert.equal(new Set(TURTLE_GALLERY.map((example) => example.uid)).size, 22);
   assert.equal(TURTLE_GALLERY[0].uid, "study-variety-turtle-0001");
   assert.equal(TURTLE_GALLERY[0].script, TURTLE_EXAMPLE_SCRIPT);
   assert.equal(TURTLE_GALLERY[20].uid, "study-variety-turtle-0021");
   assert.match(TURTLE_GALLERY[20].script, /arc left to 90° radius 10/);
   assert.match(TURTLE_GALLERY[20].script, /arc right to 315° radius 10/);
+  assert.equal(TURTLE_GALLERY[21].uid, "study-variety-turtle-0022");
+  assert.equal(TURTLE_GALLERY[21].script.split("\n")[1], "forward 5 N");
   assert.ok(new Set(TURTLE_GALLERY.map((example) => example.method)).size >= 8);
   const commandKinds = new Set<string>();
   let examplesWithBranches = 0;
@@ -231,6 +233,29 @@ test("the gallery has twenty-one valid archetypes covering the variety methods a
   for (const kind of ["branch", "diverge", "fork", "spiral"]) {
     assert.ok(commandKinds.has(kind), `gallery exercises ${kind}`);
   }
+});
+
+test("the cliff family recognizes a crest aligned early instead of only at the late .65 position", () => {
+  const crestScript = TURTLE_GALLERY[21].script;
+  const crest = buildTurtle(crestScript);
+  assert.equal(crest.ok, true, JSON.stringify(crest.errors));
+  assert.ok(crest.curve?.closed);
+  const fit = crest.varietyFit;
+  assert.ok(fit);
+  assert.equal(
+    fit.familyId,
+    "catastrophe-cliff",
+    "the same cliff principle fits the differently aligned crest",
+  );
+  assert.ok(
+    fit.residual < 0.1,
+    `aligned crest fit is closer than the old bimodal fallback (${fit.residual})`,
+  );
+  assert.ok(fit.residual < 0.138972, "the fit beats the old 0.139 bimodal fallback");
+  assert.equal(fit.params.u1, 0.2);
+  assert.equal(fit.params.u2, 0.38);
+  assert.ok(fit.maxDropSlope > 20, `crest fall is a real cliff (${fit.maxDropSlope})`);
+  assert.match(fit.formulaWithParams, /u = 0\.2|0\.2 ≤ u/);
 });
 
 test("the variety solver fits actual catastrophe/chaos formulas and drives both side widths", () => {

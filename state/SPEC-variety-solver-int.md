@@ -39,7 +39,10 @@ smoothstep up to crest height `H`, its crest waits until `u₂`, and its fall is
 rational quadratic with a **vertical tangent at the crest**, so it drops almost
 straight down at `u₂` and then eases out to trough height `T` at the right edge
 (the cusp equilibrium jump shape). Its candidate grid takes `u₁,u₂ ∈
-{0.5,0.55,0.6,0.625,0.64,0.65,0.68,0.7,0.75}` with `u₂ ≥ u₁`, `H = 1, T = 0`.
+{0.1,0.15,0.2,0.25,0.3,0.35,0.38,0.4,0.45,0.5,0.55,0.6,0.625,0.64,0.65,0.68,0.7,0.75,0.8}`
+with `u₂ ≥ u₁`, `H = 1, T = 0`. The grid deliberately spans early, middle and late
+crest alignments, so the same cliff principle recognizes a crest shifted left
+or right along the fitted width.
 
 No random numbers, no trigonometric fitting, no gradient approximation. A
 family can be added later (for example Shilnikov spiral-loop) by adding its
@@ -73,6 +76,13 @@ On the worked turtle example the cliff family wins naturally on RMS:
 `maxDropSlope = 105.8` (the target path itself has a near-vertical drop at
 x ≈ 4; the smooth cusp potential scored residual `0.1416`, `maxDropSlope = 3.1`).
 
+On the aligned-crest script (`forward 5 N; arc right to 0° radius 10; turn right
+to 270°; arc left to 0° on x-axis`) the widened alignment grid selects the same
+`catastrophe-cliff` family at `u₁ = 0.2, u₂ = 0.38` (crest 38% across, not 65%),
+residual `0.0844` and `maxDropSlope = 78.9`, beating the earlier `bimodal-map`
+fallback (`0.1390`). The grey fit's crest and vertical-tangent fall now line up
+with this curve's differently aligned crest and corner.
+
 ## 4 · Companion curves and widths
 
 `leftWidth` and `rightWidth` are independent non-negative model-unit widths
@@ -95,8 +105,8 @@ x ≈ 4; the smooth cusp potential scored residual `0.1416`, `maxDropSlope = 3.1
    converted to line ops for the SVG/intersection check.
 
 Intersections of left/right sides with the main turtle path and with each other
-are counted as problems and listed behind the Show problems button. Collisions
-are allowed; they are never hidden.
+are counted in the companion readout; crossings are not problems and draw no
+problem markers. Collisions are allowed; they are never hidden.
 
 ## 5 · Integration
 
@@ -127,6 +137,9 @@ are allowed; they are never hidden.
   residual (and the smooth cusp has `maxDropSlope < 10`);
 - the worked turtle example selects `catastrophe-cliff`, has residual < 0.15 and
   `maxDropSlope > 20`, and its explanation text mentions rough fit and sharp drop;
+- the aligned-crest script also selects `catastrophe-cliff`, at `u1 = 0.2,
+  u2 = 0.38`, residual < 0.1 and `maxDropSlope > 20` (not the old `bimodal-map`
+  fallback);
 - the example carries sides with `law: "variety-formula"`, left/right params
   both differ from the main params, side formula strings differ, and grey points
   exist;

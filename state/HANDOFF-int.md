@@ -5770,3 +5770,20 @@ on the x-axis.
 ok (no tails, no problem markers, 21 cards, 5/10 lattice example, dropdown save
 copy/new uid/load), page check ok, `register_turtle_gallery.mjs` report 0
 missing/0 changed, `check-db.mjs` ok, `npm --prefix app run check` exit 0.
+
+
+## 2026-12-17 — solver recognizes differently aligned crest
+
+Operator script: `begin; forward 5 N; arc right to 0° radius 10; turn right to
+270°; arc left to 0° on x-axis; end` — "this time the crest is aligned
+differently but the prinicple is the same. see if that recognition can be added
+to the curve solver." The curve built closed on x-axis (vertical 5 climb, right
+quarter radius 10 to crest heading E, corner S, left quarter radius 15 close) but
+solver fell back to `bimodal-map` residual 0.139 because `catastrophe-cliff`
+candidates restricted `u₁,u₂ ≥ 0.5`. Expanded the cliff alignment grid to
+`0.1..0.8` (19 values incl. 0.38), so this curve selects `catastrophe-cliff` at
+`u₁ = 0.2, u₂ = 0.38`, residual `0.0844`, `maxDropSlope` 78.9; first example
+remains `u₁ = u₂ = 0.65`, residual `0.0996`. Added as gallery card 0022
+(`study-variety-turtle-0022`) and registered (22 rows). Updated solver/turtle
+specs, PROBLEMS row 6, tests (14/14) and browser check (22 cards + card 0022
+`catastrophe-cliff fit`). Next: operator reviews the aligned-crest fit.

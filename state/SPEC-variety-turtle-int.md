@@ -1,11 +1,11 @@
 # SPEC — turtle-authored high-level curves and companion sides
 
 **Status, 2026-12-17 — built and live at `/variety-turtle/`, with the branching
-and chaos moves and the twenty-one-archetype gallery added.** The page, parser,
+and chaos moves and the twenty-two-archetype gallery added.** The page, parser,
 rational-circle geometry, companion sides, database model/API and checks exist.
 The `branch`, `diverge`, `fork` and `spiral` moves are documented in §4.8 and
 the gallery in §8.4; `scripts/register_turtle_gallery.mjs --write` registers the
-twenty-one gallery records. Geometry uses exact rational fractions from the existing
+twenty-two gallery records. Geometry uses exact rational fractions from the existing
 `rationalCircleDirections` table, never `Math.sin`/`cos`/`tan`; requested degree
 labels are approximate readouts. All decisions in §11 are confirmed: radius
 presets `5, 10, 15, …`, translated shallow default `15°`, `gentle` keyword from
@@ -565,13 +565,16 @@ trough = 0`, residual 0.0996 and `maxDropSlope` 105.8.
 
 ### 8.4 · Archetype gallery (built 2026-12-17)
 
-`app/src/lib/turtle-gallery.ts` defines **twenty-one** archetypal scripts
-(`study-variety-turtle-0001` … `0021`), each with a name, the variety method it
+`app/src/lib/turtle-gallery.ts` defines **twenty-two** archetypal scripts
+(`study-variety-turtle-0001` … `0022`), each with a name, the variety method it
 consults, a kind, a caption, a source sentence and a full numbered script. The
 first is the worked S-curve record `study-variety-turtle-0001` on the 5 / 10 / 20
 lattice; the twenty-first is the slow 90° rise, E crest and south-east S wave
-(`study-variety-turtle-0021`). All gallery scripts are displayed on the
-5 / 10 / 20 preset lattice. The
+(`study-variety-turtle-0021`); the twenty-second is the operator's differently
+aligned crest (`study-variety-turtle-0022`): `forward 5 N`, `arc right to 0°
+radius 10`, `turn right to 270°`, `arc left to 0° on x-axis`, whose crest sits
+at `u₂ = 0.38` and fits `catastrophe-cliff` with residual `0.0844`. All gallery
+scripts are displayed on the 5 / 10 / 20 preset lattice. The
 methods covered are the rational elevation profile + arc weave, logistic
 bifurcation tree, logistic single-orbit sweep, cusp pitchfork slice, A2/A3/A4
 catastrophe surfaces and cascade, cusp manifold, bimodal crisis map, rational
@@ -588,8 +591,8 @@ script, name and source sentence into the main desk and redraws the editor,
 including branch paths (`data-role="turtle-branch-path"`). The page carries no
 gallery logic beyond rendering the data through `buildTurtle`/`turtleSvg`.
 
-`scripts/register_turtle_gallery.mjs` registers the same twenty-one scripts as
-`TurtleCurve` rows (`study-variety-turtle-0001` … `0021`) so the saved-curve
+`scripts/register_turtle_gallery.mjs` registers the same twenty-two scripts as
+`TurtleCurve` rows (`study-variety-turtle-0001` … `0022`) so the saved-curve
 dropdown and `/api/turtle-curves/` carry them too; rerun it with `--write`
 after editing the gallery data. Choosing a saved curve in the dropdown loads
 it into the desk; saving always creates a new `study-variety-turtle-*` record
@@ -605,8 +608,8 @@ no Curve foreign key.
 | sentence→script translator    | `app/src/lib/turtle-translate.ts`                         | deterministic phrase rules → explicit commands with resolved table version                                   |
 | parser/command table          | `app/src/lib/turtle-commands.ts`                          | line-numbered parser, NSEW/degrees, radius presets, gestures, errors                                         |
 | geometry and high-level curve | `app/src/lib/turtle-path.ts`                              | pose, straight/arc/turn/branch/diverge/fork/spiral, rational-circle turn table, exact/sampled tiers, corners |
-| archetype gallery             | `app/src/lib/turtle-gallery.ts`                           | twenty-one named method-inspired scripts (0001 … 0021), captions and source sentences                        |
-| gallery registration          | `scripts/register_turtle_gallery.mjs`                     | writes the twenty-one gallery TurtleCurve rows and their payloads                                            |
+| archetype gallery             | `app/src/lib/turtle-gallery.ts`                           | twenty-two named method-inspired scripts (0001 … 0022), captions and source sentences                        |
+| gallery registration          | `scripts/register_turtle_gallery.mjs`                     | writes the twenty-two gallery TurtleCurve rows and their payloads                                            |
 | companions                    | `app/src/lib/turtle-companions.ts`                        | whole-path companion law(s), corner join, intersection check/flag                                            |
 | JSON format/validator         | `app/src/lib/turtle-record.ts`                            | JSON serialise/validate, line numbers, table version, DB payload                                             |
 | SVG/readout writer            | `app/src/lib/turtle-svg.ts`                               | datum, high-level curve and sides, labels, readout strip                                                     |

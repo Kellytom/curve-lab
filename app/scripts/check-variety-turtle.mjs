@@ -107,22 +107,30 @@ check(
   "companion crossings are still counted in the readout",
 );
 
-// Archetype gallery: 21 valid cards, each with a method/fit readout; loading one
+// Archetype gallery: 22 valid cards, each with a method/fit readout; loading one
 // loads its numbered script and redraws its branch traces in the main figure.
 check(
-  (await page.locator(".turtle-gallery-card").count()) === 21,
-  "the archetype gallery has twenty-one cards",
+  (await page.locator(".turtle-gallery-card").count()) === 22,
+  "the archetype gallery has twenty-two cards",
 );
 check(
-  (await page.locator(".turtle-gallery-card .turtle-gallery-figure svg").count()) === 21,
+  (await page.locator(".turtle-gallery-card .turtle-gallery-figure svg").count()) === 22,
   "every gallery card draws its curve",
 );
 check(
-  (await page.locator(".turtle-gallery-card .turtle-gallery-method").count()) === 21 &&
+  (await page.locator(".turtle-gallery-card .turtle-gallery-method").count()) === 22 &&
     (await page.locator(".turtle-gallery-card .turtle-gallery-meta").allTextContents()).every((text) =>
       text.includes("fit"),
     ),
   "every gallery card names its method and fitted formula",
+);
+check(
+  (
+    (await page
+      .locator('.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0022"] .turtle-gallery-meta')
+      .textContent()) ?? ""
+  ).includes("catastrophe-cliff fit"),
+  "the differently aligned crest card shows the cliff fit",
 );
 await page.locator('.turtle-gallery-load[data-gallery-uid="study-variety-turtle-0007"]').click();
 await page.waitForFunction(
@@ -424,5 +432,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  "ok   variety-turtle: rational fractions, whole high-level curve, no serif tails, crossings not problems, 5/10 lattice example, 21-card gallery, sentence translation, line errors, saved-curve dropdown/copy/JSON",
+  "ok   variety-turtle: rational fractions, whole high-level curve, no serif tails, crossings not problems, 5/10 lattice example, 22-card aligned-crest gallery, sentence translation, line errors, saved-curve dropdown/copy/JSON",
 );

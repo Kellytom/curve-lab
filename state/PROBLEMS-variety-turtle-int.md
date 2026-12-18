@@ -103,3 +103,25 @@ checks the tails and problem markers are absent, the example is 5/10/20, saved
 records appear selected in the dropdown, modifying and saving creates a second
 uid, choosing the first in the dropdown reloads its script, and deletes both
 check rows afterwards.
+
+## 6 — Differently aligned crest was misread as a bimodal map (2026-12-17, fixed)
+
+**Seen:** the operator supplied `begin; forward 5 N; arc right to 0° radius 10;
+turn right to 270°; arc left to 0° on x-axis; end` and asked to make its crest
+match as with the first curve: "this time the crest is aligned differently but
+the prinicple is the same. see if that recognition can be added to the curve
+solver." The `catastrophe-cliff` candidate grid only allowed `u₁,u₂ ≥ 0.5`, so it
+could not place the crest at this curve's 38% alignment and the solver fell back
+to `bimodal-map` (residual `0.1390`, grey peak at x ≈ 0.29) instead of the same
+cliff family.
+**Fix:** the cliff candidate grid now spans early, middle and late crest
+alignments (`u₁,u₂ ∈ {0.1,0.15,0.2,0.25,0.3,0.35,0.38,0.4,0.45,0.5,0.55,0.6,
+0.625,0.64,0.65,0.68,0.7,0.75,0.8}`, `u₂ ≥ u₁`). The new script now selects
+`catastrophe-cliff` at `u₁ = 0.2, u₂ = 0.38`, residual `0.0844` and
+`maxDropSlope = 78.9`; the first curve is unchanged at `u₁ = u₂ = 0.65`,
+residual `0.0996`. Added as gallery card 0022 and registered as `TurtleCurve`
+row `study-variety-turtle-0022`.
+**Guard:** `tests/js/turtle.test.ts` checks the aligned-crest script selects
+`catastrophe-cliff`, params `u1 = 0.2, u2 = 0.38`, residual < 0.1 and drop slope
+> 20; the gallery has twenty-two buildable cards; the browser check sees card
+0022 report `catastrophe-cliff fit`.

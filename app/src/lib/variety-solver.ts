@@ -142,8 +142,17 @@ function buildFamilies(): FamilyDef[] {
     kind: "catastrophe",
     formula:
       "x = u; rise z = H(3s² − 2s³) on [0,u₁]; crest z = H on [u₁,u₂]; fall x = u₂ + (1 − u₂)t², z = T + (H − T)(1 − t)²",
-    candidates: list([0.5, 0.55, 0.6, 0.625, 0.64, 0.65, 0.68, 0.7, 0.75]).flatMap((u1) =>
-      list([0.5, 0.55, 0.6, 0.625, 0.64, 0.65, 0.68, 0.7, 0.75])
+    // u₁/u₂ span early, middle and late crest alignments so the same cliff
+    // formula recognizes a crest shifted left or right along the fitted width
+    // (not only the late .65 crest of the first worked example).
+    candidates: list([
+      0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.38, 0.4, 0.45, 0.5, 0.55, 0.6, 0.625, 0.64, 0.65, 0.68, 0.7, 0.75,
+      0.8,
+    ]).flatMap((u1) =>
+      list([
+        0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.38, 0.4, 0.45, 0.5, 0.55, 0.6, 0.625, 0.64, 0.65, 0.68, 0.7, 0.75,
+        0.8,
+      ])
         .filter((u2) => u2 >= u1)
         .map((u2) => ({ u1, u2, peak: 1, trough: 0 })),
     ),

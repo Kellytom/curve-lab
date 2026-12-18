@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="27fc13a63ca5e829">
+<meta name="spec-source-hash" content="3a791c24c1bd55b8">
 <title>SPEC — the variety curve solver</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -111,7 +111,10 @@ smoothstep up to crest height <code>H</code>, its crest waits until <code>u₂</
 rational quadratic with a <strong>vertical tangent at the crest</strong>, so it drops almost
 straight down at <code>u₂</code> and then eases out to trough height <code>T</code> at the right edge
 (the cusp equilibrium jump shape). Its candidate grid takes <code>u₁,u₂ ∈
-{0.5,0.55,0.6,0.625,0.64,0.65,0.68,0.7,0.75}</code> with <code>u₂ ≥ u₁</code>, <code>H = 1, T = 0</code>.</p>
+{0.1,0.15,0.2,0.25,0.3,0.35,0.38,0.4,0.45,0.5,0.55,0.6,0.625,0.64,0.65,0.68,0.7,0.75,0.8}</code>
+with <code>u₂ ≥ u₁</code>, <code>H = 1, T = 0</code>. The grid deliberately spans early, middle and late
+crest alignments, so the same cliff principle recognizes a crest shifted left
+or right along the fitted width.</p>
 <p>No random numbers, no trigonometric fitting, no gradient approximation. A
 family can be added later (for example Shilnikov spiral-loop) by adding its
 formula, parameter candidate grid and side-perturbation direction; the fit
@@ -141,6 +144,12 @@ a target sampled from <code>3.5x(1−x)</code> recovers <code>logistic-graph</co
 <code>catastrophe-cliff</code> with <code>u₁ = u₂ = 0.65</code>, residual <code>0.0996</code> and
 <code>maxDropSlope = 105.8</code> (the target path itself has a near-vertical drop at
 x ≈ 4; the smooth cusp potential scored residual <code>0.1416</code>, <code>maxDropSlope = 3.1</code>).</p>
+<p>On the aligned-crest script (<code>forward 5 N; arc right to 0° radius 10; turn right
+to 270°; arc left to 0° on x-axis</code>) the widened alignment grid selects the same
+<code>catastrophe-cliff</code> family at <code>u₁ = 0.2, u₂ = 0.38</code> (crest 38% across, not 65%),
+residual <code>0.0844</code> and <code>maxDropSlope = 78.9</code>, beating the earlier <code>bimodal-map</code>
+fallback (<code>0.1390</code>). The grey fit's crest and vertical-tangent fall now line up
+with this curve's differently aligned crest and corner.</p>
 <h2 id="4-companion-curves-and-widths">4 · Companion curves and widths</h2>
 <p><code>leftWidth</code> and <code>rightWidth</code> are independent non-negative model-unit widths
 (default <code>0.5</code> each). For each side:</p>
@@ -162,8 +171,8 @@ x ≈ 4; the smooth cusp potential scored residual <code>0.1416</code>, <code>ma
    converted to line ops for the SVG/intersection check.</li>
 </ol>
 <p>Intersections of left/right sides with the main turtle path and with each other
-are counted as problems and listed behind the Show problems button. Collisions
-are allowed; they are never hidden.</p>
+are counted in the companion readout; crossings are not problems and draw no
+problem markers. Collisions are allowed; they are never hidden.</p>
 <h2 id="5-integration">5 · Integration</h2>
 <ul>
 <li><code>app/src/lib/turtle-path.ts</code> calls <code>solveVarietyCurve(turtleSamplePoints(curve),
@@ -192,6 +201,9 @@ are allowed; they are never hidden.</p>
   residual (and the smooth cusp has <code>maxDropSlope &lt; 10</code>);</li>
 <li>the worked turtle example selects <code>catastrophe-cliff</code>, has residual &lt; 0.15 and
   <code>maxDropSlope &gt; 20</code>, and its explanation text mentions rough fit and sharp drop;</li>
+<li>the aligned-crest script also selects <code>catastrophe-cliff</code>, at <code>u1 = 0.2,
+  u2 = 0.38</code>, residual &lt; 0.1 and <code>maxDropSlope &gt; 20</code> (not the old <code>bimodal-map</code>
+  fallback);</li>
 <li>the example carries sides with <code>law: "variety-formula"</code>, left/right params
   both differ from the main params, side formula strings differ, and grey points
   exist;</li>
