@@ -35,7 +35,7 @@ const initialFitSides = initialFit
   : "no side formulas";
 const initialLines = TURTLE_EXAMPLE_SCRIPT.split("\n").map((_, index) => index + 1).join("\n");
 const initialStatus = initialResult.ok && initialResult.curve
-  ? `closed on x-axis · ${initialResult.curve.primitives.length} primitives · ${initialResult.curve.corners.length} internal corners · ${initialResult.curve.tier} · ${initialResult.problems.length} problem${initialResult.problems.length === 1 ? "" : "s"}`
+  ? `closed on x-axis · ${initialResult.curve.primitives.length} primitives · ${initialResult.curve.corners.length} internal corners · ${initialResult.curve.tier}${initialResult.problems.length ? ` · ${initialResult.problems.length} problem${initialResult.problems.length === 1 ? "" : "s"}` : ""}`
   : `errors: ${initialResult.errors.length}`;
 ---
 
@@ -47,7 +47,8 @@ const initialStatus = initialResult.ok && initialResult.curve
     short sentence. Internal corners stay on the same curve; the companion curves on both sides are
     calculated from the whole path. Directions use rational circle points instead of sin/cos, so the
     geometry stays exact rational fractions while requested degree labels are approximate. The
-    side curves and any geometric problems can each be shown or hidden.
+    side curves can be shown or hidden; crossings between the rough formula sides and the main
+    curve are counted as a readout, not treated as problems.
   </p>
 
   <p class="turtle-links">
@@ -64,7 +65,7 @@ const initialStatus = initialResult.ok && initialResult.curve
         <p class="turtle-status" id="turtle-status" role="status" aria-live="polite">{initialStatus}</p>
         <div class="turtle-buttons">
           <button type="button" id="turtle-toggle-sides" aria-pressed="true">hide side curves</button>
-          <button type="button" id="turtle-toggle-problems" aria-pressed="false">
+          <button type="button" id="turtle-toggle-problems" aria-pressed="false" hidden={initialResult.problems.length === 0}>
             show problems ({initialResult.problems.length})
           </button>
         </div>
@@ -159,19 +160,22 @@ const initialStatus = initialResult.ok && initialResult.curve
       </section>
 
       <section class="turtle-card">
-        <h2>Save and JSON</h2>
-        <label class="turtle-field" for="turtle-name">record name</label>
-        <input id="turtle-name" type="text" value="S-curve with drop and recovery" />
-        <div class="turtle-buttons">
-          <button type="button" id="turtle-save">save to database</button>
-        </div>
-        <label class="turtle-field" for="turtle-saved">saved records</label>
+        <h2>Saved curves — load one, modify it, save a new one</h2>
+        <label class="turtle-field" for="turtle-saved">start from a saved curve</label>
         <select id="turtle-saved">
           <option value="">loading…</option>
         </select>
         <div class="turtle-buttons">
-          <button type="button" id="turtle-load">load selected</button>
+          <button type="button" id="turtle-load">load selected to modify</button>
         </div>
+        <label class="turtle-field" for="turtle-name">new record name</label>
+        <input id="turtle-name" type="text" value="S-curve with drop and recovery" />
+        <div class="turtle-buttons">
+          <button type="button" id="turtle-save">save as new record</button>
+        </div>
+        <p class="turtle-note" id="turtle-save-info">
+          Every save makes a new record after the highest number in this dropdown, so a loaded curve can be edited and saved again without overwriting it.
+        </p>
         <details class="turtle-json-details">
           <summary>JSON record</summary>
           <pre id="turtle-json" class="turtle-json"></pre>
@@ -213,7 +217,7 @@ const initialStatus = initialResult.ok && initialResult.curve
           input boxes rewrite the command line and redraw; the numbered script stays the editable
           source of truth. The grey path is a rough fit of a catastrophe/chaos formula over the
           whole path; the two 1 pt side curves are that same formula varied by the left and right
-          width controls.
+          width controls. Formula-side crossings are counted in the readout and are not problems.
         </p>
       </section>
     </div>

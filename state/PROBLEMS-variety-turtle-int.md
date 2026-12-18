@@ -70,3 +70,36 @@ checks main primitive count is unchanged by branching, branch paths exist,
 branch points are non-movable, spiral makes four quarter arcs and scaling works;
 `app/scripts/check-variety-turtle.mjs` loads fork archetype 0007, sees its
 branch path, then resets to the branch-free example.
+
+## 5 — Operator review: no serif tails, crossings are not problems, lattice values and saved-curve dropdown (2026-12-17, fixed)
+
+**Seen:** the operator reviewed the first illustration and said: "the things
+labeled as problems are not really problems in the first illustration. you can
+take off the two little tails one at the beginning and one at the end. (i think
+they were meant to be serifs) ... `arc left to 80° radius 1` should be radius 5,
+and the typical move 5; eg `forward 5 E` please make sure the script is correct.
+once a curve is saved, plese put in a dropdown so another one can be made by
+modifying it." The entry/exit flourish tails were still drawn, companion
+crossings were still pushed into the problems list (8 red markers and a `show
+problems (8)` button on the clean example), the worked example still used the
+compact 1/2/4 radii, and the saved-record dropdown sat below the save button
+without auto-loading a choice.
+**Fix:** removed the lead-in/end flourish paths and the "serif/handwriting
+ends" footer; `buildCompanions` now only counts intersections and never adds
+crossing points to `problems` (real fit warnings still appear and the problems
+button is hidden when the list is empty); `TURTLE_EXAMPLE_SCRIPT` and its
+sentence now use `forward 5 E`, radii 5/10/20, and all gallery scripts are
+scaled to the 5/10/20 preset lattice (plus new archetype 0021: slow arc up to
+90°, east crest and south-east S wave closing left on the x-axis); the save
+card now leads with a "start from a saved curve" dropdown that loads on change
+and a "save as new record" button always creates a fresh uid after the highest
+number, so a loaded curve can be edited into another one. The fit explanation
+and SVG subtitle say crossings are counted readouts, not problems. Twenty-one
+gallery rows re-registered in SQLite.
+**Guard:** `tests/js/turtle.test.ts` checks no flourishes, zero problems on the
+clean example while crossings stay counted, the 5/10/20 example values, lattice
+×5 scaling and the 21-archetype gallery; `app/scripts/check-variety-turtle.mjs`
+checks the tails and problem markers are absent, the example is 5/10/20, saved
+records appear selected in the dropdown, modifying and saving creates a second
+uid, choosing the first in the dropdown reloads its script, and deletes both
+check rows afterwards.

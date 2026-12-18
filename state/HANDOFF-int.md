@@ -5732,3 +5732,41 @@ two `/said/` register failures remain untouched/not ours.
 
 **Next move:** operator reviews `/variety-turtle/` gallery cards and scripts; add
 more archetypes or tweak command syntax from that feedback.
+
+## 2026-12-17 — operator review fixes and 0021 S-wave (2026-12-17)
+
+**Operator asks.** Remove the two serif tails at start/end of the first
+illustration; the things labeled problems in it are not really problems; the
+worked script must use preset lattice values ("arc left to 80° radius 1" should
+be radius 5 and "forward 5 E"); saved curves should sit in a dropdown so another
+can be made by modifying one; and make another typical curve by arcing slowly up
+to 90°, going E, arcing slowly right down to about SE, then arcing left to close
+on the x-axis.
+
+**Landed:**
+- Removed the `flourishes` SVG tails completely (`turtle-lead-in-flourish`,
+  `turtle-end-flourish` gone; footer no longer mentions serifs).
+- `buildCompanions` no longer turns formula-side crossings into problems; it
+  still counts them in `companions.intersections` (readout + SVG subtitle).
+  `result.problems` is empty for the clean example, the `show problems` button
+  is hidden when count is 0, and the SVG subtitle says "crossings are readouts,
+  not problems"; `varietyFitExplanation` says the same.
+- `TURTLE_EXAMPLE_SCRIPT` and `TURTLE_EXAMPLE_SENTENCE` now use `forward 5 E`,
+  `arc left to 80° radius 5`, `curve ... radius 10`, `forward 5`, `curve left to
+  280° radius 20`; every gallery script is emitted on the 5 / 10 / 20 lattice
+  via `scaleTurtleScript(..., 5)`.
+- Added archetype 0021 "Slow rise, E crest and S wave": `forward 5 E`; `arc left
+  to 90° radius 10`; `arc right to 0° radius 10`; `arc right to 315° radius 10`;
+  `arc left to 0° on x-axis`; `end`. Gallery is now 21 cards and 21 registered
+  `TurtleCurve` rows (`study-variety-turtle-0001..0021`).
+- Save card now leads with a "start from a saved curve" dropdown that auto-loads
+  on selection into the editable desk, notes that every save makes a new record,
+  and the button reads "save as new record"; the desk refresh selects the newly
+  saved uid in the dropdown so a loaded curve can be modified into another one.
+- Tests/browser check/spec/PROBLEMS row 5/twin HTML updated; SVG subtitle
+  font shrunk to fit and end label anchors left near the right edge.
+
+**Checks:** `tests/js/turtle.test.ts` 13/13, `app/scripts/check-variety-turtle.mjs`
+ok (no tails, no problem markers, 21 cards, 5/10 lattice example, dropdown save
+copy/new uid/load), page check ok, `register_turtle_gallery.mjs` report 0
+missing/0 changed, `check-db.mjs` ok, `npm --prefix app run check` exit 0.

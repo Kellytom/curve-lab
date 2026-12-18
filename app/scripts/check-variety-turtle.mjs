@@ -1,6 +1,6 @@
 // The variety-turtle page in a real browser: sentence translation, numbered
-// script editing, redraw, show/hide side curves and problems, error display and
-// save/load through the database API.
+// script editing, redraw, show/hide side curves, error display, gallery load and
+// save/load-as-new-dropdown through the database API.
 //
 //   node app/scripts/check-variety-turtle.mjs
 //
@@ -54,8 +54,6 @@ check(
 );
 for (const role of [
   "turtle-x-axis",
-  "turtle-lead-in-flourish",
-  "turtle-end-flourish",
   "turtle-markers",
   "turtle-problems",
   "turtle-variety-fit",
@@ -63,6 +61,11 @@ for (const role of [
 ]) {
   check((await page.locator(`#turtle-figure [data-role="${role}"]`).count()) >= 1, `${role} is drawn`);
 }
+check(
+  (await page.locator('#turtle-figure [data-role="turtle-lead-in-flourish"]').count()) === 0 &&
+    (await page.locator('#turtle-figure [data-role="turtle-end-flourish"]').count()) === 0,
+  "the two serif tails at the beginning and end are gone",
+);
 check(
   ((await page.locator("#turtle-fit-info").textContent()) ?? "").includes("grey fit:"),
   "the grey fit is an actual variety formula with residual",
@@ -94,23 +97,28 @@ const statusText = (await page.locator("#turtle-status").textContent()) ?? "";
 check(/closed on x-axis/.test(statusText), "readout says the example is closed on x-axis");
 check(/internal corners?/.test(statusText), "readout names internal corners");
 const problemCount = await page.locator('#turtle-figure [data-role="turtle-problem"]').count();
-check(problemCount >= 1, `the example reports its geometric problems (${problemCount})`);
+check(problemCount === 0, `the worked example has no problem markers (${problemCount})`);
 check(
-  ((await page.locator("#turtle-toggle-problems").textContent()) ?? "").includes(
-    `show problems (${problemCount})`,
-  ),
-  "the problems button shows the problem count",
+  await page.locator("#turtle-toggle-problems").isHidden(),
+  "the problems button is hidden when there are none",
+);
+check(
+  ((await page.locator("#turtle-readout").textContent()) ?? "").includes("crossing"),
+  "companion crossings are still counted in the readout",
 );
 
-// Archetype gallery: 20 valid cards, each with a method/fit readout; loading one
+// Archetype gallery: 21 valid cards, each with a method/fit readout; loading one
 // loads its numbered script and redraws its branch traces in the main figure.
-check((await page.locator(".turtle-gallery-card").count()) === 20, "the archetype gallery has twenty cards");
 check(
-  (await page.locator(".turtle-gallery-card .turtle-gallery-figure svg").count()) === 20,
+  (await page.locator(".turtle-gallery-card").count()) === 21,
+  "the archetype gallery has twenty-one cards",
+);
+check(
+  (await page.locator(".turtle-gallery-card .turtle-gallery-figure svg").count()) === 21,
   "every gallery card draws its curve",
 );
 check(
-  (await page.locator(".turtle-gallery-card .turtle-gallery-method").count()) === 20 &&
+  (await page.locator(".turtle-gallery-card .turtle-gallery-method").count()) === 21 &&
     (await page.locator(".turtle-gallery-card .turtle-gallery-meta").allTextContents()).every((text) =>
       text.includes("fit"),
     ),
@@ -132,7 +140,7 @@ check(
 );
 await page.click("#turtle-reset");
 await page.waitForFunction(
-  () => document.querySelector("#turtle-script")?.value?.includes("forward 1 E"),
+  () => document.querySelector("#turtle-script")?.value?.includes("forward 5 E"),
   undefined,
   { timeout: 10000 },
 );
@@ -192,25 +200,7 @@ check(
 await page.fill("#turtle-left-width", "0.5");
 await page.locator("#turtle-left-width").press("Tab");
 
-// Show/hide problems
-check(await page.locator("#turtle-problems-panel").isHidden(), "the problems panel starts hidden");
-check(
-  await page
-    .locator('#turtle-figure [data-role="turtle-problems"]')
-    .evaluate((el) => getComputedStyle(el).display === "none"),
-  "problem markers start hidden",
-);
-await page.click("#turtle-toggle-problems");
-check(await page.locator("#turtle-problems-panel").isVisible(), "the problems button shows the panel");
-check(
-  await page
-    .locator('#turtle-figure [data-role="turtle-problems"]')
-    .evaluate((el) => getComputedStyle(el).display !== "none"),
-  "the problems button shows the markers",
-);
-check((await page.locator("#turtle-problems-list li").count()) >= 1, "the problems panel lists the problems");
-await page.click("#turtle-toggle-problems");
-check(await page.locator("#turtle-problems-panel").isHidden(), "the problems panel hides again");
+check(await page.locator("#turtle-problems-panel").isHidden(), "the problems panel stays hidden");
 
 check(
   (await page.locator('#turtle-figure [data-role="turtle-point"]').count()) >= 20,
@@ -227,7 +217,7 @@ check(
 );
 await page.keyboard.press("ArrowRight");
 await page.waitForFunction(
-  () => document.querySelector("#turtle-script")?.value?.split("\n")[1] === "forward 2 E",
+  () => document.querySelector("#turtle-script")?.value?.split("\n")[1] === "forward 6 E",
   undefined,
   { timeout: 10000 },
 );
@@ -287,11 +277,11 @@ check(
 // Sentence translation fills the numbered script deterministically
 await page.fill(
   "#turtle-sentence",
-  "begin/forward 1 unit E, arc up to 80 degrees 1 unit, continue shallow curve left 2 units for s curve, continue 2 units shallow curve right, arc right to 0 degrees 2 units, sharp drop S 1 unit, continue shallow curve to around 280 degrees left 4 units, end with left arc to 0 degrees",
+  "begin/forward 5 units E, arc up to 80 degrees 5 units, continue shallow curve left 10 units for s curve, continue 10 units shallow curve right, arc right to 0 degrees 10 units, sharp drop S 5 units, continue shallow curve to around 280 degrees left 20 units, end with left arc to 0 degrees",
 );
 await page.click("#turtle-translate");
 await page.waitForFunction(
-  () => document.querySelector("#turtle-script")?.value?.includes("arc left to 80° radius 1"),
+  () => document.querySelector("#turtle-script")?.value?.includes("arc left to 80° radius 5"),
   undefined,
   { timeout: 10000 },
 );
@@ -301,8 +291,8 @@ check(
 );
 const translated = await page.inputValue("#turtle-script");
 check(
-  translated.includes("curve left by 15° radius 2"),
-  "the sentence translation uses the resolved 15° shallow default",
+  translated.includes("curve left by 15° radius 10"),
+  "the sentence translation uses the resolved 15° shallow default on the lattice",
 );
 check(
   translated.includes("arc left to 0° on x-axis"),
@@ -311,7 +301,7 @@ check(
 
 // Edit the numbered script and see the path redraw
 const mainBefore = await page.locator('#turtle-figure [data-role="turtle-main-path"]').getAttribute("d");
-const edited = translated.replace("arc left to 80° radius 1", "arc left to 80° radius 5");
+const edited = translated.replace("arc left to 80° radius 5", "arc left to 80° radius 25");
 await page.fill("#turtle-script", edited);
 await page.waitForFunction(
   (old) => document.querySelector('#turtle-figure [data-role="turtle-main-path"]')?.getAttribute("d") !== old,
@@ -329,21 +319,21 @@ check((await page.locator("#turtle-figure svg").count()) === 0, "an invalid scri
 const errorText = (await page.locator("#turtle-errors").textContent()) ?? "";
 check(/line 3/.test(errorText), "the error names line 3");
 
-// Reset restores the example; lattice button scales it
+// Reset restores the 5/10/20 example; lattice button scales it ×5 again
 await page.click("#turtle-reset");
 await page.waitForSelector("#turtle-figure svg", { timeout: 10000 });
 check(
-  (await page.inputValue("#turtle-script")).includes("arc left to 80° radius 1"),
-  "reset restores the example script",
+  (await page.inputValue("#turtle-script")).includes("arc left to 80° radius 5"),
+  "reset restores the 5/10/20 example script",
 );
 await page.click("#turtle-lattice");
 await page.waitForFunction(
-  () => document.querySelector("#turtle-script")?.value?.includes("radius 5"),
+  () => document.querySelector("#turtle-script")?.value?.includes("forward 25 E"),
   undefined,
   { timeout: 10000 },
 );
 check(
-  (await page.inputValue("#turtle-script")).includes("forward 5 E"),
+  (await page.inputValue("#turtle-script")).includes("forward 25 E"),
   "the lattice button scales moves ×5",
 );
 
@@ -383,18 +373,48 @@ if (uid) {
       api?.varietyFit?.maxDropSlope > 20,
     "the saved JSON carries the fitted variety formula and its sharp-drop slope",
   );
-  await page.selectOption("#turtle-saved", uid);
-  await page.fill("#turtle-script", "begin\nend");
-  await page.click("#turtle-load");
+  check(api?.companions?.problems?.length === 0, "the saved JSON carries no problem entries for crossings");
+  check(
+    (await page.locator(`#turtle-saved option[value="${uid}"]`).count()) === 1 &&
+      (await page.inputValue("#turtle-saved")) === uid,
+    "a saved curve is in the dropdown and selected",
+  );
+  // Modify it and save again: the new record gets a new uid and both stay in the dropdown.
+  const copyName = `${recordName} copy`;
+  await page.fill("#turtle-name", copyName);
+  const modifiedScript = "begin\nforward 5 E\narc left to 80° radius 5\narc left to 0° on x-axis\nend";
+  await page.fill("#turtle-script", modifiedScript);
+  await page.click("#turtle-save");
   await page.waitForFunction(
-    (want) => document.querySelector("#turtle-script")?.value?.includes(want),
-    "forward 5 E",
+    (name) => {
+      const text = document.querySelector("#turtle-message")?.textContent ?? "";
+      return text.includes(`saved study-variety-turtle-`) && text.includes(name);
+    },
+    copyName,
     { timeout: 10000 },
   );
-  check(true, "loading a saved record restores its numbered script");
-  await page.evaluate(async (recordUid) => {
-    await fetch(`/api/turtle-curves/?uid=${encodeURIComponent(recordUid)}`, { method: "DELETE" });
-  }, uid);
+  const secondMessage = (await page.locator("#turtle-message").textContent()) ?? "";
+  const secondMatch = /saved (study-variety-turtle-[0-9]+)/.exec(secondMessage);
+  const secondUid = secondMatch?.[1] ?? "";
+  check(Boolean(secondUid) && secondUid !== uid, "modifying a saved curve and saving makes a second record");
+  check(
+    Boolean(secondUid) &&
+      (await page.locator(`#turtle-saved option[value="${uid}"]`).count()) === 1 &&
+      (await page.locator(`#turtle-saved option[value="${secondUid}"]`).count()) === 1,
+    "both saved curves are in the dropdown so either can be modified again",
+  );
+  await page.selectOption("#turtle-saved", uid);
+  await page.waitForFunction(
+    (want) => document.querySelector("#turtle-script")?.value?.includes(want),
+    "forward 25 E",
+    { timeout: 10000 },
+  );
+  check(true, "choosing a saved curve in the dropdown loads its script for editing");
+  for (const recordUid of [uid, secondUid].filter(Boolean)) {
+    await page.evaluate(async (value) => {
+      await fetch(`/api/turtle-curves/?uid=${encodeURIComponent(value)}`, { method: "DELETE" });
+    }, recordUid);
+  }
 }
 
 for (const error of errors) failures.push(error);
@@ -404,5 +424,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  "ok   variety-turtle: rational fractions, whole high-level curve, companion sides show/hide, problems show/hide, sentence translation, line errors, save/load/JSON",
+  "ok   variety-turtle: rational fractions, whole high-level curve, no serif tails, crossings not problems, 5/10 lattice example, 21-card gallery, sentence translation, line errors, saved-curve dropdown/copy/JSON",
 );

@@ -11,7 +11,7 @@
  * x-axis and is checked by tests/js/turtle.test.ts and the browser check.
  */
 
-import { TURTLE_EXAMPLE_SCRIPT, TURTLE_EXAMPLE_SENTENCE } from "./turtle-commands.ts";
+import { TURTLE_EXAMPLE_SCRIPT, TURTLE_EXAMPLE_SENTENCE, scaleTurtleScript } from "./turtle-commands.ts";
 
 export type TurtleGalleryKind = "profile" | "bifurcation" | "catastrophe" | "chaos";
 
@@ -30,7 +30,9 @@ export interface TurtleGalleryExample {
   script: string;
 }
 
-const S = (...lines: string[]): string => lines.join("\n");
+// The compact lines below use the small construction sizes (1/2/4) and are
+// scaled ×5 to the preset 5 / 10 / 20 lattice used by every displayed script.
+const S = (...lines: string[]): string => scaleTurtleScript(lines.join("\n"), 5);
 
 export const TURTLE_GALLERY: TurtleGalleryExample[] = [
   {
@@ -473,6 +475,26 @@ export const TURTLE_GALLERY: TurtleGalleryExample[] = [
       "fork levels 2 angle 30 length 1 ratio 1/2",
       "branch left by 50 radius 2 forward 1",
       "curve right by 15° radius 1",
+      "arc left to 0° on x-axis",
+      "end",
+    ),
+  },
+  {
+    id: "0021",
+    uid: "study-variety-turtle-0021",
+    name: "Slow rise, E crest and S wave",
+    method: "rational elevation profile + S-wave",
+    kind: "profile",
+    caption:
+      "A slow quarter-circle climb to 90°, a right arc that carries the heading east, then a slow right arc down toward south-east and a left closing arc back to the x-axis: the typical S-shaped wave.",
+    sourceSentence:
+      "begin, forward 5 east, arc left to 90 degrees radius 10, arc right to 0 degrees radius 10 going east, arc right to 315 degrees radius 10 toward south-east, then arc left to 0 degrees on the x-axis.",
+    script: S(
+      "begin",
+      "forward 1 E",
+      "arc left to 90° radius 2",
+      "arc right to 0° radius 2",
+      "arc right to 315° radius 2",
       "arc left to 0° on x-axis",
       "end",
     ),

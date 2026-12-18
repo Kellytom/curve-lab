@@ -1104,27 +1104,12 @@ export function buildCompanions(
   for (const warning of fit.warnings) {
     problems.push({ kind: "variety-fit-warning", message: warning });
   }
-  const countPoints = (points: CurvePoint[], kind: string, message: string): number => {
-    for (const point of points) {
-      problems.push({
-        kind,
-        message: `${message} at (${point[0].toFixed(2)}, ${point[1].toFixed(2)})`,
-        point,
-      });
-    }
-    return points.length;
-  };
   const crossMainLeft = pathIntersections(mainPoints, fit.leftPoints);
   const crossMainRight = pathIntersections(mainPoints, fit.rightPoints);
   const crossSides = pathIntersections(fit.leftPoints, fit.rightPoints);
-  let intersections = 0;
-  intersections += countPoints(crossMainLeft, "main-left-crossing", "left companion crosses the main curve");
-  intersections += countPoints(
-    crossMainRight,
-    "main-right-crossing",
-    "right companion crosses the main curve",
-  );
-  intersections += countPoints(crossSides, "left-right-crossing", "left and right companions cross");
+  // Formula sides are not exact offsets: crossings are counted for the
+  // readout but are not faults and do not enter the problems list.
+  const intersections = crossMainLeft.length + crossMainRight.length + crossSides.length;
   return {
     law: "variety-formula",
     familyId: fit.familyId,

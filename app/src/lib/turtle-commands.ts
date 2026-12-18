@@ -577,20 +577,20 @@ export function scaleTurtleScript(script: string, factor: number): string {
     .join("\n");
 }
 
-/** the operator's worked S-curve example, in compact (radius 1/2/4) form */
+/** the operator's worked S-curve example, on the 5 / 10 / 20 preset lattice */
 export const TURTLE_EXAMPLE_SCRIPT = [
   "begin",
-  "forward 1 E",
-  "arc left to 80° radius 1",
-  "curve left by 15° radius 2",
-  "curve right by 15° radius 2",
-  "arc right to 0° radius 2",
+  "forward 5 E",
+  "arc left to 80° radius 5",
+  "curve left by 15° radius 10",
+  "curve right by 15° radius 10",
+  "arc right to 0° radius 10",
   "turn right to S",
-  "forward 1",
-  "curve left to 280° radius 4",
+  "forward 5",
+  "curve left to 280° radius 20",
   "arc left to 0° on x-axis",
   "end",
 ].join("\n");
 
 export const TURTLE_EXAMPLE_SENTENCE =
-  "begin/forward 1 unit E, arc up to 80 degrees 1 unit, continue shallow curve left 2 units for s curve, continue 2 units shallow curve right, arc right to 0 degrees 2 units, sharp drop S 1 unit, continue shallow curve to around 280 degrees left 4 units, end with left arc to 0 degrees";
+  "begin/forward 5 units E, arc up to 80 degrees 5 units, continue shallow curve left 10 units for s curve, continue 10 units shallow curve right, arc right to 0 degrees 10 units, sharp drop S 5 units, continue shallow curve to around 280 degrees left 20 units, end with left arc to 0 degrees";

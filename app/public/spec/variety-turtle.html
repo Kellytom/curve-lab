@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="c8acc143d0155764">
+<meta name="spec-source-hash" content="9f18dcb24608140f">
 <title>SPEC — turtle-authored high-level curves and companion sides</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -42,17 +42,16 @@
 <main id="main">
 <h1 id="spec-turtle-authored-high-level-curves-and-companion-sides">SPEC — turtle-authored high-level curves and companion sides</h1>
 <p><strong>Status, 2026-12-17 — built and live at <code>/variety-turtle/</code>, with the branching
-and chaos moves and the twenty-archetype gallery added.</strong> The page, parser,
+and chaos moves and the twenty-one-archetype gallery added.</strong> The page, parser,
 rational-circle geometry, companion sides, database model/API and checks exist.
 The <code>branch</code>, <code>diverge</code>, <code>fork</code> and <code>spiral</code> moves are documented in §4.8 and
 the gallery in §8.4; <code>scripts/register_turtle_gallery.mjs --write</code> registers the
-twenty gallery records. Geometry uses exact rational fractions from the existing
+twenty-one gallery records. Geometry uses exact rational fractions from the existing
 <code>rationalCircleDirections</code> table, never <code>Math.sin</code>/<code>cos</code>/<code>tan</code>; requested degree
 labels are approximate readouts. All decisions in §11 are confirmed: radius
 presets <code>5, 10, 15, …</code>, translated shallow default <code>15°</code>, <code>gentle</code> keyword from
 the rational <code>7-24-25</code> turn, closing arc <code>on x-axis</code>, corners as internal events,
-fitted-variety-formula companion sides (left/right width variables) with show/hide buttons and a problems panel, and the
-signature/entry-flourish style at the lead-in and end. Database rows are in
+fitted-variety-formula companion sides (left/right width variables) with show/hide side buttons; formula-side crossings are counted readouts rather than problems, and there are no serif tails at the entry or end. Database rows are in
 <code>app/prisma/schema.prisma</code> <code>TurtleCurve</code>, served by <code>/api/turtle-curves/</code>.</p>
 <h2 id="1-purpose-and-the-high-level-curve">1 · Purpose and the high-level curve</h2>
 <p>The operator wants to describe a curve in a sentence or two, then see readable
@@ -144,11 +143,10 @@ computes both lines from the complete high-level curve, not segment by segment:<
 <li><strong><code>none</code></strong> draws the high-level curve alone for debugging.</li>
 </ul>
 <p>Companion curves are checked against the high-level curve and against each
-other for intersections. The build reports the crossing count and points; a
-later control may shrink the width or flag crossings with red markers, exactly
-like the variety outlier page. A failure to avoid crossings is reported, never
-hidden. Every family or companion law must be deterministic and versioned so
-the same record produces the same figure.</p>
+other for intersections. The build counts those crossings for the readout;
+formula sides are not exact offsets, so crossings are not problems and draw no
+red markers. Every family or companion law must be deterministic and versioned
+so the same record produces the same figure.</p>
 <h2 id="3-directions-angles-pose-and-the-radius-vocabulary">3 · Directions, angles, pose and the radius vocabulary</h2>
 <ul>
 <li><strong>Model coordinates:</strong> x right, y up; positive y is up in the model and the
@@ -165,9 +163,9 @@ the same record produces the same figure.</p>
   <code>5, 10, 15, 20, 25, …</code> and NSEW straight moves are generally multiples of <code>5</code>.
   The editor offers those presets and also accepts positive rational values for
   fluid adjustment; a non-preset value is shown as <code>fluid</code> in the readout. The
-  worked example uses small numbers (<code>radius 1</code>, <code>2</code>, <code>4</code>, <code>forward 1</code>) so it
-  can be read on one line; the page’s lattice button applies the preset series
-  (for example ×5) and shows both.</li>
+  worked example uses the preset lattice values directly (<code>forward 5 E</code>, <code>arc
+  left to 80° radius 5</code>, <code>curve ... radius 10</code>, <code>... radius 20</code>); the page’s
+  lattice button can scale the current script ×5 again for a larger sheet.</li>
 <li><strong>Exact turns and rational-circle turns.</strong> <code>0°/90°/180°/270°</code> turns are exact
   cardinal turns. For gentle or shallow exact turns, the module uses rational
   circle directions from Pythagorean triples: a <code>3-4-5</code> turn is <code>36.87°</code>
@@ -203,7 +201,7 @@ the current heading, the turtle turns in place to that heading by the shortest
 signed angle and then moves; the resulting corner is recorded as an internal
 event of the high-level curve. <code>forward 1 S</code> or <code>drop 1 S</code> is a sharp drop from
 east to south; it is still part of the same curve (§2). NSEW lengths are
-generally multiples of 5 except in the compact worked example; fluid rational
+generally multiples of 5, including the worked example; fluid rational
 lengths are accepted.</p>
 <h3 id="43-turn">4.3 <code>turn</code></h3>
 <pre><code class="language-text">turn left|right (to &lt;heading&gt; | by &lt;angle&gt;)
@@ -320,18 +318,18 @@ spiral &lt;left|right&gt; turns &lt;n&gt; radius &lt;r&gt; ratio &lt;s&gt;
   after the spiral rather than another <code>on x-axis</code> arc mid-path.</li>
 </ul>
 <h2 id="5-worked-example">5 · Worked example</h2>
-<p>The operator’s example is the reference script. Small radii are used so the
-lines are compact; the preset lattice scale (×5 → radii 5, 10, 20 and moves 5)
-is one page button.</p>
+<p>The operator’s example is the reference script, written directly on the
+5 / 10 / 20 preset lattice (<code>forward 5 E</code> and radii 5, 10, 20). The page’s
+lattice button scales any current script ×5 again for a larger sheet.</p>
 <pre><code class="language-text">begin
-forward 1 E
-arc left to 80° radius 1
-curve left by 15° radius 2
-curve right by 15° radius 2
-arc right to 0° radius 2
+forward 5 E
+arc left to 80° radius 5
+curve left by 15° radius 10
+curve right by 15° radius 10
+arc right to 0° radius 10
 turn right to S
-forward 1
-curve left to 280° radius 4
+forward 5
+curve left to 280° radius 20
 arc left to 0° on x-axis
 end
 </code></pre>
@@ -352,27 +350,27 @@ end
 </tr>
 <tr>
 <td>2</td>
-<td><code>forward 1 E</code></td>
+<td><code>forward 5 E</code></td>
 <td>flat entry along the x-axis (is this a lead-in or part of the curve? see §11)</td>
 </tr>
 <tr>
 <td>3</td>
-<td><code>arc left to 80° radius 1</code></td>
+<td><code>arc left to 80° radius 5</code></td>
 <td>rise; heading 0° → 80°</td>
 </tr>
 <tr>
 <td>4</td>
-<td><code>curve left by 15° radius 2</code></td>
+<td><code>curve left by 15° radius 10</code></td>
 <td>S-curve first arm; heading 80° → 95°</td>
 </tr>
 <tr>
 <td>5</td>
-<td><code>curve right by 15° radius 2</code></td>
+<td><code>curve right by 15° radius 10</code></td>
 <td>S-curve second arm; heading 95° → 80°</td>
 </tr>
 <tr>
 <td>6</td>
-<td><code>arc right to 0° radius 2</code></td>
+<td><code>arc right to 0° radius 10</code></td>
 <td>crest and fall; heading 80° → 0°</td>
 </tr>
 <tr>
@@ -382,12 +380,12 @@ end
 </tr>
 <tr>
 <td>8</td>
-<td><code>forward 1</code></td>
+<td><code>forward 5</code></td>
 <td>vertical drop; heading 270°</td>
 </tr>
 <tr>
 <td>9</td>
-<td><code>curve left to 280° radius 4</code></td>
+<td><code>curve left to 280° radius 20</code></td>
 <td>gentle recovery; heading 270° → 280°</td>
 </tr>
 <tr>
@@ -449,8 +447,8 @@ draws nothing. Refused at minimum:</p>
   <code>25</code> for <code>7-24-25</code> give integer radial steps (<code>integer</code> tier). Other exact
   fractions are labelled <code>rational</code>.</li>
 <li>Radius steps <code>5, 10, 15, …</code> are the preset vocabulary; NSEW lengths are
-  generally multiples of 5. The worked example uses compact <code>1, 2, 4</code> and the
-  page's <code>apply lattice ×5</code> button scales moves and radii by 5.</li>
+  generally multiples of 5. The worked example uses <code>5, 10, 20</code> directly; the
+  page's <code>apply lattice ×5</code> button scales moves and radii by 5 again.</li>
 <li>The page readout labels <code>integer</code> or <code>exact rational fractions</code>, and says
   <code>degree labels approximate</code> when a requested degree was resolved through the
   rational table.</li>
@@ -462,9 +460,9 @@ draws nothing. Refused at minimum:</p>
 are available as JSON through <code>GET/POST/DELETE /api/turtle-curves/</code>. The
 <code>TurtleCurve</code> model is in <code>app/prisma/schema.prisma</code> and pushed to SQLite. The
 build also exposes <code>data-role</code> groups in the SVG for main curve, companion
-sides, x-axis, start/end markers, lead-in/end flourishes and problem markers; the
-page's <code>show side curves</code> / <code>show problems</code> buttons toggle the side and problem
-groups without rebuilding the script.</p>
+sides, x-axis, start/end markers and (only when a real warning exists) problem
+markers; the page's <code>show side curves</code> button toggles the side group without
+rebuilding the script, and the problems button is hidden when there are none.</p>
 <pre><code class="language-prisma">model TurtleCurve {
   uid             String   @id
   name            String
@@ -485,8 +483,8 @@ follow-up step, while the database rows and API JSON are live now.</p>
   &quot;format&quot;: &quot;curve-lab.turtle-curve/1&quot;,
   &quot;uid&quot;: &quot;study-variety-turtle-0001&quot;,
   &quot;name&quot;: &quot;S-curve with drop and recovery&quot;,
-  &quot;sourceSentence&quot;: &quot;begin/forward 1 unit E, arc up to 80 degrees ...&quot;,
-  &quot;script&quot;: &quot;begin\nforward 1 E\n...&quot;,
+  &quot;sourceSentence&quot;: &quot;begin/forward 5 units E, arc up to 80 degrees ...&quot;,
+  &quot;script&quot;: &quot;begin\nforward 5 E\n...&quot;,
   &quot;lines&quot;: [
     {
       &quot;line&quot;: 1,
@@ -598,10 +596,13 @@ fits the sharp-drop <strong>catastrophe-cliff</strong> family (smoothstep rise +
 tangent rational quadratic fall) with parameters <code>u₁ = u₂ = 0.65, peak = 1,
 trough = 0</code>, residual 0.0996 and <code>maxDropSlope</code> 105.8.</p>
 <h3 id="84-archetype-gallery-built-2026-12-17">8.4 · Archetype gallery (built 2026-12-17)</h3>
-<p><code>app/src/lib/turtle-gallery.ts</code> defines <strong>twenty</strong> archetypal scripts
-(<code>study-variety-turtle-0001</code> … <code>0020</code>), each with a name, the variety method it
+<p><code>app/src/lib/turtle-gallery.ts</code> defines <strong>twenty-one</strong> archetypal scripts
+(<code>study-variety-turtle-0001</code> … <code>0021</code>), each with a name, the variety method it
 consults, a kind, a caption, a source sentence and a full numbered script. The
-first is the worked S-curve record <code>study-variety-turtle-0001</code> unchanged. The
+first is the worked S-curve record <code>study-variety-turtle-0001</code> on the 5 / 10 / 20
+lattice; the twenty-first is the slow 90° rise, E crest and south-east S wave
+(<code>study-variety-turtle-0021</code>). All gallery scripts are displayed on the
+5 / 10 / 20 preset lattice. The
 methods covered are the rational elevation profile + arc weave, logistic
 bifurcation tree, logistic single-orbit sweep, cusp pitchfork slice, A2/A3/A4
 catastrophe surfaces and cascade, cusp manifold, bimodal crisis map, rational
@@ -616,10 +617,12 @@ residual, branch count, and a <strong>load script</strong> button. The button pu
 script, name and source sentence into the main desk and redraws the editor,
 including branch paths (<code>data-role="turtle-branch-path"</code>). The page carries no
 gallery logic beyond rendering the data through <code>buildTurtle</code>/<code>turtleSvg</code>.</p>
-<p><code>scripts/register_turtle_gallery.mjs</code> registers the same twenty scripts as
-<code>TurtleCurve</code> rows (<code>study-variety-turtle-0001</code> … <code>0020</code>) so the saved-record
+<p><code>scripts/register_turtle_gallery.mjs</code> registers the same twenty-one scripts as
+<code>TurtleCurve</code> rows (<code>study-variety-turtle-0001</code> … <code>0021</code>) so the saved-curve
 dropdown and <code>/api/turtle-curves/</code> carry them too; rerun it with <code>--write</code>
-after editing the gallery data. The records are loose like the first one, with
+after editing the gallery data. Choosing a saved curve in the dropdown loads
+it into the desk; saving always creates a new <code>study-variety-turtle-*</code> record
+after the highest number, so a loaded curve can be modified into another one. The records are loose like the first one, with
 no Curve foreign key.</p>
 <h2 id="9-proposed-modules-and-coupling">9 · Proposed modules and coupling</h2>
 <table>
@@ -659,12 +662,12 @@ no Curve foreign key.</p>
 <tr>
 <td>archetype gallery</td>
 <td><code>app/src/lib/turtle-gallery.ts</code></td>
-<td>twenty named method-inspired scripts (0001 … 0020), captions and source sentences</td>
+<td>twenty-one named method-inspired scripts (0001 … 0021), captions and source sentences</td>
 </tr>
 <tr>
 <td>gallery registration</td>
 <td><code>scripts/register_turtle_gallery.mjs</code></td>
-<td>writes the twenty gallery TurtleCurve rows and their payloads</td>
+<td>writes the twenty-one gallery TurtleCurve rows and their payloads</td>
 </tr>
 <tr>
 <td>companions</td>
@@ -777,8 +780,10 @@ then the registry is unchanged and the route is not built.</p>
 <ol>
 <li><strong>Route/page name:</strong> <code>/variety-turtle/</code>.</li>
 <li><strong>Radius preset series and scale:</strong> <code>5, 10, 15, 20, 25, …</code> for radii and
-   NSEW moves; compact example 1/2/4 is shown with an <code>apply lattice ×5</code> button;
-   rational fluid values are allowed.</li>
+   NSEW moves; the worked example and gallery scripts are written directly on
+   the 5 / 10 / 20 preset lattice (<code>forward 5 E</code>, <code>arc ... radius 5</code>), while the
+   <code>apply lattice ×5</code> button can scale a script again; rational fluid values are
+   allowed.</li>
 <li><strong>Radius vs arc length:</strong> radius is the input; arc length is a readout.</li>
 <li><strong>Rational-circle turn table:</strong> cardinal turns and exact rational-circle
    <code>3-4-5</code> / <code>7-24-25</code> turns; no sin/cos anywhere in the geometry.</li>
@@ -791,8 +796,8 @@ then the registry is unchanged and the route is not built.</p>
    the same high-level curve; the worked example's <code>turn right to S</code> is line 7.</li>
 <li><strong>Companion law:</strong> <code>variety-formula</code> over the whole path; grey fitted formula
    behind the main curve, sides from the same formula varied by separate
-   <code>leftWidth</code> and <code>rightWidth</code> (default 0.5 each); crossings reported as
-   problems and never hidden (the page has show/hide controls).</li>
+   <code>leftWidth</code> and <code>rightWidth</code> (default 0.5 each); crossings are counted in
+   the readout and are not problems (no red markers).</li>
 <li><strong>High-level families:</strong> <code>free-turtle</code> is the first family label; the
    <code>family</code> slot is ready for <code>catastrophic</code> and others.</li>
 <li><strong>Sentence translator and stored script:</strong> original sentence provenance,
@@ -800,12 +805,13 @@ then the registry is unchanged and the route is not built.</p>
     replace the script line and re-render.</li>
 <li><strong>Database/export scope:</strong> <code>TurtleCurve</code> Prisma model and <code>/api/turtle-curves/</code>
     JSON record; uid namespace <code>study-variety-turtle-*</code> when no uid is supplied.</li>
-<li><strong>Worked-example lead-in:</strong> <code>forward 1 E</code> is kept in the high-level curve
-    as the flat entry along the x-axis; entry and end are drawn with serif /
-    handwriting-like flourishes.</li>
-<li><strong>Show/hide controls:</strong> <code>hide side curves</code> / <code>show side curves</code> and
-    <code>show problems (N)</code> / <code>hide problems (N)</code> buttons; problem markers and the
-    problems panel start hidden and the side curves start visible.</li>
+<li><strong>Worked-example lead-in:</strong> <code>forward 5 E</code> is kept in the high-level curve
+    as the flat entry along the x-axis; the two serif-like tails at the entry
+    and end were removed (operator, 2026-12-17).</li>
+<li><strong>Show/hide controls and saved curves:</strong> <code>hide side curves</code> / <code>show side
+    curves</code>; the problems button/panel appear only when there is a real
+    warning. A saved curve appears in the saved-curve dropdown and loads on
+    selection so it can be modified and saved as a new record.</li>
 </ol>
 <p class="note">Generated from <code>state/SPEC-variety-turtle-int.md</code> by <code>scripts/spec_page.py</code>. Edit the markdown, not this page.</p>
 </main>

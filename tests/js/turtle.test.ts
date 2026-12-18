@@ -66,12 +66,16 @@ test("the example sentence translates deterministically to the numbered example 
   assert.equal(first.lines.length, 11);
 });
 
-test("the lattice button scales moves and radii by 5 without changing headings", () => {
+test("the worked example uses the 5 / 10 / 20 preset lattice and scales ×5 without changing headings", () => {
+  assert.match(TURTLE_EXAMPLE_SCRIPT, /^forward 5 E$/m);
+  assert.match(TURTLE_EXAMPLE_SCRIPT, /^arc left to 80° radius 5$/m);
+  assert.match(TURTLE_EXAMPLE_SCRIPT, /^curve left by 15° radius 10$/m);
+  assert.match(TURTLE_EXAMPLE_SCRIPT, /^forward 5$/m);
   const scaled = scaleTurtleScript(TURTLE_EXAMPLE_SCRIPT, 5);
-  assert.match(scaled, /^forward 5 E$/m);
-  assert.match(scaled, /^arc left to 80° radius 5$/m);
-  assert.match(scaled, /^curve left by 15° radius 10$/m);
-  assert.match(scaled, /^forward 5$/m);
+  assert.match(scaled, /^forward 25 E$/m);
+  assert.match(scaled, /^arc left to 80° radius 25$/m);
+  assert.match(scaled, /^curve left by 15° radius 50$/m);
+  assert.match(scaled, /^forward 25$/m);
   assert.match(scaled, /^end$/m);
 });
 
@@ -108,7 +112,8 @@ test("the worked example is one high-level curve with internal corners and close
   assert.notDeepEqual(result.companions.leftParams, result.varietyFit?.params);
   assert.notDeepEqual(result.companions.rightParams, result.varietyFit?.params);
   assert.ok(result.varietyFit!.greyPoints.length > 2);
-  assert.ok(result.companions.intersections >= 1, "crossings are reported, not hidden");
+  assert.equal(result.problems.length, 0, "formula-side crossings are readouts, not problems");
+  assert.ok(result.companions.intersections >= 1, "crossings are counted, not hidden");
 });
 
 test("branch, diverge and fork add deterministic side traces without moving the main turtle", () => {
@@ -189,11 +194,14 @@ test("branch, diverge and fork add deterministic side traces without moving the 
   );
 });
 
-test("the gallery has twenty valid archetypes covering the variety methods and new moves", () => {
-  assert.equal(TURTLE_GALLERY.length, 20);
-  assert.equal(new Set(TURTLE_GALLERY.map((example) => example.uid)).size, 20);
+test("the gallery has twenty-one valid archetypes covering the variety methods and new moves", () => {
+  assert.equal(TURTLE_GALLERY.length, 21);
+  assert.equal(new Set(TURTLE_GALLERY.map((example) => example.uid)).size, 21);
   assert.equal(TURTLE_GALLERY[0].uid, "study-variety-turtle-0001");
   assert.equal(TURTLE_GALLERY[0].script, TURTLE_EXAMPLE_SCRIPT);
+  assert.equal(TURTLE_GALLERY[20].uid, "study-variety-turtle-0021");
+  assert.match(TURTLE_GALLERY[20].script, /arc left to 90° radius 10/);
+  assert.match(TURTLE_GALLERY[20].script, /arc right to 315° radius 10/);
   assert.ok(new Set(TURTLE_GALLERY.map((example) => example.method)).size >= 8);
   const commandKinds = new Set<string>();
   let examplesWithBranches = 0;
@@ -468,10 +476,10 @@ test("turtle points are selectable and edits rewrite the numbered script", () =>
   assert.equal(points.length, result.curve.primitives.length * 4);
 
   const linePoint = points.find((point) => point.line === 2 && point.role === "end");
-  assert.ok(linePoint, "the forward 1 E endpoint is selectable");
+  assert.ok(linePoint, "the forward 5 E endpoint is selectable");
   const moved = moveTurtleEditPoint(TURTLE_EXAMPLE_SCRIPT, linePoint.id, 1, 0);
   assert.equal(moved.ok, true, moved.message);
-  assert.equal(moved.script.split("\n")[1], "forward 2 E");
+  assert.equal(moved.script.split("\n")[1], "forward 6 E");
   assert.equal(buildTurtle(moved.script).ok, true);
 
   const arcPoint = points.find((point) => point.line === 4 && point.fraction === 0.5);
@@ -484,7 +492,7 @@ test("turtle points are selectable and edits rewrite the numbered script", () =>
   assert.match(radius.script.split("\n")[3], /curve left to .* radius 5/);
   const heading = setTurtlePointHeading(TURTLE_EXAMPLE_SCRIPT, arcPoint.id, 90);
   assert.equal(heading.ok, true, heading.message);
-  assert.match(heading.script.split("\n")[3], /to (90°|N) radius 2/);
+  assert.match(heading.script.split("\n")[3], /to (90°|N) radius 10/);
   const flipped = setTurtlePointSide(TURTLE_EXAMPLE_SCRIPT, arcPoint.id, "right");
   assert.equal(flipped.ok, true, flipped.message);
   assert.match(flipped.script.split("\n")[3], /curve right to/);
@@ -509,10 +517,10 @@ test("the SVG and JSON record expose the high-level curve, companion controls ho
   assert.match(svg, /data-role="turtle-variety-fit"/);
   assert.match(svg, /data-role="turtle-variety-fit-path"/);
   assert.match(svg, /data-role="turtle-x-axis"/);
-  assert.match(svg, /data-role="turtle-lead-in-flourish"/);
-  assert.match(svg, /data-role="turtle-end-flourish"/);
-  assert.match(svg, /data-role="turtle-problems"/);
-  assert.match(svg, /data-role="turtle-problem"/);
+  assert.ok(!/data-role="turtle-lead-in-flourish"/.test(svg), "no entry serif tail");
+  assert.ok(!/data-role="turtle-end-flourish"/.test(svg), "no exit serif tail");
+  assert.ok(!/data-role="turtle-problem"/.test(svg), "the clean example has no problem markers");
+  assert.equal(result.problems.length, 0, "the clean example has no problems");
   assert.match(svg, /data-role="turtle-edit-points"/);
   assert.match(svg, /data-role="turtle-point"/);
 

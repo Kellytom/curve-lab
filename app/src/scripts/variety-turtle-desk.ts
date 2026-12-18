@@ -68,11 +68,12 @@ function applyVisibility(): void {
   const problemsButton = $<HTMLButtonElement>("turtle-toggle-problems");
   const problemsCount = state.result?.problems.length ?? 0;
   if (problemsButton) {
+    problemsButton.hidden = problemsCount === 0;
     problemsButton.textContent = `${state.problemsVisible ? "hide" : "show"} problems (${problemsCount})`;
     problemsButton.setAttribute("aria-pressed", state.problemsVisible ? "true" : "false");
   }
   const panel = $("turtle-problems-panel");
-  if (panel) panel.hidden = !state.problemsVisible;
+  if (panel) panel.hidden = problemsCount === 0 || !state.problemsVisible;
 }
 
 function readoutMarkup(result: TurtleBuildResult): string {
@@ -188,7 +189,7 @@ function render(): void {
       const cornerText = result.curve?.corners.length
         ? `${result.curve.corners.length} internal corner${result.curve.corners.length === 1 ? "" : "s"}`
         : "no internal corners";
-      status.textContent = `closed on x-axis · ${result.curve?.primitives.length ?? 0} primitives · ${cornerText} · ${result.curve?.tier ?? "rational"} · ${result.problems.length} problem${result.problems.length === 1 ? "" : "s"}`;
+      status.textContent = `closed on x-axis · ${result.curve?.primitives.length ?? 0} primitives · ${cornerText} · ${result.curve?.tier ?? "rational"}${result.problems.length ? ` · ${result.problems.length} problem${result.problems.length === 1 ? "" : "s"}` : ""}`;
     }
     if (errors) {
       errors.hidden = true;
@@ -381,7 +382,7 @@ function setMessage(text: string): void {
   if (element) element.textContent = text;
 }
 
-async function refreshSaved(): Promise<void> {
+async function refreshSaved(selectedUid = ""): Promise<void> {
   try {
     const response = await fetch("/api/turtle-curves/", { headers: { accept: "application/json" } });
     const data = (await response.json()) as { rows?: Array<Record<string, unknown>> };
@@ -389,16 +390,57 @@ async function refreshSaved(): Promise<void> {
     const select = $<HTMLSelectElement>("turtle-saved");
     if (select) {
       select.innerHTML = [
-        `<option value="">new record</option>`,
+        `<option value="">choose a saved curve…</option>`,
         ...state.savedRows.map(
           (row) =>
             `<option value="${escapeHtml(String(row.uid ?? ""))}">${escapeHtml(String(row.name ?? ""))} · ${escapeHtml(String(row.uid ?? ""))}</option>`,
         ),
       ].join("");
+      if (selectedUid && state.savedRows.some((row) => String(row.uid ?? "") === selectedUid)) {
+        select.value = selectedUid;
+      }
     }
   } catch {
     setMessage("could not read saved turtle records");
   }
+}
+
+function applySavedRow(row: Record<string, unknown>): void {
+  const name = $<HTMLInputElement>("turtle-name");
+  if (name) name.value = String(row.name ?? "");
+  const savedCompanions = row.companions as { leftWidth?: number; rightWidth?: number } | null;
+  const leftInput = $<HTMLInputElement>("turtle-left-width");
+  const rightInput = $<HTMLInputElement>("turtle-right-width");
+  if (leftInput) leftInput.value = String(Number(savedCompanions?.leftWidth ?? 0.5));
+  if (rightInput) rightInput.value = String(Number(savedCompanions?.rightWidth ?? 0.5));
+  const sentence = $<HTMLTextAreaElement>("turtle-sentence");
+  state.sourceSentence = String(row.sourceSentence ?? "");
+  if (sentence) sentence.value = state.sourceSentence;
+  setScript(String(row.script ?? ""));
+}
+
+async function loadSavedUid(uid: string, auto = false): Promise<void> {
+  if (!uid) {
+    setMessage("choose a saved record to load");
+    return;
+  }
+  let row = state.savedRows.find((item) => String(item.uid) === uid);
+  if (!row) {
+    await refreshSaved(uid);
+    row = state.savedRows.find((item) => String(item.uid) === uid);
+  }
+  if (!row) {
+    setMessage(`record ${uid} not found`);
+    return;
+  }
+  applySavedRow(row);
+  const select = $<HTMLSelectElement>("turtle-saved");
+  if (select) select.value = uid;
+  setMessage(
+    auto
+      ? `loaded ${uid} from the dropdown — edit it and save to make another curve`
+      : `loaded ${uid} — edit it and save as a new record`,
+  );
 }
 
 function scriptListeners(): void {
@@ -548,38 +590,21 @@ function scriptListeners(): void {
         setMessage(`save refused: ${data.error ?? "invalid script"}`);
         return;
       }
-      setMessage(`saved ${data.uid} ${name}`);
-      await refreshSaved();
-      const select = $<HTMLSelectElement>("turtle-saved");
-      if (select && data.uid) select.value = data.uid;
+      await refreshSaved(data.uid ?? "");
+      setMessage(
+        `saved ${data.uid} ${name} — it is in the saved-curves dropdown; edit it and save again to make another`,
+      );
     } catch {
       setMessage("save failed: server did not answer");
     }
   });
+  $("turtle-saved")?.addEventListener("change", () => {
+    const uid = $<HTMLSelectElement>("turtle-saved")?.value ?? "";
+    if (uid) void loadSavedUid(uid, true);
+  });
   $("turtle-load")?.addEventListener("click", async () => {
     const uid = $<HTMLSelectElement>("turtle-saved")?.value ?? "";
-    if (!uid) {
-      setMessage("choose a saved record to load");
-      return;
-    }
-    await refreshSaved();
-    const row = state.savedRows.find((item) => String(item.uid) === uid);
-    if (!row) {
-      setMessage(`record ${uid} not found`);
-      return;
-    }
-    const name = $<HTMLInputElement>("turtle-name");
-    if (name) name.value = String(row.name ?? "");
-    const savedCompanions = row.companions as { leftWidth?: number; rightWidth?: number } | null;
-    const leftInput = $<HTMLInputElement>("turtle-left-width");
-    const rightInput = $<HTMLInputElement>("turtle-right-width");
-    if (leftInput) leftInput.value = String(Number(savedCompanions?.leftWidth ?? 0.5));
-    if (rightInput) rightInput.value = String(Number(savedCompanions?.rightWidth ?? 0.5));
-    const sentence = $<HTMLTextAreaElement>("turtle-sentence");
-    state.sourceSentence = String(row.sourceSentence ?? "");
-    if (sentence) sentence.value = state.sourceSentence;
-    setScript(String(row.script ?? ""));
-    setMessage(`loaded ${uid}`);
+    await loadSavedUid(uid, false);
   });
 }
 

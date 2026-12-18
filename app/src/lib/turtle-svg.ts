@@ -1,6 +1,6 @@
 /**
  * app/src/lib/turtle-svg.ts — SVG writer for the turtle high-level curve,
- * companion sides, x-axis datum, lead-in/end flourishes and problem markers.
+ * companion sides, x-axis datum and (only when present) problem markers.
  */
 
 import { num, type Qa } from "./exact-rational.ts";
@@ -125,32 +125,6 @@ function mappedBranchPath(primitives: TurtlePrimitive[], m: Mapping): string {
   return d.trim();
 }
 
-function flourishes(curve: HighLevelCurve, m: Mapping): string {
-  const start = { x: m.px(0), y: m.py(0) };
-  const end = { x: m.px(num(curve.end.x)), y: m.py(num(curve.end.y)) };
-  const dirScreen = (dir: { x: Qa; y: Qa }) => {
-    const hx = num(dir.x);
-    const hy = -num(dir.y);
-    return { hx, hy, px: -hy, py: hx };
-  };
-  const sDir = dirScreen(curve.start.dir);
-  const eDir = dirScreen(curve.end.dir);
-  const lead = [
-    `M${fmt(start.x - sDir.hx * 24 + sDir.px * 4)} ${fmt(start.y - sDir.hy * 24 + sDir.py * 4)}`,
-    `C${fmt(start.x - sDir.hx * 20 + sDir.px * 11)} ${fmt(start.y - sDir.hy * 20 + sDir.py * 11)}`,
-    `${fmt(start.x - sDir.hx * 6 - sDir.px * 1)} ${fmt(start.y - sDir.hy * 6 - sDir.py * 1)}`,
-    `${fmt(start.x)} ${fmt(start.y)}`,
-  ].join(" ");
-  const exit = [
-    `M${fmt(end.x)} ${fmt(end.y)}`,
-    `C${fmt(end.x + eDir.hx * 6 - eDir.px * 1)} ${fmt(end.y + eDir.hy * 6 - eDir.py * 1)}`,
-    `${fmt(end.x + eDir.hx * 20 + eDir.px * 11)} ${fmt(end.y + eDir.hy * 20 + eDir.py * 11)}`,
-    `${fmt(end.x + eDir.hx * 24 + eDir.px * 4)} ${fmt(end.y + eDir.hy * 24 + eDir.py * 4)}`,
-  ].join(" ");
-  return `<g data-role="turtle-lead-in-flourish" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"><path d="${lead}"/></g>
-  <g data-role="turtle-end-flourish" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"><path d="${exit}"/></g>`;
-}
-
 export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions = {}): string {
   if (!result.ok || !result.curve || !result.companions) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Turtle script errors"><rect width="${W}" height="${H}" fill="#ffffff"/><text x="64" y="60" font-family="Georgia, serif" font-size="18" fill="${INK}">Turtle script has errors</text></svg>`;
@@ -225,7 +199,7 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${title}" data-role="turtle-figure">
   <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
   <text x="64" y="26" font-family="Georgia, serif" font-size="17" font-weight="600" fill="${INK}">Fig. T1 · ${title}</text>
-  <text x="64" y="43" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#555555">${tierText} · grey fit: ${fit ? `${fit.familyId} (residual ${fit.residual.toFixed(3)})` : "none"} · side widths L ${fmt(companions.leftWidth)} / R ${fmt(companions.rightWidth)} · ${result.problems.length} problem${result.problems.length === 1 ? "" : "s"}</text>
+  <text x="64" y="43" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#555555">${tierText} · degrees approximate · grey fit: ${fit ? `${fit.familyId} (residual ${fit.residual.toFixed(3)})` : "none"} · sides L ${fmt(companions.leftWidth)} / R ${fmt(companions.rightWidth)} · crossings ${companions.intersections}${result.problems.length ? ` · ${result.problems.length} problem${result.problems.length === 1 ? "" : "s"}` : ""}</text>
   <line x1="${fmt(xStart)}" y1="${fmt(xAxisY)}" x2="${fmt(xEnd)}" y2="${fmt(xAxisY)}" stroke="${AXIS}" stroke-width="1" stroke-dasharray="5 4" data-role="turtle-x-axis"/>
   <text x="${fmt(xEnd)}" y="${fmt(xAxisY - 8)}" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="${AXIS}">x-axis baseline (y = 0)</text>
   <line x1="${fmt(origin.x)}" y1="${fmt(m.py(Math.max(...points.map((p) => p[1])) + 0.5))}" x2="${fmt(origin.x)}" y2="${fmt(m.py(Math.min(...points.map((p) => p[1])) - 0.5))}" stroke="${AXIS}" stroke-width="0.7" opacity="0.5" data-role="turtle-y-axis"/>
@@ -238,12 +212,11 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
     <path d="${mainPath}" data-role="turtle-main-path"/>
     ${branchPath ? `<path d="${branchPath}" data-role="turtle-branch-path"/>` : ""}
   </g>
-  ${flourishes(curve, m)}
   <g data-role="turtle-markers">
     <circle cx="${fmt(origin.x)}" cy="${fmt(origin.y)}" r="4.2" fill="${INK}"/>
     <text x="${fmt(origin.x - 10)}" y="${fmt(origin.y + 17)}" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${INK}">start (0, 0) heading E 0°</text>
     <circle cx="${fmt(endPt.x)}" cy="${fmt(endPt.y)}" r="4.2" fill="#ffffff" stroke="${INK}" stroke-width="1.8"/>
-    <text x="${fmt(endPt.x + 10)}" y="${fmt(endPt.y + 17)}" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${INK}">end (${num(curve.end.x).toFixed(3)}, ${num(curve.end.y).toFixed(3)}) heading E 0°</text>
+    <text x="${fmt(endPt.x > W - 300 ? endPt.x - 10 : endPt.x + 10)}" y="${fmt(endPt.y + 17)}"${endPt.x > W - 300 ? ' text-anchor="end"' : ""} font-family="ui-monospace, Menlo, monospace" font-size="11" fill="${INK}">end (${num(curve.end.x).toFixed(3)}, ${num(curve.end.y).toFixed(3)}) heading E 0°</text>
     ${cornerMarkup}
   </g>
   <g data-role="turtle-edit-points">
@@ -252,6 +225,6 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
   <g data-role="turtle-problems" fill="${FLAG}">
     ${problemMarkup}
   </g>
-  <text x="64" y="${H - 20}" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#555555">main 2 pt · formula sides 1 pt · grey = rough variety fit · same curve across corners · serif/handwriting ends</text>
+  <text x="64" y="${H - 20}" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#555555">main 2 pt · formula sides 1 pt · grey = rough variety fit · crossings are readouts, not problems</text>
 </svg>`;
 }

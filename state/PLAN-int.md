@@ -1,3 +1,16 @@
+## 2026-12-17 — turtle review fixes and 0021 S-wave (landed with this change)
+
+Operator review: remove the entry/end serif tails; crossings are not problems; example script uses
+`forward 5 E` and radii 5/10/20; saved curves in a dropdown to copy/modify; plus a new typical curve
+(slow arc up to 90°, E crest, slow right arc to SE, left arc closing on x-axis). Landed: flourishes
+removed, crossings counted not listed as problems, hidden problems button at zero, example and
+gallery on 5/10/20 lattice, 21st archetype `study-variety-turtle-0021`, saved-curve dropdown
+auto-load and save-as-new uid flow, spec/PROBLEMS/twin/checks updated. Next: operator reviews 0021.
+
+Proves: `node --test tests/js/turtle.test.ts` 13/13; `node app/scripts/check-variety-turtle.mjs`
+ok; `node app/scripts/check-pages.mjs /variety-turtle/ /variety-curves/` ok; `node
+scripts/register_turtle_gallery.mjs` 0 missing; `npm --prefix app run check` exit 0.
+
 ## 2026-12-17 — turtle branch/diverge/fork/spiral moves and twenty-archetype gallery (landed `70339524`)
 
 Operator: "add the turtle commands fork, branch, diverge, whatever will be needed for true chaotic and
