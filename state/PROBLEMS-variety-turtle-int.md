@@ -50,3 +50,23 @@ explanation + both side formulas, updated on every redraw and saved in JSON.
 and `maxDropSlope > 20`; `app/scripts/check-variety-turtle.mjs` checks the
 formula/explanation section sits below the figure, updates when a width changes,
 and the saved JSON carries `maxDropSlope`.
+
+## 4 — Branch traces and branch edit points (2026-12-17, fixed during gallery build)
+
+**Seen:** adding `branch`, `diverge`, `fork` and `spiral` exposed two side effects
+during the build. First, putting side primitives into the same SVG path as the
+main trace joined fork points to the next main primitive with stray straight
+lines; second, the selectable-point editor would rewrite a branch primitive line
+as `forward …`, corrupting the `branch`/`diverge`/`fork` command that owns it.
+The lattice-button script scaler also did not yet scale `fork` lengths.
+**Fix:** side primitives carry a `branch` id and render as separate `M…`
+subpaths in `data-role="turtle-branch-path"` inside the single 2 pt main group;
+`turtleSamplePoints`, `turtleCurvePieces`, the solver fit and companions use
+main primitives only (falling back to all primitives if a script has no main
+move). Branch points stay visible but are marked non-movable with a reason;
+`scaleTurtleScript` scales branch `forward`, branch/spiral `radius` and fork
+`length` while leaving angle/ratio alone. **Guard:** `tests/js/turtle.test.ts`
+checks main primitive count is unchanged by branching, branch paths exist,
+branch points are non-movable, spiral makes four quarter arcs and scaling works;
+`app/scripts/check-variety-turtle.mjs` loads fork archetype 0007, sees its
+branch path, then resets to the branch-free example.

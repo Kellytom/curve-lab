@@ -16,6 +16,7 @@ import {
   type TurtleBuildResult,
 } from "../lib/turtle-path.ts";
 import { turtleSvg } from "../lib/turtle-svg.ts";
+import { TURTLE_GALLERY } from "../lib/turtle-gallery.ts";
 import { varietyFitExplanation, varietyParamSummary } from "../lib/variety-solver.ts";
 import { qLabel } from "../lib/exact-rational.ts";
 import {
@@ -88,6 +89,8 @@ function readoutMarkup(result: TurtleBuildResult): string {
   const analysisText = analysis
     ? `<p><strong>curve analysis:</strong> ${analysis.method} · length ${analysis.length.toFixed(3)} · chord ${analysis.chord.toFixed(3)} · bend ${analysis.bend.toFixed(3)} · area ${analysis.area.toFixed(3)} · self-crossings ${analysis.selfIntersections} (${analysis.meetingPoints} place${analysis.meetingPoints === 1 ? "" : "s"}) · total turn ${analysis.totalTurningDeg.toFixed(1)}° · corners ${analysis.corners} · curvature max ${analysis.curvatureMax === null ? "cusp" : analysis.curvatureMax.toFixed(3)} / median ${analysis.curvatureMedian.toFixed(3)} · bbox ${analysis.bounds.width.toFixed(2)} × ${analysis.bounds.height.toFixed(2)}</p>`
     : "";
+  const branchCount = curve.primitives.filter((p) => p.branch).length;
+  const branchText = branchCount ? ` · ${branchCount} branch primitives` : "";
   const cornerText = curve.corners.length
     ? curve.corners
         .map(
@@ -99,7 +102,7 @@ function readoutMarkup(result: TurtleBuildResult): string {
   return `
     <p><strong>closed:</strong> ${curve.closed ? "yes — on x-axis" : "no"} · baseline gap ${qLabel(curve.baselineGap)}</p>
     <p><strong>end pose:</strong> (${qLabel(curve.end.x)}, ${qLabel(curve.end.y)}), heading ${headingDegrees(curve.end.dir).toFixed(2)}°</p>
-    <p><strong>primitives:</strong> ${curve.primitives.length} (${curve.primitives.filter((p) => p.kind === "arc").length} arcs, ${curve.primitives.filter((p) => p.kind === "line").length} straights) · total length ${totalLength.toFixed(3)}</p>
+    <p><strong>primitives:</strong> ${curve.primitives.length} (${curve.primitives.filter((p) => p.kind === "arc").length} arcs, ${curve.primitives.filter((p) => p.kind === "line").length} straights${branchText}) · total length ${totalLength.toFixed(3)}</p>
     <p><strong>internal corners:</strong> ${cornerText}</p>
     <p><strong>tier:</strong> ${curve.tier === "integer" ? "integer lattice" : "exact rational fractions"}${curve.approxAngles ? " · degree labels approximated using rational circle points" : ""}</p>
     <p><strong>companions:</strong> ${comp.law}, ${comp.familyId} (${comp.formulaWithParams}) · residual ${comp.residual.toFixed(4)} · widths L ${comp.leftWidth} / R ${comp.rightWidth} · left ${comp.left.length} ops · right ${comp.right.length} ops · ${comp.intersections} crossing${comp.intersections === 1 ? "" : "s"}</p>
@@ -502,6 +505,20 @@ function scriptListeners(): void {
     if (note)
       note.textContent = `translated with ${translated.tableVersion} (${translated.lines.length} lines)`;
     setMessage("sentence translated into numbered turtle code");
+  });
+  document.querySelectorAll<HTMLButtonElement>(".turtle-gallery-load").forEach((button) => {
+    button.addEventListener("click", () => {
+      const uid = button.getAttribute("data-gallery-uid") ?? "";
+      const example = TURTLE_GALLERY.find((item) => item.uid === uid);
+      if (!example) return;
+      const name = $<HTMLInputElement>("turtle-name");
+      if (name) name.value = example.name;
+      const sentence = $<HTMLTextAreaElement>("turtle-sentence");
+      state.sourceSentence = example.sourceSentence;
+      if (sentence) sentence.value = example.sourceSentence;
+      setScript(example.script);
+      setMessage(`loaded archetype ${example.id}: ${example.name}`);
+    });
   });
   $("turtle-toggle-sides")?.addEventListener("click", () => {
     state.sidesVisible = !state.sidesVisible;

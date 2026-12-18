@@ -11,10 +11,22 @@ import {
 import { buildTurtle } from "../lib/turtle-path.ts";
 import { turtleSvg } from "../lib/turtle-svg.ts";
 import { varietyFitExplanation, varietyParamSummary } from "../lib/variety-solver.ts";
+import { TURTLE_GALLERY } from "../lib/turtle-gallery.ts";
 
 const initialResult = buildTurtle(TURTLE_EXAMPLE_SCRIPT);
 const initialFit = initialResult.varietyFit ?? null;
 const initialSvg = turtleSvg(initialResult);
+const galleryCards = TURTLE_GALLERY.map((example) => {
+  const result = buildTurtle(example.script);
+  return {
+    ...example,
+    svg: turtleSvg(result, { title: `${example.id} · ${example.name}` }),
+    familyId: result.varietyFit?.familyId ?? "no fit",
+    residual: result.varietyFit ? result.varietyFit.residual.toFixed(4) : "—",
+    branchCount: result.curve ? result.curve.primitives.filter((p) => p.branch).length : 0,
+    primitiveCount: result.curve?.primitives.length ?? 0,
+  };
+});
 const initialFitMeta = initialFit
   ? `${initialFit.familyName} · parameters: ${varietyParamSummary(initialFit.params)} · residual ${initialFit.residual.toFixed(4)} · steepest drop slope ${initialFit.maxDropSlope.toFixed(1)}`
   : "no variety formula fit";
@@ -177,6 +189,16 @@ const initialStatus = initialResult.ok && initialResult.curve
           &lt;heading&gt; radius &lt;r&gt;</code> · <code>end</code>.
         </p>
         <p class="turtle-note">
+          Branching and chaos moves: <code>branch left|right by &lt;angle&gt; forward &lt;length&gt;
+          [radius &lt;r&gt;]</code> · <code>diverge both|left|right by &lt;angle&gt; forward
+          &lt;length&gt; [radius &lt;r&gt;]</code> · <code>fork levels &lt;n&gt; angle &lt;angle&gt;
+          length &lt;length&gt; ratio &lt;r&gt;</code> · <code>spiral left|right turns &lt;n&gt;
+          radius &lt;r&gt; ratio &lt;r&gt;</code>. A branch/diverge/fork draws side traces from the
+          current point without moving the main turtle; a spiral moves the main turtle through
+          quarter-turn arcs with a rational radius ratio. All are exact rational geometry using the
+          rational circle direction table.
+        </p>
+        <p class="turtle-note">
           Directions: <code>E = 0°</code>, <code>N = 90°</code>, <code>W = 180°</code>,
           <code>S = 270°</code>; compass names and degrees are interchangeable. Radius presets:
           <code>5, 10, 15, …</code>; NSEW straight moves are generally multiples of 5; fluid
@@ -196,6 +218,35 @@ const initialStatus = initialResult.ok && initialResult.curve
       </section>
     </div>
   </div>
+
+  <section id="turtle-gallery" class="turtle-gallery" aria-labelledby="turtle-gallery-heading">
+    <h2 id="turtle-gallery-heading">Archetype gallery — {galleryCards.length} turtle variety curves</h2>
+    <p class="turtle-note">
+      Built from the variety methods: rational elevation profiles, logistic bifurcation trees and
+      orbit sweeps, cusp pitchfork and catastrophe surfaces, bimodal crisis maps, rational circle /
+      torus maps and Shilnikov spiral loops. Each card is a real numbered script using the
+      <code>branch</code>, <code>diverge</code>, <code>fork</code> and <code>spiral</code> moves
+      where needed; press <strong>load script</strong> to edit and inspect it in the main desk above.
+    </p>
+    <div class="turtle-gallery-grid">
+      {galleryCards.map((card) => (
+        <article class="turtle-gallery-card" data-gallery-uid={card.uid}>
+          <div class="turtle-gallery-figure" set:html={card.svg}></div>
+          <div class="turtle-gallery-info">
+            <h3>{card.id} · {card.name}</h3>
+            <p class="turtle-gallery-method">{card.method}</p>
+            <p class="turtle-gallery-caption">{card.caption}</p>
+            <p class="turtle-gallery-meta">
+              {card.familyId} fit · residual {card.residual} · {card.branchCount} branch primitives · {card.primitiveCount} primitives
+            </p>
+            <button type="button" class="turtle-gallery-load" data-gallery-uid={card.uid}>
+              load script
+            </button>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
 </BaseLayout>
 
 <script>
@@ -282,4 +333,19 @@ const initialStatus = initialResult.ok && initialResult.curve
   .turtle-json-details { margin-top: 8px; }
   .turtle-json { max-height: 230px; overflow: auto; margin: 6px 0 0; padding: 8px; background: #f7f4ee; border: 1px solid #e2dccf; font: 11px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
   .turtle-help code { font-size: 0.75rem; }
+  .turtle-gallery { margin-top: 26px; }
+  .turtle-gallery h2 { margin: 0 0 6px; font-size: 1.1rem; }
+  .turtle-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 12px; }
+  .turtle-gallery-card { border: 1px solid #d9d9d9; background: #fff; padding: 8px; display: flex; flex-direction: column; min-width: 0; }
+  .turtle-gallery-figure { border: 1px solid #ececec; background: #fff; }
+  .turtle-gallery-figure svg { display: block; width: 100%; height: auto; }
+  .turtle-gallery-figure [data-role="turtle-problems"],
+  .turtle-gallery-figure [data-role="turtle-edit-points"] { display: none; }
+  .turtle-gallery-info { padding: 8px 2px 2px; }
+  .turtle-gallery-info h3 { margin: 0 0 3px; font-size: 0.92rem; }
+  .turtle-gallery-method { margin: 0 0 4px; font: 11px/1.45 ui-monospace, Menlo, monospace; color: #555; }
+  .turtle-gallery-caption { margin: 0 0 5px; font-size: 0.78rem; line-height: 1.45; color: #333; }
+  .turtle-gallery-meta { margin: 0 0 7px; font: 10px/1.4 ui-monospace, Menlo, monospace; color: #666; overflow-wrap: anywhere; }
+  .turtle-gallery-load { align-self: flex-start; padding: 4px 9px; border: 1px solid #111; background: #fff; color: #111; cursor: pointer; font-size: 0.78rem; }
+  .turtle-gallery-load:hover { background: #111; color: #fff; }
 </style>

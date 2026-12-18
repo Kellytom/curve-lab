@@ -102,6 +102,45 @@ check(
   "the problems button shows the problem count",
 );
 
+// Archetype gallery: 20 valid cards, each with a method/fit readout; loading one
+// loads its numbered script and redraws its branch traces in the main figure.
+check((await page.locator(".turtle-gallery-card").count()) === 20, "the archetype gallery has twenty cards");
+check(
+  (await page.locator(".turtle-gallery-card .turtle-gallery-figure svg").count()) === 20,
+  "every gallery card draws its curve",
+);
+check(
+  (await page.locator(".turtle-gallery-card .turtle-gallery-method").count()) === 20 &&
+    (await page.locator(".turtle-gallery-card .turtle-gallery-meta").allTextContents()).every((text) =>
+      text.includes("fit"),
+    ),
+  "every gallery card names its method and fitted formula",
+);
+await page.locator('.turtle-gallery-load[data-gallery-uid="study-variety-turtle-0007"]').click();
+await page.waitForFunction(
+  () => document.querySelector("#turtle-script")?.value?.includes("fork levels 4"),
+  undefined,
+  { timeout: 10000 },
+);
+check(
+  (await page.locator('#turtle-figure [data-role="turtle-branch-path"]').count()) >= 1,
+  "loading a fork archetype draws branch traces in the main figure",
+);
+check(
+  ((await page.locator("#turtle-message").textContent()) ?? "").includes("loaded archetype 0007"),
+  "the gallery load button names the loaded archetype",
+);
+await page.click("#turtle-reset");
+await page.waitForFunction(
+  () => document.querySelector("#turtle-script")?.value?.includes("forward 1 E"),
+  undefined,
+  { timeout: 10000 },
+);
+check(
+  (await page.locator('#turtle-figure [data-role="turtle-branch-path"]').count()) === 0,
+  "reset restores the branch-free worked example",
+);
+
 // Show/hide side curves
 check(
   await page

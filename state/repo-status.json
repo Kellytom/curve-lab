@@ -409,7 +409,9 @@
         "app/src/lib/turtle-edit.ts",
         "app/src/lib/path-analysis.ts",
         "app/src/lib/variety-solver.ts",
-        "state/SPEC-variety-solver-int.md"
+        "state/SPEC-variety-solver-int.md",
+        "app/src/lib/turtle-gallery.ts",
+        "scripts/register_turtle_gallery.mjs"
       ],
       "specs": [
         "state/SPEC-variety-turtle-int.md"
@@ -423,7 +425,7 @@
       "tests": [
         "tests/js/turtle.test.ts"
       ],
-      "coupling": "One high-level curve over the whole path with internal corners; companion sides come from the same fitted catastrophe/chaos variety formula (catastrophe-cliff on the worked example) with separate left/right widths, show/hide controls and a problems panel. Exact rational circle points, no sin/cos. TurtleCurve rows store script, parsed lines, high-level and companion JSON; loose links to /variety-curves/, /variety-vine/, /vine/, /exp/ and /plates/ by URL.",
+      "coupling": "One high-level curve over the whole path with internal corners plus branch/diverge/fork side traces and spiral moves; companion sides come from the same fitted catastrophe/chaos variety formula with separate left/right widths, show/hide controls and a problems panel. Exact rational circle points, no sin/cos. Twenty archetype scripts in turtle-gallery.ts (study-variety-turtle-0001 .. 0020) and TurtleCurve rows store script, parsed lines, high-level and companion JSON; loose links to /variety-curves/, /variety-vine/, /vine/, /exp/ and /plates/ by URL.",
       "track": "variety"
     },
     {

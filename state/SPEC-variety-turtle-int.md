@@ -1,8 +1,11 @@
 # SPEC — turtle-authored high-level curves and companion sides
 
-**Status, 2026-12-17 — built and live at `/variety-turtle/`.** The page,
-parser, rational-circle geometry, companion sides, database model/API and checks
-exist. Geometry uses exact rational fractions from the existing
+**Status, 2026-12-17 — built and live at `/variety-turtle/`, with the branching
+and chaos moves and the twenty-archetype gallery added.** The page, parser,
+rational-circle geometry, companion sides, database model/API and checks exist.
+The `branch`, `diverge`, `fork` and `spiral` moves are documented in §4.8 and
+the gallery in §8.4; `scripts/register_turtle_gallery.mjs --write` registers the
+twenty gallery records. Geometry uses exact rational fractions from the existing
 `rationalCircleDirections` table, never `Math.sin`/`cos`/`tan`; requested degree
 labels are approximate readouts. All decisions in §11 are confirmed: radius
 presets `5, 10, 15, …`, translated shallow default `15°`, `gentle` keyword from
@@ -259,6 +262,51 @@ current tier’s tolerance. It reports `closed on x-axis` with `(x_end, 0)` or
 `end off x-axis: heading …, baseline gap …`. It never silently shifts the path.
 Corners inside the path are irrelevant to `end`: the whole high-level curve
 may have many corners and still close once at the x-axis.
+
+### 4.8 Branching and chaos moves (`branch`, `diverge`, `fork`, `spiral`, built 2026-12-17)
+
+These commands supply the forking, divergence and looping shapes that the
+variety methods need. All use exact rational lengths, radii, ratios and
+rational circle directions from the same table as `arc`/`turn`; no `sin`/`cos`
+and no random numbers. The opening message's `branch`, `diverge`, `fork` and
+`spiral` words are the canonical names.
+
+```text
+branch <left|right> by <angle> forward <length> [radius <r>]
+diverge <both|left|right> by <angle> forward <length> [radius <r>]
+fork levels <n> angle <angle> length <length> ratio <r>
+spiral <left|right> turns <n> radius <r> ratio <s>
+```
+
+- **`branch`** draws one side trace from the current pose without moving the
+  main turtle heading or position. With `radius <r>` it starts tangent to the
+  main heading and curves by `<angle>` with radius `<r>`; with `forward` it
+  continues straight for `<length>` along the final heading (or, when there is
+  no radius, turns at the fork point by `<angle>` and goes straight). Both can
+  be given: a curved neck then a straight run.
+- **`diverge`** is the same move for one side or `both`: `both` emits a left and
+  a right trace from the current pose, the cusp/pitchfork fan.
+- **`fork`** builds a binary bifurcation tree of `levels` generations from the
+  current pose. Every edge turns left/right by `angle` from its parent heading,
+  has length halved or scaled by `ratio` at each generation, and the main pose
+  stays fixed. `ratio > 1` expands (crisis burst), `0 < ratio < 1` shrinks
+  (period-doubling tree); `levels` is `1..6`. Alias: `bifurcate`.
+- **`spiral`** moves the main turtle through `turns × 4` quarter-turn arcs of
+  radius `r`, multiplying the radius by `ratio` after each quarter: `ratio < 1`
+  shrinks inward (Shilnikov spiral loop), `ratio > 1` expands outward (torus
+  wave). It is a main-trace movement, not a side branch.
+- Side primitives carry a stable `branch` id in `HighLevelCurve.primitives`.
+  The SVG draws them in the same 2 pt main group as separate subpaths
+  (`data-role="turtle-branch-path"`); the main trace, companions, solver fit and
+  analysis use main primitives only. Selectable points on branch primitives are
+  drawn but not movable (their reason says to edit the branch/diverge/fork
+  command line); main-trace editing is unchanged. The lattice ×5 button scales
+  branch `forward`, branch/spiral `radius` and fork `length`, leaving `angle`
+  and `ratio` untouched.
+- `branch`/`diverge`/`fork` do not move the closing pose, so `end` still checks
+  the main trace on the x-axis. The `on x-axis` closing arc must remain the last
+  arc before `end`, so a gallery script with a spiral closes with one solved arc
+  after the spiral rather than another `on x-axis` arc mid-path.
 
 ## 5 · Worked example
 
@@ -517,27 +565,57 @@ fits the sharp-drop **catastrophe-cliff** family (smoothstep rise + vertical
 tangent rational quadratic fall) with parameters `u₁ = u₂ = 0.65, peak = 1,
 trough = 0`, residual 0.0996 and `maxDropSlope` 105.8.
 
+### 8.4 · Archetype gallery (built 2026-12-17)
+
+`app/src/lib/turtle-gallery.ts` defines **twenty** archetypal scripts
+(`study-variety-turtle-0001` … `0020`), each with a name, the variety method it
+consults, a kind, a caption, a source sentence and a full numbered script. The
+first is the worked S-curve record `study-variety-turtle-0001` unchanged. The
+methods covered are the rational elevation profile + arc weave, logistic
+bifurcation tree, logistic single-orbit sweep, cusp pitchfork slice, A2/A3/A4
+catastrophe surfaces and cascade, cusp manifold, bimodal crisis map, rational
+circle / torus map and Shilnikov rational spiral loop. The scripts exercise all
+four new moves (`branch`, `diverge`, `fork`, `spiral`) alongside the existing
+arc/curve/turn/drop commands, and each builds closed on the x-axis with a
+fitted variety formula and companion sides.
+
+`/variety-turtle/` renders the gallery below the desk (`#turtle-gallery`): one
+card per archetype with the built `turtleSvg` preview (problem markers and edit
+circles hidden in the thumbnail), name, method label, caption, fitted family and
+residual, branch count, and a **load script** button. The button puts the
+script, name and source sentence into the main desk and redraws the editor,
+including branch paths (`data-role="turtle-branch-path"`). The page carries no
+gallery logic beyond rendering the data through `buildTurtle`/`turtleSvg`.
+
+`scripts/register_turtle_gallery.mjs` registers the same twenty scripts as
+`TurtleCurve` rows (`study-variety-turtle-0001` … `0020`) so the saved-record
+dropdown and `/api/turtle-curves/` carry them too; rerun it with `--write`
+after editing the gallery data. The records are loose like the first one, with
+no Curve foreign key.
+
 ## 9 · Proposed modules and coupling
 
-| piece                         | proposed path                                             | role                                                                              |
-| ----------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| spec                          | `state/SPEC-variety-turtle-int.md`                        | this file                                                                         |
-| fault register                | `state/PROBLEMS-variety-turtle-int.md`                    | created with build                                                                |
-| sentence→script translator    | `app/src/lib/turtle-translate.ts`                         | deterministic phrase rules → explicit commands with resolved table version        |
-| parser/command table          | `app/src/lib/turtle-commands.ts`                          | line-numbered parser, NSEW/degrees, radius presets, gestures, errors              |
-| geometry and high-level curve | `app/src/lib/turtle-path.ts`                              | pose, straight/arc/turn, rational-circle turn table, exact/sampled tiers, corners |
-| companions                    | `app/src/lib/turtle-companions.ts`                        | whole-path companion law(s), corner join, intersection check/flag                 |
-| JSON format/validator         | `app/src/lib/turtle-record.ts`                            | JSON serialise/validate, line numbers, table version, DB payload                  |
-| SVG/readout writer            | `app/src/lib/turtle-svg.ts`                               | datum, high-level curve and sides, labels, readout strip                          |
-| page                          | `app/src/pages/variety-turtle.astro`                      | sentence + numbered editor + figure + readout + saved list                        |
-| scripting                     | `app/src/scripts/variety-turtle-desk.ts`                  | wiring only; no rules                                                             |
-| database                      | `app/prisma/schema.prisma` + migration                    | `TurtleCurve` table                                                               |
-| export/API                    | `/api/turtle-curves/` route (data export follow-up)       | JSON save/load and list                                                           |
-| point editor                  | `app/src/lib/turtle-edit.ts`                              | selectable curve points, arrow moves, line-rewriting radius/heading/side/length   |
-| reusable curve analysis       | `app/src/lib/path-analysis.ts`                            | generic points/cubics/mixed/compound shape analysis (`SPEC-path-analysis-int`)    |
-| tests                         | `tests/js/turtle.test.ts`, `tests/js/repo-status.test.ts` | parser, geometry, points/edit, path-analysis, companions, JSON, registry          |
-| browser check                 | `app/scripts/check-variety-turtle.mjs`                    | edit lines, sentence translate, redraw, errors, save/load                         |
-| page check                    | `app/scripts/check-pages.mjs /variety-turtle/`            | shell invariants                                                                  |
+| piece                         | proposed path                                             | role                                                                                                         |
+| ----------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| spec                          | `state/SPEC-variety-turtle-int.md`                        | this file                                                                                                    |
+| fault register                | `state/PROBLEMS-variety-turtle-int.md`                    | created with build                                                                                           |
+| sentence→script translator    | `app/src/lib/turtle-translate.ts`                         | deterministic phrase rules → explicit commands with resolved table version                                   |
+| parser/command table          | `app/src/lib/turtle-commands.ts`                          | line-numbered parser, NSEW/degrees, radius presets, gestures, errors                                         |
+| geometry and high-level curve | `app/src/lib/turtle-path.ts`                              | pose, straight/arc/turn/branch/diverge/fork/spiral, rational-circle turn table, exact/sampled tiers, corners |
+| archetype gallery             | `app/src/lib/turtle-gallery.ts`                           | twenty named method-inspired scripts (0001 … 0020), captions and source sentences                            |
+| gallery registration          | `scripts/register_turtle_gallery.mjs`                     | writes the twenty gallery TurtleCurve rows and their payloads                                                |
+| companions                    | `app/src/lib/turtle-companions.ts`                        | whole-path companion law(s), corner join, intersection check/flag                                            |
+| JSON format/validator         | `app/src/lib/turtle-record.ts`                            | JSON serialise/validate, line numbers, table version, DB payload                                             |
+| SVG/readout writer            | `app/src/lib/turtle-svg.ts`                               | datum, high-level curve and sides, labels, readout strip                                                     |
+| page                          | `app/src/pages/variety-turtle.astro`                      | sentence + numbered editor + figure + readout + saved list                                                   |
+| scripting                     | `app/src/scripts/variety-turtle-desk.ts`                  | wiring only; no rules                                                                                        |
+| database                      | `app/prisma/schema.prisma` + migration                    | `TurtleCurve` table                                                                                          |
+| export/API                    | `/api/turtle-curves/` route (data export follow-up)       | JSON save/load and list                                                                                      |
+| point editor                  | `app/src/lib/turtle-edit.ts`                              | selectable curve points, arrow moves, line-rewriting radius/heading/side/length                              |
+| reusable curve analysis       | `app/src/lib/path-analysis.ts`                            | generic points/cubics/mixed/compound shape analysis (`SPEC-path-analysis-int`)                               |
+| tests                         | `tests/js/turtle.test.ts`, `tests/js/repo-status.test.ts` | parser, geometry, points/edit, path-analysis, companions, JSON, registry                                     |
+| browser check                 | `app/scripts/check-variety-turtle.mjs`                    | edit lines, sentence translate, redraw, errors, save/load                                                    |
+| page check                    | `app/scripts/check-pages.mjs /variety-turtle/`            | shell invariants                                                                                             |
 
 **Loose coupling:** the turtle modules share `exact-rational.ts` and `svg.ts`
 with the active app and do not import vine/profile page scripts. The page
@@ -573,6 +651,14 @@ then the registry is unchanged and the route is not built.
 - `node app/scripts/check-pages.mjs /variety-turtle/`: one header, one main,
   half-inch margin rendered at 3.125vw, draft mark, no self-link, A−/100%/A+
   controls.
+- Branch/chaos moves and gallery guards (built): `tests/js/turtle.test.ts`
+  parses and builds `branch`, `diverge`, `fork` and `spiral`; checks main trace
+  unchanged, branch paths drawn, branch edit points non-movable, spiral four
+  quarter arcs, lattice scaling and line-numbered parse errors; checks all 20
+  gallery scripts parse/build closed with fits, distinct uids/methods, banned
+  words absent and all four new moves exercised. The browser check counts 20
+  gallery cards with SVGs/methods/fits, loads archetype 0007 (fork tree), sees
+  branch paths and the load message, then resets to the worked example.
 - Add the new spec, check and tests to `state/repo-status.json` in the build
   commit; add the turtle-curves table to the visible-record exporter when that
   follow-up is taken (the DB rows and API JSON are already live).

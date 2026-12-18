@@ -55,6 +55,34 @@ export type TurtleCommand =
       target: HeadingInput;
       radius: Qa;
     })
+  | (TurtleCommandBase & {
+      kind: "branch";
+      side: TurnSide;
+      angle: Qa;
+      forward: Qa | null;
+      radius: Qa | null;
+    })
+  | (TurtleCommandBase & {
+      kind: "diverge";
+      target: "both" | TurnSide;
+      angle: Qa;
+      forward: Qa | null;
+      radius: Qa | null;
+    })
+  | (TurtleCommandBase & {
+      kind: "fork";
+      levels: number;
+      angle: Qa;
+      length: Qa;
+      ratio: Qa;
+    })
+  | (TurtleCommandBase & {
+      kind: "spiral";
+      side: TurnSide;
+      turns: number;
+      radius: Qa;
+      ratio: Qa;
+    })
   | (TurtleCommandBase & { kind: "end" });
 
 export interface TurtleLine {
@@ -261,6 +289,133 @@ function parseLine(line: number, text: string): TurtleCommand {
     return { kind: "gesture", gesture, target, radius, line, text };
   }
 
+  const parsePositiveInt = (token: string, name: string, max: number): number => {
+    if (!/^[0-9]+$/.test(token)) throw new Error(`${name} must be a positive integer`);
+    const value = Number(token);
+    if (!Number.isSafeInteger(value) || value < 1 || value > max) {
+      throw new Error(`${name} must be between 1 and ${max}`);
+    }
+    return value;
+  };
+  const positive = (token: string, name: string): Qa => {
+    const value = parseRational(token);
+    if (value.n <= 0n) throw new Error(`${name} must be positive`);
+    return value;
+  };
+
+  if (head === "branch" || head === "diverge") {
+    if (tokens.length < 4) {
+      throw new Error(`${head} needs <side> by <angle> and forward <length> and/or radius <r>`);
+    }
+    const targetToken = tokens[1].toLowerCase();
+    let target: "both" | TurnSide;
+    if (head === "branch") {
+      if (targetToken !== "left" && targetToken !== "right") {
+        throw new Error(`branch side must be left or right, got "${tokens[1]}"`);
+      }
+      target = targetToken;
+    } else {
+      if (targetToken !== "both" && targetToken !== "left" && targetToken !== "right") {
+        throw new Error(`diverge target must be both, left or right, got "${tokens[1]}"`);
+      }
+      target = targetToken;
+    }
+    if (tokens[2].toLowerCase() !== "by") {
+      throw new Error(`${head} needs the word by after its side`);
+    }
+    const angle = positive(tokens[3], "angle");
+    let forward: Qa | null = null;
+    let radius: Qa | null = null;
+    for (let i = 4; i < tokens.length; i += 2) {
+      if (i + 1 >= tokens.length) throw new Error(`${tokens[i]} needs a value`);
+      const key = tokens[i].toLowerCase();
+      const value = tokens[i + 1];
+      if (key === "forward" || key === "length") {
+        if (forward) throw new Error("forward given twice");
+        forward = positive(value, "forward");
+      } else if (key === "radius" || key === "arc" || key === "curve") {
+        if (radius) throw new Error("radius given twice");
+        radius = positive(value, "radius");
+      } else {
+        throw new Error(`unexpected token "${tokens[i]}"`);
+      }
+    }
+    if (!forward && !radius) throw new Error(`${head} needs forward <length> and/or radius <r>`);
+    if (head === "branch") {
+      return { kind: "branch", side: target as TurnSide, angle, forward, radius, line, text };
+    }
+    return { kind: "diverge", target, angle, forward, radius, line, text };
+  }
+
+  if (head === "fork" || head === "bifurcate") {
+    if (tokens.length !== 9) {
+      throw new Error("fork needs: fork levels <n> angle <angle> length <l> ratio <r>");
+    }
+    const values: Record<string, string> = {};
+    for (let i = 1; i < tokens.length; i += 2) {
+      const key = tokens[i].toLowerCase();
+      if (!["levels", "angle", "length", "ratio", "shrink"].includes(key)) {
+        throw new Error(`unexpected token "${tokens[i]}"`);
+      }
+      if (values[key] || (key === "shrink" && values.ratio) || (key === "ratio" && values.shrink)) {
+        throw new Error(`${tokens[i]} given twice`);
+      }
+      values[key] = tokens[i + 1];
+    }
+    const levelsToken = values.levels;
+    const angleToken = values.angle;
+    const lengthToken = values.length;
+    const ratioToken = values.ratio ?? values.shrink;
+    if (!levelsToken || !angleToken || !lengthToken || !ratioToken) {
+      throw new Error("fork needs levels, angle, length and ratio");
+    }
+    return {
+      kind: "fork",
+      levels: parsePositiveInt(levelsToken, "levels", 6),
+      angle: positive(angleToken, "angle"),
+      length: positive(lengthToken, "length"),
+      ratio: positive(ratioToken, "ratio"),
+      line,
+      text,
+    };
+  }
+
+  if (head === "spiral") {
+    if (tokens.length !== 8) {
+      throw new Error("spiral needs: spiral left|right turns <n> radius <r> ratio <s>");
+    }
+    const side = tokens[1].toLowerCase();
+    if (side !== "left" && side !== "right") {
+      throw new Error(`spiral side must be left or right, got "${tokens[1]}"`);
+    }
+    const values: Record<string, string> = {};
+    for (let i = 2; i < tokens.length; i += 2) {
+      const key = tokens[i].toLowerCase();
+      if (!["turns", "radius", "ratio", "shrink"].includes(key)) {
+        throw new Error(`unexpected token "${tokens[i]}"`);
+      }
+      if (values[key] || (key === "shrink" && values.ratio) || (key === "ratio" && values.shrink)) {
+        throw new Error(`${tokens[i]} given twice`);
+      }
+      values[key] = tokens[i + 1];
+    }
+    const turnsToken = values.turns;
+    const radiusToken = values.radius;
+    const ratioToken = values.ratio ?? values.shrink;
+    if (!turnsToken || !radiusToken || !ratioToken) {
+      throw new Error("spiral needs turns, radius and ratio");
+    }
+    return {
+      kind: "spiral",
+      side,
+      turns: parsePositiveInt(turnsToken, "turns", 12),
+      radius: positive(radiusToken, "radius"),
+      ratio: positive(ratioToken, "ratio"),
+      line,
+      text,
+    };
+  }
+
   throw new Error(`unknown command "${tokens[0]}"`);
 }
 
@@ -411,6 +566,10 @@ export function scaleTurtleScript(script: string, factor: number): string {
         )
         .replace(
           /\b(radius)\s+([0-9]+(?:\.[0-9]+)?(?:\/[0-9]+)?)/i,
+          (_, word: string, value: string) => `${word} ${parseRational(value).n * BigInt(factor)}`,
+        )
+        .replace(
+          /\b(length)\s+([0-9]+(?:\.[0-9]+)?(?:\/[0-9]+)?)/i,
           (_, word: string, value: string) => `${word} ${parseRational(value).n * BigInt(factor)}`,
         );
       return comment ? `${scaled} ${comment}` : scaled;

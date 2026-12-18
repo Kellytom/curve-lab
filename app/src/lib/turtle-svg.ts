@@ -11,6 +11,7 @@ import {
   type HighLevelCurve,
   type PathOp,
   type TurtleBuildResult,
+  type TurtlePrimitive,
   pathOpPolyline,
 } from "./turtle-path.ts";
 import type { CurvePoint } from "./variety-outlier-svg.ts";
@@ -99,6 +100,31 @@ function mappedPath(ops: PathOp[], m: Mapping): string {
   return d;
 }
 
+/** branch traces are separate subpaths: a gap between primitives starts a new M */
+function mappedBranchPath(primitives: TurtlePrimitive[], m: Mapping): string {
+  if (!primitives.length) return "";
+  let d = "";
+  let cursor: { x: number; y: number } | null = null;
+  for (const primitive of primitives) {
+    const op = primitive.op;
+    const start = { x: num(op.start.x), y: num(op.start.y) };
+    const end = { x: num(op.end.x), y: num(op.end.y) };
+    if (!cursor || Math.hypot(start.x - cursor.x, start.y - cursor.y) > 1e-7) {
+      d += ` M${pt(m, start)}`;
+    }
+    if (op.kind === "line") {
+      d += ` L${pt(m, end)}`;
+    } else {
+      const arc = op as ArcOp;
+      const r = fmt(num(arc.radius) * m.scale, 3);
+      const sweep = arc.side === "left" ? 0 : 1;
+      d += ` A${r} ${r} 0 ${arc.large ? 1 : 0} ${sweep} ${pt(m, end)}`;
+    }
+    cursor = end;
+  }
+  return d.trim();
+}
+
 function flourishes(curve: HighLevelCurve, m: Mapping): string {
   const start = { x: m.px(0), y: m.py(0) };
   const end = { x: m.px(num(curve.end.x)), y: m.py(num(curve.end.y)) };
@@ -147,8 +173,11 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
   const fit = result.varietyFit;
   if (fit) for (const point of fit.greyPoints) points.push(point);
   const m = mapping(points);
-  const mainOps = curve.primitives.map((primitive) => primitive.op);
+  const mainPrimitives = curve.primitives.filter((primitive) => !primitive.branch);
+  const branchPrimitives = curve.primitives.filter((primitive) => primitive.branch);
+  const mainOps = (mainPrimitives.length ? mainPrimitives : []).map((primitive) => primitive.op);
   const mainPath = mappedPath(mainOps, m);
+  const branchPath = mappedBranchPath(branchPrimitives, m);
   const leftPath = mappedPath(companions.left, m);
   const rightPath = mappedPath(companions.right, m);
   const greyPath = fit
@@ -207,6 +236,7 @@ export function turtleSvg(result: TurtleBuildResult, options: TurtleSvgOptions =
   </g>
   <g data-role="turtle-main" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="${mainPath}" data-role="turtle-main-path"/>
+    ${branchPath ? `<path d="${branchPath}" data-role="turtle-branch-path"/>` : ""}
   </g>
   ${flourishes(curve, m)}
   <g data-role="turtle-markers">

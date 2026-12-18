@@ -91,6 +91,7 @@ export function turtleEditPoints(curve: HighLevelCurve): TurtleEditPoint[] {
   const fractions = [0.25, 0.5, 0.75, 1];
   curve.primitives.forEach((primitive, primitiveIndex) => {
     const isClosing = /on\s+x-axis/i.test(primitive.text);
+    const isBranch = Boolean(primitive.branch);
     const word = primitive.text.trim().split(/\s+/)[0]?.toLowerCase() ?? "forward";
     for (const fraction of fractions) {
       const [x, y] =
@@ -104,10 +105,12 @@ export function turtleEditPoints(curve: HighLevelCurve): TurtleEditPoint[] {
         x,
         y,
         kind: primitive.kind,
-        movable: !isClosing,
-        reason: isClosing
-          ? "the closing arc is solved by on x-axis; edit an earlier point or command line"
-          : undefined,
+        movable: !isClosing && !isBranch,
+        reason: isBranch
+          ? "this point is on a branch; edit the branch/diverge/fork command line"
+          : isClosing
+            ? "the closing arc is solved by on x-axis; edit an earlier point or command line"
+            : undefined,
         side: primitive.arc?.side,
         radius: primitive.arc ? num(primitive.arc.radius) : undefined,
         length:

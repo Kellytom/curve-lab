@@ -21,6 +21,7 @@ import {
   turtleRecordPayload,
 } from "../../app/src/lib/turtle-path.ts";
 import { turtleSvg } from "../../app/src/lib/turtle-svg.ts";
+import { TURTLE_GALLERY } from "../../app/src/lib/turtle-gallery.ts";
 import { solveVarietyCurve, varietyFitExplanation } from "../../app/src/lib/variety-solver.ts";
 import {
   analyseCompound,
@@ -44,6 +45,7 @@ const sources = [
   "../../app/src/lib/turtle-path.ts",
   "../../app/src/lib/turtle-svg.ts",
   "../../app/src/lib/turtle-edit.ts",
+  "../../app/src/lib/turtle-gallery.ts",
   "../../app/src/lib/path-analysis.ts",
 ].map((path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8"));
 
@@ -107,6 +109,120 @@ test("the worked example is one high-level curve with internal corners and close
   assert.notDeepEqual(result.companions.rightParams, result.varietyFit?.params);
   assert.ok(result.varietyFit!.greyPoints.length > 2);
   assert.ok(result.companions.intersections >= 1, "crossings are reported, not hidden");
+});
+
+test("branch, diverge and fork add deterministic side traces without moving the main turtle", () => {
+  const script = [
+    "begin",
+    "forward 1 E",
+    "arc left to 80° radius 1",
+    "branch left by 30 radius 1 forward 1",
+    "branch right by 30 forward 1",
+    "diverge both by 45 radius 1",
+    "fork levels 2 angle 25 length 1 ratio 1/2",
+    "curve left by 15° radius 2",
+    "curve right by 15° radius 2",
+    "turn right to S",
+    "forward 1",
+    "curve left to 280° radius 4",
+    "arc left to 0° on x-axis",
+    "end",
+  ].join("\n");
+  const parsed = parseTurtleScript(script);
+  assert.equal(parsed.ok, true, JSON.stringify(parsed.errors));
+  const kinds = new Set(parsed.commands.map((command) => command.kind));
+  for (const kind of ["branch", "diverge", "fork"]) assert.ok(kinds.has(kind), `${kind} parses`);
+  const built = buildTurtle(script);
+  assert.equal(built.ok, true, JSON.stringify(built.errors));
+  assert.ok(built.curve);
+  assert.equal(built.curve.closed, true);
+  const branches = built.curve.primitives.filter((primitive) => primitive.branch);
+  assert.ok(branches.length >= 10, `branch primitives exist (${branches.length})`);
+  assert.ok(branches.some((primitive) => primitive.branch?.startsWith("fork-")));
+  assert.ok(branches.some((primitive) => primitive.branch?.startsWith("diverge-")));
+  const mainPrimitives = built.curve.primitives.filter((primitive) => !primitive.branch);
+  assert.equal(mainPrimitives.length, 7, "branching does not alter the main trace");
+  const svg = turtleSvg(built);
+  assert.match(svg, /data-role="turtle-main-path"/);
+  assert.match(svg, /data-role="turtle-branch-path"/);
+  const branchPoint = turtleEditPoints(built.curve).find((point) =>
+    branches.some((primitive) => primitive.line === point.line),
+  );
+  assert.ok(branchPoint && !branchPoint.movable && /branch/i.test(branchPoint.reason ?? ""));
+
+  const spiralScript = [
+    "begin",
+    "forward 1 E",
+    "spiral left turns 1 radius 1 ratio 3/4",
+    "branch left by 40 radius 2 forward 1",
+    "curve right by 15° radius 1",
+    "arc left to 0° on x-axis",
+    "end",
+  ].join("\n");
+  const spiral = buildTurtle(spiralScript);
+  assert.equal(spiral.ok, true, JSON.stringify(spiral.errors));
+  assert.ok(spiral.curve && spiral.curve.closed);
+  const spiralArcs = spiral.curve.primitives.filter((primitive) => primitive.text.startsWith("spiral "));
+  assert.equal(spiralArcs.length, 4, "one spiral turn is four quarter arcs");
+  assert.ok(spiralArcs.every((primitive) => primitive.arc?.turnDeg === 90));
+  assert.ok(
+    spiralArcs.every((primitive) => primitive.branch === undefined),
+    "spiral moves the main trace",
+  );
+  const scaledSpiral = scaleTurtleScript(spiralScript, 5);
+  assert.match(scaledSpiral, /spiral left turns 1 radius 5 ratio 3\/4/);
+  assert.match(scaledSpiral, /branch left by 40 radius 10 forward 5/);
+
+  const bad = parseTurtleScript(
+    [
+      "begin",
+      "branch middle by 30 forward 1",
+      "diverge both by 30",
+      "fork levels 0 angle 30 length 1 ratio 1/2",
+      "end",
+    ].join("\n"),
+  );
+  assert.equal(bad.ok, false);
+  assert.deepEqual(
+    bad.errors.map((error) => error.line),
+    [2, 3, 4],
+  );
+});
+
+test("the gallery has twenty valid archetypes covering the variety methods and new moves", () => {
+  assert.equal(TURTLE_GALLERY.length, 20);
+  assert.equal(new Set(TURTLE_GALLERY.map((example) => example.uid)).size, 20);
+  assert.equal(TURTLE_GALLERY[0].uid, "study-variety-turtle-0001");
+  assert.equal(TURTLE_GALLERY[0].script, TURTLE_EXAMPLE_SCRIPT);
+  assert.ok(new Set(TURTLE_GALLERY.map((example) => example.method)).size >= 8);
+  const commandKinds = new Set<string>();
+  let examplesWithBranches = 0;
+  for (const example of TURTLE_GALLERY) {
+    assert.ok(
+      !/\b(ladder|descent|fold)\b/i.test(example.name + example.method + example.caption),
+      `${example.id} names no banned word`,
+    );
+    const parsed = parseTurtleScript(example.script);
+    assert.equal(parsed.ok, true, `${example.id} parses: ${JSON.stringify(parsed.errors)}`);
+    for (const command of parsed.commands) commandKinds.add(command.kind);
+    const built = buildTurtle(example.script);
+    assert.equal(built.ok, true, `${example.id} builds: ${JSON.stringify(built.errors)}`);
+    assert.ok(built.curve, `${example.id} has a curve`);
+    assert.equal(built.curve.closed, true, `${example.id} closes on the x-axis`);
+    assert.equal(headingDegrees(built.curve.end.dir), 0, `${example.id} ends heading E`);
+    assert.ok(built.varietyFit, `${example.id} has a fitted variety formula`);
+    assert.ok(built.curve.primitives.length > 1, `${example.id} has primitives`);
+    const svg = turtleSvg(built, { title: `${example.id} test` });
+    assert.match(svg, /data-role="turtle-main-path"/, `${example.id} draws its main path`);
+    if (built.curve.primitives.some((primitive) => primitive.branch)) {
+      examplesWithBranches += 1;
+      assert.match(svg, /data-role="turtle-branch-path"/, `${example.id} draws branch traces`);
+    }
+  }
+  assert.ok(examplesWithBranches >= 15, `most archetypes use branches (${examplesWithBranches})`);
+  for (const kind of ["branch", "diverge", "fork", "spiral"]) {
+    assert.ok(commandKinds.has(kind), `gallery exercises ${kind}`);
+  }
 });
 
 test("the variety solver fits actual catastrophe/chaos formulas and drives both side widths", () => {

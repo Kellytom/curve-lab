@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="c764cfe26114e868">
+<meta name="spec-source-hash" content="c8acc143d0155764">
 <title>SPEC — turtle-authored high-level curves and companion sides</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -41,9 +41,12 @@
 </header>
 <main id="main">
 <h1 id="spec-turtle-authored-high-level-curves-and-companion-sides">SPEC — turtle-authored high-level curves and companion sides</h1>
-<p><strong>Status, 2026-12-17 — built and live at <code>/variety-turtle/</code>.</strong> The page,
-parser, rational-circle geometry, companion sides, database model/API and checks
-exist. Geometry uses exact rational fractions from the existing
+<p><strong>Status, 2026-12-17 — built and live at <code>/variety-turtle/</code>, with the branching
+and chaos moves and the twenty-archetype gallery added.</strong> The page, parser,
+rational-circle geometry, companion sides, database model/API and checks exist.
+The <code>branch</code>, <code>diverge</code>, <code>fork</code> and <code>spiral</code> moves are documented in §4.8 and
+the gallery in §8.4; <code>scripts/register_turtle_gallery.mjs --write</code> registers the
+twenty gallery records. Geometry uses exact rational fractions from the existing
 <code>rationalCircleDirections</code> table, never <code>Math.sin</code>/<code>cos</code>/<code>tan</code>; requested degree
 labels are approximate readouts. All decisions in §11 are confirmed: radius
 presets <code>5, 10, 15, …</code>, translated shallow default <code>15°</code>, <code>gentle</code> keyword from
@@ -274,6 +277,48 @@ current tier’s tolerance. It reports <code>closed on x-axis</code> with <code>
 <code>end off x-axis: heading …, baseline gap …</code>. It never silently shifts the path.
 Corners inside the path are irrelevant to <code>end</code>: the whole high-level curve
 may have many corners and still close once at the x-axis.</p>
+<h3 id="48-branching-and-chaos-moves-branch-diverge-fork-spiral-built-2026-12-17">4.8 Branching and chaos moves (<code>branch</code>, <code>diverge</code>, <code>fork</code>, <code>spiral</code>, built 2026-12-17)</h3>
+<p>These commands supply the forking, divergence and looping shapes that the
+variety methods need. All use exact rational lengths, radii, ratios and
+rational circle directions from the same table as <code>arc</code>/<code>turn</code>; no <code>sin</code>/<code>cos</code>
+and no random numbers. The opening message's <code>branch</code>, <code>diverge</code>, <code>fork</code> and
+<code>spiral</code> words are the canonical names.</p>
+<pre><code class="language-text">branch &lt;left|right&gt; by &lt;angle&gt; forward &lt;length&gt; [radius &lt;r&gt;]
+diverge &lt;both|left|right&gt; by &lt;angle&gt; forward &lt;length&gt; [radius &lt;r&gt;]
+fork levels &lt;n&gt; angle &lt;angle&gt; length &lt;length&gt; ratio &lt;r&gt;
+spiral &lt;left|right&gt; turns &lt;n&gt; radius &lt;r&gt; ratio &lt;s&gt;
+</code></pre>
+<ul>
+<li><strong><code>branch</code></strong> draws one side trace from the current pose without moving the
+  main turtle heading or position. With <code>radius &lt;r&gt;</code> it starts tangent to the
+  main heading and curves by <code>&lt;angle&gt;</code> with radius <code>&lt;r&gt;</code>; with <code>forward</code> it
+  continues straight for <code>&lt;length&gt;</code> along the final heading (or, when there is
+  no radius, turns at the fork point by <code>&lt;angle&gt;</code> and goes straight). Both can
+  be given: a curved neck then a straight run.</li>
+<li><strong><code>diverge</code></strong> is the same move for one side or <code>both</code>: <code>both</code> emits a left and
+  a right trace from the current pose, the cusp/pitchfork fan.</li>
+<li><strong><code>fork</code></strong> builds a binary bifurcation tree of <code>levels</code> generations from the
+  current pose. Every edge turns left/right by <code>angle</code> from its parent heading,
+  has length halved or scaled by <code>ratio</code> at each generation, and the main pose
+  stays fixed. <code>ratio &gt; 1</code> expands (crisis burst), <code>0 &lt; ratio &lt; 1</code> shrinks
+  (period-doubling tree); <code>levels</code> is <code>1..6</code>. Alias: <code>bifurcate</code>.</li>
+<li><strong><code>spiral</code></strong> moves the main turtle through <code>turns × 4</code> quarter-turn arcs of
+  radius <code>r</code>, multiplying the radius by <code>ratio</code> after each quarter: <code>ratio &lt; 1</code>
+  shrinks inward (Shilnikov spiral loop), <code>ratio &gt; 1</code> expands outward (torus
+  wave). It is a main-trace movement, not a side branch.</li>
+<li>Side primitives carry a stable <code>branch</code> id in <code>HighLevelCurve.primitives</code>.
+  The SVG draws them in the same 2 pt main group as separate subpaths
+  (<code>data-role="turtle-branch-path"</code>); the main trace, companions, solver fit and
+  analysis use main primitives only. Selectable points on branch primitives are
+  drawn but not movable (their reason says to edit the branch/diverge/fork
+  command line); main-trace editing is unchanged. The lattice ×5 button scales
+  branch <code>forward</code>, branch/spiral <code>radius</code> and fork <code>length</code>, leaving <code>angle</code>
+  and <code>ratio</code> untouched.</li>
+<li><code>branch</code>/<code>diverge</code>/<code>fork</code> do not move the closing pose, so <code>end</code> still checks
+  the main trace on the x-axis. The <code>on x-axis</code> closing arc must remain the last
+  arc before <code>end</code>, so a gallery script with a spiral closes with one solved arc
+  after the spiral rather than another <code>on x-axis</code> arc mid-path.</li>
+</ul>
 <h2 id="5-worked-example">5 · Worked example</h2>
 <p>The operator’s example is the reference script. Small radii are used so the
 lines are compact; the preset lattice scale (×5 → radii 5, 10, 20 and moves 5)
@@ -552,6 +597,30 @@ has separate left/right width inputs plus the compact fit readout. The example
 fits the sharp-drop <strong>catastrophe-cliff</strong> family (smoothstep rise + vertical
 tangent rational quadratic fall) with parameters <code>u₁ = u₂ = 0.65, peak = 1,
 trough = 0</code>, residual 0.0996 and <code>maxDropSlope</code> 105.8.</p>
+<h3 id="84-archetype-gallery-built-2026-12-17">8.4 · Archetype gallery (built 2026-12-17)</h3>
+<p><code>app/src/lib/turtle-gallery.ts</code> defines <strong>twenty</strong> archetypal scripts
+(<code>study-variety-turtle-0001</code> … <code>0020</code>), each with a name, the variety method it
+consults, a kind, a caption, a source sentence and a full numbered script. The
+first is the worked S-curve record <code>study-variety-turtle-0001</code> unchanged. The
+methods covered are the rational elevation profile + arc weave, logistic
+bifurcation tree, logistic single-orbit sweep, cusp pitchfork slice, A2/A3/A4
+catastrophe surfaces and cascade, cusp manifold, bimodal crisis map, rational
+circle / torus map and Shilnikov rational spiral loop. The scripts exercise all
+four new moves (<code>branch</code>, <code>diverge</code>, <code>fork</code>, <code>spiral</code>) alongside the existing
+arc/curve/turn/drop commands, and each builds closed on the x-axis with a
+fitted variety formula and companion sides.</p>
+<p><code>/variety-turtle/</code> renders the gallery below the desk (<code>#turtle-gallery</code>): one
+card per archetype with the built <code>turtleSvg</code> preview (problem markers and edit
+circles hidden in the thumbnail), name, method label, caption, fitted family and
+residual, branch count, and a <strong>load script</strong> button. The button puts the
+script, name and source sentence into the main desk and redraws the editor,
+including branch paths (<code>data-role="turtle-branch-path"</code>). The page carries no
+gallery logic beyond rendering the data through <code>buildTurtle</code>/<code>turtleSvg</code>.</p>
+<p><code>scripts/register_turtle_gallery.mjs</code> registers the same twenty scripts as
+<code>TurtleCurve</code> rows (<code>study-variety-turtle-0001</code> … <code>0020</code>) so the saved-record
+dropdown and <code>/api/turtle-curves/</code> carry them too; rerun it with <code>--write</code>
+after editing the gallery data. The records are loose like the first one, with
+no Curve foreign key.</p>
 <h2 id="9-proposed-modules-and-coupling">9 · Proposed modules and coupling</h2>
 <table>
 <thead>
@@ -585,7 +654,17 @@ trough = 0</code>, residual 0.0996 and <code>maxDropSlope</code> 105.8.</p>
 <tr>
 <td>geometry and high-level curve</td>
 <td><code>app/src/lib/turtle-path.ts</code></td>
-<td>pose, straight/arc/turn, rational-circle turn table, exact/sampled tiers, corners</td>
+<td>pose, straight/arc/turn/branch/diverge/fork/spiral, rational-circle turn table, exact/sampled tiers, corners</td>
+</tr>
+<tr>
+<td>archetype gallery</td>
+<td><code>app/src/lib/turtle-gallery.ts</code></td>
+<td>twenty named method-inspired scripts (0001 … 0020), captions and source sentences</td>
+</tr>
+<tr>
+<td>gallery registration</td>
+<td><code>scripts/register_turtle_gallery.mjs</code></td>
+<td>writes the twenty gallery TurtleCurve rows and their payloads</td>
 </tr>
 <tr>
 <td>companions</td>
@@ -682,6 +761,14 @@ then the registry is unchanged and the route is not built.</p>
 <li><code>node app/scripts/check-pages.mjs /variety-turtle/</code>: one header, one main,
   half-inch margin rendered at 3.125vw, draft mark, no self-link, A−/100%/A+
   controls.</li>
+<li>Branch/chaos moves and gallery guards (built): <code>tests/js/turtle.test.ts</code>
+  parses and builds <code>branch</code>, <code>diverge</code>, <code>fork</code> and <code>spiral</code>; checks main trace
+  unchanged, branch paths drawn, branch edit points non-movable, spiral four
+  quarter arcs, lattice scaling and line-numbered parse errors; checks all 20
+  gallery scripts parse/build closed with fits, distinct uids/methods, banned
+  words absent and all four new moves exercised. The browser check counts 20
+  gallery cards with SVGs/methods/fits, loads archetype 0007 (fork tree), sees
+  branch paths and the load message, then resets to the worked example.</li>
 <li>Add the new spec, check and tests to <code>state/repo-status.json</code> in the build
   commit; add the turtle-curves table to the visible-record exporter when that
   follow-up is taken (the DB rows and API JSON are already live).</li>

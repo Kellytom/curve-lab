@@ -94,6 +94,8 @@ export interface TurtlePrimitive {
   length: Qa | number;
   arc?: ArcInfo;
   op: PathOp;
+  /** set on side branches; the main trace has no branch id */
+  branch?: string;
 }
 
 export interface Corner {
@@ -438,6 +440,102 @@ export function buildTurtle(
     return primitive;
   };
 
+  const rotateDir = (from: Dir, turn: { x: Qa; y: Qa; exactAngle: boolean }): Dir => {
+    const x = qsub(qmul(from.x, turn.x), qmul(from.y, turn.y));
+    const y = qadd(qmul(from.x, turn.y), qmul(from.y, turn.x));
+    return {
+      x,
+      y,
+      degrees: headingDegrees({ x, y }),
+      exactAngle: from.exactAngle && turn.exactAngle,
+    };
+  };
+
+  const lineFromPose = (
+    command: { line: number; text: string },
+    startPose: Pose,
+    dir: Dir,
+    length: Qa,
+    branch?: string,
+  ): { primitive: TurtlePrimitive; endPose: Pose } => {
+    const end: QPoint = {
+      x: qadd(startPose.x, qmul(length, dir.x)),
+      y: qadd(startPose.y, qmul(length, dir.y)),
+    };
+    const op: LineOp = {
+      kind: "line",
+      start: { x: startPose.x, y: startPose.y },
+      end,
+    };
+    return {
+      primitive: {
+        kind: "line",
+        line: command.line,
+        text: command.text,
+        start: { x: startPose.x, y: startPose.y },
+        end,
+        startDir: dir,
+        endDir: dir,
+        length,
+        op,
+        ...(branch ? { branch } : {}),
+      },
+      endPose: { x: end.x, y: end.y, dir },
+    };
+  };
+
+  const arcFromPose = (
+    command: { line: number; text: string },
+    startPose: Pose,
+    side: TurnSide,
+    target: Dir,
+    radius: Qa,
+    exactTurnAngle: boolean,
+    branch?: string,
+  ): { primitive: TurtlePrimitive; endPose: Pose } => {
+    const u0 = startPose.dir;
+    const u1 = target;
+    const s = side === "left" ? 1n : -1n;
+    const n0 = leftNormal(u0);
+    const n1 = leftNormal(u1);
+    const center: QPoint = {
+      x: qadd(startPose.x, qmul(qmul(q(s), radius), n0.x)),
+      y: qadd(startPose.y, qmul(qmul(q(s), radius), n0.y)),
+    };
+    const end: QPoint = {
+      x: qadd(startPose.x, qmul(qmul(q(s), radius), qsub(n0.x, n1.x))),
+      y: qadd(startPose.y, qmul(qmul(q(s), radius), qsub(n0.y, n1.y))),
+    };
+    const large = arcLargeFlag(u0, u1, side);
+    const turnDeg = arcTurnDegrees(u0, u1, large);
+    const length = (num(radius) * (turnDeg * Math.PI)) / 180;
+    const op: ArcOp = {
+      kind: "arc",
+      start: { x: startPose.x, y: startPose.y },
+      end,
+      center,
+      radius,
+      side,
+      large,
+    };
+    return {
+      primitive: {
+        kind: "arc",
+        line: command.line,
+        text: command.text,
+        start: { x: startPose.x, y: startPose.y },
+        end,
+        startDir: u0,
+        endDir: u1,
+        length,
+        arc: { center, radius, side, large, startDir: u0, endDir: u1, turnDeg, length },
+        op,
+        ...(branch ? { branch } : {}),
+      },
+      endPose: { x: end.x, y: end.y, dir: u1 },
+    };
+  };
+
   for (const command of parsed.commands) {
     if (state.ended) {
       state.errors.push({ line: command.line, message: "command after end" });
@@ -656,6 +754,117 @@ export function buildTurtle(
       state.resolved.set(command.line, { expanded, heading: headingDegrees(state.dir).toFixed(2) });
       continue;
     }
+    if (command.kind === "branch" || command.kind === "diverge") {
+      const sides: TurnSide[] =
+        command.kind === "diverge" && command.target === "both"
+          ? ["left", "right"]
+          : [command.kind === "branch" ? (command.side as TurnSide) : (command.target as TurnSide)];
+      let emitted = 0;
+      for (const side of sides) {
+        const branchId = `${command.kind}-${command.line}-${side}`;
+        const tv = turnVector(num(command.angle), side);
+        let pose: Pose = { x: state.x, y: state.y, dir: state.dir };
+        if (command.radius) {
+          const target = rotateDir(pose.dir, tv);
+          if (sameDir(pose.dir, target)) {
+            state.errors.push({
+              line: command.line,
+              message: `${command.kind} angle makes a zero turn at this heading`,
+            });
+            continue;
+          }
+          const arc = arcFromPose(
+            command,
+            pose,
+            side,
+            target,
+            command.radius,
+            pose.dir.exactAngle && tv.exactAngle,
+            branchId,
+          );
+          state.primitives.push(arc.primitive);
+          state.approxAngles = state.approxAngles || !pose.dir.exactAngle || !tv.exactAngle;
+          pose = arc.endPose;
+          emitted += 1;
+        } else {
+          const target = rotateDir(pose.dir, tv);
+          pose = { x: pose.x, y: pose.y, dir: target };
+          state.approxAngles = state.approxAngles || !target.exactAngle;
+        }
+        if (command.forward) {
+          const line = lineFromPose(command, pose, pose.dir, command.forward, branchId);
+          state.primitives.push(line.primitive);
+          pose = line.endPose;
+          emitted += 1;
+        }
+      }
+      if (emitted === 0 && command.radius) continue;
+      state.resolved.set(command.line, {
+        branches: sides.length,
+        angle: qLabel(command.angle),
+        ...(command.forward ? { forward: qLabel(command.forward) } : {}),
+        ...(command.radius ? { radius: qLabel(command.radius) } : {}),
+        mainPose: {
+          x: qLabel(state.x),
+          y: qLabel(state.y),
+          heading: headingDegrees(state.dir).toFixed(2),
+        },
+      });
+      continue;
+    }
+    if (command.kind === "fork") {
+      const branchId = `fork-${command.line}`;
+      const recurse = (pose: Pose, remaining: number, length: Qa): void => {
+        if (remaining <= 0) return;
+        for (const side of ["left", "right"] as const) {
+          const tv = turnVector(num(command.angle), side);
+          const dir = rotateDir(pose.dir, tv);
+          const line = lineFromPose(command, pose, dir, length, branchId);
+          state.primitives.push(line.primitive);
+          state.approxAngles = state.approxAngles || !dir.exactAngle;
+          recurse(line.endPose, remaining - 1, qmul(length, command.ratio));
+        }
+      };
+      recurse({ x: state.x, y: state.y, dir: state.dir }, command.levels, command.length);
+      state.resolved.set(command.line, {
+        levels: command.levels,
+        angle: qLabel(command.angle),
+        length: qLabel(command.length),
+        ratio: qLabel(command.ratio),
+        edges: 2 ** (command.levels + 1) - 2,
+        mainPose: {
+          x: qLabel(state.x),
+          y: qLabel(state.y),
+          heading: headingDegrees(state.dir).toFixed(2),
+        },
+      });
+      continue;
+    }
+    if (command.kind === "spiral") {
+      let pose: Pose = { x: state.x, y: state.y, dir: state.dir };
+      let radius = command.radius;
+      for (let i = 0; i < command.turns * 4; i += 1) {
+        const tv = turnVector(90, command.side);
+        const target = rotateDir(pose.dir, tv);
+        const arc = arcFromPose(command, pose, command.side, target, radius, true);
+        state.primitives.push(arc.primitive);
+        pose = arc.endPose;
+        radius = qmul(radius, command.ratio);
+      }
+      state.x = pose.x;
+      state.y = pose.y;
+      state.dir = pose.dir;
+      state.resolved.set(command.line, {
+        turns: command.turns,
+        radius: qLabel(command.radius),
+        ratio: qLabel(command.ratio),
+        x: qLabel(state.x),
+        y: qLabel(state.y),
+        heading: headingDegrees(state.dir).toFixed(2),
+        turnDeg: command.turns * 360,
+      });
+      continue;
+    }
   }
 
   if (!state.began) errors.push({ line: 1, message: "missing begin" });
@@ -730,7 +939,8 @@ export function turtleSamplePoints(curve: HighLevelCurve): FitPoint[] {
     if (last && Math.hypot(point[0] - last[0], point[1] - last[1]) < 1e-9) return;
     out.push(point);
   };
-  for (const primitive of curve.primitives) {
+  const mainPrimitives = curve.primitives.filter((primitive) => !primitive.branch);
+  for (const primitive of mainPrimitives.length ? mainPrimitives : curve.primitives) {
     if (primitive.kind === "line") {
       push([num(primitive.start.x), num(primitive.start.y)]);
       push([num(primitive.end.x), num(primitive.end.y)]);
@@ -743,7 +953,8 @@ export function turtleSamplePoints(curve: HighLevelCurve): FitPoint[] {
 
 /** pieces of the main high-level curve for the generic curve-shape analyser */
 export function turtleCurvePieces(curve: HighLevelCurve): PathPiece[] {
-  return curve.primitives.map((primitive): PathPiece => {
+  const mainPrimitives = curve.primitives.filter((primitive) => !primitive.branch);
+  return (mainPrimitives.length ? mainPrimitives : curve.primitives).map((primitive): PathPiece => {
     if (primitive.kind === "line") {
       return {
         kind: "line",
@@ -971,6 +1182,8 @@ export function turtleRecordPayload(result: TurtleBuildResult, extra: Record<str
           tier: result.curve.tier,
           approxAngles: result.curve.approxAngles,
           bounds: result.curve.bounds,
+          branches: [...new Set(result.curve.primitives.filter((p) => p.branch).map((p) => p.branch))].length,
+          branchPrimitives: result.curve.primitives.filter((p) => p.branch).length,
         }
       : null,
     companions: result.companions
