@@ -5787,3 +5787,24 @@ remains `u₁ = u₂ = 0.65`, residual `0.0996`. Added as gallery card 0022
 (`study-variety-turtle-0022`) and registered (22 rows). Updated solver/turtle
 specs, PROBLEMS row 6, tests (14/14) and browser check (22 cards + card 0022
 `catastrophe-cliff fit`). Next: operator reviews the aligned-crest fit.
+
+## 2026-12-17 — 0023 convexity-rule solve on the same 0022 turtle curve
+
+The operator asked for "another more exact match... make 023 with the same
+starting turtle curve but change the solved curve and see if it is closer. use
+a convexity rule on the segments. the second part after the peak is good, but
+the first part is not as close..." Two causes were fixed in `variety-solver.ts`:
+resampling now happens **after** normalising target/model boxes (raw-unit arc
+length depended on target aspect ratio and warped correspondence; first curve
+residual improved 0.0996→0.0736); and a new `convex-cliff` family adds a
+vertical wall plus convex rational-conic rise/fall with fixed weight `w = 17/24`
+(quarter-turn conic, positive weight, monotone slope on each segment, vertical
+tangents at wall/crest and horizontal at crest/end). On the same script as 0022,
+`convex-cliff` fits `wall = 1/3, u₁ = u₂ = 0.4`, residual `0.000342` and
+`maxDropSlope = 520.5` (card 0022 holds `convex-cliff` out and keeps aligned
+smoothstep `catastrophe-cliff`, residual `0.0434`, also better than 0.0844).
+Added gallery card 0023 (`study-variety-turtle-0023`) with identical script;
+gallery now 23 cards and 23 registered `TurtleCurve` rows; card 0022/0023 both
+show their family in meta. Tests 14/14 (comparison test), browser check ok,
+pages ok, DB/repo-status ok, app check exit 0. Specs, twin HTML, PROBLEMS row 7
+updated. Next: operator reviews 0023 fit.

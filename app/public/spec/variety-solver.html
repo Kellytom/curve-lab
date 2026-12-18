@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="spec-source-hash" content="3a791c24c1bd55b8">
+<meta name="spec-source-hash" content="c3ca4385cc59722b">
 <title>SPEC — the variety curve solver</title>
 <link rel="stylesheet" href="/vendor/pico.min.css">
 <link rel="stylesheet" href="/vendor/curve-lab-theme.css">
@@ -75,6 +75,11 @@ curves.</p>
 <td><code>x = u</code>; rise <code>z = H(3s² − 2s³)</code> (<code>s = u/u₁</code>) on <code>[0,u₁]</code>; crest <code>z = H</code> on <code>[u₁,u₂]</code>; fall <code>x = u₂ + (1−u₂)t²</code>, <code>z = T + (H−T)(1−t)²</code>, <code>t∈[0,1]</code></td>
 </tr>
 <tr>
+<td><code>convex-cliff</code></td>
+<td>convex-rule cliff</td>
+<td>vertical wall <code>x = 0, z = W H s</code>; convex rise conic <code>x = u₁τ²/D</code>, <code>z = H[W(1−τ)² + 2wτ(1−τ) + τ²]/D</code>; crest <code>z = H</code> on <code>[u₁,u₂]</code>; convex fall conic <code>x = [u₂((1−t)² + 2wt(1−t)) + t²]/D</code>, <code>z = H(1−t)²/D</code>; <code>D = (1−r)² + 2wr(1−r) + r²</code>; fixed <code>w = 17/24</code>; <code>W ∈ {0,1/6,1/4,1/3,3/8,1/2}</code>, <code>u₁,u₂ ∈ {0.2…0.75}</code> with <code>u₂ ≥ u₁</code></td>
+</tr>
+<tr>
 <td><code>cusp-potential</code></td>
 <td>catastrophe A3</td>
 <td><code>V(u) = u⁴/4 + a u²/2 + b u</code>, <code>a,b ∈ {−4,−2,−1,0,1,2,4}</code></td>
@@ -121,9 +126,13 @@ formula, parameter candidate grid and side-perturbation direction; the fit
 interface stays the same.</p>
 <h2 id="3-fit-algorithm">3 · Fit algorithm</h2>
 <ol>
-<li>Resample the target path by arc length to <code>samples</code> points (default 65).</li>
-<li>Normalise target and candidate model samples to their own bounding boxes
-   <code>[0,1]²</code>.</li>
+<li>Take the bounding box of the raw target path, normalise it to <code>[0,1]²</code>, then
+   resample by arc length to <code>samples</code> points (default 65). Normalising first is
+   deliberate: raw-unit arc length depends on the target's width/height aspect
+   while a formula's unit box is square, so resampling before normalising warped
+   point correspondence.</li>
+<li>For each candidate, take its dense sample, normalise using its own bounding
+   box, then resample by unit-box arc length to <code>samples</code> points.</li>
 <li>Compare pointwise RMS in the unit box; allow either model direction
    (<code>forward</code> or <code>reversed</code>) and keep the smallest RMS. The rest of the fit uses
    the same affine bbox mapping from model to target coordinates, so the grey
@@ -141,15 +150,17 @@ interface stays the same.</p>
 <code>cusp-potential</code> with <code>a=−1, b=0</code>, residual &lt; 1e-3 and smooth <code>maxDropSlope &lt; 10</code>;
 a target sampled from <code>3.5x(1−x)</code> recovers <code>logistic-graph</code> with residual &lt; 1e-3.</p>
 <p>On the worked turtle example the cliff family wins naturally on RMS:
-<code>catastrophe-cliff</code> with <code>u₁ = u₂ = 0.65</code>, residual <code>0.0996</code> and
-<code>maxDropSlope = 105.8</code> (the target path itself has a near-vertical drop at
-x ≈ 4; the smooth cusp potential scored residual <code>0.1416</code>, <code>maxDropSlope = 3.1</code>).</p>
+<code>catastrophe-cliff</code> with <code>u₁ = u₂ = 0.65</code>, residual <code>0.0736</code> under the normalised
+metric (<code>0.0996</code> before the metric fix) and <code>maxDropSlope = 105.8</code> (the target
+path itself has a near-vertical drop at x ≈ 4).</p>
 <p>On the aligned-crest script (<code>forward 5 N; arc right to 0° radius 10; turn right
-to 270°; arc left to 0° on x-axis</code>) the widened alignment grid selects the same
-<code>catastrophe-cliff</code> family at <code>u₁ = 0.2, u₂ = 0.38</code> (crest 38% across, not 65%),
-residual <code>0.0844</code> and <code>maxDropSlope = 78.9</code>, beating the earlier <code>bimodal-map</code>
-fallback (<code>0.1390</code>). The grey fit's crest and vertical-tangent fall now line up
-with this curve's differently aligned crest and corner.</p>
+to 270°; arc left to 0° on x-axis</code>) with <code>convex-cliff</code> held out (card 0022), the
+widened alignment grid selects <code>catastrophe-cliff</code> at <code>u₁ = 0.15, u₂ = 0.4</code>,
+residual <code>0.0434</code> and <code>maxDropSlope = 74.1</code>. With the convexity rule enabled
+(card 0023, same turtle curve), <code>convex-cliff</code> selects <code>wall = 1/3</code>,
+<code>u₁ = u₂ = 0.4</code>, fixed weight <code>w = 17/24</code>, residual <code>0.000342</code> and
+<code>maxDropSlope = 520.5</code>: the grey fit's vertical wall, convex rise, vertical
+crest fall and convex tail overlay the black curve closely.</p>
 <h2 id="4-companion-curves-and-widths">4 · Companion curves and widths</h2>
 <p><code>leftWidth</code> and <code>rightWidth</code> are independent non-negative model-unit widths
 (default <code>0.5</code> each). For each side:</p>
@@ -201,9 +212,13 @@ problem markers. Collisions are allowed; they are never hidden.</p>
   residual (and the smooth cusp has <code>maxDropSlope &lt; 10</code>);</li>
 <li>the worked turtle example selects <code>catastrophe-cliff</code>, has residual &lt; 0.15 and
   <code>maxDropSlope &gt; 20</code>, and its explanation text mentions rough fit and sharp drop;</li>
-<li>the aligned-crest script also selects <code>catastrophe-cliff</code>, at <code>u1 = 0.2,
-  u2 = 0.38</code>, residual &lt; 0.1 and <code>maxDropSlope &gt; 20</code> (not the old <code>bimodal-map</code>
-  fallback);</li>
+<li>card 0022 with <code>convex-cliff</code> held out selects <code>catastrophe-cliff</code> with
+  residual &lt; 0.06; card 0023 on the same script selects <code>convex-cliff</code> at
+  <code>wall = 1/3</code>, <code>u1 = u2 = 0.4</code>, residual &lt; 0.001 (closer than 0022), formula
+  carries <code>w = 17/24</code>, explanation mentions the convexity rule, and drop slope<blockquote>
+<p>100;</p>
+</blockquote>
+</li>
 <li>the example carries sides with <code>law: "variety-formula"</code>, left/right params
   both differ from the main params, side formula strings differ, and grey points
   exist;</li>

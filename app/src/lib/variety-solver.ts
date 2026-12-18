@@ -122,12 +122,6 @@ const normalizeToUnit = (points: FitPoint[], bounds: Bounds): FitPoint[] =>
     bounds.height > 1e-12 ? (y - bounds.minY) / bounds.height : 0,
   ]);
 
-const mapModelToTarget = (points: FitPoint[], model: Bounds, target: Bounds): FitPoint[] =>
-  points.map(([x, y]) => [
-    target.minX + (model.width > 1e-12 ? (x - model.minX) / model.width : 0) * target.width,
-    target.minY + (model.height > 1e-12 ? (y - model.minY) / model.height : 0) * target.height,
-  ]);
-
 const list = (values: number[]): number[] => values;
 
 function buildFamilies(): FamilyDef[] {
@@ -182,6 +176,71 @@ function buildFamilies(): FamilyDef[] {
     }),
     formulaWithParams: (p) =>
       `x = u; rise z = ${fmt(p.peak)}(3s² − 2s³), s = u/${fmt(p.u1)}, 0 ≤ u ≤ ${fmt(p.u1)}; crest z = ${fmt(p.peak)}, ${fmt(p.u1)} ≤ u ≤ ${fmt(p.u2)}; fall x = ${fmt(p.u2)} + ${fmt(1 - p.u2)}t², z = ${fmt(p.trough)} + ${fmt(p.peak - p.trough)}(1 − t)², 0 ≤ t ≤ 1`,
+  });
+
+  // Convexity-rule cliff: every segment is convex with a single monotone
+  // slope — a vertical straight wall, a convex rational-conic rise, an
+  // optional flat crest, and a convex rational-conic fall. Both conics use the
+  // fixed rational quarter-turn weight w = 17/24 (a rational approximation of
+  // √2/2, so each quarter-turn is nearly a circular arc and has no inflection
+  // point). Tangents are vertical at the wall/crest joins and horizontal at
+  // the crest/end, matching a turtle path built from straight runs and circular
+  // arcs.
+  const conicW = 17 / 24;
+  const conicDenom = (t: number): number => (1 - t) * (1 - t) + 2 * conicW * t * (1 - t) + t * t;
+  families.push({
+    id: "convex-cliff",
+    name: "convex cliff — rational conic segments with vertical wall",
+    kind: "catastrophe",
+    formula:
+      "vertical wall x = 0, z = W H s; rise conic x = u₁τ²/D, z = H[W(1−τ)² + 2wτ(1−τ) + τ²]/D; crest z = H on [u₁,u₂]; fall conic x = [u₂((1−t)² + 2wt(1−t)) + t²]/D, z = H(1−t)²/D; D = (1−r)² + 2wr(1−r) + r²; w = 17/24",
+    candidates: list([0, 1 / 6, 1 / 4, 1 / 3, 3 / 8, 1 / 2]).flatMap((wall) =>
+      list([0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75]).flatMap((u1) =>
+        list([0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75])
+          .filter((u2) => u2 >= u1)
+          .map((u2) => ({ wall, u1, u2, peak: 1 })),
+      ),
+    ),
+    sample: (p, count = 240) => {
+      const H = p.peak;
+      const out: FitPoint[] = [];
+      const wallCount = Math.max(4, Math.round(count * 0.08));
+      const riseCount = Math.max(24, Math.round(count * 0.3));
+      const crestCount = p.u2 - p.u1 > 1e-9 ? Math.max(4, Math.round(count * 0.04)) : 0;
+      const fallCount = Math.max(36, count - wallCount - riseCount - crestCount);
+      for (let i = 0; i <= wallCount; i += 1) {
+        const s = i / wallCount;
+        out.push([0, p.wall * H * s]);
+      }
+      for (let i = 1; i <= riseCount; i += 1) {
+        const t = i / riseCount;
+        const D = conicDenom(t);
+        out.push([
+          (p.u1 * t * t) / D,
+          (H * (p.wall * (1 - t) * (1 - t) + 2 * conicW * t * (1 - t) + t * t)) / D,
+        ]);
+      }
+      for (let i = 1; i <= crestCount; i += 1) {
+        out.push([p.u1 + ((p.u2 - p.u1) * i) / crestCount, H]);
+      }
+      for (let i = 1; i <= fallCount; i += 1) {
+        const t = i / fallCount;
+        const D = conicDenom(t);
+        out.push([
+          (p.u2 * ((1 - t) * (1 - t) + 2 * conicW * t * (1 - t)) + t * t) / D,
+          (H * (1 - t) * (1 - t)) / D,
+        ]);
+      }
+      return out;
+    },
+    perturb: (p, sign, amount) => ({
+      wall: Math.min(0.85, Math.max(0, p.wall + sign * amount * 0.12)),
+      u1: Math.min(0.9, Math.max(0.05, p.u1 + sign * amount * 0.08)),
+      u2: Math.min(0.95, Math.max(0.05, p.u2 + sign * amount * 0.08)),
+      peak: Math.max(0.2, p.peak * (1 + sign * amount * 0.35)),
+    }),
+    formulaWithParams: (p) =>
+      `w = 17/24; vertical wall x = 0, z = ${fmt(p.wall * p.peak)}s, 0 ≤ s ≤ 1; rise conic x = ${fmt(p.u1)}τ²/D, z = ${fmt(p.peak)}[${fmt(p.wall)}(1−τ)² + 2wτ(1−τ) + τ²]/D; crest z = ${fmt(p.peak)}, ${fmt(p.u1)} ≤ u ≤ ${fmt(p.u2)}; fall conic x = [${fmt(p.u2)}((1−t)² + 2wt(1−t)) + t²]/D, z = ${fmt(p.peak)}(1−t)²/D; D = (1−r)² + 2wr(1−r) + r²`,
   });
 
   // A3 cusp catastrophe potential V(u) = u^4/4 + a u^2/2 + b u
@@ -320,15 +379,23 @@ function rmsScore(a: FitPoint[], b: FitPoint[]): number {
 
 export function solveVarietyCurve(
   targetInput: FitPoint[],
-  options: { leftWidth?: number; rightWidth?: number; samples?: number } = {},
+  options: {
+    leftWidth?: number;
+    rightWidth?: number;
+    samples?: number;
+    excludeFamilies?: string[];
+  } = {},
 ): VarietyFit | null {
   const sampleCount = Math.max(16, Math.floor(options.samples ?? 65));
-  const target = resampleByArcLength(targetInput, sampleCount);
-  if (target.length < 2) return null;
-  const targetBounds = boundsOf(target);
+  const targetBounds = boundsOf(targetInput);
   if (targetBounds.diagonal < 1e-9) return null;
-  const targetNorm = normalizeToUnit(target, targetBounds);
+  // Compare in the normalised unit box before arc-length resampling: raw-data
+  // arc length depends on the target's aspect ratio, while the formula's model
+  // box is square. Normalising first keeps point correspondence by shape.
+  const targetNorm = resampleByArcLength(normalizeToUnit(targetInput, targetBounds), sampleCount);
+  if (targetNorm.length < 2) return null;
   const reversedTargetNorm = [...targetNorm].reverse();
+  const excluded = new Set(options.excludeFamilies ?? []);
   let best: {
     family: FamilyDef;
     params: Record<string, number>;
@@ -338,12 +405,14 @@ export function solveVarietyCurve(
   } | null = null;
 
   for (const family of FAMILIES) {
+    if (excluded.has(family.id)) continue;
     for (const params of family.candidates) {
-      const raw = resampleByArcLength(family.sample(params, 240), sampleCount);
-      if (raw.length < 2) continue;
-      const modelBounds = boundsOf(raw);
+      const rawFull = family.sample(params, 240);
+      if (rawFull.length < 2) continue;
+      const modelBounds = boundsOf(rawFull);
       if (modelBounds.diagonal < 1e-9) continue;
-      const norm = normalizeToUnit(raw, modelBounds);
+      const norm = resampleByArcLength(normalizeToUnit(rawFull, modelBounds), sampleCount);
+      if (norm.length < 2) continue;
       const forward = rmsScore(targetNorm, norm);
       const backward = rmsScore(reversedTargetNorm, norm);
       const reversed = backward < forward;
@@ -356,10 +425,10 @@ export function solveVarietyCurve(
   if (!best) return null;
 
   const steepnessOf = (family: FamilyDef, params: Record<string, number>): number => {
-    const raw = resampleByArcLength(family.sample(params, 480), sampleCount);
+    const raw = family.sample(params, 480);
     const b = boundsOf(raw);
     if (b.diagonal < 1e-9 || b.width < 1e-9 || b.height < 1e-9) return 0;
-    const normalized = normalizeToUnit(raw, b);
+    const normalized = resampleByArcLength(normalizeToUnit(raw, b), sampleCount);
     let steepest = 0;
     for (let i = 1; i < normalized.length; i += 1) {
       const dx = Math.abs(normalized[i][0] - normalized[i - 1][0]);
@@ -372,12 +441,16 @@ export function solveVarietyCurve(
   const leftWidth = Math.max(0, options.leftWidth ?? 0.5);
   const rightWidth = Math.max(0, options.rightWidth ?? 0.5);
   const orient = (points: FitPoint[]): FitPoint[] => (best.reversed ? [...points].reverse() : points);
-  const variantPoints = (params: Record<string, number>, count = 180): FitPoint[] =>
-    mapModelToTarget(
-      orient(resampleByArcLength(best.family.sample(params, 240), count)),
-      best.modelBounds,
-      targetBounds,
-    );
+  const mapUnitToTarget = (points: FitPoint[]): FitPoint[] =>
+    points.map(([x, y]) => [
+      targetBounds.minX + x * targetBounds.width,
+      targetBounds.minY + y * targetBounds.height,
+    ]);
+  const variantPoints = (params: Record<string, number>, count = 180): FitPoint[] => {
+    const raw = best.family.sample(params, 240);
+    const unit = resampleByArcLength(normalizeToUnit(raw, best.modelBounds), count);
+    return mapUnitToTarget(orient(unit));
+  };
   const greyPoints = variantPoints(best.params, 220);
   const averageDistance = (points: FitPoint[], reference: FitPoint[]): number => {
     let total = 0;
@@ -486,7 +559,9 @@ export function varietyFitExplanation(fit: VarietyFit | null): string {
   const cliff =
     fit.familyId === "catastrophe-cliff"
       ? "The rise is a smoothstep H(3s² − 2s³) up to the crest height H at u₁, the crest stays at H until u₂, and the fall is the rational quadratic x = u₂ + (1 − u₂)t², z = T + (H − T)(1 − t)². Its tangent is vertical at the crest, so the fall drops almost straight down at u₂ and then eases out to the trough T at the right edge."
-      : "The family's formula above is evaluated over the whole path rather than glued together from generic polynomial or Bézier spans.";
+      : fit.familyId === "convex-cliff"
+        ? "The convexity rule puts a vertical straight wall first, then a convex rational-conic rise with fixed weight w = 17/24 (nearly a quarter circle) up to the crest at u₁, then the mirror convex conic fall from u₂ down to the x-axis. Each segment has one monotone slope — vertical/horizontal tangents at its ends and no inflection point inside either curve — so the crest matches a turtle path made of straights and circular arcs."
+        : "The family's formula above is evaluated over the whole path rather than glued together from generic polynomial or Bézier spans.";
   return `This is a rough fit of an actual variety formula (${fit.familyName}) over the whole high-level curve, not an exact copy of the turtle path and not a generic Bézier or polynomial fit. ${cliff} The unit box of the formula is stretched onto the target curve's bounding box, and the residual ${fit.residual.toFixed(4)} is the arc-length-resampled RMS distance between them in that unit box (lower is closer). ${drop} The two 1 pt side curves use the same fitted formula with parameters varied independently by the left width (${fmt(fit.leftWidth)}) and right width (${fmt(fit.rightWidth)}); their parameters are shown below. Crossings with the main curve or each other are counted in the companion readout, not treated as problems.`;
 }
 

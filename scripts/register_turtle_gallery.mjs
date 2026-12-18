@@ -16,7 +16,7 @@ const { buildTurtle, turtleRecordPayload } = await import("../app/src/lib/turtle
 
 const write = process.argv.includes("--write");
 const wanted = TURTLE_GALLERY.map((example) => {
-  const result = buildTurtle(example.script);
+  const result = buildTurtle(example.script, { excludeFitFamilies: example.excludeFitFamilies });
   if (!result.ok) throw new Error(`${example.uid}: ${result.errors[0]?.message ?? "invalid script"}`);
   const payload = turtleRecordPayload(result, {
     script: example.script,

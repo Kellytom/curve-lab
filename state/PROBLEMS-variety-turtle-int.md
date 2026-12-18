@@ -125,3 +125,30 @@ row `study-variety-turtle-0022`.
 `catastrophe-cliff`, params `u1 = 0.2, u2 = 0.38`, residual < 0.1 and drop slope
 > 20; the gallery has twenty-two buildable cards; the browser check sees card
 0022 report `catastrophe-cliff fit`.
+
+## 7 — First-part mismatch: square-box metric warp and S-shaped rise (2026-12-17, fixed)
+
+**Seen:** operator on card 0022: "22 is good but we want another more exact
+match. make 023 with the same starting turtle curve but change the solved curve
+and see if it is closer. use a convexity rule on the segments. the second part
+after the peak is good, but the first part is not as close because it has an
+angle about 1/4 the way through the curve with shallow curves before and after
+the angle." The solver resampled target and candidate by raw arc length before
+normalising their boxes, so a non-square target stretched point correspondence;
+and the smoothstep rise was S-shaped (shallow, steep, shallow) instead of the
+turtle curve's vertical wall plus one convex quarter-turn arc.
+**Fix:** compare target and candidates by **unit-box arc length** after
+normalising each to its own bounding box; add the `convex-cliff` family whose
+segments obey the convexity rule — vertical wall, convex rational-conic rise
+and fall with fixed weight `w = 17/24` (rational near √2/2), single monotone
+slope on each segment and vertical/horizontal end tangents, no inflection. On
+the same 0022 turtle curve, `convex-cliff` fits `wall = 1/3, u₁ = u₂ = 0.4`
+with residual `0.000342` (from `0.0434` for the aligned smoothstep cliff and
+`0.0844` before the metric fix); first worked example improves to `0.0736` at
+unchanged `u₁ = u₂ = 0.65`. Card 0022 keeps the smoothstep cliff (holds
+`convex-cliff` out); card 0023 uses the same script with the convex solve.
+**Guard:** `tests/js/turtle.test.ts` compares the two cards: same script, 0022
+`catastrophe-cliff` residual < 0.06, 0023 `convex-cliff` residual < 0.001 and
+lower than 0022, params `wall = 1/3, u1 = u2 = 0.4`, weight `17/24`, explanation
+names convexity, drop slope > 100; browser check sees both cards report their
+families.

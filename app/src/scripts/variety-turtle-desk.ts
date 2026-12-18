@@ -36,6 +36,7 @@ const state = {
   problemsVisible: false,
   selectedPointId: null as string | null,
   sourceSentence: TURTLE_EXAMPLE_SENTENCE,
+  excludeFitFamilies: undefined as string[] | undefined,
   result: null as TurtleBuildResult | null,
   savedRows: [] as Array<Record<string, unknown>>,
   message: "",
@@ -130,7 +131,11 @@ function render(): void {
   updateLineNumbers(script);
   const leftWidth = currentWidth("turtle-left-width");
   const rightWidth = currentWidth("turtle-right-width");
-  const result = buildTurtle(script, { leftWidth, rightWidth });
+  const result = buildTurtle(script, {
+    leftWidth,
+    rightWidth,
+    excludeFitFamilies: state.excludeFitFamilies,
+  });
   state.result = result;
   const figure = $("turtle-figure");
   const status = $("turtle-status");
@@ -524,6 +529,7 @@ function scriptListeners(): void {
   $("turtle-draw")?.addEventListener("click", render);
   $("turtle-reset")?.addEventListener("click", () => {
     state.sourceSentence = TURTLE_EXAMPLE_SENTENCE;
+    state.excludeFitFamilies = undefined;
     const sentence = $<HTMLTextAreaElement>("turtle-sentence");
     if (sentence) sentence.value = TURTLE_EXAMPLE_SENTENCE;
     setScript(TURTLE_EXAMPLE_SCRIPT);
@@ -557,6 +563,7 @@ function scriptListeners(): void {
       if (name) name.value = example.name;
       const sentence = $<HTMLTextAreaElement>("turtle-sentence");
       state.sourceSentence = example.sourceSentence;
+      state.excludeFitFamilies = example.excludeFitFamilies;
       if (sentence) sentence.value = example.sourceSentence;
       setScript(example.script);
       setMessage(`loaded archetype ${example.id}: ${example.name}`);

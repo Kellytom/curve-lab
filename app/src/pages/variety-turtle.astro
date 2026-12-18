@@ -17,7 +17,7 @@ const initialResult = buildTurtle(TURTLE_EXAMPLE_SCRIPT);
 const initialFit = initialResult.varietyFit ?? null;
 const initialSvg = turtleSvg(initialResult);
 const galleryCards = TURTLE_GALLERY.map((example) => {
-  const result = buildTurtle(example.script);
+  const result = buildTurtle(example.script, { excludeFitFamilies: example.excludeFitFamilies });
   return {
     ...example,
     svg: turtleSvg(result, { title: `${example.id} · ${example.name}` }),

@@ -107,18 +107,18 @@ check(
   "companion crossings are still counted in the readout",
 );
 
-// Archetype gallery: 22 valid cards, each with a method/fit readout; loading one
+// Archetype gallery: 23 valid cards, each with a method/fit readout; loading one
 // loads its numbered script and redraws its branch traces in the main figure.
 check(
-  (await page.locator(".turtle-gallery-card").count()) === 22,
-  "the archetype gallery has twenty-two cards",
+  (await page.locator(".turtle-gallery-card").count()) === 23,
+  "the archetype gallery has twenty-three cards",
 );
 check(
-  (await page.locator(".turtle-gallery-card .turtle-gallery-figure svg").count()) === 22,
+  (await page.locator(".turtle-gallery-card .turtle-gallery-figure svg").count()) === 23,
   "every gallery card draws its curve",
 );
 check(
-  (await page.locator(".turtle-gallery-card .turtle-gallery-method").count()) === 22 &&
+  (await page.locator(".turtle-gallery-card .turtle-gallery-method").count()) === 23 &&
     (await page.locator(".turtle-gallery-card .turtle-gallery-meta").allTextContents()).every((text) =>
       text.includes("fit"),
     ),
@@ -130,7 +130,15 @@ check(
       .locator('.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0022"] .turtle-gallery-meta')
       .textContent()) ?? ""
   ).includes("catastrophe-cliff fit"),
-  "the differently aligned crest card shows the cliff fit",
+  "card 0022 shows the smoothstep cliff fit",
+);
+check(
+  (
+    (await page
+      .locator('.turtle-gallery-card[data-gallery-uid="study-variety-turtle-0023"] .turtle-gallery-meta')
+      .textContent()) ?? ""
+  ).includes("convex-cliff fit"),
+  "card 0023 shows the convexity-rule cliff fit on the same turtle curve",
 );
 await page.locator('.turtle-gallery-load[data-gallery-uid="study-variety-turtle-0007"]').click();
 await page.waitForFunction(
@@ -432,5 +440,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  "ok   variety-turtle: rational fractions, whole high-level curve, no serif tails, crossings not problems, 5/10 lattice example, 22-card aligned-crest gallery, sentence translation, line errors, saved-curve dropdown/copy/JSON",
+  "ok   variety-turtle: rational fractions, whole high-level curve, no serif tails, crossings not problems, 5/10 lattice example, 23-card gallery with convexity-rule 0023, sentence translation, line errors, saved-curve dropdown/copy/JSON",
 );

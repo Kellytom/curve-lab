@@ -322,6 +322,8 @@ export function buildTurtle(
     leftWidth?: number;
     rightWidth?: number;
     family?: string;
+    /** gallery comparisons can hold a family out while trying another solved curve */
+    excludeFitFamilies?: string[];
   } = {},
 ): TurtleBuildResult {
   const parsed: ParseResult = parseTurtleScript(script);
@@ -915,7 +917,12 @@ export function buildTurtle(
   const rightWidth =
     options.rightWidth ?? (options.width !== undefined ? num(options.width) : TURTLE_RIGHT_WIDTH);
   const targetPoints = turtleSamplePoints(curve);
-  const varietyFit = solveVarietyCurve(targetPoints, { leftWidth, rightWidth }) ?? undefined;
+  const varietyFit =
+    solveVarietyCurve(targetPoints, {
+      leftWidth,
+      rightWidth,
+      excludeFamilies: options.excludeFitFamilies,
+    }) ?? undefined;
   const companions = buildCompanions(curve, leftWidth, rightWidth, varietyFit);
   const analysis = analyseTurtleCurve(curve);
   return {

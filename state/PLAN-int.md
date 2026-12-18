@@ -1,3 +1,17 @@
+## 2026-12-17 — 0023 convexity-rule solve and normalised-box fitting (landed with this change)
+
+Operator: "make 023 with the same starting turtle curve but change the solved curve and see if it is
+closer. use a convexity rule on the segments. the second part after the peak is good, but the first
+part is not as close..." Landed normalised-box arc-length comparison (fixes aspect warp), new
+`convex-cliff` convex rational-conic segments with fixed weight 17/24, gallery card 0023 on the same
+script as 0022; 0023 residual 0.000342 (wall=1/3,u1=u2=0.4), 0022 residual 0.0434 (old smoothstep
+cliff), first residual 0.0736. Registered 23 rows; specs/PROBLEMS/tests/browser updated. Next:
+operator reviews 0023.
+
+Proves: `node --test tests/js/turtle.test.ts` 14/14; `node app/scripts/check-variety-turtle.mjs` ok;
+`node app/scripts/check-pages.mjs /variety-turtle/ /variety-curves/` ok; `node
+scripts/register_turtle_gallery.mjs` 0 missing; `npm --prefix app run check` exit 0.
+
 ## 2026-12-17 — solver crest alignment for the vertical-rise S curve (landed)
 
 Operator gave `begin; forward 5 N; arc right to 0° radius 10; turn right to 270°; arc left to 0° on x-axis; end`

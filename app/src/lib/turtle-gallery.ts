@@ -28,6 +28,8 @@ export interface TurtleGalleryExample {
   caption: string;
   sourceSentence: string;
   script: string;
+  /** hold one fit family out so two cards can compare different solved curves */
+  excludeFitFamilies?: string[];
 }
 
 // The compact lines below use the small construction sizes (1/2/4) and are
@@ -506,7 +508,27 @@ export const TURTLE_GALLERY: TurtleGalleryExample[] = [
     method: "cusp pitchfork + aligned cliff crest",
     kind: "catastrophe",
     caption:
-      "A vertical 5-unit climb north, a right quarter-circle to the crest heading east at 0°, a sharp right turn to 270°, then a left quarter-circle closing on the x-axis. The crest sits at u₂ = 0.38 instead of 0.65; the cliff family now aligns to it.",
+      "A vertical 5-unit climb north, a right quarter-circle to the crest heading east at 0°, a sharp right turn to 270°, then a left quarter-circle closing on the x-axis. The smoothstep cliff family aligns to the early crest; card 0023 solves the same turtle curve with the convexity rule.",
+    sourceSentence:
+      "begin, forward 5 north, arc right to 0 degrees radius 10, turn right to 270 degrees, arc left to 0 degrees on the x-axis, end.",
+    script: [
+      "begin",
+      "forward 5 N",
+      "arc right to 0° radius 10",
+      "turn right to 270°",
+      "arc left to 0° on x-axis",
+      "end",
+    ].join("\n"),
+    excludeFitFamilies: ["convex-cliff"],
+  },
+  {
+    id: "0023",
+    uid: "study-variety-turtle-0023",
+    name: "Vertical rise, rounded crest and S fall — convexity-rule solve",
+    method: "convex cliff with convex rational-conic segments",
+    kind: "catastrophe",
+    caption:
+      "The same turtle curve as 0022, solved with the convexity rule: a vertical wall, a strictly convex rational-conic rise with weight 17/24 and a convex conic fall. The first part now follows the vertical wall and circular arc instead of the smoothstep S-shape.",
     sourceSentence:
       "begin, forward 5 north, arc right to 0 degrees radius 10, turn right to 270 degrees, arc left to 0 degrees on the x-axis, end.",
     script: [

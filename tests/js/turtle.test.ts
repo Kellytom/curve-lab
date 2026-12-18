@@ -194,9 +194,9 @@ test("branch, diverge and fork add deterministic side traces without moving the 
   );
 });
 
-test("the gallery has twenty-two valid archetypes covering the variety methods and new moves", () => {
-  assert.equal(TURTLE_GALLERY.length, 22);
-  assert.equal(new Set(TURTLE_GALLERY.map((example) => example.uid)).size, 22);
+test("the gallery has twenty-three valid archetypes covering the variety methods and new moves", () => {
+  assert.equal(TURTLE_GALLERY.length, 23);
+  assert.equal(new Set(TURTLE_GALLERY.map((example) => example.uid)).size, 23);
   assert.equal(TURTLE_GALLERY[0].uid, "study-variety-turtle-0001");
   assert.equal(TURTLE_GALLERY[0].script, TURTLE_EXAMPLE_SCRIPT);
   assert.equal(TURTLE_GALLERY[20].uid, "study-variety-turtle-0021");
@@ -204,6 +204,8 @@ test("the gallery has twenty-two valid archetypes covering the variety methods a
   assert.match(TURTLE_GALLERY[20].script, /arc right to 315° radius 10/);
   assert.equal(TURTLE_GALLERY[21].uid, "study-variety-turtle-0022");
   assert.equal(TURTLE_GALLERY[21].script.split("\n")[1], "forward 5 N");
+  assert.equal(TURTLE_GALLERY[22].uid, "study-variety-turtle-0023");
+  assert.equal(TURTLE_GALLERY[22].script, TURTLE_GALLERY[21].script, "0023 reuses the 0022 turtle curve");
   assert.ok(new Set(TURTLE_GALLERY.map((example) => example.method)).size >= 8);
   const commandKinds = new Set<string>();
   let examplesWithBranches = 0;
@@ -215,7 +217,7 @@ test("the gallery has twenty-two valid archetypes covering the variety methods a
     const parsed = parseTurtleScript(example.script);
     assert.equal(parsed.ok, true, `${example.id} parses: ${JSON.stringify(parsed.errors)}`);
     for (const command of parsed.commands) commandKinds.add(command.kind);
-    const built = buildTurtle(example.script);
+    const built = buildTurtle(example.script, { excludeFitFamilies: example.excludeFitFamilies });
     assert.equal(built.ok, true, `${example.id} builds: ${JSON.stringify(built.errors)}`);
     assert.ok(built.curve, `${example.id} has a curve`);
     assert.equal(built.curve.closed, true, `${example.id} closes on the x-axis`);
@@ -235,27 +237,33 @@ test("the gallery has twenty-two valid archetypes covering the variety methods a
   }
 });
 
-test("the cliff family recognizes a crest aligned early instead of only at the late .65 position", () => {
-  const crestScript = TURTLE_GALLERY[21].script;
-  const crest = buildTurtle(crestScript);
-  assert.equal(crest.ok, true, JSON.stringify(crest.errors));
-  assert.ok(crest.curve?.closed);
-  const fit = crest.varietyFit;
+test("the convexity-rule cliff matches the same 0022 turtle curve far closer than the smoothstep cliff", () => {
+  const baseExample = TURTLE_GALLERY[21];
+  const solvedExample = TURTLE_GALLERY[22];
+  assert.equal(solvedExample.script, baseExample.script, "both cards use the same turtle curve");
+  const base = buildTurtle(baseExample.script, { excludeFitFamilies: baseExample.excludeFitFamilies });
+  assert.equal(base.ok, true, JSON.stringify(base.errors));
+  assert.ok(base.curve?.closed);
+  const baseFit = base.varietyFit;
+  assert.ok(baseFit);
+  assert.equal(baseFit.familyId, "catastrophe-cliff", "0022 keeps the aligned smoothstep cliff solve");
+  assert.ok(baseFit.residual < 0.06, `0022 aligned cliff fit is closer than before (${baseFit.residual})`);
+  assert.ok(baseFit.params.u2 < 0.5, "0022 crest is recognized early");
+  assert.ok(baseFit.maxDropSlope > 20);
+
+  const solved = buildTurtle(solvedExample.script, { excludeFitFamilies: solvedExample.excludeFitFamilies });
+  assert.equal(solved.ok, true, JSON.stringify(solved.errors));
+  const fit = solved.varietyFit;
   assert.ok(fit);
-  assert.equal(
-    fit.familyId,
-    "catastrophe-cliff",
-    "the same cliff principle fits the differently aligned crest",
-  );
-  assert.ok(
-    fit.residual < 0.1,
-    `aligned crest fit is closer than the old bimodal fallback (${fit.residual})`,
-  );
-  assert.ok(fit.residual < 0.138972, "the fit beats the old 0.139 bimodal fallback");
-  assert.equal(fit.params.u1, 0.2);
-  assert.equal(fit.params.u2, 0.38);
-  assert.ok(fit.maxDropSlope > 20, `crest fall is a real cliff (${fit.maxDropSlope})`);
-  assert.match(fit.formulaWithParams, /u = 0\.2|0\.2 ≤ u/);
+  assert.equal(fit.familyId, "convex-cliff", "0023 uses the convex conic cliff solve");
+  assert.ok(fit.residual < 0.001, `convex solve is near exact (${fit.residual})`);
+  assert.ok(fit.residual < baseFit.residual, "convex solve is closer than the 0022 cliff solve");
+  assert.ok(Math.abs((fit.params.wall ?? 0) - 1 / 3) < 1e-9, "wall height matches the 5-of-15 climb");
+  assert.equal(fit.params.u1, 0.4);
+  assert.equal(fit.params.u2, 0.4);
+  assert.match(fit.formulaWithParams, /w = 17\/24/);
+  assert.match(varietyFitExplanation(fit), /convexity rule/);
+  assert.ok(fit.maxDropSlope > 100, `convex crest fall is a steep cliff (${fit.maxDropSlope})`);
 });
 
 test("the variety solver fits actual catastrophe/chaos formulas and drives both side widths", () => {
